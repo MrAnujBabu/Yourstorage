@@ -6,6 +6,14 @@
 - [ ] Download original PDFs and merge Botany and Zoology separately using pypdf; blocked on verified files and the user's chapter sequence. Treat 10/7 chapters and approximately 622/504 pages as unverified expectations, not fabricated results. Deliver originals under Biology_Original_PDFs and masters at the Files root, grouped in Biology PDFs.
 - [ ] Create and pin an HTML chapter index linking only verified original message IDs; blocked on chapter mapping and channel posting/pinning permissions. Missing chapters remain plain text. Use direct MTProto for large files rather than retrying the hosted Bot API above its download limit.
 
+## Current refinements
+
+- [x] Add bounded date/type/keyword channel sync and date/source catalog filters. Tests verify inclusive calendar days, type and filename/caption selection, channel filtering, end-date offset and early history termination; filter/source edits reset pagination. Website ingestion is not included.
+- [x] Compact four-second success notices; preserve direct PDF/image tabs, deduplicate percentage updates and expose video fullscreen in the header with collapsible notes.
+- [x] Verify mobile/desktop video playback, timestamps/notes, full-viewport fallback bounds and opening a synthetic 116 MB local PDF Blob without the compact viewer. All 86 tests pass. Native PDF rendering remains browser-dependent; this is not an authenticated heavy Telegram transfer test.
+
+- [ ] Verify filtered sync and heavy-media downloads with the user’s real Telegram account and the published origin; blocked because no active user preview is available. Remote previews retain the 100 MB limit; larger files require explicit disk downloads. Publishing does not inherently remove features, but the new origin needs catalog import, folder reselection and login/unlock testing.
+
 ## Existing workstation
 
 - [x] Bypass the compact PDF/image viewer with direct browser Blob tabs across the shared local/offline/Telegram opening path. Ten focused tests pass; mobile/desktop local file checks confirm image rendering, PDF Blob navigation and no compact viewer. Headless Chromium did not visibly render its native PDF plugin; actual Firefox/Android PDF display and the authenticated Telegram path still require device/account verification. Downloads remain separate and a completed direct-to-disk save no longer opens a viewer.

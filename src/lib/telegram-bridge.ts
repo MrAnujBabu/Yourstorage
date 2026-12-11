@@ -16,6 +16,9 @@ import {
   PREVIEW_LIMIT,
   type StudyItem,
   type StudyChannel,
+  type ChannelSyncFilters,
+  syncDateBounds,
+  matchesChannelSync,
 } from "@/lib/study-library";
 
 export interface TelegramDestination {
@@ -45,8 +48,9 @@ export class TelegramBridge {
     offsetId: number,
     signal: AbortSignal,
     onProgress: (count: number) => void,
+    filters: ChannelSyncFilters = { after: "", before: "", kind: "all", query: "" },
   ): Promise<{ items: StudyItem[]; nextOffset: number; exhausted: boolean }> {
-    return safeTelegramRequest(() => this.scanRaw(channel, offsetId, signal, onProgress));
+    return safeTelegramRequest(() => this.scanRaw(channel, offsetId, signal, onProgress, filters));
   }
   async preview(item: StudyItem, progress: (fraction: number) => void): Promise<Blob> {
     return safeTelegramRequest(() => this.previewRaw(item, progress));
@@ -219,15 +223,28 @@ export class TelegramBridge {
     offsetId: number,
     signal: AbortSignal,
     onProgress: (count: number) => void,
+    filters: ChannelSyncFilters,
   ): Promise<{ items: StudyItem[]; nextOffset: number; exhausted: boolean }> {
+    const { start, end } = syncDateBounds(filters);
     const entity = await this.entity(channel);
     const items: StudyItem[] = [];
     let count = 0;
     let last = offsetId;
-    for await (const message of this.client.iterMessages(entity, { limit: 200, offsetId })) {
+    let reachedStart = false;
+    const mediaFilter = filters.kind === "video" ? new Api.InputMessagesFilterVideo()
+      : filters.kind === "image" ? new Api.InputMessagesFilterPhotos()
+      : filters.kind === "pdf" || filters.kind === "document" ? new Api.InputMessagesFilterDocument() : null;
+    for await (const message of this.client.iterMessages(entity, {
+      limit: 200, offsetId,
+      ...(Number.isFinite(end) && !offsetId ? { offsetDate: Math.ceil(end / 1000) } : {}),
+      ...(mediaFilter ? { filter: mediaFilter } : {}),
+    })) {
       if (signal.aborted) throw new Error("Scan stopped. Previously saved items are unchanged.");
       count++;
       last = message.id;
+      onProgress(count);
+      if (message.date * 1000 < start) { reachedStart = true; break; }
+      if (message.date * 1000 >= end) continue;
       const document = message.document;
       const photo = message.photo;
       if (!document && !photo) continue;
@@ -236,6 +253,7 @@ export class TelegramBridge {
       );
       const kind = photo ? "image" : (mediaKind(filename, document?.mimeType) ?? "document");
       const caption = message.message || "";
+      if (!matchesChannelSync({ date: message.date * 1000, kind, name: filename, caption }, filters)) continue;
       items.push({
         id: `tg:${channel}:${message.id}`,
         name: filename,
@@ -250,9 +268,8 @@ export class TelegramBridge {
         starred: false,
         remote: { channel, messageId: message.id, protected: Boolean(message.noforwards) },
       });
-      onProgress(count);
     }
-    return { items, nextOffset: last, exhausted: count < 200 };
+    return { items, nextOffset: last, exhausted: reachedStart || count < 200 };
   }
 
   private async message(item: StudyItem) {

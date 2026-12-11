@@ -69,6 +69,7 @@ import {
   telegramMessageLink,
   type StudyCatalog,
   type StudyItem,
+  syncDateBounds,
 } from "@/lib/study-library";
 import {
   safeTelegramAuthError,
@@ -118,6 +119,12 @@ export function StudyHub() {
   const [maxMB, setMaxMB] = useState("");
   const [after, setAfter] = useState("");
   const [before, setBefore] = useState("");
+  const [sourceFilter, setSourceFilter] = useState("all");
+  const [syncAfter, setSyncAfter] = useState("");
+  const [syncBefore, setSyncBefore] = useState("");
+  const [syncKind, setSyncKind] = useState("all");
+  const [syncQuery, setSyncQuery] = useState("");
+  const [syncPeriod, setSyncPeriod] = useState("all");
   const [advanced, setAdvanced] = useState(false);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
@@ -248,12 +255,21 @@ export function StudyHub() {
     if (ready) void saveStudyCatalog(catalog).catch((err) => setError(message(err)));
   }, [catalog, ready]);
   useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 4000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+  useEffect(() => {
+    setScanOffset(0);
+    setScanDone(false);
+  }, [channel, syncAfter, syncBefore, syncKind, syncQuery]);
+  useEffect(() => {
     setPage(1);
-  }, [query, kind, folder, sort, minMB, maxMB, after, before]);
+  }, [query, kind, folder, sort, minMB, maxMB, after, before, sourceFilter]);
   const filtered = useMemo(
     () =>
-      filterStudyItems(catalog.items, { query, kind, folder, sort, minMB, maxMB, after, before }),
-    [catalog.items, query, kind, folder, sort, minMB, maxMB, after, before],
+      filterStudyItems(catalog.items, { query, kind, folder, sort, minMB, maxMB, after, before, source: sourceFilter }),
+    [catalog.items, query, kind, folder, sort, minMB, maxMB, after, before, sourceFilter],
   );
   const pages = Math.max(1, Math.ceil(filtered.length / 25));
   const activePage = Math.min(page, pages);
@@ -489,6 +505,8 @@ export function StudyHub() {
     scanControl.current = controller;
     let scannedMessages = 0;
     try {
+      const filters = { after: syncAfter, before: syncBefore, kind: syncKind, query: syncQuery };
+      syncDateBounds(filters);
       const name = resolveChannelSource(channel, current.current.channels);
       const result = await scanChannelPages<StudyItem>({
         startOffset: scanOffset,
@@ -498,8 +516,8 @@ export function StudyHub() {
           let pageMessages = 0;
           const page = await client.scan(name, offset, controller.signal, (count) => {
             pageMessages = count;
-            setBusy(`Scanning: ${scannedMessages + count} messages…`);
-          });
+            if (count % 10 === 0 || count === 1) setBusy(`Scanning: ${scannedMessages + count} messages…`);
+          }, filters);
           scannedMessages += pageMessages;
           return page;
         },
@@ -512,7 +530,7 @@ export function StudyHub() {
         },
       });
       setNotice(
-        `${result.items.length} media items indexed across ${result.pages} scan ${result.pages === 1 ? "page" : "pages"}.${result.exhausted ? " Full channel scan complete." : ""} Only metadata was fetched; opening media uses internet.`,
+        `${result.items.length} matching items indexed.${result.exhausted ? " Selected scan complete." : " More results available."}`,
       );
     } catch (err) {
       setError(message(err));
@@ -523,6 +541,14 @@ export function StudyHub() {
   }
   async function openItem(item: StudyItem, download = false) {
     setError("");
+    setNotice("");
+    let lastPercent = -1;
+    const openingProgress = (fraction: number) => {
+      const percent = Math.round(fraction * 100);
+      if (percent === lastPercent) return;
+      lastPercent = percent;
+      setBusy(`${download ? "Downloading" : "Opening"} ${item.name}: ${percent}%`);
+    };
     let mediaTab: ReturnType<typeof reserveMediaTab> | null = null;
     setBusy(`${download ? "Downloading" : "Opening"} ${item.name}`);
     try {
@@ -550,18 +576,14 @@ export function StudyHub() {
         if (download) {
           blob = await saveMediaToDisk(
             item.name,
-            bridge.current.downloadChunks(item, (fraction) =>
-              setBusy(`Downloading ${item.name}: ${Math.round(fraction * 100)}%`),
-            ),
+            bridge.current.downloadChunks(item, openingProgress),
           );
           setNotice(
             "Saved to your chosen folder. Keep this file for offline access and reselect it after reload.",
           );
           return;
         } else {
-          blob = await bridge.current.preview(item, (fraction) =>
-            setBusy(`Opening ${item.name}: ${Math.round(fraction * 100)}%`),
-          );
+          blob = await bridge.current.preview(item, openingProgress);
         }
       }
       if (!blob) throw new Error("Reselect the local file, or connect its Telegram source.");
@@ -570,7 +592,7 @@ export function StudyHub() {
         setNotice("Download started. A local copy takes disk space and can be opened offline.");
       } else if (mediaTab && (item.kind === "pdf" || item.kind === "image")) {
         mediaTab.show(blob, item.kind, item.name);
-        setNotice("File opened in a new tab. If your browser downloads the PDF, open the downloaded file with your device’s PDF reader.");
+        setNotice("Opened in a new tab.");
       } else setViewer({ id: item.id, blob });
     } catch (err) {
       mediaTab?.close();
@@ -1103,6 +1125,31 @@ export function StudyHub() {
                   </label>
                 </div>
               )}
+              <fieldset disabled={Boolean(busy)} className="mb-4 grid min-w-0 grid-cols-2 gap-3 border-b border-border pb-4 sm:grid-cols-4">
+                <legend className="mb-2 text-sm font-medium">Sync filters</legend>
+                <label className="text-xs font-medium">Period
+                  <select aria-label="Sync period" className={`${field} mt-1`} value={syncPeriod} onChange={(event) => {
+                    setSyncPeriod(event.target.value);
+                    const days = Number(event.target.value);
+                    const today = new Date();
+                    const dateString = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+                    if (event.target.value === "custom") return;
+                    setSyncBefore(days ? dateString(today) : "");
+                    today.setDate(today.getDate() - days + 1);
+                    setSyncAfter(days ? dateString(today) : "");
+                  }}>
+                    <option value="all">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="custom">Custom dates</option>
+                  </select>
+                </label>
+                <label className="text-xs font-medium">Media type
+                  <select aria-label="Sync media type" className={`${field} mt-1`} value={syncKind} onChange={(event) => setSyncKind(event.target.value)}>
+                    <option value="all">All media</option>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
+                <label className="text-xs font-medium">From date<input aria-label="Sync from date" type="date" className={`${field} mt-1`} value={syncAfter} onChange={(event) => { setSyncAfter(event.target.value); setSyncPeriod("custom"); }} /></label>
+                <label className="text-xs font-medium">To date<input aria-label="Sync to date" type="date" className={`${field} mt-1`} value={syncBefore} onChange={(event) => { setSyncBefore(event.target.value); setSyncPeriod("custom"); }} /></label>
+                <label className="col-span-2 text-xs font-medium">Filename or caption<input aria-label="Sync keyword" className={`${field} mt-1`} placeholder="Botany, Zoology, short notes…" value={syncQuery} onChange={(event) => setSyncQuery(event.target.value)} /></label>
+              </fieldset>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <div className="relative min-w-0 flex-1">
                   <Send className="absolute top-3 left-3 size-4 text-muted-foreground" />
@@ -1251,7 +1298,7 @@ export function StudyHub() {
           {notice && (
             <div
               role="status"
-              className="mb-4 flex items-start gap-3 border-l-2 border-primary bg-secondary/50 p-3 text-sm"
+              className="fixed right-4 bottom-24 left-4 z-40 flex items-center gap-2 rounded-md border border-border bg-background p-2 text-sm shadow-sm sm:bottom-6 sm:left-auto sm:max-w-sm"
             >
               <Check className="mt-0.5 size-4 shrink-0 text-primary" />
               <span className="flex-1">{notice}</span>
@@ -1370,6 +1417,12 @@ export function StudyHub() {
           </div>
           {advanced && (
             <div className="mb-4 grid grid-cols-2 gap-3 border-b border-border pb-4 sm:grid-cols-4">
+              <label className="text-xs font-semibold">Source channel
+                <select aria-label="Filter source channel" className={`${field} mt-1`} value={sourceFilter} onChange={(event) => setSourceFilter(event.target.value)}>
+                  <option value="all">All sources</option>
+                  {[...new Set(catalog.items.flatMap((item) => item.remote ? [item.remote.channel] : []))].map((id) => <option key={id} value={id}>{catalog.channels.find((entry) => entry.id === id)?.name ?? id}</option>)}
+                </select>
+              </label>
               {[
                 { label: "Min size (MB)", value: minMB, set: setMinMB, type: "number" },
                 { label: "Max size (MB)", value: maxMB, set: setMaxMB, type: "number" },
@@ -1396,6 +1449,7 @@ export function StudyHub() {
                   setMaxMB("");
                   setAfter("");
                   setBefore("");
+                  setSourceFilter("all");
                 }}
               >
                 Reset filters

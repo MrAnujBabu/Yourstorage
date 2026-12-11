@@ -5,6 +5,30 @@ export type StudyStatus = "not-started" | "in-progress" | "completed";
 export const UPLOAD_LIMIT = 2 * 1024 ** 3;
 export const PREVIEW_LIMIT = 100 * 1024 ** 2;
 
+export interface ChannelSyncFilters {
+  after: string;
+  before: string;
+  kind: string;
+  query: string;
+}
+// Date inputs represent calendar days in the user's local timezone.
+export function syncDateBounds(filters: Pick<ChannelSyncFilters, "after" | "before">) {
+  const start = filters.after ? new Date(`${filters.after}T00:00:00`).getTime() : -Infinity;
+  const next = filters.before ? new Date(`${filters.before}T00:00:00`) : null;
+  if (next) next.setDate(next.getDate() + 1);
+  const end = next?.getTime() ?? Infinity;
+  if (Number.isNaN(start) || Number.isNaN(end) || start >= end)
+    throw new Error("Choose a valid date range with the start before the end.");
+  return { start, end };
+}
+export function matchesChannelSync(item: Pick<StudyItem, "date" | "kind" | "name" | "caption">, filters: ChannelSyncFilters) {
+  const { start, end } = syncDateBounds(filters);
+  const query = filters.query.trim().toLowerCase();
+  return item.date >= start && item.date < end &&
+    (filters.kind === "all" || item.kind === filters.kind) &&
+    (!query || `${item.name} ${item.caption}`.toLowerCase().includes(query));
+}
+
 const remoteSchema = z.object({
   channel: z.string(),
   messageId: z.number().int().positive(),
@@ -113,13 +137,14 @@ export function filterStudyItems(
     maxMB: string;
     after: string;
     before: string;
+    source?: string;
   },
 ): StudyItem[] {
   const query = filters.query.toLowerCase().trim();
   const min = filters.minMB ? Number(filters.minMB) * 1024 ** 2 : 0;
   const max = filters.maxMB ? Number(filters.maxMB) * 1024 ** 2 : Infinity;
-  const after = filters.after ? Date.parse(filters.after) : -Infinity;
-  const before = filters.before ? Date.parse(filters.before) + 86400000 - 1 : Infinity;
+  let bounds;
+  try { bounds = syncDateBounds(filters); } catch { return []; }
   const result = items.filter(
     (item) =>
       (!query || `${item.name} ${item.caption} ${item.tags}`.toLowerCase().includes(query)) &&
@@ -128,8 +153,9 @@ export function filterStudyItems(
         (filters.folder === "starred" ? item.starred : item.folderId === filters.folder)) &&
       item.size >= min &&
       item.size <= max &&
-      item.date >= after &&
-      item.date <= before,
+      item.date >= bounds.start &&
+      item.date < bounds.end &&
+      (!filters.source || filters.source === "all" || item.remote?.channel === filters.source),
   );
   if (filters.sort === "name")
     result.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));

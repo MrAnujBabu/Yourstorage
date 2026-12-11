@@ -36,6 +36,7 @@ export function StudyViewer({
   const [rotation, setRotation] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState("");
+  const [notesOpen, setNotesOpen] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const updatePageCount = useCallback((count: number) => setPageCount(count), []);
@@ -47,7 +48,7 @@ export function StudyViewer({
   }, [blob]);
 
   useEffect(() => {
-    const changed = () => setExpanded(document.fullscreenElement === screen.current);
+    const changed = () => setExpanded(document.fullscreenElement === screen.current || (video.current !== null && document.fullscreenElement === video.current));
     document.addEventListener("fullscreenchange", changed);
     return () => document.removeEventListener("fullscreenchange", changed);
   }, []);
@@ -67,6 +68,9 @@ export function StudyViewer({
       return;
     }
     try {
+      if (item.kind === "video" && video.current?.requestFullscreen) {
+        try { await video.current.requestFullscreen(); return; } catch { /* Fall back to the full viewport below. */ }
+      }
       if (!screen.current?.requestFullscreen) {
         setExpanded(true);
         return;
@@ -90,13 +94,16 @@ export function StudyViewer({
         ref={screen}
         className={`flex h-[94dvh] w-[calc(100%-1rem)] max-w-6xl flex-col gap-3 overflow-hidden p-4 ${
           expanded
-            ? "inset-0 h-dvh max-h-none w-screen max-w-none translate-x-0 translate-y-0 rounded-none"
+            ? "inset-0! h-dvh! max-h-none! w-screen! max-w-none! translate-x-0! translate-y-0! rounded-none!"
             : ""
         }`}
       >
-        <DialogTitle className="shrink-0 pr-8 text-base leading-6 break-words">
-          {item.name}
-        </DialogTitle>
+        <div className="flex shrink-0 items-center gap-2 pr-8">
+          <DialogTitle className="min-w-0 flex-1 text-base leading-6 break-words">{item.name}</DialogTitle>
+          <Button variant="outline" size="icon" title={expanded ? "Exit fullscreen" : "Fullscreen"} aria-label={expanded ? "Exit fullscreen" : "Fullscreen"} onClick={() => void toggleFullscreen()}>
+            {expanded ? <Minimize /> : <Maximize />}
+          </Button>
+        </div>
         <DialogDescription className="sr-only">Study media reader</DialogDescription>
         <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-y border-border py-2 [&>*]:shrink-0">
           <Button variant="outline" size="sm" onClick={onOffline}>
@@ -200,6 +207,7 @@ export function StudyViewer({
                   onNotes(
                     `${item.notes}${item.notes ? "\n" : ""}${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} — `,
                   );
+                  setNotesOpen(true);
                 }}
               >
                 <BookmarkPlus />
@@ -218,16 +226,6 @@ export function StudyViewer({
               </Button>
             </>
           )}
-          <Button
-            className="ml-auto"
-            variant="outline"
-            size="icon"
-            title={expanded ? "Exit fullscreen" : "Fullscreen"}
-            aria-label={expanded ? "Exit fullscreen" : "Fullscreen"}
-            onClick={() => void toggleFullscreen()}
-          >
-            {expanded ? <Minimize /> : <Maximize />}
-          </Button>
         </div>
         <div className="relative min-h-0 flex-1 overflow-auto bg-muted">
           {url && item.kind === "pdf" && (
@@ -253,6 +251,7 @@ export function StudyViewer({
               ref={video}
               controls
               playsInline
+              preload="metadata"
               src={url}
               className="h-full w-full object-contain"
               onError={() =>
@@ -273,15 +272,15 @@ export function StudyViewer({
             {error}
           </p>
         )}
-        <label className="shrink-0 text-xs font-semibold">
-          Study notes
+        <Button className="shrink-0 self-start" variant="ghost" size="sm" aria-expanded={notesOpen} onClick={() => setNotesOpen(!notesOpen)}><BookmarkPlus />Study notes</Button>
+        {notesOpen && <label className="shrink-0 text-xs font-semibold">
           <textarea
             aria-label="Study notes"
             value={item.notes}
             onChange={(event) => onNotes(event.target.value)}
             className="mt-1 block h-16 w-full resize-y rounded border border-input bg-background p-2 text-sm font-normal"
           />
-        </label>
+        </label>}
       </DialogContent>
     </Dialog>
   );

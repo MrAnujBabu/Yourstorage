@@ -40,6 +40,9 @@ use the editor.
 
 ## Study hub architecture
 
+- Apply channel sync bounds and media predicates before catalog merging; reset pagination whenever source or filters change so selected ranges cannot reuse stale offsets. Date inputs use local calendar-day bounds with an exclusive next-day end.
+- Keep success notices transient, progress updates percentage-bounded, and video fullscreen in the visible reader header; preserve bounded remote previews instead of increasing memory limits to imply faster streaming.
+
 - Keep virtual catalog rules in `src/lib/study-library.ts` and persist validated metadata through `local-pdf-store.ts`; virtual moves must never move or delete originals.
 - Dynamically load the Telegram adapter only from browser actions; Telegram sessions stay in memory unless explicitly encrypted by the user, and file bytes go directly to Telegram.
 - Upload local files using bounded Blob slices rather than GramJS's native File buffering; completed-message records, not partial upload offsets, survive reloads.

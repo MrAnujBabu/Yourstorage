@@ -56,7 +56,7 @@ describe("Study media viewer", () => {
     renderViewer();
     fireEvent.click(screen.getByRole("button", { name: "Fullscreen" }));
     expect(await screen.findByRole("button", { name: "Exit fullscreen" })).toBeInTheDocument();
-    expect(screen.getByRole("dialog")).toHaveClass("inset-0", "h-dvh", "w-screen");
+    expect(screen.getByRole("dialog")).toHaveClass("inset-0!", "h-dvh!", "w-screen!");
     expect(screen.queryByText("Fullscreen is unavailable.")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Exit fullscreen" }));
     expect(screen.getByRole("button", { name: "Fullscreen" })).toBeInTheDocument();
@@ -79,5 +79,22 @@ describe("Study media viewer", () => {
     expect(image).toHaveStyle({ width: "150%", transform: "rotate(0deg)" });
     fireEvent.click(screen.getByRole("button", { name: "Rotate image" }));
     expect(image).toHaveStyle({ width: "150%", transform: "rotate(90deg)" });
+  });
+
+  it("requests fullscreen on the video itself before the dialog", async () => {
+    const request = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(HTMLVideoElement.prototype, "requestFullscreen", { configurable: true, value: request });
+    renderViewer({ kind: "video", name: "lecture.mp4" });
+    fireEvent.click(screen.getByRole("button", { name: "Fullscreen" }));
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it("keeps video notes accessible on demand and records a timestamp", async () => {
+    const onNotes = vi.fn();
+    render(<StudyViewer item={{ ...item, kind: "video" }} blob={new Blob(["video"])} offline={false} onOffline={() => undefined} onClose={() => undefined} onNotes={onNotes} />);
+    expect(screen.queryByRole("textbox", { name: "Study notes" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Timestamp" }));
+    expect(onNotes).toHaveBeenCalledWith("0:00 — ");
+    expect(screen.getByRole("textbox", { name: "Study notes" })).toBeInTheDocument();
   });
 });
