@@ -56,4 +56,4 @@ use the editor.
 - Verify bounded MTProto connection success before login or restore and stop cancelled clients before requesting authentication; GramJS may return false without throwing after retries.
 - Bound GramJS authorization network inactivity to 30 seconds, pausing only while the user enters OTP/2FA; keep a Cancel control available so a stalled request cannot trap the sign-in dialog.
 - Route Telegram channel pagination through `scanChannelPages`; persist every completed page before the next request and reject repeated offsets so full scans terminate and Stop preserves progress.
-- Keep local, offline and remote media rendering in `StudyViewer`; `PdfPage` owns fitted high-DPI canvas rendering, and native fullscreen rejection must fall back to the full-viewport reader rather than an error.
+- Open local, offline and remote PDFs/images through `reserveMediaTab`, reserving the tab before asynchronous byte reads to avoid popup blocking; retain `StudyViewer` for other media and never redirect to Telegram by default.

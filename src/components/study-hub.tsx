@@ -52,6 +52,7 @@ import {
   supportsDirectoryPicker,
 } from "@/lib/local-pdf-store";
 import { downloadBlob } from "@/lib/deliver-file";
+import { reserveMediaTab } from "@/lib/open-media-tab";
 import { formatBytes, type PdfFolder, type PdfRecord } from "@/lib/pdf-utils";
 import {
   canUpload,
@@ -522,8 +523,12 @@ export function StudyHub() {
   }
   async function openItem(item: StudyItem, download = false) {
     setError("");
+    let mediaTab: ReturnType<typeof reserveMediaTab> | null = null;
     setBusy(`${download ? "Downloading" : "Opening"} ${item.name}`);
     try {
+      if (!download && (item.kind === "pdf" || item.kind === "image")) {
+        mediaTab = reserveMediaTab();
+      }
       let blob: Blob | null = await getOfflineMedia(item.id);
       const record = localFiles.find((file) => file.id === item.localId);
       if (!blob && record) {
@@ -552,7 +557,7 @@ export function StudyHub() {
           setNotice(
             "Saved to your chosen folder. Keep this file for offline access and reselect it after reload.",
           );
-          download = false;
+          return;
         } else {
           blob = await bridge.current.preview(item, (fraction) =>
             setBusy(`Opening ${item.name}: ${Math.round(fraction * 100)}%`),
@@ -563,8 +568,12 @@ export function StudyHub() {
       if (download) {
         downloadBlob(blob, item.name);
         setNotice("Download started. A local copy takes disk space and can be opened offline.");
+      } else if (mediaTab && (item.kind === "pdf" || item.kind === "image")) {
+        mediaTab.show(blob, item.kind, item.name);
+        setNotice("File opened in a new tab. If your browser downloads the PDF, open the downloaded file with your device’s PDF reader.");
       } else setViewer({ id: item.id, blob });
     } catch (err) {
+      mediaTab?.close();
       if (!(err instanceof DOMException && err.name === "AbortError")) setError(message(err));
     } finally {
       setBusy("");

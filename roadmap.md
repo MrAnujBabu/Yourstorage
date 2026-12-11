@@ -8,6 +8,8 @@
 
 ## Existing workstation
 
+- [x] Bypass the compact PDF/image viewer with direct browser Blob tabs across the shared local/offline/Telegram opening path. Ten focused tests pass; mobile/desktop local file checks confirm image rendering, PDF Blob navigation and no compact viewer. Headless Chromium did not visibly render its native PDF plugin; actual Firefox/Android PDF display and the authenticated Telegram path still require device/account verification. Downloads remain separate and a completed direct-to-disk save no longer opens a viewer.
+
 - [x] Fix the reported Connect-button freeze: 30-second network-inactivity bounds cover initial sign-in, OTP/2FA verification and saved-session restore without timing out user input; Cancel restores the form. Unit/integration tests and a mobile browser check verify stalled-request cancellation, timeout recovery and private-field cleanup. The user's real account sign-in remains a separate live verification.
 
 - [x] Fix refresh login recovery: offer encrypted saving for an already-connected account and restore after passphrase unlock without repeating API credentials/OTP. Integration tests verify save/restore, wrong-passphrase rejection and preservation of the active connection on storage failure; actual account recovery needs the user's saved login.

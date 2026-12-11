@@ -17,13 +17,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Organize local notes and accessible Telegram media in custom folders, with filters and an in-app study viewer.",
+          "Organize local notes and accessible Telegram media in custom folders, with filters and direct PDF and image opening.",
       },
       { property: "og:title", content: "Study Library — Local notes & Telegram media" },
       {
         property: "og:description",
         content:
-          "Organize local notes and accessible Telegram media in custom folders, with filters and an in-app study viewer.",
+          "Organize local notes and accessible Telegram media in custom folders, with filters and direct PDF and image opening.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
