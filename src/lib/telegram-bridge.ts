@@ -2,7 +2,11 @@ import { TelegramClient, Api } from "telegram";
 import { StringSession } from "telegram/sessions";
 import bigInt from "big-integer";
 import { Buffer } from "buffer";
-import { safeTelegramRequest, safeTelegramOperationError } from "@/lib/telegram-security";
+import {
+  safeTelegramRequest,
+  safeTelegramOperationError,
+  withTelegramConnectionDeadline,
+} from "@/lib/telegram-security";
 import {
   canUpload,
   mediaKind,
@@ -17,11 +21,14 @@ export interface TelegramDestination {
 }
 export class TelegramBridge {
   private client: TelegramClient;
+  private cancelled = false;
 
   async logout(): Promise<void> {
+    this.cancelled = true;
     return safeTelegramRequest(() => this.logoutRaw());
   }
   async disconnect(): Promise<void> {
+    this.cancelled = true;
     return safeTelegramRequest(() => this.disconnectRaw());
   }
   async destinations(): Promise<TelegramDestination[]> {
@@ -75,14 +82,44 @@ export class TelegramBridge {
   }
 
   async login(phone: string, ask: (step: "code" | "password") => Promise<string>): Promise<void> {
+    await this.connectForAuth();
     await this.client.start({
       phoneNumber: phone,
-      phoneCode: () => ask("code"),
-      password: () => ask("password"),
+      phoneCode: () => {
+        if (this.cancelled) throw new Error("AUTH_USER_CANCEL");
+        return ask("code");
+      },
+      password: () => {
+        if (this.cancelled) throw new Error("AUTH_USER_CANCEL");
+        return ask("password");
+      },
       onError: (error) => {
         throw error;
       },
     });
+  }
+  private async connectForAuth(): Promise<void> {
+    if (this.cancelled) throw new Error("AUTH_USER_CANCEL");
+    try {
+      const established = await withTelegramConnectionDeadline(async () => {
+        const result = await this.client.connect();
+        if (this.cancelled) {
+          // A connection may finish after cancellation or the deadline. Close it
+          // again instead of leaving a late, abandoned transport alive.
+          void this.client.disconnect().catch(() => undefined);
+          throw new Error("AUTH_USER_CANCEL");
+        }
+        return result;
+      });
+      if (this.cancelled) throw new Error("AUTH_USER_CANCEL");
+      // GramJS returns false after exhausted retries. Its start() otherwise proceeds
+      // into authorization requests on a disconnected sender and can wait forever.
+      if (!established && !this.client.connected) throw new Error("TELEGRAM_CONNECTION_FAILED");
+    } catch (error) {
+      this.cancelled = true;
+      void this.client.disconnect().catch(() => undefined);
+      throw error;
+    }
   }
   private async logoutRaw(): Promise<void> {
     try {
@@ -98,7 +135,7 @@ export class TelegramBridge {
     return String(this.client.session.save());
   }
   async restore(): Promise<void> {
-    await this.client.connect();
+    await this.connectForAuth();
     if (!(await this.client.checkAuthorization()))
       throw new Error("This Telegram session expired. Forget it and log in again.");
   }

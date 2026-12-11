@@ -67,7 +67,11 @@ import {
   type StudyCatalog,
   type StudyItem,
 } from "@/lib/study-library";
-import { safeTelegramAuthError, requireSecureTelegramBrowser } from "@/lib/telegram-security";
+import {
+  safeTelegramAuthError,
+  requireSecureTelegramBrowser,
+  type TelegramAuthStage,
+} from "@/lib/telegram-security";
 import { LovableIcon } from "@/components/lovable-icon";
 import { decryptSession, encryptSession, type SessionVault } from "@/lib/session-vault";
 import type { TelegramBridge, TelegramDestination } from "@/lib/telegram-bridge";
@@ -304,6 +308,7 @@ export function StudyHub() {
   }
   async function login() {
     const attempt = ++authAttempt.current;
+    let stage: TelegramAuthStage = "authentication";
     setError("");
     setAuthStep("connecting");
     try {
@@ -316,11 +321,13 @@ export function StudyHub() {
         throw new Error("Enter a valid numeric API ID and 32-character API Hash.");
       if (remember && passphrase.length < 12)
         throw new Error("Use an unlock passphrase with at least 12 characters.");
+      stage = "module";
       const { prepareTelegramBrowser } = await import("@/lib/browser-runtime");
       prepareTelegramBrowser();
       const { TelegramBridge } = await import("@/lib/telegram-bridge");
       const client = new TelegramBridge(Number(apiId), apiHash.trim());
       bridge.current = client;
+      stage = "authentication";
       await client.login(phone, (step) => {
         if (attempt !== authAttempt.current) throw new Error("AUTH_USER_CANCEL");
         setPhone("");
@@ -340,6 +347,7 @@ export function StudyHub() {
         session: client.session(),
       };
       if (remember) {
+        stage = "storage";
         const encrypted = await encryptSession(credentials, passphrase);
         if (attempt !== authAttempt.current) {
           await client.disconnect();
@@ -373,7 +381,7 @@ export function StudyHub() {
       }
     } catch (err) {
       if (attempt !== authAttempt.current) return;
-      setError(safeTelegramAuthError(err));
+      setError(safeTelegramAuthError(err, stage));
       setAuthStep("idle");
       await bridge.current?.disconnect().catch(() => undefined);
       bridge.current = null;
@@ -389,17 +397,20 @@ export function StudyHub() {
   async function unlock() {
     if (!vault) return;
     const attempt = ++authAttempt.current;
+    let stage: TelegramAuthStage = "authentication";
     setAuthStep("connecting");
     setError("");
     try {
       requireSecureTelegramBrowser(window.isSecureContext, navigator.onLine);
       const saved = await decryptSession(vault, passphrase);
       if (attempt !== authAttempt.current) return;
+      stage = "module";
       const { prepareTelegramBrowser } = await import("@/lib/browser-runtime");
       prepareTelegramBrowser();
       const { TelegramBridge } = await import("@/lib/telegram-bridge");
       const client = new TelegramBridge(saved.apiId, saved.apiHash, saved.session);
       bridge.current = client;
+      stage = "authentication";
       await client.restore();
       if (attempt !== authAttempt.current) {
         await client.disconnect();
@@ -418,7 +429,7 @@ export function StudyHub() {
       }
     } catch (err) {
       if (attempt !== authAttempt.current) return;
-      setError(safeTelegramAuthError(err));
+      setError(safeTelegramAuthError(err, stage));
       await bridge.current?.disconnect().catch(() => undefined);
       bridge.current = null;
       setConnected(false);
@@ -1914,7 +1925,7 @@ export function StudyHub() {
                   </label>
                   {remember && (
                     <label className="block text-sm">
-                      Unlock passphrase
+                      Local unlock passphrase (not your Telegram password)
                       <input
                         aria-label="Unlock passphrase"
                         type="password"

@@ -36,13 +36,42 @@ export function requireSecureTelegramBrowser(secure: boolean, online: boolean): 
   if (!secure) throw new Error("SECURE_BROWSER_REQUIRED");
   if (!online) throw new Error("BROWSER_OFFLINE");
 }
-export function safeTelegramAuthError(error: unknown): string {
+export type TelegramAuthStage = "module" | "authentication" | "storage";
+
+export async function withTelegramConnectionDeadline<T>(request: () => Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      request(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("TELEGRAM_CONNECTION_TIMEOUT")), 30_000);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+export function safeTelegramAuthError(
+  error: unknown,
+  stage: TelegramAuthStage = "authentication",
+): string {
   const detail = error instanceof Error ? error.message : "";
   if (detail.includes("SECURE_BROWSER_REQUIRED"))
     return "Telegram setup requires a secure HTTPS browser connection.";
   if (detail.includes("BROWSER_OFFLINE"))
     return "Connect to the internet before signing in to Telegram.";
   if (detail.includes("AUTH_USER_CANCEL")) return "Telegram sign-in cancelled.";
+  if (detail.includes("TELEGRAM_CONNECTION_TIMEOUT"))
+    return "Telegram connection timed out. Check your network, then try again.";
+  if (detail.includes("TELEGRAM_CONNECTION_FAILED"))
+    return "Could not establish a Telegram connection. Check your network or try another connection.";
+  if (detail.includes("API_ID_INVALID"))
+    return "Telegram rejected the API ID or API Hash. Copy both from the same application in Telegram’s API settings.";
+  if (detail.includes("API_ID_PUBLISHED_FLOOD"))
+    return "Telegram has restricted these API credentials. Check your application in Telegram’s API settings.";
+  if (detail.includes("PHONE_NUMBER_BANNED"))
+    return "Telegram does not allow this phone number to sign in.";
   if (detail.includes("PHONE_NUMBER_INVALID")) return "Check your phone number and country code.";
   if (detail.includes("PHONE_CODE_INVALID"))
     return "The Telegram verification code was rejected. Try again.";
@@ -64,5 +93,9 @@ export function safeTelegramAuthError(error: unknown): string {
     return "Use an unlock passphrase with at least 12 characters.";
   if (detail.includes("valid numeric API ID"))
     return "Check your API ID and API Hash in Telegram’s API settings.";
+  if (stage === "module")
+    return "Could not load Telegram setup. Close and reopen this page, then try again.";
+  if (stage === "storage")
+    return "Could not save the encrypted login. Turn off Remember encrypted session and sign in again.";
   return "Telegram sign-in failed. Check your connection and setup, then try again.";
 }

@@ -8,6 +8,10 @@
 
 ## Existing workstation
 
+- [x] Reproduce and fix the disconnected-client authentication hang; add a 30-second connection deadline, cancellation gate and safe errors distinguishing module loading, rejected API credentials and encrypted storage. Mobile/desktop blocked-network tests and a real MTProto handshake without phone/OTP pass; the user's account sign-in remains unverified.
+- [x] Clarify that the marked unlock passphrase is local encryption only; never repeat or reuse the value shared in chat.
+- [x] Assess the requested Lovable Secret form alternative: server secrets cannot supply browser-only MTProto login without changing the direct-client security architecture; do not expose them to the browser or treat storage as a connection fix.
+
 - [x] Open the safe Telegram setup form automatically after local restoration, without connecting or uploading; keep privacy details accessible and masked fields unchanged.
 
 - [x] Recheck the client-side workstation requirements and harden operational Telegram errors and verification-code masking; verify local-only import and encrypted-session rules.

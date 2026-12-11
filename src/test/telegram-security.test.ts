@@ -1,12 +1,49 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   safeTelegramAuthError,
   safeTelegramOperationError,
   safeTelegramRequest,
   requireSecureTelegramBrowser,
+  withTelegramConnectionDeadline,
 } from "@/lib/telegram-security";
 
 describe("Telegram credential privacy", () => {
+  it("bounds an unresponsive connection to 30 seconds", async () => {
+    vi.useFakeTimers();
+    try {
+      const pending = withTelegramConnectionDeadline(() => new Promise<never>(() => {}));
+      const rejection = expect(pending).rejects.toThrow("TELEGRAM_CONNECTION_TIMEOUT");
+      await vi.advanceTimersByTimeAsync(30_000);
+      await rejection;
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("clears the connection deadline after success", async () => {
+    vi.useFakeTimers();
+    try {
+      await expect(withTelegramConnectionDeadline(() => Promise.resolve(true))).resolves.toBe(true);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("identifies rejected API credentials without disclosing them", () => {
+    expect(safeTelegramAuthError(new Error("API_ID_INVALID synthetic-hash"))).toBe(
+      "Telegram rejected the API ID or API Hash. Copy both from the same application in Telegram’s API settings.",
+    );
+  });
+  it("distinguishes module loading failures without showing their payloads", () => {
+    expect(safeTelegramAuthError(new Error("unknown synthetic-session"), "module")).toBe(
+      "Could not load Telegram setup. Close and reopen this page, then try again.",
+    );
+  });
+  it("distinguishes a failed connection from rejected login credentials", () => {
+    expect(safeTelegramAuthError(new Error("TELEGRAM_CONNECTION_FAILED"))).toBe(
+      "Could not establish a Telegram connection. Check your network or try another connection.",
+    );
+  });
   it("blocks Telegram setup in an insecure browser context", () => {
     expect(() => requireSecureTelegramBrowser(false, true)).toThrow("SECURE_BROWSER_REQUIRED");
     expect(() => requireSecureTelegramBrowser(true, true)).not.toThrow();
