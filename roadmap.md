@@ -1,8 +1,8 @@
-# PDF Receiver
+# Study library
 
-- [x] Design an honest zero-upload workflow for very large local PDF folders.
-- [x] Build local folder/file linking, remembered metadata, search, sorting and pagination.
-- [x] Verify local selection and library behaviour with unit and browser checks.
-- [x] Build a whole-folder mediator plan with preserved paths, 2 GB batches and a metadata-only manifest.
-- [x] Verify batch planning and manifest download in tests and the running browser.
-- [ ] Connect the custom MTProto sender later, when the folder and Telegram setup are available; real remote access requires a transfer.
+- [ ] Add Telegram connection, accessible-channel scanning and media filters.
+- [ ] Add virtual folders, saved ordering, tags and study notes with catalog export/import.
+- [ ] Add in-app PDF, image and video viewers with explicit offline file downloads.
+- [ ] Add explicit direct Telegram upload queue with 2 GB checks and persisted completed-file records.
+- [ ] Preserve the existing local PDF receiver and metadata-only folder storage.
+- [ ] Verify local workflows, media rules and responsive rendering; report Telegram account-dependent checks separately.

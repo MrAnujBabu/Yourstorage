@@ -8,8 +8,12 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { nodePolyfills } from "vite-plugin-node-polyfills";
 
 export default defineConfig({
+  vite: {
+    plugins: [nodePolyfills({ include: ["buffer", "crypto", "util", "os", "path", "events", "stream", "assert"], globals: { Buffer: true, global: true, process: true } })],
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

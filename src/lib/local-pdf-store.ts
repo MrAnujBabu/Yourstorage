@@ -3,6 +3,7 @@ import {
   type PdfFolder,
   type PdfRecord,
 } from "@/lib/pdf-utils";
+import { catalogSchema, emptyCatalog, mediaKind, type StudyCatalog } from "@/lib/study-library";
 
 const DATABASE_NAME = "pdf-receiver-local";
 const STORE_NAME = "library";
@@ -63,6 +64,7 @@ export async function scanDirectory(
   directory: FileSystemDirectoryHandle,
   rootId: string,
   onProgress?: (progress: ScanProgress) => void,
+  includeMedia = false,
 ): Promise<PdfRecord[]> {
   const files: PdfRecord[] = [];
   let entries = 0;
@@ -81,7 +83,7 @@ export async function scanDirectory(
 
       if (entry.kind === "directory") {
         await walk(entry as FileSystemDirectoryHandle, [...parentPath, entry.name]);
-      } else if (isPdfName(entry.name)) {
+      } else if (includeMedia ? mediaKind(entry.name) !== null : isPdfName(entry.name)) {
         const fileHandle = entry as FileSystemFileHandle;
         // getFile() exposes local metadata and a disk-backed File. No bytes are sent anywhere.
         const file = await fileHandle.getFile();
@@ -110,6 +112,7 @@ export async function scanDirectory(
 
 export async function pickPdfFolder(
   onProgress?: (progress: ScanProgress) => void,
+  includeMedia = false,
 ): Promise<LibrarySnapshot> {
   if (!supportsDirectoryPicker()) {
     throw new Error("Folder linking is not supported in this browser.");
@@ -119,7 +122,7 @@ export async function pickPdfFolder(
     .showDirectoryPicker;
   const handle = await picker.call(window, { mode: "read" });
   const rootId = createLocalId();
-  const files = await scanDirectory(handle, rootId, onProgress);
+  const files = await scanDirectory(handle, rootId, onProgress, includeMedia);
 
   return {
     folders: [
@@ -135,8 +138,8 @@ export async function pickPdfFolder(
   };
 }
 
-export function createSessionPdfLibrary(selectedFiles: File[]): LibrarySnapshot {
-  const pdfFiles = selectedFiles.filter((file) => isPdfName(file.name));
+export function createSessionPdfLibrary(selectedFiles: File[], includeMedia = false): LibrarySnapshot {
+  const pdfFiles = selectedFiles.filter((file) => includeMedia ? mediaKind(file.name, file.type) !== null : isPdfName(file.name));
   if (pdfFiles.length === 0) {
     throw new Error("No PDF files were found in that selection.");
   }
@@ -173,6 +176,53 @@ export function createSessionPdfLibrary(selectedFiles: File[]): LibrarySnapshot 
     ],
     files,
   };
+}
+
+// Separate metadata-only snapshot. Session Files and Telegram tokens never enter it.
+export async function loadStudyCatalog(): Promise<StudyCatalog> {
+  const database = await openDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const request = database.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get("study-catalog");
+      request.onsuccess = () => {
+        const parsed = catalogSchema.safeParse(request.result?.catalog);
+        resolve(parsed.success ? parsed.data : emptyCatalog());
+      };
+      request.onerror = () => reject(new Error("Could not restore study folders."));
+    });
+  } finally { database.close(); }
+}
+
+export async function saveStudyCatalog(catalog: StudyCatalog): Promise<void> {
+  const safe = catalogSchema.parse(catalog);
+  const database = await openDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readwrite");
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(new Error("Could not save study folders. Export your catalog as a backup."));
+      transaction.onabort = transaction.onerror;
+      transaction.objectStore(STORE_NAME).put({ id: "study-catalog", catalog: safe });
+    });
+  } finally { database.close(); }
+}
+
+export async function readCatalogFile(file: File): Promise<StudyCatalog> {
+  if (file.size > 10 * 1024 ** 2) throw new Error("Catalog import must be under 10 MB.");
+  return catalogSchema.parse(JSON.parse(await file.text()));
+}
+
+export async function saveMediaToDisk(name: string, chunks: AsyncIterable<Uint8Array>): Promise<File> {
+  type SavePicker = (options: { suggestedName: string }) => Promise<FileSystemFileHandle>;
+  const picker = (window as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
+  if (!picker) throw new Error("Large downloads need Chrome or Edge on desktop with file-saving support.");
+  const handle = await picker.call(window, { suggestedName: name });
+  const writable = await handle.createWritable();
+  try {
+    for await (const chunk of chunks) await writable.write(new Uint8Array(chunk));
+    await writable.close();
+    return await handle.getFile();
+  } catch (error) { await writable.abort(); throw error; }
 }
 
 export async function getPdfFile(

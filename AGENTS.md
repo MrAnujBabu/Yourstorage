@@ -35,3 +35,10 @@ use the editor.
 - Persist only directory handles and PDF metadata, never File blobs; session-selected File objects stay in memory. A roughly 40 GB folder must not be duplicated into browser storage.
 - Any Telegram delivery is a separate explicit upload action, never a side effect of linking or opening a folder, because remote access consumes internet data and has provider size limits.
 - Keep Telegram batch calculation in the pure `src/lib/telegram-plan.ts` module; manifests contain ordered metadata only, never File objects or handles, so the future MTProto sender has a stable hand-off without an implicit upload.
+
+## Study hub architecture
+
+- Keep virtual catalog rules in `src/lib/study-library.ts` and persist validated metadata through `local-pdf-store.ts`; virtual moves must never move or delete originals.
+- Dynamically load the Telegram adapter only from browser actions; Telegram sessions stay in memory unless explicitly encrypted by the user, and file bytes go directly to Telegram.
+- Upload local files using bounded Blob slices rather than GramJS's native File buffering; completed-message records, not partial upload offsets, survive reloads.
+- Limit remote in-memory previews and offer explicit disk downloads for large media; never promise automatic offline caching or permanent Telegram retention.

@@ -1,0 +1,80 @@
+import { z } from "zod";
+
+export type MediaKind = "pdf" | "image" | "video" | "document";
+export type StudyStatus = "not-started" | "in-progress" | "completed";
+export const UPLOAD_LIMIT = 2 * 1024 ** 3;
+export const PREVIEW_LIMIT = 100 * 1024 ** 2;
+
+const remoteSchema = z.object({ channel: z.string(), messageId: z.number().int().positive(), protected: z.boolean().default(false) });
+export const itemSchema = z.object({
+  id: z.string(), name: z.string(), kind: z.enum(["pdf", "image", "video", "document"]),
+  size: z.number().nonnegative(), date: z.number(), caption: z.string().default(""),
+  folderId: z.string().default(""), tags: z.string().default(""), notes: z.string().default(""),
+  status: z.enum(["not-started", "in-progress", "completed"]).default("not-started"),
+  starred: z.boolean().default(false), localId: z.string().optional(), remote: remoteSchema.optional(),
+});
+export type StudyItem = z.infer<typeof itemSchema>;
+export interface StudyFolder { id: string; name: string; parentId: string }
+export const catalogSchema = z.object({
+  version: z.literal(1), items: z.array(itemSchema),
+  folders: z.array(z.object({ id: z.string(), name: z.string().min(1), parentId: z.string() })),
+});
+export type StudyCatalog = z.infer<typeof catalogSchema>;
+export const emptyCatalog = (): StudyCatalog => ({ version: 1, folders: [], items: [] });
+
+export function mediaKind(name: string, mime = ""): MediaKind | null {
+  if (/\.pdf$/i.test(name) || mime === "application/pdf") return "pdf";
+  if (/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(name) || mime.startsWith("image/")) return "image";
+  if (/\.(mp4|webm|mkv|mov|m4v|avi)$/i.test(name) || mime.startsWith("video/")) return "video";
+  if (/\.(docx?|pptx?|xlsx?|txt|epub)$/i.test(name)) return "document";
+  return null;
+}
+
+export function normalizeChannel(input: string): string {
+  const text = input.trim();
+  const match = /^(?:https?:\/\/)?t\.me\/(?:s\/)?([a-zA-Z][a-zA-Z0-9_]{3,31})\/?$/.exec(text);
+  const result = match?.[1] ?? text.replace(/^@/, "");
+  if (!/^[a-zA-Z][a-zA-Z0-9_]{3,31}$/.test(result)) throw new Error("Enter a public channel username or t.me/channel link, not a message or invite link.");
+  return result;
+}
+
+export function filterStudyItems(items: StudyItem[], filters: { query: string; kind: string; folder: string; sort: string; minMB: string; maxMB: string; after: string; before: string }): StudyItem[] {
+  const query = filters.query.toLowerCase().trim();
+  const min = filters.minMB ? Number(filters.minMB) * 1024 ** 2 : 0;
+  const max = filters.maxMB ? Number(filters.maxMB) * 1024 ** 2 : Infinity;
+  const after = filters.after ? Date.parse(filters.after) : -Infinity;
+  const before = filters.before ? Date.parse(filters.before) + 86400000 - 1 : Infinity;
+  const result = items.filter((item) =>
+    (!query || `${item.name} ${item.caption} ${item.tags}`.toLowerCase().includes(query)) &&
+    (filters.kind === "all" || item.kind === filters.kind) &&
+    (filters.folder === "all" || (filters.folder === "starred" ? item.starred : item.folderId === filters.folder)) &&
+    item.size >= min && item.size <= max && item.date >= after && item.date <= before,
+  );
+  if (filters.sort === "name") result.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  if (filters.sort === "newest") result.sort((a, b) => b.date - a.date);
+  if (filters.sort === "largest") result.sort((a, b) => b.size - a.size);
+  return result;
+}
+
+export function reorderItem(items: StudyItem[], id: string, direction: -1 | 1, visibleIds: string[]): StudyItem[] {
+  const index = visibleIds.indexOf(id);
+  const other = visibleIds[index + direction];
+  if (index < 0 || !other) return items;
+  const a = items.findIndex((item) => item.id === id);
+  const b = items.findIndex((item) => item.id === other);
+  const first = items[a]; const second = items[b];
+  if (!first || !second) return items;
+  const next = [...items]; next[a] = second; next[b] = first;
+  return next;
+}
+
+export function mergeItems(current: StudyItem[], incoming: StudyItem[]): StudyItem[] {
+  const byId = new Map(current.map((item) => [item.id, item]));
+  for (const item of incoming) {
+    const old = byId.get(item.id);
+    byId.set(item.id, old ? { ...item, folderId: old.folderId, tags: old.tags, notes: old.notes, status: old.status, starred: old.starred } : item);
+  }
+  return [...byId.values()];
+}
+
+export function canUpload(size: number): boolean { return size > 0 && size <= UPLOAD_LIMIT; }
