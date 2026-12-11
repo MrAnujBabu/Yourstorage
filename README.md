@@ -9,7 +9,8 @@ This project was built with [Lovable](https://lovable.dev).
 [PROJECT_RECOVERY.md](./PROJECT_RECOVERY.md) में हैं। बदलाव से पहले
 [AGENTS.md](./AGENTS.md), reusable import/update निर्देशों के लिए
 [LOVABLE_SYSTEM_PROMPT.md](./LOVABLE_SYSTEM_PROMPT.md) और बाकी काम के लिए
-[roadmap.md](./roadmap.md) भी पढ़ें।
+[roadmap.md](./roadmap.md) भी पढ़ें। इस सिस्टम कै फ़ायदों, फ़ीचरों, डेटा खर्च
+और ईमानदार सीमाओं का ब्यौरा [BENEFITS.md](./BENEFITS.md) में है।
 Lovable Cloud या app database/auth/storage backend स्वतः न जोड़ें;
 study workflow browser/local-first और direct Telegram है, hosting/SSR अलग है।
 सटीक recovery के लिए code snapshot के साथ अलग catalog export रखें;

@@ -19,6 +19,13 @@
 
 - [ ] Verify filtered sync and heavy-media downloads with the user’s real Telegram account and the published origin; blocked because no active user preview is available. Remote previews retain the 100 MB limit; larger files require explicit disk downloads. Publishing does not inherently remove features, but the new origin needs catalog import, folder reselection and login/unlock testing.
 
+## Planned refinements
+
+- [x] Add BENEFITS.md documenting system benefits, feature list, comparison matrix, honest limits, quick start and planned refinements; documentation only, application behavior unchanged.
+- [ ] Add channel-wise categorization: a Channels switcher in the left sidebar with per-channel file counts plus a top quick filter bar (channel, type, date range) so scanned sources are not shown as one mixed list. Existing Advanced filters source selection remains the interim path.
+- [ ] Replace the 100 MB remote preview error with a smart large-media choice offering Open in Telegram and explicit disk download; keep the memory guard and do not claim unlimited streaming.
+- [ ] Evaluate a mobile download fallback for small/medium remote files where the desktop disk picker is unavailable.
+
 ## Existing workstation
 
 - [x] Bypass the compact PDF/image viewer with direct browser Blob tabs across the shared local/offline/Telegram opening path. Ten focused tests pass; mobile/desktop local file checks confirm image rendering, PDF Blob navigation and no compact viewer. Headless Chromium did not visibly render its native PDF plugin; actual Firefox/Android PDF display and the authenticated Telegram path still require device/account verification. Downloads remain separate and a completed direct-to-disk save no longer opens a viewer.
