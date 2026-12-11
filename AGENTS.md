@@ -33,6 +33,8 @@ use the editor.
 
 ## Local PDF architecture
 
+- Read `PROJECT_RECOVERY.md` before restoring or importing this application; it documents known Telegram regressions, portability limits, and verification requirements so recovery preserves existing behavior.
+
 - Keep all directory-handle, local File and IndexedDB access in `src/lib/local-pdf-store.ts`; this keeps browser-only work outside SSR render and makes byte handling auditable.
 - Persist only directory handles and PDF metadata, never File blobs; session-selected File objects stay in memory. A roughly 40 GB folder must not be duplicated into browser storage.
 - Any Telegram delivery is a separate explicit upload action, never a side effect of linking or opening a folder, because remote access consumes internet data and has provider size limits.

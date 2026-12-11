@@ -1,0 +1,165 @@
+# Studywithanuj — सिस्टम समझने और वापस लाने की गाइड
+
+यह फ़ाइल भविष्य के Lovable को मौजूदा प्रोजेक्ट समझाने के लिए है। पहले `AGENTS.md`, यह गाइड और `roadmap.md` पढ़ें; फिर संबंधित वास्तविक कोड और परीक्षण पढ़ें। किसी पुराने चैट के आश्वासन को सत्यापित परिणाम न मानें।
+
+## 1. बिल्कुल यही सिस्टम वापस कैसे आएगा?
+
+- **सटीक कोड का स्रोत GitHub का सुरक्षित repository और उसका commit है, केवल prompt नहीं।** उसी snapshot में source, `public/` के assets, `package.json`, `bun.lock`, configuration और tests रखें। दोबारा शून्य से लिखने पर वही कोड या व्यवहार मिलने की गारंटी नहीं है।
+- Lovable की **Project settings → Git** में GitHub जोड़ना उपयोगकर्ता का काम है। इससे नया private repository बनता है; यह गाइड लिखना GitHub connection का प्रमाण नहीं है। Sync स्थिति और नवीनतम commit GitHub पर स्वयं जाँचें।
+- GitHub से **Code → Download ZIP** लें। Lovable dashboard में **+ → Import project to Lovable → Upload code**, यदि यह विकल्प खाते में उपलब्ध हो, से आयात करें। Import सुविधा का rollout सभी खातों में एक साथ उपलब्ध नहीं है।
+- आयात के बाद पहले existing implementation बचाएँ; dependency lockfile और configuration को बिना कारण बदलना या UI फिर से बनाना नहीं है। Local setup: `bun install --frozen-lockfile`, फिर `bun run dev`; परीक्षण: `bun run test --maxWorkers=2`।
+- GitHub code backup में **ब्राउज़र का catalog, Telegram login, local folder permissions या media bytes नहीं आते**। अलग **Export catalog** आवश्यक है। वास्तविक स्थानीय/Telegram फ़ाइलों का स्वतंत्र backup भी रखें।
+- Catalog import 10 MiB से अधिक JSON स्वीकार नहीं करता। मूल folder दोबारा चुनना और permissions देना पड़ सकता है। नए domain/device/browser पर encrypted login अपने-आप नहीं आता; सुरक्षित form में दोबारा login करें। Credentials या session को GitHub/ZIP/catalog में जोड़कर इस सीमा को पार न करें।
+
+### नए Lovable में चिपकाने के लिए पुनर्स्थापना निर्देश
+
+> यह नया design request नहीं, attached repository snapshot की recovery है। पहले AGENTS.md, PROJECT_RECOVERY.md और roadmap.md पढ़ो। वास्तविक source और bun.lock को authoritative मानो। मौजूदा TanStack Start, local-first storage, सुरक्षित browser-only Telegram adapter और direct PDF/image tabs को जस का तस रखो। पुराने Telegram timeout, cancellation, FloodWait, refresh unlock और scan pagination fixes हटाना मत। इस गाइड की verification checklist के अनुसार tests और वास्तविक browser checks करो। account/device की आवश्यकता वाले checks बिना credentials के verified मत बताओ; secrets केवल सुरक्षित app form में उपयोगकर्ता भरेगा। केवल आयात के कारण आवश्यक compatibility fixes करो और उनका कारण बताओ। prompt से exact recovery, lifetime session, unlimited storage या zero security risk का दावा मत करो।
+
+## 2. सिस्टम का मूल उद्देश्य और मौजूद सुविधाएँ
+
+यह local-first, विज्ञापन-मुक्त personal study library है; Telegram इसका external media source/destination है, Lovable workspace का Files storage नहीं।
+
+| क्षेत्र | मौजूदा व्यवहार |
+|---|---|
+| स्थानीय सामग्री | पूरा folder link/index; PDFs, images, videos; स्थानीय bytes का silent upload नहीं |
+| Files library | Grid/compact list, खोज, sort, filters, multi-select, overflow menu, bookmarks |
+| Collections | Virtual folders/subfolders, ordering, tags, notes; original files/posts को move/delete नहीं करते |
+| Telegram | सुरक्षित API ID/Hash form, OTP/2FA, public search और account-accessible private/own channels |
+| Sync | सीमित page scan या Scan all remaining; तारीख/type/filename-caption keyword; हर पूरी page सहेजना |
+| PDF/image | local/offline/remote bytes से नया browser tab; compact StudyViewer नहीं |
+| Video | bounded media preview, controls, header fullscreen/fallback, collapsible timestamp notes |
+| Telegram link | स्पष्ट Open in Telegram और Copy Telegram link; दोनों उसी validated message के लिए |
+| Transfers | स्पष्ट upload queue, pause/resume, completed-message records, explicit download/forward |
+| Offline | उपयोगकर्ता द्वारा चुनी सीमित cached copies; remove offline copy |
+| Recovery | Export/Import catalog; optional encrypted login, refresh पर passphrase unlock |
+
+### Backend का सही अर्थ
+
+- अभी कोई connected Lovable Cloud database, app account backend या cross-device catalog sync नहीं है। Study data और Telegram operations browser में हैं; Telegram स्वयं बाहरी server सेवा है।
+- Framework **TanStack Start** है और hosting/SSR server runtime मौजूद है; इसलिए “किसी भी प्रकार का server बिल्कुल नहीं है” कहना सही नहीं। Study files के लिए custom intermediary storage/API आवश्यक नहीं है।
+- Catalog metadata IndexedDB में **सामान्य validated metadata** है, उसका पूरा catalog AES-encrypted नहीं है। **केवल opt-in Telegram credential/session vault encrypted है।**
+- API Hash और session सक्रिय उपयोग के दौरान memory में आवश्यक हैं। फोन/OTP/2FA/passphrase को persist/export/log नहीं करना है; Telegram को sign-in हेतु फोन देना आवश्यक है।
+
+## 3. जिम्मेदारियों का नक्शा
+
+| फ़ाइल | जिम्मेदारी |
+|---|---|
+| `src/routes/index.tsx` | मुख्य content route और उसके title/description/social metadata |
+| `src/routes/__root.tsx` | साझा shell, Outlet, providers; content route का विकल्प नहीं |
+| `src/components/study-hub.tsx` | library actions, setup/unlock, scan/transfer state, notices |
+| `src/components/study-file-entry.tsx` | Grid/list item और समान action menu |
+| `src/components/study-viewer.tsx` | मुख्यतः video/अन्य media; PDF/image का default path नहीं |
+| `src/lib/local-pdf-store.ts` | directory handles, local File access, IndexedDB, explicit offline cache, disk save |
+| `src/lib/study-library.ts` | catalog validation, virtual organization, filters, links, scan pagination, limits |
+| `src/lib/browser-runtime.ts` | GramJS import से पहले browser runtime preparation |
+| `src/lib/telegram-bridge.ts` | direct MTProto, auth/restore, discovery, scan, transfer adapter |
+| `src/lib/telegram-security.ts` | सुरक्षित error mapping, FloodWait parsing, deadlines, secure-browser guards |
+| `src/lib/session-vault.ts` | passphrase encryption/decryption; plaintext persistence नहीं |
+| `src/lib/open-media-tab.ts` | synchronous reserved tab और Blob lifecycle |
+| `src/lib/telegram-plan.ts` | natural-order metadata-only batches/manifests; implicit upload नहीं |
+| `src/test/` | व्यवहार और regression tests |
+
+## 4. Telegram में आई समस्याएँ और लागू समाधान
+
+### A. Import/runtime समस्या: Buffer/process और browser-only dependency
+
+- GramJS को SSR render/module evaluation में runtime setup के साथ import न करें। Hub में type-only import सुरक्षित है; runtime import browser action से होता है।
+- पहले dynamically `prepareTelegramBrowser()` चलाएँ, उसके बाद Telegram adapter dynamically import करें। यह Buffer/process/global तैयार करता है।
+- `vite.config.ts` में existing node-polyfills और `crypto` alias बचाएँ। duplicate TanStack/React/Tailwind plugins, दूसरा router या असंबंधित bundler setup न जोड़ें।
+- वर्तमान configuration package और lockfile को देखें; पुराने prompt में दिया Vite version actual installed version का प्रमाण नहीं है।
+
+### B. “Connect” अटकना: handshake false, timeout और late connection
+
+- GramJS `client.connect()` retries के बाद false दे सकता है; केवल exception न आने को success न मानें। `connectForAuth()` return और `client.connected` जाँचता है।
+- `withTelegramConnectionDeadline()` handshake को **30 सेकंड** तक सीमित रखता है। failure/timeout/cancel पर client disconnect होता है।
+- यदि abandoned connection बाद में सफल हो जाए, cancellation guard उसे दोबारा disconnect करता है। उससे OTP माँगना या पुरानी request को नई connection मानना नहीं है।
+- केवल Promise.race लगाकर network client जीवित छोड़ देना पुरानी समस्या वापस लाएगा।
+
+### C. OTP/2FA के बीच button freeze और Cancel
+
+- `withTelegramAuthorizationDeadline()` **30 सेकंड network inactivity** bound रखता है।
+- OTP/2FA input माँगने से पहले timer pause और user answer के बाद resume होता है; यह user typing के लिए 30 सेकंड का deadline नहीं है।
+- Connecting state में Cancel उपलब्ध रहे। pending input, busy state और sensitive fields सही cleanup हों; बंद dialog की request वापस UI बदलने न लगे।
+- `telegram-auth-connection.test.ts` और security tests में stalled request, false connect, cancellation और late completion cases बचाएँ।
+
+### D. बार-बार generic sign-in failure और FloodWait
+
+- “Telegram sign-in failed…” अपने-आप गलत password या rate limit का प्रमाण नहीं है। module/authentication/storage stages अलग map करें।
+- GramJS FloodWait में literal `FLOOD_WAIT` हमेशा नहीं होता। `telegramWaitSeconds()` numeric `.seconds` या **“A wait of N seconds is required”** जाँचता है। अनजान error से कोई भी संख्या उठाने वाला broad regex मत लगाएँ; वह sensitive input को wait time समझ सकता है।
+- वर्तमान UI wait को लगभग minute/hour में दिखाता है। rate limit मिलने पर बार-बार retry न करें; upload retry भी FloodWait मिलने पर रुकता है।
+- invalid API ID/Hash, expired OTP, गलत 2FA, revoked session, offline/HTTPS और storage failure के fixed safe messages बचाएँ। API ID और 32-character Hash उसी Telegram application से हों।
+
+### E. Refresh/project move पर connection टूटना
+
+- Memory-only login refresh पर खोता है; यह runtime session है, lifetime connection नहीं।
+- connected account से **Save login for refresh** उपलब्ध है; इसे save करने के लिए अनावश्यक नया OTP login न करवाएँ।
+- `session-vault.ts`: PBKDF2-SHA256 **250,000 iterations**, AES-GCM **256-bit**, random **16-byte salt**, **12-byte IV**, न्यूनतम **12-character** passphrase।
+- vault में encrypted API ID/Hash/session रहते हैं; फोन, OTP, 2FA और unlock key नहीं। passphrase Telegram password नहीं है।
+- Refresh पर **Unlock Telegram** → decrypt → bounded connect → authorization check। गलत passphrase पर safe failure; encryption save failure से पहले से active connection नष्ट न करें।
+- Telegram session revoke/expire कर सकता है; ऐसे में सुरक्षित re-login आवश्यक है। नया origin/browser vault या folder handle खुद नहीं पाता। shared/compromised passphrase दोबारा उपयोग न करें।
+
+### F. Credentials सुरक्षा और browser सीमाएँ
+
+- फोन input masked रहे। सभी sensitive form fields failure/cancel/close पर साफ हों। screenshots, test output, repository और telemetry में credentials न जाएँ।
+- GramJS logging disabled रहे। operational errors `safeTelegramRequest()`/`safeTelegramOperationError()` से sanitized हों; raw exception या उसकी `cause` को बाहर न भेजें।
+- secure context और online checks रखें। Emergency disconnect/forget controls को सामान्य transport disconnect और Telegram server logout से अलग समझें; वास्तविक server logout का परीक्षण अलग आवश्यक है।
+- ऐप browser malware, हर suspicious activity या account hack का शून्य जोखिम प्रमाणित नहीं करता। सामान्य dependency scan भी इस बात की guarantee नहीं है।
+
+## 5. Sync और media की छोटी लेकिन ज़रूरी बातें
+
+- Date filters **local calendar days** हैं: शुरुआत inclusive, To की अगली midnight exclusive। उलटी/invalid range reject करें।
+- पहली request में end-date `offsetDate`, API-level document/video/photo filter; PDFs के लिए documents आने पर filename/type predicate भी आवश्यक है। keyword filename/caption पर है, PDF की अंदरूनी OCR/full-text search नहीं।
+- Telegram newest-to-oldest scan में start से पुराना मिलने पर history रोकें। **90% savings या निश्चित 10× speed guarantee नहीं**; परिणाम channel/network पर निर्भर है।
+- Source/filter बदलते ही pagination offset/done reset। `scanChannelPages()` से हर पूरी page अगले request से पहले persist करें; repeated offset reject करें। Stop पूरी saved pages बचाता है, अधूरी page का वादा नहीं।
+- Added private sources केवल account-discovered accessible channels से resolve करें। invite auto-join या saving/forwarding restrictions bypass नहीं। website ingestion इस feature में नहीं है।
+- PDF/image click में async bytes पढ़ने **से पहले** `reserveMediaTab()` चलाएँ। popup blocked हो तो समझने योग्य error दें; fetch failure पर reserved tab close करें।
+- सही PDF/image MIME के Blob URL पर tab navigate करें। `opener=null`; tab close होने पर URL revoke। native PDF rendering हर mobile browser में समान नहीं—कहीं download हो सकता है।
+- “Opened in a new tab.” compact success notice **4 सेकंड** में हटे; progress bounded और percentage-deduplicated रहे।
+- **Open in Telegram** अलग explicit action है; default PDF/image open Telegram redirect नहीं। Public links `https://t.me/<username>/<message_id>`, private IDs `https://t.me/c/<id_without_-100>/<message_id>`; validated helper opening/copy दोनों में साझा है।
+- Video के visible header में fullscreen control; native video fullscreen जहाँ संभव, अन्यथा full-viewport fallback। notes collapsible; Timestamp notes खोलता है। browser codec support और native fullscreen capability की guarantee नहीं।
+- Remote preview पहले bounded media bytes download करके Blob बनाता है; यह unlimited instant CDN streaming नहीं है। बड़े video के लिए explicit disk download रखें।
+
+## 6. आकार, offline और upload की वास्तविक सीमाएँ
+
+| नियम | वास्तविक मान/अर्थ |
+|---|---|
+| Upload target | `2 * 1024 ** 3` bytes = **2 GiB**, UI में 2 GB; non-empty file; provider acceptance की guarantee नहीं |
+| Remote in-memory preview | अधिकतम **100 MiB** प्रति item; actual Telegram size भी जाँचें |
+| Offline copy | अधिकतम **100 MiB** प्रति item, कुल **500 MiB**, स्पष्ट user action |
+| Transfer slices | **512 KiB** upload Blob slices और document download chunks |
+| Upload resume | completed message records बचते हैं; interrupted current file फिर शुरू होती है, partial byte resume नहीं |
+| Local folder | लगभग 40 GB को duplicate करके IndexedDB में नहीं भरना; handles/metadata ही persist |
+| Disk download | `showSaveFilePicker/createWritable` support आवश्यक; unsupported mobile/Firefox के लिए guarantee नहीं |
+
+- FileSystem/IndexedDB access केवल browser flow में रखें। session-selected File objects memory में; directory snapshot में File blobs नहीं। explicit offline media Cache अलग सीमित opt-in सुविधा है।
+- Catalog export metadata/collections/notes है; media backup नहीं। import से original file access या Telegram permission नहीं बनती।
+- स्थानीय पढ़ने में upload data नहीं लगता, लेकिन website पहली बार load करना और Telegram transfers इंटरनेट इस्तेमाल करते हैं। 40 GB remotely भेजना zero-data नहीं हो सकता।
+- Browser storage साफ/evict हो सकती है। website को fresh offline start करना अभी supported नहीं। Telegram permanent या unlimited backup guarantee नहीं; independent backup रखें।
+- Original local files या Telegram posts virtual organization से नहीं बदलते। स्थानीय original तभी हटाएँ जब वास्तविक remote copy और recovery पढ़कर verify हो, और स्वतंत्र backup हो।
+
+## 7. सत्यापन: क्या प्रमाणित है और क्या बाकी है?
+
+`roadmap.md` में दर्ज पुराने checks को historical evidence मानें, हर नए import/publish का fresh proof नहीं।
+
+- पिछले snapshot में **86 tests pass** दर्ज हैं; local mobile/desktop video और **116 MB synthetic local PDF** opening checks हुए थे। यह वास्तविक heavy Telegram download की जाँच नहीं है।
+- पहले live checks में Telegram connection, public search, **1,714 media items / 17 pages** का full scan और Saved Messages में एक dummy PDF confirmation दर्ज है। ये हर channel/device/session पर success की guarantee नहीं हैं।
+- native PDF plugin headless browser में visibly verify नहीं हुआ था; वास्तविक phone/browser display अलग check है।
+- वास्तविक filtered Telegram scan, heavy download/forward, encrypted account restore, server emergency logout, **40 GB transfer** और **published origin** पर पूरा flow अभी सभी end-to-end verified नहीं है।
+- Biology original PDFs merge और pinned hyperlink index **मौजूद completed feature नहीं**: channel, chapter sequence, files और posting/pinning permissions मिलने तक blocked workflow है। पुराने posts edit/delete या duplicate repost नहीं करने हैं; missing chapters plain text रहें।
+
+### नई recovery/release की checklist
+
+1. GitHub commit/lockfile/assets पहचानें; credentials रहित source restore करें। route `/` खुले; root Outlet और route-specific head metadata बचें।
+2. `bun run test --maxWorkers=2` चलाएँ। विशेष रूप से `telegram-security`, `telegram-auth-connection`, `telegram-refresh`, `session-vault`, `channel-sync`, `channel-scan`, `local-pdf-store`, `open-media-tab`, `study-viewer` tests बचें। असफल tests ठीक किए बिना पूर्ण verification न कहें।
+3. Desktop/mobile browser में folder/file import, grid/list/menu, collections/notes और export/import read-back करें। PDF/image नया tab, popup failure, video playback/fullscreen/notes और toast dismissal जाँचें।
+4. blocked-network connect, 30-second recovery, Cancel, wrong-passphrase और repeated reload जाँचें; output में कोई private field न आए।
+5. उपयोगकर्ता सुरक्षित form में login करे। actual account से channel खोजें, छोटा selected-date scan चलाएँ, UI में तारीख/type/keyword और Stop/resume का परिणाम read-back करें।
+6. अपने authorized destination में छोटा upload करें; Telegram-confirmed message वापस UI से पढ़ें। वास्तविक remote preview, बड़ी direct-to-disk download, restore और logout जाँचें; dummy/demo-only result को real-account verification न कहें।
+7. Publish के बाद नए HTTPS origin में catalog import, local permissions और login setup करके वही central flow दोहराएँ। dev success को production guarantee नहीं मानें।
+8. Console/build/runtime signals देखें; बिना secrets के परिणाम, device/browser और बाकी blockers लिखें। नहीं हुए tests को साफ **बाकी** कहें।
+
+## 8. भविष्य में बदलाव का अनुशासन
+
+- केवल माँगे गए बदलाव करें। Zotero/Obsidian migration, custom backend, website scraper, नया compact PDF viewer या automatic upload इस recovery का हिस्सा नहीं।
+- Technical architecture rules `AGENTS.md` में रखें; यह guide उनका विस्तार है। pending और live-verification blockers `roadmap.md` में रहें।
+- prompt को guarantee न बनाएँ: exact source recovery के लिए repository snapshot और actual tests आवश्यक हैं। वास्तविक login सफल होने तक “100% connected/verified” न लिखें।

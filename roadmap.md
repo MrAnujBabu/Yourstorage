@@ -1,5 +1,9 @@
 # Study library
 
+## Recovery documentation
+
+- [x] Add PROJECT_RECOVERY.md with source-based recovery instructions, feature boundaries, Telegram regression fixes, security/size limits and an honest end-to-end verification checklist; link it from README.md and AGENTS.md without changing application behavior.
+
 ## Biology channel workflow
 
 - [ ] Verify the user's Biology channel and available PDFs; blocked on channel identification and authorized Telegram access. Preserve all original posts/files and never repost duplicate files.
