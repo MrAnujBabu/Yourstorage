@@ -49,3 +49,4 @@ use the editor.
 - Keep repeated file tiles, compact rows and their action menus in `StudyFileEntry`; the hub owns catalog actions so view switches preserve behavior.
 
 - Store added Telegram channel metadata in the validated catalog; resolve private sources only from account-discovered channels, never auto-join invites or bypass access restrictions.
+- Render authentication failures through fixed safe messages in `telegram-security.ts`; raw provider exceptions may contain credentials and must not reach the UI or telemetry.

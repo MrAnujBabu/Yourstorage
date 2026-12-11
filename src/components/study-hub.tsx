@@ -67,13 +67,9 @@ import {
   type StudyCatalog,
   type StudyItem,
 } from "@/lib/study-library";
+import { safeTelegramAuthError, requireSecureTelegramBrowser } from "@/lib/telegram-security";
 import { LovableIcon } from "@/components/lovable-icon";
-import {
-  decryptSession,
-  encryptSession,
-  type SessionVault,
-  type TelegramCredentials,
-} from "@/lib/session-vault";
+import { decryptSession, encryptSession, type SessionVault } from "@/lib/session-vault";
 import type { TelegramBridge, TelegramDestination } from "@/lib/telegram-bridge";
 
 const field =
@@ -134,7 +130,7 @@ export function StudyHub() {
   const [vault, setVault] = useState<SessionVault | null>(null);
   const [remember, setRemember] = useState(false);
   const [passphrase, setPassphrase] = useState("");
-  const credentials = useRef<TelegramCredentials | null>(null);
+  const authAttempt = useRef(0);
   const [offlineIds, setOfflineIds] = useState<string[]>([]);
   const [apiId, setApiId] = useState("");
   const [apiHash, setApiHash] = useState("");
@@ -232,6 +228,7 @@ export function StudyHub() {
       active = false;
       cancelRef.current = true;
       scanControl.current?.abort();
+      authAttempt.current++;
       authAnswer.current?.reject(new Error("AUTH_USER_CANCEL"));
       void bridge.current?.disconnect().catch(() => undefined);
     };
@@ -302,9 +299,11 @@ export function StudyHub() {
     }
   }
   async function login() {
+    const attempt = ++authAttempt.current;
     setError("");
     setAuthStep("connecting");
     try {
+      requireSecureTelegramBrowser(window.isSecureContext, navigator.onLine);
       if (
         !Number.isSafeInteger(Number(apiId)) ||
         Number(apiId) <= 0 ||
@@ -319,20 +318,33 @@ export function StudyHub() {
       const client = new TelegramBridge(Number(apiId), apiHash.trim());
       bridge.current = client;
       await client.login(phone, (step) => {
+        if (attempt !== authAttempt.current) throw new Error("AUTH_USER_CANCEL");
         setAuthStep(step);
         setAnswer("");
         return new Promise((resolve, reject) => {
           authAnswer.current = { resolve, reject };
         });
       });
-      credentials.current = {
+      if (attempt !== authAttempt.current) {
+        await client.disconnect();
+        return;
+      }
+      const credentials = {
         apiId: Number(apiId),
         apiHash: apiHash.trim(),
         session: client.session(),
       };
       if (remember) {
-        const encrypted = await encryptSession(credentials.current, passphrase);
+        const encrypted = await encryptSession(credentials, passphrase);
+        if (attempt !== authAttempt.current) {
+          await client.disconnect();
+          return;
+        }
         await saveTelegramVault(encrypted);
+        if (attempt !== authAttempt.current) {
+          await client.disconnect();
+          return;
+        }
         setVault(encrypted);
       }
       setPassphrase("");
@@ -355,25 +367,39 @@ export function StudyHub() {
         );
       }
     } catch (err) {
-      setError(message(err));
+      if (attempt !== authAttempt.current) return;
+      setError(safeTelegramAuthError(err));
       setAuthStep("idle");
       await bridge.current?.disconnect().catch(() => undefined);
       bridge.current = null;
+    } finally {
+      if (attempt === authAttempt.current) {
+        setApiHash("");
+        setPhone("");
+        setAnswer("");
+        setPassphrase("");
+      }
     }
   }
   async function unlock() {
     if (!vault) return;
+    const attempt = ++authAttempt.current;
     setAuthStep("connecting");
     setError("");
     try {
+      requireSecureTelegramBrowser(window.isSecureContext, navigator.onLine);
       const saved = await decryptSession(vault, passphrase);
+      if (attempt !== authAttempt.current) return;
       const { prepareTelegramBrowser } = await import("@/lib/browser-runtime");
       prepareTelegramBrowser();
       const { TelegramBridge } = await import("@/lib/telegram-bridge");
       const client = new TelegramBridge(saved.apiId, saved.apiHash, saved.session);
       bridge.current = client;
       await client.restore();
-      credentials.current = saved;
+      if (attempt !== authAttempt.current) {
+        await client.disconnect();
+        return;
+      }
       setConnected(true);
       setAuthOpen(false);
       setPassphrase("");
@@ -386,20 +412,26 @@ export function StudyHub() {
         );
       }
     } catch (err) {
-      setError(message(err));
+      if (attempt !== authAttempt.current) return;
+      setError(safeTelegramAuthError(err));
       await bridge.current?.disconnect().catch(() => undefined);
       bridge.current = null;
-      credentials.current = null;
       setConnected(false);
     } finally {
-      setAuthStep("idle");
+      if (attempt === authAttempt.current) {
+        setAuthStep("idle");
+        setPassphrase("");
+      }
     }
   }
   function closeAuth() {
+    authAttempt.current++;
     authAnswer.current?.reject(new Error("AUTH_USER_CANCEL"));
     authAnswer.current = null;
     setAuthOpen(false);
     setApiHash("");
+    setPhone("");
+    setAuthStep("idle");
     setAnswer("");
     setPassphrase("");
     if (!connected) void bridge.current?.disconnect().catch(() => undefined);
@@ -1721,6 +1753,55 @@ export function StudyHub() {
           <DialogDescription>
             Telegram connects directly; remembered sessions are encrypted in this browser.
           </DialogDescription>
+          <p className="text-xs leading-5 text-muted-foreground">
+            Use a trusted device, enable Telegram two-step verification, and review active sessions
+            in Telegram Settings → Devices. Never share your API Hash, OTP, password or session. A
+            saved login cannot guarantee lifetime access or zero account risk.
+          </p>
+          <p className="text-xs leading-5 text-muted-foreground">
+            Your phone number is sent to Telegram for sign-in, not saved in the app catalog or
+            encrypted session. Set phone-number visibility to Nobody in Telegram’s privacy settings.
+          </p>
+          <p className="text-xs leading-5 text-muted-foreground">
+            This app cannot inspect browser extensions, malware or all Telegram account activity. If
+            a session looks unfamiliar, terminate it in Telegram Settings → Devices and change your
+            two-step verification password.
+          </p>
+          {(connected || vault) && (
+            <Button
+              variant="destructive"
+              onClick={() => {
+                cancelRef.current = true;
+                pauseRef.current = false;
+                scanControl.current?.abort();
+                closeAuth();
+                const client = bridge.current;
+                bridge.current = null;
+                setConnected(false);
+                setDestinations([]);
+                void saveTelegramVault(null)
+                  .then(() => setVault(null))
+                  .catch(() =>
+                    setError(
+                      "Could not remove the saved session. Clear this website’s browser storage.",
+                    ),
+                  );
+                if (client)
+                  void client.logout().catch(() => {
+                    void client.disconnect().catch(() => undefined);
+                    setError(
+                      "Disconnected locally. Telegram logout was not confirmed; terminate this session in Telegram Settings → Devices.",
+                    );
+                  });
+                setNotice(
+                  "Emergency disconnect requested. Review active sessions in Telegram Settings → Devices.",
+                );
+              }}
+            >
+              <ShieldCheck />
+              Emergency disconnect
+            </Button>
+          )}
           {connected ? (
             <div className="space-y-4">
               <p className="text-sm">
@@ -1737,7 +1818,6 @@ export function StudyHub() {
                     .catch((err) => setError(message(err)))
                     .finally(() => {
                       bridge.current = null;
-                      credentials.current = null;
                       setConnected(false);
                       setAuthOpen(false);
                       setBusy("");
@@ -1794,7 +1874,9 @@ export function StudyHub() {
                     <input
                       aria-label="Telegram phone number"
                       className={`${field} mt-1`}
-                      type="tel"
+                      type="password"
+                      inputMode="tel"
+                      autoComplete="off"
                       placeholder="+91…"
                       value={phone}
                       onChange={(event) => setPhone(event.target.value)}

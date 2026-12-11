@@ -21,6 +21,15 @@
 
 - [x] Verify the in-app API ID/API Hash form opens from channel search or Connect Telegram on desktop/mobile; credentials stay out of chat.
 
+- [x] Harden setup cancellation, remove redundant plaintext credentials, and clear sensitive form inputs on failure/close. Desktop/mobile checks pass.
+
+- [x] Mask phone input, exclude phone from encrypted credentials, and use fixed safe sign-in errors. Privacy tests pass; dependency scan found no known vulnerabilities in 55 production dependencies.
+
+- [x] Verify masked inputs, safe errors and setup cleanup through desktop/mobile browser checks; encryption tests pass. Real account verification remains blocked on user login.
+
+- [x] Add tested secure-browser/offline sign-in guards and an emergency disconnect control; browser-wide activity detection is not available.
+- [ ] Verify emergency logout with a real Telegram session; blocked on the user’s login.
+
 ## Deliberate limits
 
 - Remote in-app previews download one item up to 100 MB; larger videos use direct-to-disk download, not guaranteed in-app streaming.
