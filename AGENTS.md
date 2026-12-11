@@ -33,6 +33,8 @@ use the editor.
 
 ## Local PDF architecture
 
+- Read `LOVABLE_SYSTEM_PROMPT.md`, `PROJECT_RECOVERY.md` and `roadmap.md` before updates as well as recovery; keep the prompts, documented behavior and task status consistent with the actual source so future agents do not regress it.
+- Keep study workflows client-side without Lovable Cloud or an application database/auth/storage backend; require separate explicit approval before introducing one, because local-first storage and direct Telegram access are intentional, while framework hosting/SSR remains supported.
 - Read `PROJECT_RECOVERY.md` before restoring or importing this application; it documents known Telegram regressions, portability limits, and verification requirements so recovery preserves existing behavior.
 
 - Keep all directory-handle, local File and IndexedDB access in `src/lib/local-pdf-store.ts`; this keeps browser-only work outside SSR render and makes byte handling auditable.

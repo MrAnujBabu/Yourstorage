@@ -2,6 +2,7 @@
 
 ## Recovery documentation
 
+- [x] Add reusable LOVABLE_SYSTEM_PROMPT.md for import/update, prohibit automatic app-backend activation, link all reference documents and document branch/draft-dependent Git sync plus separate browser-data recovery. Application behavior is unchanged; remote GitHub sync must be checked in the connected branch.
 - [x] Add PROJECT_RECOVERY.md with source-based recovery instructions, feature boundaries, Telegram regression fixes, security/size limits and an honest end-to-end verification checklist; link it from README.md and AGENTS.md without changing application behavior.
 
 ## Biology channel workflow

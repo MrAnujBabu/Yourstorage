@@ -2,6 +2,8 @@
 
 यह फ़ाइल भविष्य के Lovable को मौजूदा प्रोजेक्ट समझाने के लिए है। पहले `AGENTS.md`, यह गाइड और `roadmap.md` पढ़ें; फिर संबंधित वास्तविक कोड और परीक्षण पढ़ें। किसी पुराने चैट के आश्वासन को सत्यापित परिणाम न मानें।
 
+Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में हैं; हर बदलाव और import से पहले उसे भी पढ़ें। सभी संदर्भ repository में code के साथ रखें और बदले व्यवहार के साथ अद्यतन करें।
+
 ## 1. बिल्कुल यही सिस्टम वापस कैसे आएगा?
 
 - **सटीक कोड का स्रोत GitHub का सुरक्षित repository और उसका commit है, केवल prompt नहीं।** उसी snapshot में source, `public/` के assets, `package.json`, `bun.lock`, configuration और tests रखें। दोबारा शून्य से लिखने पर वही कोड या व्यवहार मिलने की गारंटी नहीं है।
@@ -35,6 +37,7 @@
 
 ### Backend का सही अर्थ
 
+- **स्थायी architecture नियम:** Lovable Cloud या app database/auth/storage backend स्वतः enable/add नहीं करना है। मौजूदा local-first/direct Telegram workflow बचाएँ; भविष्य में इसकी जरूरत पड़े तो पहले अलग स्पष्ट अनुमति लें।
 - अभी कोई connected Lovable Cloud database, app account backend या cross-device catalog sync नहीं है। Study data और Telegram operations browser में हैं; Telegram स्वयं बाहरी server सेवा है।
 - Framework **TanStack Start** है और hosting/SSR server runtime मौजूद है; इसलिए “किसी भी प्रकार का server बिल्कुल नहीं है” कहना सही नहीं। Study files के लिए custom intermediary storage/API आवश्यक नहीं है।
 - Catalog metadata IndexedDB में **सामान्य validated metadata** है, उसका पूरा catalog AES-encrypted नहीं है। **केवल opt-in Telegram credential/session vault encrypted है।**
@@ -160,6 +163,7 @@
 
 ## 8. भविष्य में बदलाव का अनुशासन
 
+- हर update/import पर `LOVABLE_SYSTEM_PROMPT.md` के संबंधित prompt और इस guide की checklist इस्तेमाल करें। Git sync code/markdown का है, browser data या prompt execution का नहीं; remote latest commit की पुष्टि अलग करें।
 - केवल माँगे गए बदलाव करें। Zotero/Obsidian migration, custom backend, website scraper, नया compact PDF viewer या automatic upload इस recovery का हिस्सा नहीं।
 - Technical architecture rules `AGENTS.md` में रखें; यह guide उनका विस्तार है। pending और live-verification blockers `roadmap.md` में रहें।
 - prompt को guarantee न बनाएँ: exact source recovery के लिए repository snapshot और actual tests आवश्यक हैं। वास्तविक login सफल होने तक “100% connected/verified” न लिखें।
