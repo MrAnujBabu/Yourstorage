@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Local PDF architecture
+
+- Keep all directory-handle, local File and IndexedDB access in `src/lib/local-pdf-store.ts`; this keeps browser-only work outside SSR render and makes byte handling auditable.
+- Persist only directory handles and PDF metadata, never File blobs; session-selected File objects stay in memory. A roughly 40 GB folder must not be duplicated into browser storage.
+- Any Telegram delivery is a separate explicit upload action, never a side effect of linking or opening a folder, because remote access consumes internet data and has provider size limits.

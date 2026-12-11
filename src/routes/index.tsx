@@ -1,23 +1,35 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
+import { PdfReceiver } from "@/components/pdf-receiver";
+
+const pdfSearchSchema = z.object({
+  q: z.string().default("").catch(""),
+  sort: z.string().default("name").catch("name"),
+  page: z.number().int().default(1).catch(1),
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+export const Route = createFileRoute("/")({
+  validateSearch: pdfSearchSchema,
+  head: () => ({
+    meta: [
+      { title: "PDF Receiver — Large local folders, zero uploads" },
+      {
+        name: "description",
+        content: "Link, search and open large PDF folders from your laptop without uploading file contents.",
+      },
+      { property: "og:title", content: "PDF Receiver — Large local folders, zero uploads" },
+      {
+        property: "og:description",
+        content: "Link, search and open large PDF folders from your laptop without uploading file contents.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: PdfReceiverPage,
+});
+
+function PdfReceiverPage() {
+  return <PdfReceiver />;
 }
