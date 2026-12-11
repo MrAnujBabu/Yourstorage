@@ -1,5 +1,7 @@
 # Study library
 
+- [x] Recheck the client-side workstation requirements and harden operational Telegram errors and verification-code masking; verify local-only import and encrypted-session rules.
+
 - [x] Implement browser Telegram connection, accessible-channel scanning and media filters.
 - [x] Add collections/subfolders, saved ordering, tags, notes and catalog export/import.
 - [x] Add PDF/image/video readers and explicit bounded offline copies or disk downloads.

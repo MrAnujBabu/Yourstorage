@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { safeTelegramAuthError, requireSecureTelegramBrowser } from "@/lib/telegram-security";
+import {
+  safeTelegramAuthError,
+  safeTelegramOperationError,
+  safeTelegramRequest,
+  requireSecureTelegramBrowser,
+} from "@/lib/telegram-security";
 
 describe("Telegram credential privacy", () => {
   it("blocks Telegram setup in an insecure browser context", () => {
@@ -29,5 +34,41 @@ describe("Telegram credential privacy", () => {
     expect(safeTelegramAuthError(new Error("SESSION_REVOKED synthetic-session"))).toBe(
       "Telegram no longer accepts this session. Forget the saved session and sign in again.",
     );
+  });
+  it("removes phone numbers and credentials from errors outside sign-in", async () => {
+    const raw = new Error(
+      "request phone=+15555550123 hash=synthetic-hash session=synthetic-session",
+    );
+    await expect(safeTelegramRequest(() => Promise.reject(raw))).rejects.toThrow(
+      "Telegram could not complete this action. Check your connection and channel permissions, then try again.",
+    );
+    try {
+      await safeTelegramRequest(() => Promise.reject(raw));
+    } catch (error) {
+      expect(error).toBeInstanceOf(Error);
+      if (!(error instanceof Error)) throw error;
+      expect(error.cause).toBeUndefined();
+      expect(error.stack).not.toContain("+15555550123");
+      expect(error.stack).not.toContain("synthetic-session");
+    }
+  });
+  it("does not allow appended credentials through a recognized safe message", () => {
+    expect(
+      safeTelegramOperationError(
+        new Error("Telegram did not return the media bytes. phone=+15555550123"),
+      ),
+    ).toBe(
+      "Telegram could not complete this action. Check your connection and channel permissions, then try again.",
+    );
+  });
+  it("preserves the safe large-media instruction without provider details", () => {
+    const detail =
+      "For large media, use Download & open to save directly to disk without filling browser memory.";
+    expect(safeTelegramOperationError(new Error(detail))).toBe(detail);
+  });
+  it("returns successful Telegram results unchanged", async () => {
+    await expect(safeTelegramRequest(() => Promise.resolve({ messageId: 42 }))).resolves.toEqual({
+      messageId: 42,
+    });
   });
 });

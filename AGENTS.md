@@ -50,3 +50,4 @@ use the editor.
 
 - Store added Telegram channel metadata in the validated catalog; resolve private sources only from account-discovered channels, never auto-join invites or bypass access restrictions.
 - Render authentication failures through fixed safe messages in `telegram-security.ts`; raw provider exceptions may contain credentials and must not reach the UI or telemetry.
+- Sanitize operational Telegram errors at the adapter boundary without retaining their cause; every viewer, channel and transfer caller must receive only safe errors.

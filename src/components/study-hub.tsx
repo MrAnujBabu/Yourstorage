@@ -319,6 +319,7 @@ export function StudyHub() {
       bridge.current = client;
       await client.login(phone, (step) => {
         if (attempt !== authAttempt.current) throw new Error("AUTH_USER_CANCEL");
+        setPhone("");
         setAuthStep(step);
         setAnswer("");
         return new Promise((resolve, reject) => {
@@ -1956,7 +1957,8 @@ export function StudyHub() {
                   <input
                     autoFocus
                     aria-label="Telegram verification"
-                    type={authStep === "password" ? "password" : "text"}
+                    type="password"
+                    inputMode={authStep === "code" ? "numeric" : "text"}
                     autoComplete="off"
                     className={`${field} mt-1`}
                     value={answer}

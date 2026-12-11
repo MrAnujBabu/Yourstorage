@@ -1,4 +1,37 @@
 // Never echo Telegram exceptions: they can include login input or session material.
+const safeOperationMessages = new Set([
+  "No Telegram copy is recorded for this item.",
+  "This media is no longer available, or your account cannot access it.",
+  "For large media, use Download & open to save directly to disk without filling browser memory.",
+  "Telegram did not return the media bytes.",
+  "Scan stopped. Previously saved items are unchanged.",
+  "Uploads must be non-empty and no larger than the app's 2 GB target.",
+  "Telegram rejected an upload chunk. Retry this file.",
+  "Upload stopped. Completed files are retained; the current file will restart on retry.",
+  "This channel restricts saving or forwarding. The app cannot bypass that restriction.",
+  "Telegram did not confirm the forwarded copy.",
+  "Telegram could not complete this action. Check your connection and channel permissions, then try again.",
+]);
+
+export function safeTelegramOperationError(error: unknown): string {
+  const detail = error instanceof Error ? error.message : "";
+  if (safeOperationMessages.has(detail)) return detail;
+  if (detail.includes("AUTH_KEY_UNREGISTERED") || detail.includes("SESSION_REVOKED"))
+    return "Telegram no longer accepts this session. Disconnect and sign in again.";
+  if (detail.includes("FLOOD_WAIT"))
+    return "Telegram is limiting requests. Wait before trying again.";
+  return "Telegram could not complete this action. Check your connection and channel permissions, then try again.";
+}
+
+export async function safeTelegramRequest<T>(request: () => Promise<T>): Promise<T> {
+  try {
+    return await request();
+  } catch (error) {
+    // Do not attach the original exception as a cause or log it.
+    throw new Error(safeTelegramOperationError(error));
+  }
+}
+
 export function requireSecureTelegramBrowser(secure: boolean, online: boolean): void {
   if (!secure) throw new Error("SECURE_BROWSER_REQUIRED");
   if (!online) throw new Error("BROWSER_OFFLINE");

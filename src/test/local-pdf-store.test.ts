@@ -3,6 +3,40 @@ import { describe, expect, it, vi } from "vitest";
 import { createSessionPdfLibrary, scanDirectory } from "@/lib/local-pdf-store";
 
 describe("local PDF selection", () => {
+  it("indexes a 40 GB folder without reading or uploading its contents", async () => {
+    const readBytes = vi.fn(() => {
+      throw new Error("Must not read file bytes during import");
+    });
+    const upload = vi.fn();
+    vi.stubGlobal("fetch", upload);
+    try {
+      const directory = {
+        kind: "directory",
+        name: "Study",
+        values: async function* () {
+          for (let index = 0; index < 20; index++) {
+            yield {
+              kind: "file",
+              name: `Chapter-${index}.pdf`,
+              getFile: async () => ({
+                size: 2 * 1024 ** 3,
+                lastModified: 456,
+                arrayBuffer: readBytes,
+              }),
+            };
+          }
+        },
+      } as unknown as FileSystemDirectoryHandle;
+      const records = await scanDirectory(directory, "study-root");
+      expect(records.reduce((total, record) => total + record.size, 0)).toBe(40 * 1024 ** 3);
+      expect(records).toHaveLength(20);
+      expect(records[0]?.relativePath).toBe("Chapter-0.pdf");
+      expect(readBytes).not.toHaveBeenCalled();
+      expect(upload).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("includes local PDFs, images and videos only when multimedia is explicitly enabled", () => {
     const files = [
       new File(["pdf"], "notes.pdf"),

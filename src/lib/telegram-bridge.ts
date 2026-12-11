@@ -2,6 +2,7 @@ import { TelegramClient, Api } from "telegram";
 import { StringSession } from "telegram/sessions";
 import bigInt from "big-integer";
 import { Buffer } from "buffer";
+import { safeTelegramRequest, safeTelegramOperationError } from "@/lib/telegram-security";
 import {
   canUpload,
   mediaKind,
@@ -16,6 +17,52 @@ export interface TelegramDestination {
 }
 export class TelegramBridge {
   private client: TelegramClient;
+
+  async logout(): Promise<void> {
+    return safeTelegramRequest(() => this.logoutRaw());
+  }
+  async disconnect(): Promise<void> {
+    return safeTelegramRequest(() => this.disconnectRaw());
+  }
+  async destinations(): Promise<TelegramDestination[]> {
+    return safeTelegramRequest(() => this.destinationsRaw());
+  }
+  async searchChannels(query: string): Promise<StudyChannel[]> {
+    return safeTelegramRequest(() => this.searchChannelsRaw(query));
+  }
+  async scan(
+    channel: string,
+    offsetId: number,
+    signal: AbortSignal,
+    onProgress: (count: number) => void,
+  ): Promise<{ items: StudyItem[]; nextOffset: number; exhausted: boolean }> {
+    return safeTelegramRequest(() => this.scanRaw(channel, offsetId, signal, onProgress));
+  }
+  async preview(item: StudyItem, progress: (fraction: number) => void): Promise<Blob> {
+    return safeTelegramRequest(() => this.previewRaw(item, progress));
+  }
+  async *downloadChunks(
+    item: StudyItem,
+    progress: (fraction: number) => void,
+  ): AsyncGenerator<Uint8Array> {
+    try {
+      yield* this.downloadChunksRaw(item, progress);
+    } catch (error) {
+      throw new Error(safeTelegramOperationError(error));
+    }
+  }
+  async upload(
+    file: File,
+    destination: string,
+    caption: string,
+    control: { wait: () => Promise<void>; progress: (fraction: number) => void },
+  ): Promise<StudyItem["remote"]> {
+    return safeTelegramRequest(() => this.uploadRaw(file, destination, caption, control));
+  }
+  async forward(item: StudyItem, destination: string): Promise<StudyItem["remote"]> {
+    return safeTelegramRequest(() => this.forwardRaw(item, destination));
+  }
+
   constructor(apiId: number, apiHash: string, session = "") {
     if (!Number.isSafeInteger(apiId) || apiId <= 0 || !/^[a-f0-9]{32}$/i.test(apiHash))
       throw new Error("Enter a valid numeric API ID and 32-character API Hash.");
@@ -37,14 +84,14 @@ export class TelegramBridge {
       },
     });
   }
-  async logout(): Promise<void> {
+  private async logoutRaw(): Promise<void> {
     try {
       await this.client.invoke(new Api.auth.LogOut());
     } finally {
       await this.client.disconnect();
     }
   }
-  async disconnect(): Promise<void> {
+  private async disconnectRaw(): Promise<void> {
     await this.client.disconnect();
   }
   session(): string {
@@ -59,7 +106,7 @@ export class TelegramBridge {
     return this.client.getInputEntity(/^-?\d+$/.test(channel) ? bigInt(channel) : channel);
   }
 
-  async destinations(): Promise<TelegramDestination[]> {
+  private async destinationsRaw(): Promise<TelegramDestination[]> {
     const dialogs = await this.client.getDialogs({ limit: 100 });
     return [
       { id: "me", name: "Saved Messages" },
@@ -69,7 +116,7 @@ export class TelegramBridge {
     ];
   }
 
-  async searchChannels(query: string): Promise<StudyChannel[]> {
+  private async searchChannelsRaw(query: string): Promise<StudyChannel[]> {
     const dialogs = await this.client.getDialogs({ limit: 200 });
     const channels = new Map<string, StudyChannel>();
     const add = (chat: Api.TypeChat | undefined) => {
@@ -96,7 +143,7 @@ export class TelegramBridge {
     return [...channels.values()];
   }
 
-  async scan(
+  private async scanRaw(
     channel: string,
     offsetId: number,
     signal: AbortSignal,
@@ -147,7 +194,7 @@ export class TelegramBridge {
     return { message, entity };
   }
 
-  async preview(item: StudyItem, progress: (fraction: number) => void): Promise<Blob> {
+  private async previewRaw(item: StudyItem, progress: (fraction: number) => void): Promise<Blob> {
     const { message } = await this.message(item);
     const actualSize = Number(message.file?.size ?? item.size);
     if (!actualSize || actualSize > PREVIEW_LIMIT)
@@ -166,7 +213,7 @@ export class TelegramBridge {
     });
   }
 
-  async *downloadChunks(
+  private async *downloadChunksRaw(
     item: StudyItem,
     progress: (fraction: number) => void,
   ): AsyncGenerator<Uint8Array> {
@@ -197,7 +244,7 @@ export class TelegramBridge {
     }
   }
 
-  async upload(
+  private async uploadRaw(
     file: File,
     destination: string,
     caption: string,
@@ -254,7 +301,7 @@ export class TelegramBridge {
     return { channel: destination, messageId: result.id, protected: Boolean(result.noforwards) };
   }
 
-  async forward(item: StudyItem, destination: string): Promise<StudyItem["remote"]> {
+  private async forwardRaw(item: StudyItem, destination: string): Promise<StudyItem["remote"]> {
     const { message, entity } = await this.message(item);
     if (message.noforwards || item.remote?.protected)
       throw new Error(
