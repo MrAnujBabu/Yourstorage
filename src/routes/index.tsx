@@ -5,8 +5,13 @@ import { StudyHub } from "@/components/study-hub";
 
 const pdfSearchSchema = z.object({
   q: z.string().default("").catch(""),
-  sort: z.string().default("name").catch("name"),
+  sort: z.string().default("custom").catch("custom"),
   page: z.number().int().default(1).catch(1),
+  kind: z.string().default("all").catch("all"),
+  source: z.string().default("all").catch("all"),
+  range: z.string().default("all").catch("all"),
+  after: z.string().default("").catch(""),
+  before: z.string().default("").catch(""),
 });
 
 export const Route = createFileRoute("/")({

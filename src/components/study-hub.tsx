@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   ArrowDown,
   List,
