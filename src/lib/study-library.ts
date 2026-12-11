@@ -31,13 +31,46 @@ export interface StudyFolder {
   name: string;
   parentId: string;
 }
+export const channelSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  username: z.string().default(""),
+  private: z.boolean(),
+  owned: z.boolean(),
+});
+export type StudyChannel = z.infer<typeof channelSchema>;
+export function filterChannels(
+  channels: StudyChannel[],
+  query: string,
+  scope: string,
+): StudyChannel[] {
+  const text = query.trim().toLowerCase().replace(/^@/, "");
+  return channels.filter(
+    (channel) =>
+      (!text || `${channel.name} ${channel.username}`.toLowerCase().includes(text)) &&
+      (scope === "all" ||
+        (scope === "public" && !channel.private) ||
+        (scope === "private" && channel.private) ||
+        (scope === "own" && channel.owned)),
+  );
+}
+export function resolveChannelSource(input: string, channels: StudyChannel[]): string {
+  const source = channels.find((channel) => channel.id === input.trim());
+  return source?.id ?? normalizeChannel(input);
+}
 export const catalogSchema = z.object({
   version: z.literal(1),
   items: z.array(itemSchema),
   folders: z.array(z.object({ id: z.string(), name: z.string().min(1), parentId: z.string() })),
+  channels: z.array(channelSchema).default([]),
 });
 export type StudyCatalog = z.infer<typeof catalogSchema>;
-export const emptyCatalog = (): StudyCatalog => ({ version: 1, folders: [], items: [] });
+export const emptyCatalog = (): StudyCatalog => ({
+  version: 1,
+  folders: [],
+  items: [],
+  channels: [],
+});
 
 export function mediaKind(name: string, mime = ""): MediaKind | null {
   if (/\.pdf$/i.test(name) || mime === "application/pdf") return "pdf";

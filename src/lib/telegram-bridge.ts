@@ -2,7 +2,13 @@ import { TelegramClient, Api } from "telegram";
 import { StringSession } from "telegram/sessions";
 import bigInt from "big-integer";
 import { Buffer } from "buffer";
-import { canUpload, mediaKind, PREVIEW_LIMIT, type StudyItem } from "@/lib/study-library";
+import {
+  canUpload,
+  mediaKind,
+  PREVIEW_LIMIT,
+  type StudyItem,
+  type StudyChannel,
+} from "@/lib/study-library";
 
 export interface TelegramDestination {
   id: string;
@@ -61,6 +67,33 @@ export class TelegramBridge {
         .filter((dialog) => dialog.isChannel || dialog.isGroup)
         .map((dialog) => ({ id: String(dialog.id), name: dialog.title || String(dialog.id) })),
     ];
+  }
+
+  async searchChannels(query: string): Promise<StudyChannel[]> {
+    const dialogs = await this.client.getDialogs({ limit: 200 });
+    const channels = new Map<string, StudyChannel>();
+    const add = (chat: Api.TypeChat | undefined) => {
+      if (!(chat instanceof Api.Channel) || !chat.broadcast) return;
+      const id = `-100${chat.id.toString()}`;
+      channels.set(id, {
+        id,
+        name: chat.title,
+        username: chat.username ?? "",
+        private: !chat.username,
+        owned: Boolean(chat.creator || chat.adminRights),
+      });
+    };
+    for (const dialog of dialogs) {
+      const entity = dialog.entity;
+      if (entity instanceof Api.Channel) add(entity);
+    }
+    if (query.trim().length >= 3) {
+      const result = await this.client.invoke(
+        new Api.contacts.Search({ q: query.trim().replace(/^@/, ""), limit: 50 }),
+      );
+      for (const chat of result.chats) add(chat);
+    }
+    return [...channels.values()];
   }
 
   async scan(

@@ -1,17 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import {
   ArrowDown,
-  ArrowUp,
+  List,
   BookOpen,
   Check,
   ChevronDown,
   ChevronLeft,
   Download,
-  FileText,
   Folder,
   FolderInput,
   FolderPlus,
-  Image,
   LayoutGrid,
   LoaderCircle,
   Pause,
@@ -23,7 +21,6 @@ import {
   Star,
   Trash2,
   Upload,
-  Video,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,6 +32,7 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import { PdfReceiver } from "@/components/pdf-receiver";
+import { StudyFileEntry } from "@/components/study-file-entry";
 import { StudyViewer } from "@/components/study-viewer";
 import {
   createSessionPdfLibrary,
@@ -59,9 +57,11 @@ import {
   canUpload,
   emptyCatalog,
   filterStudyItems,
+  filterChannels,
+  resolveChannelSource,
+  type StudyChannel,
   mediaKind,
   mergeItems,
-  normalizeChannel,
   PREVIEW_LIMIT,
   reorderItem,
   type StudyCatalog,
@@ -78,7 +78,6 @@ import type { TelegramBridge, TelegramDestination } from "@/lib/telegram-bridge"
 
 const field =
   "w-full min-w-0 rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
-const icons = { pdf: FileText, image: Image, video: Video, document: BookOpen };
 const labels = { pdf: "PDFs", image: "Images", video: "Videos", document: "Documents" };
 function message(error: unknown): string {
   return error instanceof Error ? error.message : "Something went wrong. Please try again.";
@@ -111,6 +110,7 @@ export function StudyHub() {
   const [kind, setKind] = useState("all");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("custom");
+  const [grid, setGrid] = useState(true);
   const [minMB, setMinMB] = useState("");
   const [maxMB, setMaxMB] = useState("");
   const [after, setAfter] = useState("");
@@ -150,6 +150,40 @@ export function StudyHub() {
   const [destinations, setDestinations] = useState<TelegramDestination[]>([]);
   const [destination, setDestination] = useState("me");
   const [channel, setChannel] = useState("");
+  const [channelQuery, setChannelQuery] = useState("");
+  const [channelScope, setChannelScope] = useState("all");
+  const [channelResults, setChannelResults] = useState<StudyChannel[]>([]);
+  const [channelSearching, setChannelSearching] = useState(false);
+  const channelMatches = filterChannels(channelResults, channelQuery, channelScope);
+  async function searchChannels() {
+    if (!connected || !bridge.current) {
+      setAuthOpen(true);
+      return;
+    }
+    setChannelSearching(true);
+    setError("");
+    try {
+      setChannelResults(await bridge.current.searchChannels(channelQuery));
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setChannelSearching(false);
+    }
+  }
+  function addChannel(source: StudyChannel) {
+    update({
+      ...current.current,
+      channels: [
+        ...new Map(
+          [...current.current.channels, source].map((entry) => [entry.id, entry]),
+        ).values(),
+      ],
+    });
+    setChannel(source.id);
+    setScanOffset(0);
+    setScanDone(false);
+    setNotice(`${source.name} added. Scan channel to index its media.`);
+  }
   const [scanOffset, setScanOffset] = useState(0);
   const [scanDone, setScanDone] = useState(false);
   const scanControl = useRef<AbortController | null>(null);
@@ -343,12 +377,20 @@ export function StudyHub() {
       setConnected(true);
       setAuthOpen(false);
       setPassphrase("");
-      setDestinations(await client.destinations());
       setNotice("Saved Telegram session unlocked in this tab.");
+      try {
+        setDestinations(await client.destinations());
+      } catch {
+        setNotice(
+          "Session unlocked. Saved Messages is available; refresh destinations to list channels.",
+        );
+      }
     } catch (err) {
       setError(message(err));
       await bridge.current?.disconnect().catch(() => undefined);
       bridge.current = null;
+      credentials.current = null;
+      setConnected(false);
     } finally {
       setAuthStep("idle");
     }
@@ -372,7 +414,7 @@ export function StudyHub() {
     const controller = new AbortController();
     scanControl.current = controller;
     try {
-      const name = normalizeChannel(channel);
+      const name = resolveChannelSource(channel, current.current.channels);
       const result = await bridge.current.scan(name, scanOffset, controller.signal, (count) =>
         setBusy(`Scanning: ${count} messages…`),
       );
@@ -606,6 +648,11 @@ export function StudyHub() {
       const saved = await readCatalogFile(file);
       update({
         version: 1,
+        channels: [
+          ...new Map(
+            [...current.current.channels, ...saved.channels].map((entry) => [entry.id, entry]),
+          ).values(),
+        ],
         items: mergeItems(current.current.items, saved.items),
         folders: [
           ...new Map(
@@ -801,7 +848,7 @@ export function StudyHub() {
             </Button>
           </div>
         </aside>
-        <main className="min-w-0 px-4 py-6 sm:px-8">
+        <main className="min-w-0 px-4 pt-6 pb-28 sm:px-8 sm:pb-6">
           <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold sm:text-3xl break-words">{title}</h1>
@@ -845,13 +892,126 @@ export function StudyHub() {
           </div>
           {sourcesOpen && (
             <section className="mb-6 border-y border-border py-4">
+              <h2 className="mb-3 text-base font-semibold">Telegram channels</h2>
+              <form
+                className="mb-3 flex gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void searchChannels();
+                }}
+              >
+                <input
+                  className={field}
+                  aria-label="Search Telegram channels"
+                  placeholder="Channel name or @username"
+                  value={channelQuery}
+                  onChange={(event) => setChannelQuery(event.target.value)}
+                />
+                <Button
+                  type="submit"
+                  variant="outline"
+                  disabled={channelSearching}
+                  aria-label="Find Telegram channels"
+                >
+                  {channelSearching ? <LoaderCircle className="animate-spin" /> : <Search />}
+                  <span className="hidden sm:inline">Search</span>
+                </Button>
+              </form>
+              <div className="mb-3 flex flex-wrap gap-1" role="group" aria-label="Channel types">
+                {[
+                  { value: "all", label: "All" },
+                  { value: "public", label: "Public" },
+                  { value: "private", label: "Private" },
+                  { value: "own", label: "My channels" },
+                ].map((option) => (
+                  <Button
+                    key={option.value}
+                    variant={channelScope === option.value ? "secondary" : "ghost"}
+                    size="sm"
+                    aria-pressed={channelScope === option.value}
+                    onClick={() => setChannelScope(option.value)}
+                  >
+                    {option.label}
+                  </Button>
+                ))}
+              </div>
+              {!connected && (
+                <p className="mb-3 text-xs text-muted-foreground">
+                  Sign in to Telegram to search public channels and channels your account can
+                  access.
+                </p>
+              )}
+              {connected && (
+                <p className="mb-3 text-xs text-muted-foreground">
+                  Private channels appear only when your account already has access. My channels
+                  includes channels you own or administer.
+                </p>
+              )}
+              {channelResults.length > 0 && (
+                <div className="mb-4 max-h-64 overflow-auto divide-y divide-border">
+                  {channelMatches.length === 0 && (
+                    <p className="py-3 text-sm text-muted-foreground">No matching channels</p>
+                  )}
+                  {channelMatches.map((source) => (
+                    <div key={source.id} className="flex items-center justify-between gap-3 py-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{source.name}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {source.private ? "Private" : `@${source.username}`}
+                          {source.owned ? " · Your channel" : ""}
+                        </p>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => addChannel(source)}
+                        aria-label={`Add ${source.name}`}
+                      >
+                        {catalog.channels.some((entry) => entry.id === source.id) ? (
+                          <Check />
+                        ) : (
+                          <Plus />
+                        )}
+                        {catalog.channels.some((entry) => entry.id === source.id)
+                          ? "Select"
+                          : "Add"}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {catalog.channels.length > 0 && (
+                <div className="mb-4">
+                  <label className="text-xs font-medium">
+                    Added channels
+                    <select
+                      aria-label="Added Telegram channels"
+                      className={`${field} mt-1`}
+                      value={catalog.channels.some((entry) => entry.id === channel) ? channel : ""}
+                      onChange={(event) => {
+                        setChannel(event.target.value);
+                        setScanOffset(0);
+                        setScanDone(false);
+                      }}
+                    >
+                      <option value="">Choose a channel</option>
+                      {catalog.channels.map((source) => (
+                        <option key={source.id} value={source.id}>
+                          {source.name}
+                          {source.private ? " · Private" : " · Public"}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              )}
               <div className="flex flex-col gap-3 sm:flex-row">
                 <div className="relative min-w-0 flex-1">
                   <Send className="absolute top-3 left-3 size-4 text-muted-foreground" />
                   <input
                     aria-label="Telegram channel link"
                     className={`${field} pl-9`}
-                    placeholder="Paste a public Telegram channel link"
+                    placeholder="Public channel link or selected channel"
                     value={channel}
                     onChange={(event) => {
                       setChannel(event.target.value);
@@ -921,7 +1081,7 @@ export function StudyHub() {
                   <Button
                     key={entry.id}
                     variant="outline"
-                    className="h-24 min-w-0 flex-col items-start justify-center gap-2 rounded-lg p-4"
+                    className="h-auto min-w-0 flex-col items-start gap-2 rounded-lg p-3"
                     onClick={() => setFolder(entry.id)}
                     onDragOver={(event) => event.preventDefault()}
                     onDrop={(event) => {
@@ -930,7 +1090,28 @@ export function StudyHub() {
                       patchItem(id, { folderId: entry.id });
                     }}
                   >
-                    <Folder className="text-muted-foreground" />
+                    <span
+                      className="grid w-full grid-cols-3 gap-1 rounded-md bg-muted p-2"
+                      aria-hidden="true"
+                    >
+                      {[0, 1, 2].map((index) => {
+                        const preview = catalog.items.filter((item) => item.folderId === entry.id)[
+                          index
+                        ];
+                        return (
+                          <span
+                            key={index}
+                            className="flex aspect-square items-center justify-center rounded-sm bg-background text-muted-foreground"
+                          >
+                            {preview ? (
+                              <LovableIcon name="file" />
+                            ) : (
+                              <Folder className="size-4 opacity-30" />
+                            )}
+                          </span>
+                        );
+                      })}
+                    </span>
                     <span className="max-w-full truncate">{entry.name}</span>
                     <span className="text-xs font-normal text-muted-foreground">
                       {catalog.items.filter((item) => item.folderId === entry.id).length} files
@@ -984,47 +1165,102 @@ export function StudyHub() {
               {busy}
             </p>
           )}
-          <div className="mb-4 flex flex-wrap gap-2">
-            {["all", "pdf", "image", "video", "document"].map((type) => (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm">
+                  {kind === "all" ? "All files" : labels[kind as keyof typeof labels]}{" "}
+                  <span className="text-muted-foreground">{filtered.length}</span>
+                  <ChevronDown />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                {["all", "pdf", "image", "video", "document"].map((type) => (
+                  <DropdownMenuItem key={type} onSelect={() => setKind(type)}>
+                    {kind === type && <Check className="size-4" />}
+                    {type === "all" ? "All files" : labels[type as keyof typeof labels]}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <div className="flex items-center gap-1">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" aria-label="Sort library">
+                    <ArrowDown />
+                    {{ custom: "My order", name: "Name", newest: "Updated", largest: "Size" }[sort]}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {[
+                    { value: "custom", label: "My order" },
+                    { value: "newest", label: "Updated" },
+                    { value: "name", label: "Name" },
+                    { value: "largest", label: "Size" },
+                  ].map((option) => (
+                    <DropdownMenuItem key={option.value} onSelect={() => setSort(option.value)}>
+                      {sort === option.value && <Check className="size-4" />}
+                      {option.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
               <Button
-                key={type}
-                variant={kind === type ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setKind(type)}
+                variant="ghost"
+                size="icon"
+                aria-label="Filters"
+                title="Filters"
+                aria-pressed={advanced}
+                onClick={() => setAdvanced(!advanced)}
               >
-                {type === "all" ? "All media" : labels[type as keyof typeof labels]}{" "}
-                <span className="text-xs opacity-70">
-                  {catalog.items.filter((item) => type === "all" || item.kind === type).length}
-                </span>
+                <LovableIcon name="filter" />
               </Button>
-            ))}
+              <div className="flex border-l border-border pl-1" role="group" aria-label="File view">
+                <Button
+                  variant={grid ? "secondary" : "ghost"}
+                  size="icon"
+                  aria-label="Grid view"
+                  title="Grid view"
+                  aria-pressed={grid}
+                  onClick={() => setGrid(true)}
+                >
+                  <LayoutGrid />
+                </Button>
+                <Button
+                  variant={!grid ? "secondary" : "ghost"}
+                  size="icon"
+                  aria-label="List view"
+                  title="List view"
+                  aria-pressed={!grid}
+                  onClick={() => setGrid(false)}
+                >
+                  <List />
+                </Button>
+              </div>
+            </div>
           </div>
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <div className="relative min-w-48 flex-1">
+          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mb-5 sm:border-0 sm:p-0">
+            <div className="relative mx-auto max-w-2xl sm:mx-0">
               <Search className="absolute top-3 left-3 size-4 text-muted-foreground" />
               <input
-                className={`${field} pl-9`}
+                className={`${field} pl-9 pr-10`}
                 aria-label="Search library"
-                placeholder="Search titles, captions or tags…"
+                placeholder="Search files"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
+              {query && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-0.5 right-0.5 size-8"
+                  aria-label="Clear search"
+                  onClick={() => setQuery("")}
+                >
+                  <X />
+                </Button>
+              )}
             </div>
-            <select
-              aria-label="Sort library"
-              className={`${field} w-auto`}
-              value={sort}
-              onChange={(event) => setSort(event.target.value)}
-            >
-              <option value="custom">My order</option>
-              <option value="name">Name</option>
-              <option value="newest">Newest</option>
-              <option value="largest">Largest</option>
-            </select>
-            <Button variant="outline" size="sm" onClick={() => setAdvanced(!advanced)}>
-              <LovableIcon name="filter" />
-              Filters
-            </Button>
           </div>
           {advanced && (
             <div className="mb-4 grid grid-cols-2 gap-3 border-b border-border pb-4 sm:grid-cols-4">
@@ -1146,164 +1382,81 @@ export function StudyHub() {
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-border">
-              {visible.map((item) => {
-                const Icon = icons[item.kind];
-                const local = localFiles.some((record) => record.id === item.localId);
-                return (
-                  <article
-                    key={item.id}
-                    draggable={sort === "custom" && !uploading}
-                    onDragStart={(event) => event.dataTransfer.setData("text/plain", item.id)}
-                    onDragOver={(event) => event.preventDefault()}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      const id = event.dataTransfer.getData("text/plain");
-                      const a = current.current.items.findIndex((entry) => entry.id === id);
-                      const b = current.current.items.findIndex((entry) => entry.id === item.id);
-                      if (sort !== "custom" || a < 0 || b < 0) return;
-                      const next = [...current.current.items];
-                      const moved = next.splice(a, 1)[0];
-                      if (moved) {
-                        next.splice(b, 0, moved);
-                        update({ ...current.current, items: next });
-                      }
-                    }}
-                    className="group flex flex-wrap items-start gap-3 py-4 sm:flex-nowrap"
-                  >
-                    <input
-                      className="mt-3"
-                      type="checkbox"
-                      aria-label={`Select ${item.name}`}
-                      checked={selected.includes(item.id)}
-                      onChange={(event) =>
-                        setSelected(
-                          event.target.checked
-                            ? [...selected, item.id]
-                            : selected.filter((id) => id !== item.id),
-                        )
-                      }
-                    />
-                    <div
-                      className={`flex size-10 shrink-0 items-center justify-center rounded-md ${item.kind === "video" ? "bg-accent/40 text-accent-foreground" : item.kind === "image" ? "bg-secondary text-secondary-foreground" : "bg-primary/10 text-primary"}`}
-                    >
-                      {item.kind === "pdf" || item.kind === "document" ? (
-                        <LovableIcon name="file" className="size-5" />
-                      ) : (
-                        <Icon className="size-5" />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="break-words text-sm font-semibold leading-6">{item.name}</h3>
-                      <p
-                        className="mt-1 truncate text-xs text-muted-foreground"
-                        title={item.caption}
-                      >
-                        {item.caption || folderPath(item.folderId)}
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                        <span>{formatBytes(item.size)}</span>
-                        <span>{new Date(item.date).toLocaleDateString("en-IN")}</span>
-                        <span>
-                          {item.remote
-                            ? local
-                              ? "Local + Telegram"
-                              : "Telegram source"
-                            : local
-                              ? "Local file"
-                              : "Reselect local file"}
-                        </span>
-                        {offlineIds.includes(item.id) && (
-                          <span className="text-primary">Offline copy</span>
-                        )}
-                        {item.folderId && (
-                          <span className="text-primary">{folderPath(item.folderId)}</span>
-                        )}
-                        {item.status === "completed" && (
-                          <span className="text-primary">Completed</span>
-                        )}
-                        {item.tags && <span>{item.tags}</span>}
-                      </div>
-                    </div>
-                    <div className="ml-auto flex flex-wrap items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Star ${item.name}`}
-                        title="Star"
-                        onClick={() => patchItem(item.id, { starred: !item.starred })}
-                      >
-                        <Star
-                          className={
-                            item.starred ? "fill-primary text-primary" : "text-muted-foreground"
-                          }
-                        />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Move ${item.name} up`}
-                        title="Move up"
-                        disabled={sort !== "custom" || filtered[0]?.id === item.id}
-                        onClick={() =>
-                          update({
-                            ...current.current,
-                            items: reorderItem(
-                              current.current.items,
-                              item.id,
-                              -1,
-                              filtered.map((entry) => entry.id),
-                            ),
-                          })
-                        }
-                      >
-                        <ArrowUp />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Move ${item.name} down`}
-                        title="Move down"
-                        disabled={sort !== "custom" || filtered.at(-1)?.id === item.id}
-                        onClick={() =>
-                          update({
-                            ...current.current,
-                            items: reorderItem(
-                              current.current.items,
-                              item.id,
-                              1,
-                              filtered.map((entry) => entry.id),
-                            ),
-                          })
-                        }
-                      >
-                        <ArrowDown />
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => setEditItem(item.id)}>
-                        Organize
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Download ${item.name}`}
-                        title={item.remote ? "Download & open" : "Download"}
-                        disabled={Boolean(busy) || uploading}
-                        onClick={() => void openItem(item, true)}
-                      >
-                        <Download />
-                      </Button>
-                      <Button
-                        size="sm"
-                        disabled={Boolean(busy) || uploading}
-                        onClick={() => void openItem(item)}
-                      >
-                        {item.kind === "video" ? <Play /> : <BookOpen />}
-                        {item.kind === "video" ? "Watch" : "Open"}
-                      </Button>
-                    </div>
-                  </article>
-                );
-              })}
+            <div
+              className={
+                grid ? "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 xl:grid-cols-4" : "min-w-0"
+              }
+            >
+              {visible.map((item) => (
+                <StudyFileEntry
+                  key={item.id}
+                  item={item}
+                  grid={grid}
+                  selected={selected.includes(item.id)}
+                  offline={offlineIds.includes(item.id)}
+                  disabled={Boolean(busy) || uploading}
+                  draggable={sort === "custom" && !uploading}
+                  canUp={sort === "custom" && filtered[0]?.id !== item.id}
+                  canDown={sort === "custom" && filtered.at(-1)?.id !== item.id}
+                  onSelect={() =>
+                    setSelected(
+                      selected.includes(item.id)
+                        ? selected.filter((id) => id !== item.id)
+                        : [...selected, item.id],
+                    )
+                  }
+                  onOpen={() => void openItem(item)}
+                  onDownload={() => void openItem(item, true)}
+                  onOrganize={() => setEditItem(item.id)}
+                  onStar={() => patchItem(item.id, { starred: !item.starred })}
+                  onMove={(direction) =>
+                    update({
+                      ...current.current,
+                      items: reorderItem(
+                        current.current.items,
+                        item.id,
+                        direction,
+                        filtered.map((entry) => entry.id),
+                      ),
+                    })
+                  }
+                  onRemove={() => {
+                    if (
+                      window.confirm(
+                        "Remove this entry from the app? Original files and Telegram messages stay unchanged.",
+                      )
+                    )
+                      update({
+                        ...current.current,
+                        items: current.current.items.filter((entry) => entry.id !== item.id),
+                      });
+                  }}
+                  onCopy={() => {
+                    if (!item.remote) return;
+                    const channel = item.remote.channel.replace(/^@/, "");
+                    const link = /^-?\d+$/.test(channel)
+                      ? `https://t.me/c/${channel.replace(/^-100/, "")}/${item.remote.messageId}`
+                      : `https://t.me/${channel}/${item.remote.messageId}`;
+                    void navigator.clipboard
+                      .writeText(link)
+                      .then(() => setNotice("Telegram link copied."))
+                      .catch(() =>
+                        setError("Could not copy the link. Allow clipboard access and try again."),
+                      );
+                  }}
+                  onDrop={(id) => {
+                    const a = current.current.items.findIndex((entry) => entry.id === id);
+                    const b = current.current.items.findIndex((entry) => entry.id === item.id);
+                    if (sort !== "custom" || uploading || a < 0 || b < 0) return;
+                    const next = [...current.current.items];
+                    const moved = next.splice(a, 1)[0];
+                    if (moved) {
+                      next.splice(b, 0, moved);
+                      update({ ...current.current, items: next });
+                    }
+                  }}
+                />
+              ))}
             </div>
           )}
           {pages > 1 && (
@@ -1684,6 +1837,11 @@ export function StudyHub() {
               {authStep === "idle" && vault && (
                 <>
                   <p className="text-sm">An encrypted Telegram session is saved in this browser.</p>
+                  <p className="text-xs leading-5 text-muted-foreground">
+                    Unlock to reuse it without entering your API ID, API Hash or OTP while Telegram
+                    still accepts the session. If it expires, forget the saved session and sign in
+                    again.
+                  </p>
                   <label className="block text-sm">
                     Unlock passphrase
                     <input
@@ -1743,7 +1901,8 @@ export function StudyHub() {
               <p className="text-xs leading-5 text-muted-foreground">
                 Use only material you are authorized to access. Protected content and channel
                 restrictions are not bypassed. Saved sessions require your unlock passphrase after
-                reload. Browser data deletion removes saved sessions.
+                reload. Browser data deletion removes saved sessions. Telegram can expire or revoke
+                a session; lifetime connection is not guaranteed.
               </p>
             </form>
           )}

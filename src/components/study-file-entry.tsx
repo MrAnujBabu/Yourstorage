@@ -1,45 +1,214 @@
-import { ArrowDown, ArrowUp, Bookmark, Download, FileText, Image, Info, Link, MoreHorizontal, Play, Trash2, FolderPlus, CheckSquare } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Bookmark,
+  Download,
+  FileText,
+  Image,
+  Info,
+  Link,
+  MoreHorizontal,
+  Play,
+  Trash2,
+  FolderPlus,
+  CheckSquare,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { formatBytes } from "@/lib/pdf-utils";
 import type { StudyItem } from "@/lib/study-library";
 import { LovableIcon } from "@/components/lovable-icon";
 
-export function StudyFileEntry({ item, grid, selected, disabled, canUp, canDown, onSelect, onOpen, onDownload, onOrganize, onStar, onMove, onRemove, onCopy, onDrop }: {
-  item: StudyItem; grid: boolean; selected: boolean; disabled: boolean; canUp: boolean; canDown: boolean;
-  onSelect: () => void; onOpen: () => void; onDownload: () => void; onOrganize: () => void;
-  onStar: () => void; onMove: (direction: -1 | 1) => void; onRemove: () => void; onCopy: () => void; onDrop: (id: string) => void;
+export function StudyFileEntry({
+  item,
+  grid,
+  selected,
+  disabled,
+  offline,
+  draggable,
+  canUp,
+  canDown,
+  onSelect,
+  onOpen,
+  onDownload,
+  onOrganize,
+  onStar,
+  onMove,
+  onRemove,
+  onCopy,
+  onDrop,
+}: {
+  item: StudyItem;
+  offline: boolean;
+  draggable: boolean;
+  grid: boolean;
+  selected: boolean;
+  disabled: boolean;
+  canUp: boolean;
+  canDown: boolean;
+  onSelect: () => void;
+  onOpen: () => void;
+  onDownload: () => void;
+  onOrganize: () => void;
+  onStar: () => void;
+  onMove: (direction: -1 | 1) => void;
+  onRemove: () => void;
+  onCopy: () => void;
+  onDrop: (id: string) => void;
 }) {
-  const icon = item.kind === "image" ? <Image className="size-5" /> : item.kind === "video" ? <Play className="size-5" /> : <LovableIcon name="file" className="size-5" />;
-  const tint = item.kind === "pdf" ? "bg-file-pdf text-file-pdf-foreground" : item.kind === "video" ? "bg-file-video text-file-video-foreground" : "bg-file-image text-file-image-foreground";
-  return <article draggable={!disabled} onDragStart={(event) => event.dataTransfer.setData("text/plain", item.id)} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); onDrop(event.dataTransfer.getData("text/plain")); }} className={grid ? "group min-w-0" : "group grid min-w-0 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-3"}>
-    {grid ? <Button variant="ghost" aria-label={`Open ${item.name}`} disabled={disabled} onClick={onOpen} className="relative mb-2 flex aspect-square h-auto w-full items-center justify-center rounded-md bg-muted hover:bg-secondary">
-      <span className="text-muted-foreground">{icon}</span>{item.kind === "video" && <span className="absolute bottom-3 left-3 text-xs text-muted-foreground">Video</span>}
-      {selected && <CheckSquare className="absolute top-3 right-3 text-primary" />}
-    </Button> : <div className={`flex size-10 items-center justify-center rounded-lg ${tint}`}>{icon}</div>}
-    <div className={grid ? "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-1" : "contents"}>
-      <div className="min-w-0">
-        <Button variant="ghost" className="h-auto w-full min-w-0 justify-start p-0 text-left font-medium hover:bg-transparent" onClick={onOpen} disabled={disabled} title={item.name}><h3 className="truncate text-sm leading-6">{item.name}</h3></Button>
-        <p className="truncate text-[11px] leading-5 text-muted-foreground">{item.kind.toUpperCase()} · {formatBytes(item.size)} · {new Date(item.date).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}{item.status === "completed" ? " · Completed" : ""}</p>
+  const icon =
+    item.kind === "image" ? (
+      <Image className="size-5" />
+    ) : item.kind === "video" ? (
+      <Play className="size-5" />
+    ) : (
+      <LovableIcon name="file" className="size-5" />
+    );
+  const tint =
+    item.kind === "pdf"
+      ? "bg-file-pdf text-file-pdf-foreground"
+      : item.kind === "video"
+        ? "bg-file-video text-file-video-foreground"
+        : "bg-file-image text-file-image-foreground";
+  return (
+    <article
+      draggable={draggable && !disabled}
+      onDragStart={(event) => event.dataTransfer.setData("text/plain", item.id)}
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault();
+        onDrop(event.dataTransfer.getData("text/plain"));
+      }}
+      className={
+        grid
+          ? "group min-w-0"
+          : "group grid min-w-0 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-3"
+      }
+    >
+      {grid ? (
+        <Button
+          variant="ghost"
+          aria-label={`Open ${item.name}`}
+          disabled={disabled}
+          onClick={onOpen}
+          className="relative mb-2 flex aspect-square h-auto w-full items-center justify-center rounded-md bg-muted hover:bg-secondary"
+        >
+          <span className={`flex size-12 items-center justify-center rounded-md ${tint}`}>
+            {icon}
+          </span>
+          {item.kind === "video" && (
+            <span className="absolute bottom-3 left-3 text-xs text-muted-foreground">Video</span>
+          )}
+          {selected && <CheckSquare className="absolute top-3 right-3 text-primary" />}
+        </Button>
+      ) : (
+        <div className={`flex size-10 items-center justify-center rounded-lg ${tint}`}>{icon}</div>
+      )}
+      <div className={grid ? "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-1" : "contents"}>
+        <div className="min-w-0">
+          <Button
+            variant="ghost"
+            className="h-auto w-full min-w-0 justify-start p-0 text-left font-medium hover:bg-transparent"
+            onClick={onOpen}
+            disabled={disabled}
+            title={item.name}
+          >
+            <h3 className="min-w-0 truncate text-sm leading-6">{item.name}</h3>
+          </Button>
+          <p className="truncate text-[11px] leading-5 text-muted-foreground">
+            {item.kind.toUpperCase()} · {formatBytes(item.size)} ·{" "}
+            {new Date(item.date).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
+            {item.status === "completed" ? " · Completed" : ""}
+            {offline ? " · Offline copy" : ""}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-0.5">
+          {!grid && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              title="Bookmark"
+              aria-label={`Star ${item.name}`}
+              onClick={onStar}
+            >
+              <Bookmark
+                className={item.starred ? "fill-primary text-primary" : "text-foreground"}
+              />
+            </Button>
+          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                aria-label={`File actions for ${item.name}`}
+                title="File actions"
+              >
+                <MoreHorizontal />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56 rounded-lg p-2">
+              <DropdownMenuItem onSelect={onOpen} disabled={disabled} className="gap-3 py-2.5">
+                <FileText />
+                {item.kind === "video" ? "Watch video" : "Open file"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={onOrganize} className="gap-3 py-2.5">
+                <FolderPlus />
+                Add to collection
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={onStar} className="gap-3 py-2.5">
+                <Bookmark />
+                {item.starred ? "Remove bookmark" : "Bookmark"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={onDownload} disabled={disabled} className="gap-3 py-2.5">
+                <Download />
+                Download
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={onCopy} disabled={!item.remote} className="gap-3 py-2.5">
+                <Link />
+                Copy Telegram link
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={onOrganize} className="gap-3 py-2.5">
+                <Info />
+                File info & notes
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={onSelect} className="gap-3 py-2.5">
+                <CheckSquare />
+                {selected ? "Deselect" : "Select"}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => onMove(-1)}
+                disabled={!canUp}
+                className="gap-3 py-2.5"
+              >
+                <ArrowUp />
+                Move up
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => onMove(1)}
+                disabled={!canDown}
+                className="gap-3 py-2.5"
+              >
+                <ArrowDown />
+                Move down
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={onRemove} className="gap-3 py-2.5 text-destructive">
+                <Trash2 />
+                Remove library entry
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
-      <div className="flex shrink-0 items-center gap-0.5">
-        {!grid && <Button variant="ghost" size="icon" className="size-8" title="Bookmark" aria-label={`Star ${item.name}`} onClick={onStar}><Bookmark className={item.starred ? "fill-primary text-primary" : "text-foreground"} /></Button>}
-        <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-8" aria-label={`File actions for ${item.name}`} title="File actions"><MoreHorizontal /></Button></DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 rounded-lg p-2">
-            <DropdownMenuItem onSelect={onOpen} disabled={disabled} className="gap-3 py-2.5"><FileText />{item.kind === "video" ? "Watch video" : "Open file"}</DropdownMenuItem>
-            <DropdownMenuItem onSelect={onOrganize} className="gap-3 py-2.5"><FolderPlus />Add to collection</DropdownMenuItem>
-            <DropdownMenuItem onSelect={onStar} className="gap-3 py-2.5"><Bookmark />{item.starred ? "Remove bookmark" : "Bookmark"}</DropdownMenuItem>
-            <DropdownMenuItem onSelect={onDownload} disabled={disabled} className="gap-3 py-2.5"><Download />Download</DropdownMenuItem>
-            <DropdownMenuItem onSelect={onCopy} disabled={!item.remote} className="gap-3 py-2.5"><Link />Copy Telegram link</DropdownMenuItem>
-            <DropdownMenuItem onSelect={onOrganize} className="gap-3 py-2.5"><Info />File info & notes</DropdownMenuItem>
-            <DropdownMenuItem onSelect={onSelect} className="gap-3 py-2.5"><CheckSquare />{selected ? "Deselect" : "Select"}</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => onMove(-1)} disabled={!canUp} className="gap-3 py-2.5"><ArrowUp />Move up</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => onMove(1)} disabled={!canDown} className="gap-3 py-2.5"><ArrowDown />Move down</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={onRemove} className="gap-3 py-2.5 text-destructive"><Trash2 />Remove library entry</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </div>
-  </article>;
+    </article>
+  );
 }

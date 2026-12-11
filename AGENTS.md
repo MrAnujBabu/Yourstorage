@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,6 +28,7 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Local PDF architecture
@@ -43,3 +45,7 @@ use the editor.
 - Upload local files using bounded Blob slices rather than GramJS's native File buffering; completed-message records, not partial upload offsets, survive reloads.
 - Limit remote in-memory previews and offer explicit disk downloads for large media; cache only user-selected offline copies within a bounded budget and never promise permanent retention.
 - Encrypt opt-in Telegram sessions with a user-held passphrase before IndexedDB storage; never persist the unlock key, plaintext API Hash or session.
+
+- Keep repeated file tiles, compact rows and their action menus in `StudyFileEntry`; the hub owns catalog actions so view switches preserve behavior.
+
+- Store added Telegram channel metadata in the validated catalog; resolve private sources only from account-discovered channels, never auto-join invites or bypass access restrictions.

@@ -12,8 +12,14 @@
 - [ ] Verify Telegram login, channel access, upload/download and forwarding with the user's actual account; blocked on their in-app login and authorized media.
 - [ ] Verify a real 40 GB library transfer; blocked on access to the user's folder and Telegram destination.
 
-- [ ] Match the new reference screenshots with grid/list switching, compact file rows, collection previews, file menus and a bottom mobile search bar.
-- [ ] Verify the updated file views on desktop and mobile without changing Telegram behavior.
+- [x] Match the new reference screenshots with grid/list switching, compact file rows, collection previews, file menus and a bottom mobile search bar.
+- [x] Verify the updated file views on desktop and mobile without changing Telegram behavior.
+
+- [x] Add searchable public Telegram channels and accessible private channels as saved sources; public/private/own filtering and source validation pass tests. Real results remain blocked on the user’s Telegram login.
+
+- [x] Verify encryption round-trip and wrong-passphrase rejection; fix unlock-state recovery and explain session expiry. Real session restoration remains blocked on the user’s login.
+
+- [x] Verify the in-app API ID/API Hash form opens from channel search or Connect Telegram on desktop/mobile; credentials stay out of chat.
 
 ## Deliberate limits
 

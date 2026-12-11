@@ -5,6 +5,8 @@ import {
   filterStudyItems,
   mediaKind,
   normalizeChannel,
+  filterChannels,
+  resolveChannelSource,
   reorderItem,
   type StudyItem,
 } from "@/lib/study-library";
@@ -33,6 +35,36 @@ const filters = {
   before: "",
 };
 describe("study library rules", () => {
+  const channels = [
+    { id: "-100123", name: "My Physics", username: "", private: true, owned: true },
+    {
+      id: "-100456",
+      name: "Public Biology",
+      username: "biology_notes",
+      private: false,
+      owned: false,
+    },
+    { id: "-100789", name: "Private Lectures", username: "", private: true, owned: false },
+  ];
+  it("searches public Telegram channels by username", () => {
+    expect(
+      filterChannels(channels, "@biology_notes", "public").map((channel) => channel.id),
+    ).toEqual(["-100456"]);
+  });
+  it("lists private channels separately from public channels", () => {
+    expect(filterChannels(channels, "", "private").map((channel) => channel.id)).toEqual([
+      "-100123",
+      "-100789",
+    ]);
+  });
+  it("limits own-channel results to owned or administered channels", () => {
+    expect(filterChannels(channels, "", "own").map((channel) => channel.id)).toEqual(["-100123"]);
+  });
+  it("allows selected private sources but rejects unknown private IDs and invites", () => {
+    expect(resolveChannelSource("-100123", channels)).toBe("-100123");
+    expect(() => resolveChannelSource("-100999", channels)).toThrow();
+    expect(() => resolveChannelSource("https://t.me/+private", channels)).toThrow();
+  });
   it("classifies PDFs, images and lecture videos separately", () => {
     expect(mediaKind("notes.PDF")).toBe("pdf");
     expect(mediaKind("diagram.jpeg")).toBe("image");
