@@ -6,6 +6,7 @@ import { encryptSession, type SessionVault } from "@/lib/session-vault";
 import {
   safeTelegramRequest,
   safeTelegramOperationError,
+  telegramWaitSeconds,
   withTelegramConnectionDeadline,
 } from "@/lib/telegram-security";
 import {
@@ -330,7 +331,8 @@ export class TelegramBridge {
           sent = await this.client.invoke(request);
           if (sent) break;
         } catch (error) {
-          if (attempt === 2) throw error;
+          // Retrying while Telegram asks to wait only lengthens the limit.
+          if (attempt === 2 || telegramWaitSeconds(error) !== null) throw error;
           await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)));
         }
       }
