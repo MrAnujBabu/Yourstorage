@@ -1,5 +1,13 @@
 # Study library
 
+## Biology channel workflow
+
+- [ ] Verify the user's Biology channel and available PDFs; blocked on channel identification and authorized Telegram access. Preserve all original posts/files and never repost duplicate files.
+- [ ] Download original PDFs and merge Botany and Zoology separately using pypdf; blocked on verified files and the user's chapter sequence. Treat 10/7 chapters and approximately 622/504 pages as unverified expectations, not fabricated results. Deliver originals under Biology_Original_PDFs and masters at the Files root, grouped in Biology PDFs.
+- [ ] Create and pin an HTML chapter index linking only verified original message IDs; blocked on chapter mapping and channel posting/pinning permissions. Missing chapters remain plain text. Use direct MTProto for large files rather than retrying the hosted Bot API above its download limit.
+
+## Existing workstation
+
 - [x] Open the safe Telegram setup form automatically after local restoration, without connecting or uploading; keep privacy details accessible and masked fields unchanged.
 
 - [x] Recheck the client-side workstation requirements and harden operational Telegram errors and verification-code masking; verify local-only import and encrypted-session rules.
