@@ -71,7 +71,11 @@ export class TelegramBridge {
     return safeTelegramRequest(() => this.forwardRaw(item, destination));
   }
 
-  constructor(private readonly apiId: number, private readonly apiHash: string, session = "") {
+  constructor(
+    private readonly apiId: number,
+    private readonly apiHash: string,
+    session = "",
+  ) {
     if (!Number.isSafeInteger(apiId) || apiId <= 0 || !/^[a-f0-9]{32}$/i.test(apiHash))
       throw new Error("Enter a valid numeric API ID and 32-character API Hash.");
     this.client = new TelegramClient(new StringSession(session), apiId, apiHash, {
@@ -136,8 +140,7 @@ export class TelegramBridge {
     return String(this.client.session.save());
   }
   async encryptedSession(passphrase: string): Promise<SessionVault> {
-    if (this.cancelled || !this.client.connected)
-      throw new Error("TELEGRAM_CONNECTION_FAILED");
+    if (this.cancelled || !this.client.connected) throw new Error("TELEGRAM_CONNECTION_FAILED");
     return encryptSession(
       { apiId: this.apiId, apiHash: this.apiHash, session: this.session() },
       passphrase,

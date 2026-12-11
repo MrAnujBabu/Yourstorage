@@ -8,8 +8,8 @@
 
 ## Existing workstation
 
-- [ ] Fix refresh login recovery: offer encrypted saving for an already-connected account and restore after passphrase unlock without repeating API credentials/OTP. Verify save failure preserves the active connection; actual account recovery needs the user's saved login.
-- [ ] Address the reported repeat connection loss during refresh through the same encrypted recovery flow; never silently store a plaintext session or unlock key.
+- [x] Fix refresh login recovery: offer encrypted saving for an already-connected account and restore after passphrase unlock without repeating API credentials/OTP. Integration tests verify save/restore, wrong-passphrase rejection and preservation of the active connection on storage failure; actual account recovery needs the user's saved login.
+- [x] Address the reported repeat connection loss during refresh through the same encrypted recovery flow; desktop/mobile browser checks confirm encrypted storage survives repeated reload and wrong-passphrase attempts. Never silently store a plaintext session or unlock key.
 
 - [x] Reproduce and fix the disconnected-client authentication hang; add a 30-second connection deadline, cancellation gate and safe errors distinguishing module loading, rejected API credentials and encrypted storage. Mobile/desktop blocked-network tests and a real MTProto handshake without phone/OTP pass; the user's account sign-in remains unverified.
 - [x] Clarify that the marked unlock passphrase is local encryption only; never repeat or reuse the value shared in chat.

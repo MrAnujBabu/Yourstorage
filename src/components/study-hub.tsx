@@ -403,7 +403,9 @@ export function StudyHub() {
       // Storage has completed even if the dialog was closed during the write.
       if (bridge.current === client) setVault(encrypted);
       if (attempt !== authAttempt.current) return;
-      setNotice("Login saved encrypted. After refresh, enter only your local unlock passphrase; no API details or OTP unless Telegram revokes the session.");
+      setNotice(
+        "Login saved encrypted. After refresh, enter only your local unlock passphrase; no API details or OTP unless Telegram revokes the session.",
+      );
       setAuthOpen(false);
     } catch (err) {
       if (attempt === authAttempt.current) setError(safeTelegramAuthError(err, "storage"));
@@ -1853,12 +1855,18 @@ export function StudyHub() {
                 the destination.
               </p>
               {vault ? (
-                <p className="text-sm">Login saved encrypted. After refresh, unlock with your local passphrase instead of signing in again.</p>
+                <p className="text-sm">
+                  Login saved encrypted. After refresh, unlock with your local passphrase instead of
+                  signing in again.
+                </p>
               ) : (
-                <form className="space-y-3" onSubmit={(event) => {
-                  event.preventDefault();
-                  void saveConnectedLogin();
-                }}>
+                <form
+                  className="space-y-3"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void saveConnectedLogin();
+                  }}
+                >
                   <label className="block text-sm">
                     Local unlock passphrase (at least 12 characters)
                     <input
@@ -1875,9 +1883,19 @@ export function StudyHub() {
                   </label>
                   <Button type="submit" disabled={authStep === "connecting"}>
                     <ShieldCheck />
-                    {authStep === "connecting" ? "Saving encrypted login…" : "Save login for refresh"}
+                    {authStep === "connecting"
+                      ? "Saving encrypted login…"
+                      : "Save login for refresh"}
                   </Button>
-                  <p className="text-xs text-muted-foreground">Only encrypted login is stored on this browser and website. The passphrase is never saved; refresh requires unlocking, not a new OTP. Keep it private.</p>
+                  {error && (
+                    <p role="alert" className="text-sm text-destructive">
+                      {error}
+                    </p>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    Only encrypted login is stored on this browser and website. The passphrase is
+                    never saved; refresh requires unlocking, not a new OTP. Keep it private.
+                  </p>
                 </form>
               )}
               <Button
