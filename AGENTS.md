@@ -48,6 +48,7 @@ use the editor.
 - Allow an active Telegram client to save an encrypted login without reauthentication; refresh restores it only after user-held passphrase unlock, never by persisting an unlock key.
 
 - Keep repeated file tiles, compact rows and their action menus in `StudyFileEntry`; the hub owns catalog actions so view switches preserve behavior.
+- Generate external Telegram message URLs through `telegramMessageLink` in `study-library.ts`; opening and copying must target the same validated message without downloading file bytes.
 
 - Store added Telegram channel metadata in the validated catalog; resolve private sources only from account-discovered channels, never auto-join invites or bypass access restrictions.
 - Render authentication failures through fixed safe messages in `telegram-security.ts`; raw provider exceptions may contain credentials and must not reach the UI or telemetry.

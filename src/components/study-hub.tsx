@@ -65,6 +65,7 @@ import {
   PREVIEW_LIMIT,
   reorderItem,
   scanChannelPages,
+  telegramMessageLink,
   type StudyCatalog,
   type StudyItem,
 } from "@/lib/study-library";
@@ -1528,11 +1529,8 @@ export function StudyHub() {
                       });
                   }}
                   onCopy={() => {
-                    if (!item.remote) return;
-                    const channel = item.remote.channel.replace(/^@/, "");
-                    const link = /^-?\d+$/.test(channel)
-                      ? `https://t.me/c/${channel.replace(/^-100/, "")}/${item.remote.messageId}`
-                      : `https://t.me/${channel}/${item.remote.messageId}`;
+                    const link = telegramMessageLink(item.remote);
+                    if (!link) return;
                     void navigator.clipboard
                       .writeText(link)
                       .then(() => setNotice("Telegram link copied."))

@@ -26,6 +26,17 @@ export const itemSchema = z.object({
   remote: remoteSchema.optional(),
 });
 export type StudyItem = z.infer<typeof itemSchema>;
+export function telegramMessageLink(remote: StudyItem["remote"]): string | null {
+  if (!remote || !Number.isSafeInteger(remote.messageId) || remote.messageId <= 0) return null;
+  const channel = remote.channel.trim().replace(/^@/, "");
+  if (/^-?\d+$/.test(channel)) {
+    const id = channel.replace(/^-100/, "");
+    return /^[1-9]\d*$/.test(id) ? `https://t.me/c/${id}/${remote.messageId}` : null;
+  }
+  return /^[a-zA-Z][a-zA-Z0-9_]{3,31}$/.test(channel)
+    ? `https://t.me/${channel}/${remote.messageId}`
+    : null;
+}
 export interface StudyFolder {
   id: string;
   name: string;

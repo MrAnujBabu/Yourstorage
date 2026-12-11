@@ -3,6 +3,7 @@ import {
   ArrowUp,
   Bookmark,
   Download,
+  ExternalLink,
   FileText,
   Image,
   Info,
@@ -22,7 +23,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { formatBytes } from "@/lib/pdf-utils";
-import type { StudyItem } from "@/lib/study-library";
+import { telegramMessageLink, type StudyItem } from "@/lib/study-library";
 import { LovableIcon } from "@/components/lovable-icon";
 
 export function StudyFileEntry({
@@ -62,6 +63,7 @@ export function StudyFileEntry({
   onCopy: () => void;
   onDrop: (id: string) => void;
 }) {
+  const telegramLink = telegramMessageLink(item.remote);
   const icon =
     item.kind === "image" ? (
       <Image className="size-5" />
@@ -160,6 +162,14 @@ export function StudyFileEntry({
                 <FileText />
                 {item.kind === "video" ? "Watch video" : "Open file"}
               </DropdownMenuItem>
+              {telegramLink && (
+                <DropdownMenuItem asChild className="gap-3 py-2.5">
+                  <a href={telegramLink} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink />
+                    Open in Telegram
+                  </a>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onSelect={onOrganize} className="gap-3 py-2.5">
                 <FolderPlus />
                 Add to collection

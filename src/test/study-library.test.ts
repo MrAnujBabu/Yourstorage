@@ -8,6 +8,7 @@ import {
   filterChannels,
   resolveChannelSource,
   reorderItem,
+  telegramMessageLink,
   type StudyItem,
 } from "@/lib/study-library";
 
@@ -35,6 +36,19 @@ const filters = {
   before: "",
 };
 describe("study library rules", () => {
+  it("opens the exact public PDF message in Telegram", () => {
+    expect(telegramMessageLink({ channel: "@tarun_sir_vedantu", messageId: 123, protected: false }))
+      .toBe("https://t.me/tarun_sir_vedantu/123");
+  });
+  it("opens private messages using the channel ID without the -100 prefix", () => {
+    expect(telegramMessageLink({ channel: "-1001234567890", messageId: 456, protected: false }))
+      .toBe("https://t.me/c/1234567890/456");
+  });
+  it("does not generate Telegram redirects for local files or invalid metadata", () => {
+    expect(telegramMessageLink(undefined)).toBeNull();
+    expect(telegramMessageLink({ channel: "javascript:alert(1)", messageId: 1, protected: false })).toBeNull();
+    expect(telegramMessageLink({ channel: "biology_notes", messageId: 0, protected: false })).toBeNull();
+  });
   const channels = [
     { id: "-100123", name: "My Physics", username: "", private: true, owned: true },
     {
