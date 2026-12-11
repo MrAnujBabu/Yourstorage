@@ -18,6 +18,9 @@ export function safeTelegramOperationError(error: unknown): string {
   if (safeOperationMessages.has(detail)) return detail;
   if (detail.includes("AUTH_KEY_UNREGISTERED") || detail.includes("SESSION_REVOKED"))
     return "Telegram no longer accepts this session. Disconnect and sign in again.";
+  const wait = telegramWaitSeconds(error);
+  if (wait !== null)
+    return `Telegram is limiting requests. Wait ${waitText(wait)} before trying again.`;
   if (detail.includes("FLOOD_WAIT"))
     return "Telegram is limiting requests. Wait before trying again.";
   return "Telegram could not complete this action. Check your connection and channel permissions, then try again.";
@@ -35,6 +38,30 @@ export async function safeTelegramRequest<T>(request: () => Promise<T>): Promise
 export function requireSecureTelegramBrowser(secure: boolean, online: boolean): void {
   if (!secure) throw new Error("SECURE_BROWSER_REQUIRED");
   if (!online) throw new Error("BROWSER_OFFLINE");
+}
+// GramJS flood errors say "A wait of N seconds is required" and carry a numeric
+// `seconds`; they never contain the FLOOD_WAIT token Telegram sent.
+export function telegramWaitSeconds(error: unknown): number | null {
+  if (!(error instanceof Error)) return null;
+  const seconds = (error as { seconds?: unknown }).seconds;
+  if (typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0)
+    return Math.ceil(seconds);
+  const match = /A wait of (\d{1,7}) seconds is required/.exec(error.message);
+  return match?.[1] ? Number(match[1]) : null;
+}
+
+function waitText(seconds: number): string {
+  if (seconds < 90) return "about a minute";
+  if (seconds < 5400) return `about ${Math.ceil(seconds / 60)} minutes`;
+  return `about ${Math.ceil(seconds / 3600)} hours`;
+}
+
+// Telegram's own error codes are fixed capital-letter tokens. Digits are refused
+// so a phone number, API ID or hash can never pass as a code.
+function telegramErrorCode(error: unknown): string | null {
+  if (!(error instanceof Error)) return null;
+  const code = (error as { errorMessage?: unknown }).errorMessage;
+  return typeof code === "string" && /^[A-Z]+(_[A-Z]+){1,6}$/.test(code) ? code : null;
 }
 export type TelegramAuthStage = "module" | "authentication" | "storage";
 
@@ -79,8 +106,19 @@ export function safeTelegramAuthError(
     return "The Telegram verification code expired. Sign in again.";
   if (detail.includes("PASSWORD_HASH_INVALID"))
     return "The Telegram two-step verification password was rejected.";
-  if (detail.includes("FLOOD_WAIT"))
-    return "Telegram is limiting sign-in attempts. Wait before trying again.";
+  const wait = telegramWaitSeconds(error);
+  if (wait !== null)
+    return `Telegram is limiting sign-in attempts after repeated tries. Wait ${waitText(wait)} without retrying, then sign in once.`;
+  if (
+    detail.includes("FLOOD_WAIT") ||
+    detail.includes("PHONE_PASSWORD_FLOOD") ||
+    detail.includes("PHONE_NUMBER_FLOOD")
+  )
+    return "Telegram is limiting sign-in attempts after repeated tries. Wait several hours without retrying, then sign in once.";
+  if (detail.includes("AUTH_RESTART")) return "Telegram asked to restart sign-in. Try once more.";
+  if (detail.includes("PHONE_CODE_EMPTY")) return "Enter the Telegram verification code.";
+  if (detail.includes("PHONE_NUMBER_UNOCCUPIED"))
+    return "No Telegram account uses this phone number. Check the number and country code.";
   if (
     detail.includes("session expired") ||
     detail.includes("AUTH_KEY_UNREGISTERED") ||
@@ -97,5 +135,7 @@ export function safeTelegramAuthError(
     return "Could not load Telegram setup. Close and reopen this page, then try again.";
   if (stage === "storage")
     return "Could not save the encrypted login. Turn off Remember encrypted session and sign in again.";
+  const code = telegramErrorCode(error);
+  if (code) return `Telegram refused this sign-in (${code}). Do not retry repeatedly.`;
   return "Telegram sign-in failed. Check your connection and setup, then try again.";
 }

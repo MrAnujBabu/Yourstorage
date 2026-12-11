@@ -29,6 +29,32 @@ describe("Telegram credential privacy", () => {
       vi.useRealTimers();
     }
   });
+  it("tells the user how long Telegram's sign-in limit lasts", () => {
+    const flood = Object.assign(
+      new Error("A wait of 3540 seconds is required (caused by auth.SendCode)"),
+      { seconds: 3540, errorMessage: "FLOOD" },
+    );
+    expect(safeTelegramAuthError(flood)).toBe(
+      "Telegram is limiting sign-in attempts after repeated tries. Wait about 59 minutes without retrying, then sign in once.",
+    );
+    expect(safeTelegramOperationError(flood)).toBe(
+      "Telegram is limiting requests. Wait about 59 minutes before trying again.",
+    );
+  });
+  it("shows Telegram's fixed error code but never a code carrying digits", () => {
+    const known = Object.assign(new Error("400: SOME_NEW_RULE (caused by auth.SendCode)"), {
+      errorMessage: "SOME_NEW_RULE",
+    });
+    expect(safeTelegramAuthError(known)).toBe(
+      "Telegram refused this sign-in (SOME_NEW_RULE). Do not retry repeatedly.",
+    );
+    const digits = Object.assign(new Error("failed for +919876543210"), {
+      errorMessage: "PHONE_919876543210",
+    });
+    expect(safeTelegramAuthError(digits)).toBe(
+      "Telegram sign-in failed. Check your connection and setup, then try again.",
+    );
+  });
   it("identifies rejected API credentials without disclosing them", () => {
     expect(safeTelegramAuthError(new Error("API_ID_INVALID synthetic-hash"))).toBe(
       "Telegram rejected the API ID or API Hash. Copy both from the same application in Telegram’s API settings.",
