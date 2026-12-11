@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BookmarkPlus,
   Maximize,
+  Minimize,
   RotateCw,
   SkipBack,
   SkipForward,
@@ -33,14 +34,51 @@ export function StudyViewer({
   const [pageCount, setPageCount] = useState(1);
   const [zoom, setZoom] = useState(100);
   const [rotation, setRotation] = useState(0);
+  const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState("");
   const video = useRef<HTMLVideoElement>(null);
   const screen = useRef<HTMLDivElement>(null);
+  const updatePageCount = useCallback((count: number) => setPageCount(count), []);
+
   useEffect(() => {
     const objectUrl = URL.createObjectURL(blob);
     setUrl(objectUrl);
     return () => URL.revokeObjectURL(objectUrl);
   }, [blob]);
+
+  useEffect(() => {
+    const changed = () => setExpanded(document.fullscreenElement === screen.current);
+    document.addEventListener("fullscreenchange", changed);
+    return () => document.removeEventListener("fullscreenchange", changed);
+  }, []);
+
+  async function toggleFullscreen() {
+    setError("");
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        setExpanded(false);
+      }
+      return;
+    }
+    if (expanded) {
+      setExpanded(false);
+      return;
+    }
+    try {
+      if (!screen.current?.requestFullscreen) {
+        setExpanded(true);
+        return;
+      }
+      await screen.current.requestFullscreen();
+    } catch {
+      // Firefox Android and some embedded browsers reject native fullscreen.
+      // The fixed full-viewport reader remains available without that API.
+      setExpanded(true);
+    }
+  }
+
   return (
     <Dialog
       open
@@ -48,10 +86,19 @@ export function StudyViewer({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="flex max-h-[94dvh] w-[calc(100%-1rem)] max-w-6xl flex-col gap-3 overflow-hidden p-4">
-        <DialogTitle className="pr-8 text-base leading-6 break-words">{item.name}</DialogTitle>
+      <DialogContent
+        ref={screen}
+        className={`flex h-[94dvh] w-[calc(100%-1rem)] max-w-6xl flex-col gap-3 overflow-hidden p-4 ${
+          expanded
+            ? "inset-0 h-dvh max-h-none w-screen max-w-none translate-x-0 translate-y-0 rounded-none"
+            : ""
+        }`}
+      >
+        <DialogTitle className="shrink-0 pr-8 text-base leading-6 break-words">
+          {item.name}
+        </DialogTitle>
         <DialogDescription className="sr-only">Study media reader</DialogDescription>
-        <div className="flex flex-wrap items-center gap-2 border-y border-border py-2">
+        <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-y border-border py-2 [&>*]:shrink-0">
           <Button variant="outline" size="sm" onClick={onOffline}>
             {offline ? "Remove offline copy" : "Save offline copy"}
           </Button>
@@ -175,30 +222,31 @@ export function StudyViewer({
             className="ml-auto"
             variant="outline"
             size="icon"
-            title="Fullscreen"
-            aria-label="Fullscreen"
-            onClick={() => {
-              void screen.current
-                ?.requestFullscreen?.()
-                .catch(() => setError("Fullscreen is unavailable."));
-            }}
+            title={expanded ? "Exit fullscreen" : "Fullscreen"}
+            aria-label={expanded ? "Exit fullscreen" : "Fullscreen"}
+            onClick={() => void toggleFullscreen()}
           >
-            <Maximize />
+            {expanded ? <Minimize /> : <Maximize />}
           </Button>
         </div>
-        <div
-          ref={screen}
-          className="flex h-[55dvh] min-h-48 items-center justify-center overflow-auto bg-muted sm:h-[65dvh]"
-        >
+        <div className="relative min-h-0 flex-1 overflow-auto bg-muted">
           {url && item.kind === "pdf" && (
-            <PdfPage url={url} page={page} zoom={zoom} onCount={setPageCount} />
+            <PdfPage url={url} page={page} zoom={zoom} onCount={updatePageCount} />
           )}
           {url && item.kind === "image" && (
-            <img
-              alt={item.name}
-              src={url}
-              className={`max-h-full max-w-full object-contain ${zoom === 200 ? "scale-200" : zoom === 150 ? "scale-150" : zoom === 50 ? "scale-50" : "scale-100"} ${rotation === 90 ? "rotate-90" : rotation === 180 ? "rotate-180" : rotation === 270 ? "rotate-270" : "rotate-0"}`}
-            />
+            <div className="flex min-h-full w-max min-w-full items-center justify-center p-4">
+              <img
+                alt={item.name}
+                src={url}
+                draggable={false}
+                className="h-auto object-contain"
+                style={{
+                  width: `${zoom}%`,
+                  maxWidth: zoom > 100 ? "none" : "100%",
+                  transform: `rotate(${rotation}deg)`,
+                }}
+              />
+            </div>
           )}
           {url && item.kind === "video" && (
             <video
@@ -221,11 +269,11 @@ export function StudyViewer({
           )}
         </div>
         {error && (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="shrink-0 text-sm text-destructive">
             {error}
           </p>
         )}
-        <label className="text-xs font-semibold">
+        <label className="shrink-0 text-xs font-semibold">
           Study notes
           <textarea
             aria-label="Study notes"

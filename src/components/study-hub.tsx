@@ -64,6 +64,7 @@ import {
   mergeItems,
   PREVIEW_LIMIT,
   reorderItem,
+  scanChannelPages,
   type StudyCatalog,
   type StudyItem,
 } from "@/lib/study-library";
@@ -474,8 +475,9 @@ export function StudyHub() {
     setPassphrase("");
     if (!connected) void bridge.current?.disconnect().catch(() => undefined);
   }
-  async function scan() {
-    if (!bridge.current || !connected) {
+  async function scan(all = false) {
+    const client = bridge.current;
+    if (!client || !connected) {
       setAuthOpen(true);
       return;
     }
@@ -483,16 +485,32 @@ export function StudyHub() {
     setBusy("Scanning channel…");
     const controller = new AbortController();
     scanControl.current = controller;
+    let scannedMessages = 0;
     try {
       const name = resolveChannelSource(channel, current.current.channels);
-      const result = await bridge.current.scan(name, scanOffset, controller.signal, (count) =>
-        setBusy(`Scanning: ${count} messages…`),
-      );
-      update({ ...current.current, items: mergeItems(current.current.items, result.items) });
-      setScanOffset(result.nextOffset);
-      setScanDone(result.exhausted);
+      const result = await scanChannelPages<StudyItem>({
+        startOffset: scanOffset,
+        all,
+        signal: controller.signal,
+        fetchPage: async (offset) => {
+          let pageMessages = 0;
+          const page = await client.scan(name, offset, controller.signal, (count) => {
+            pageMessages = count;
+            setBusy(`Scanning: ${scannedMessages + count} messages…`);
+          });
+          scannedMessages += pageMessages;
+          return page;
+        },
+        onPage: (page) => {
+          // Save every completed page before requesting the next one so Stop never
+          // discards an entire full-channel run.
+          update({ ...current.current, items: mergeItems(current.current.items, page.items) });
+          setScanOffset(page.nextOffset);
+          setScanDone(page.exhausted);
+        },
+      });
       setNotice(
-        `${result.items.length} media items indexed. Only metadata was fetched; opening media uses internet.`,
+        `${result.items.length} media items indexed across ${result.pages} scan ${result.pages === 1 ? "page" : "pages"}.${result.exhausted ? " Full channel scan complete." : ""} Only metadata was fetched; opening media uses internet.`,
       );
     } catch (err) {
       setError(message(err));
@@ -1094,10 +1112,18 @@ export function StudyHub() {
                 <Button
                   variant="secondary"
                   disabled={Boolean(busy) || !channel.trim() || scanDone}
-                  onClick={() => void scan()}
+                  onClick={() => void scan(false)}
                 >
                   <Search />
                   {scanOffset ? "Scan next 200" : "Scan channel"}
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={Boolean(busy) || !channel.trim() || scanDone}
+                  onClick={() => void scan(true)}
+                >
+                  <Search />
+                  Scan all remaining
                 </Button>
                 {scanControl.current && (
                   <Button variant="outline" onClick={() => scanControl.current?.abort()}>

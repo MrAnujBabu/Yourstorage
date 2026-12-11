@@ -168,6 +168,43 @@ export function mergeItems(current: StudyItem[], incoming: StudyItem[]): StudyIt
   return [...byId.values()];
 }
 
+export interface ChannelScanPage<T> {
+  items: T[];
+  nextOffset: number;
+  exhausted: boolean;
+}
+
+export async function scanChannelPages<T>({
+  startOffset,
+  all,
+  signal,
+  fetchPage,
+  onPage,
+}: {
+  startOffset: number;
+  all: boolean;
+  signal: AbortSignal;
+  fetchPage: (offset: number) => Promise<ChannelScanPage<T>>;
+  onPage?: (page: ChannelScanPage<T>) => void;
+}): Promise<ChannelScanPage<T> & { pages: number }> {
+  let offset = startOffset;
+  let pages = 0;
+  const items: T[] = [];
+  let exhausted = false;
+  do {
+    if (signal.aborted) throw new Error("Scan stopped. Previously saved items are unchanged.");
+    const page = await fetchPage(offset);
+    if (!page.exhausted && page.nextOffset === offset)
+      throw new Error("Telegram returned the same scan page. Stop and retry later.");
+    items.push(...page.items);
+    offset = page.nextOffset;
+    exhausted = page.exhausted;
+    pages++;
+    onPage?.(page);
+  } while (all && !exhausted);
+  return { items, nextOffset: offset, exhausted, pages };
+}
+
 export function canUpload(size: number): boolean {
   return size > 0 && size <= UPLOAD_LIMIT;
 }

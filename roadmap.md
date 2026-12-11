@@ -30,7 +30,9 @@
 - [x] Match the supplied Lovable Files reference and use logically matched uploaded icons.
 - [x] Explain no external backend is required; cross-device catalog sync is not included.
 - [x] Verify local media workflows, catalog export, persistence and mobile layout.
-- [ ] Verify Telegram login, channel access, upload/download and forwarding with the user's actual account; blocked on their in-app login and authorized media.
+- [ ] Verify Telegram login, channel access, upload/download and forwarding with the user's actual account. Live checks passed for connection, public channel search, first-page metadata scan, remote viewer response and one dummy PDF confirmed in Saved Messages; download and forwarding remain.
+- [ ] Fix the reported mobile PDF/image viewer: render readable fitted pages, preserve zoom/rotation and provide an in-app fullscreen fallback where Firefox Android rejects native fullscreen. Verify with a real remote PDF.
+- [ ] Add resumable Scan all remaining for complete Telegram channel indexing, saving each page and preserving completed pages on Stop. The live first 200-message scan indexed 121 media items; later pages remain.
 - [ ] Verify a real 40 GB library transfer; blocked on access to the user's folder and Telegram destination.
 
 - [x] Match the new reference screenshots with grid/list switching, compact file rows, collection previews, file menus and a bottom mobile search bar.
