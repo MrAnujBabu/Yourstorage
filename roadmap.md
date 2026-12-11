@@ -31,8 +31,8 @@
 - [x] Explain no external backend is required; cross-device catalog sync is not included.
 - [x] Verify local media workflows, catalog export, persistence and mobile layout.
 - [ ] Verify Telegram login, channel access, upload/download and forwarding with the user's actual account. Live checks passed for connection, public channel search, first-page metadata scan, remote viewer response and one dummy PDF confirmed in Saved Messages; download and forwarding remain.
-- [ ] Fix the reported mobile PDF/image viewer: render readable fitted pages, preserve zoom/rotation and provide an in-app fullscreen fallback where Firefox Android rejects native fullscreen. Verify with a real remote PDF.
-- [ ] Add resumable Scan all remaining for complete Telegram channel indexing, saving each page and preserving completed pages on Stop. The live first 200-message scan indexed 121 media items; later pages remain.
+- [x] Fix the reported mobile PDF/image viewer: fitted pages, zoom/rotation and in-app fullscreen fallback pass mobile/desktop checks. The user's real remote SRFP PDF rendered at 611 × 865 with nonblank pixels and no visible errors.
+- [x] Add resumable Scan all remaining, saving each page and preserving completed pages on Stop. The user's live full scan completed with 1,714 media items indexed across 17 pages and no visible errors; only metadata was fetched.
 - [ ] Verify a real 40 GB library transfer; blocked on access to the user's folder and Telegram destination.
 
 - [x] Match the new reference screenshots with grid/list switching, compact file rows, collection previews, file menus and a bottom mobile search bar.
