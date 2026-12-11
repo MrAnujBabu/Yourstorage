@@ -53,3 +53,4 @@ use the editor.
 - Render authentication failures through fixed safe messages in `telegram-security.ts`; raw provider exceptions may contain credentials and must not reach the UI or telemetry.
 - Sanitize operational Telegram errors at the adapter boundary without retaining their cause; every viewer, channel and transfer caller must receive only safe errors.
 - Verify bounded MTProto connection success before login or restore and stop cancelled clients before requesting authentication; GramJS may return false without throwing after retries.
+- Bound GramJS authorization network inactivity to 30 seconds, pausing only while the user enters OTP/2FA; keep a Cancel control available so a stalled request cannot trap the sign-in dialog.

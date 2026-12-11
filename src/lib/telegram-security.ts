@@ -79,6 +79,38 @@ export async function withTelegramConnectionDeadline<T>(request: () => Promise<T
   }
 }
 
+export interface TelegramAuthorizationControls {
+  pause: () => void;
+  resume: () => void;
+}
+
+// GramJS performs several network requests inside start(). Bound each period of
+// network inactivity, but pause the deadline while the user is entering OTP/2FA.
+export async function withTelegramAuthorizationDeadline<T>(
+  request: (controls: TelegramAuthorizationControls) => Promise<T>,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let rejectDeadline: ((error: Error) => void) | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    rejectDeadline = reject;
+  });
+  const clear = () => {
+    if (timer !== undefined) clearTimeout(timer);
+    timer = undefined;
+  };
+  const pause = () => clear();
+  const resume = () => {
+    clear();
+    timer = setTimeout(() => rejectDeadline?.(new Error("TELEGRAM_AUTHORIZATION_TIMEOUT")), 30_000);
+  };
+  resume();
+  try {
+    return await Promise.race([request({ pause, resume }), deadline]);
+  } finally {
+    clear();
+  }
+}
+
 export function safeTelegramAuthError(
   error: unknown,
   stage: TelegramAuthStage = "authentication",
@@ -91,6 +123,8 @@ export function safeTelegramAuthError(
   if (detail.includes("AUTH_USER_CANCEL")) return "Telegram sign-in cancelled.";
   if (detail.includes("TELEGRAM_CONNECTION_TIMEOUT"))
     return "Telegram connection timed out. Check your network, then try again.";
+  if (detail.includes("TELEGRAM_AUTHORIZATION_TIMEOUT"))
+    return "Telegram did not answer the sign-in request. Check your network, then try once more.";
   if (detail.includes("TELEGRAM_CONNECTION_FAILED"))
     return "Could not establish a Telegram connection. Check your network or try another connection.";
   if (detail.includes("API_ID_INVALID"))

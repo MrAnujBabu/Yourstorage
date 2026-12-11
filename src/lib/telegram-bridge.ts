@@ -8,6 +8,7 @@ import {
   safeTelegramOperationError,
   telegramWaitSeconds,
   withTelegramConnectionDeadline,
+  withTelegramAuthorizationDeadline,
 } from "@/lib/telegram-security";
 import {
   canUpload,
@@ -89,20 +90,31 @@ export class TelegramBridge {
 
   async login(phone: string, ask: (step: "code" | "password") => Promise<string>): Promise<void> {
     await this.connectForAuth();
-    await this.client.start({
-      phoneNumber: phone,
-      phoneCode: () => {
-        if (this.cancelled) throw new Error("AUTH_USER_CANCEL");
-        return ask("code");
-      },
-      password: () => {
-        if (this.cancelled) throw new Error("AUTH_USER_CANCEL");
-        return ask("password");
-      },
-      onError: (error) => {
-        throw error;
-      },
-    });
+    try {
+      await withTelegramAuthorizationDeadline(({ pause, resume }) => {
+        const askUser = async (step: "code" | "password") => {
+          if (this.cancelled) throw new Error("AUTH_USER_CANCEL");
+          pause();
+          try {
+            return await ask(step);
+          } finally {
+            resume();
+          }
+        };
+        return this.client.start({
+          phoneNumber: phone,
+          phoneCode: () => askUser("code"),
+          password: () => askUser("password"),
+          onError: (error) => {
+            throw error;
+          },
+        });
+      });
+    } catch (error) {
+      this.cancelled = true;
+      void this.client.disconnect().catch(() => undefined);
+      throw error;
+    }
   }
   private async connectForAuth(): Promise<void> {
     if (this.cancelled) throw new Error("AUTH_USER_CANCEL");
@@ -149,8 +161,17 @@ export class TelegramBridge {
   }
   async restore(): Promise<void> {
     await this.connectForAuth();
-    if (!(await this.client.checkAuthorization()))
-      throw new Error("This Telegram session expired. Forget it and log in again.");
+    try {
+      const authorized = await withTelegramConnectionDeadline(() =>
+        this.client.checkAuthorization(),
+      );
+      if (!authorized)
+        throw new Error("This Telegram session expired. Forget it and log in again.");
+    } catch (error) {
+      this.cancelled = true;
+      void this.client.disconnect().catch(() => undefined);
+      throw error;
+    }
   }
   private entity(channel: string) {
     return this.client.getInputEntity(/^-?\d+$/.test(channel) ? bigInt(channel) : channel);

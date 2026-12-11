@@ -109,6 +109,29 @@ describe("Telegram login across refresh", () => {
     expect(state.login).toHaveBeenCalledOnce();
   });
 
+  it("cancels a stalled sign-in and restores an enabled Connect button", async () => {
+    state.login.mockImplementation(() => new Promise<void>(() => {}));
+    render(<StudyHub />);
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Telegram API ID"), {
+      target: { value: "12345" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Telegram API Hash"), {
+      target: { value: "a".repeat(32) },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Telegram phone number"), {
+      target: { value: "+15555550123" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Connect" }));
+    expect(await within(dialog).findByRole("button", { name: "Connecting…" })).toBeDisabled();
+    fireEvent.click(await within(dialog).findByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(state.disconnect).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Connect Telegram" }));
+    const reopened = await screen.findByRole("dialog");
+    expect(within(reopened).getByRole("button", { name: "Connect" })).toBeEnabled();
+  });
+
   it("does not disconnect the current account if encrypted storage fails", async () => {
     await signIn();
     state.save.mockRejectedValue(new Error("storage unavailable"));

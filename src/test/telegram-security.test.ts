@@ -70,6 +70,15 @@ describe("Telegram credential privacy", () => {
       "Could not establish a Telegram connection. Check your network or try another connection.",
     );
   });
+  it("recovers from an unresponsive authorization request without exposing input", () => {
+    const result = safeTelegramAuthError(
+      new Error("TELEGRAM_AUTHORIZATION_TIMEOUT phone=+15555550123"),
+    );
+    expect(result).toBe(
+      "Telegram did not answer the sign-in request. Check your network, then try once more.",
+    );
+    expect(result).not.toContain("+15555550123");
+  });
   it("blocks Telegram setup in an insecure browser context", () => {
     expect(() => requireSecureTelegramBrowser(false, true)).toThrow("SECURE_BROWSER_REQUIRED");
     expect(() => requireSecureTelegramBrowser(true, true)).not.toThrow();

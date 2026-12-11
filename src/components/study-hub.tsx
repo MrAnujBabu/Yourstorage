@@ -2067,10 +2067,23 @@ export function StudyHub() {
                   {error}
                 </p>
               )}
-              <Button type="submit" disabled={authStep === "connecting"}>
-                <Send />
-                {authStep === "idle" ? (vault ? "Unlock" : "Connect") : "Continue"}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" disabled={authStep === "connecting"}>
+                  <Send />
+                  {authStep === "idle"
+                    ? vault
+                      ? "Unlock"
+                      : "Connect"
+                    : authStep === "connecting"
+                      ? "Connecting…"
+                      : "Continue"}
+                </Button>
+                {authStep === "connecting" && (
+                  <Button type="button" variant="outline" onClick={closeAuth}>
+                    Cancel
+                  </Button>
+                )}
+              </div>
               <p className="text-xs leading-5 text-muted-foreground">
                 Use only material you are authorized to access. Protected content and channel
                 restrictions are not bypassed. Saved sessions require your unlock passphrase after
