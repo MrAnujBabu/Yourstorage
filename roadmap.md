@@ -12,6 +12,9 @@
 - [ ] Verify Telegram login, channel access, upload/download and forwarding with the user's actual account; blocked on their in-app login and authorized media.
 - [ ] Verify a real 40 GB library transfer; blocked on access to the user's folder and Telegram destination.
 
+- [ ] Match the new reference screenshots with grid/list switching, compact file rows, collection previews, file menus and a bottom mobile search bar.
+- [ ] Verify the updated file views on desktop and mobile without changing Telegram behavior.
+
 ## Deliberate limits
 
 - Remote in-app previews download one item up to 100 MB; larger videos use direct-to-disk download, not guaranteed in-app streaming.
