@@ -1,5 +1,7 @@
 # Study library
 
+- [x] Open the safe Telegram setup form automatically after local restoration, without connecting or uploading; keep privacy details accessible and masked fields unchanged.
+
 - [x] Recheck the client-side workstation requirements and harden operational Telegram errors and verification-code masking; verify local-only import and encrypted-session rules.
 
 - [x] Implement browser Telegram connection, accessible-channel scanning and media filters.

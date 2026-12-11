@@ -222,7 +222,11 @@ export function StudyHub() {
           setError("Browser storage is unavailable. Export your catalog before closing this tab.");
       })
       .finally(() => {
-        if (active) setReady(true);
+        if (active) {
+          setReady(true);
+          // Opening setup never starts a connection or reads file bytes.
+          setAuthOpen(true);
+        }
       });
     return () => {
       active = false;
@@ -1754,20 +1758,28 @@ export function StudyHub() {
           <DialogDescription>
             Telegram connects directly; remembered sessions are encrypted in this browser.
           </DialogDescription>
-          <p className="text-xs leading-5 text-muted-foreground">
-            Use a trusted device, enable Telegram two-step verification, and review active sessions
-            in Telegram Settings → Devices. Never share your API Hash, OTP, password or session. A
-            saved login cannot guarantee lifetime access or zero account risk.
-          </p>
-          <p className="text-xs leading-5 text-muted-foreground">
-            Your phone number is sent to Telegram for sign-in, not saved in the app catalog or
-            encrypted session. Set phone-number visibility to Nobody in Telegram’s privacy settings.
-          </p>
-          <p className="text-xs leading-5 text-muted-foreground">
-            This app cannot inspect browser extensions, malware or all Telegram account activity. If
-            a session looks unfamiliar, terminate it in Telegram Settings → Devices and change your
-            two-step verification password.
-          </p>
+          <details className="text-xs leading-5 text-muted-foreground">
+            <summary className="cursor-pointer font-medium text-foreground">
+              Account safety & privacy
+            </summary>
+            <div className="mt-2 space-y-2">
+              <p>
+                Use a trusted device, enable Telegram two-step verification, and review active
+                sessions in Telegram Settings → Devices. Never share your API Hash, OTP, password or
+                session. A saved login cannot guarantee lifetime access or zero account risk.
+              </p>
+              <p>
+                Your phone number is sent to Telegram for sign-in, not saved in the app catalog or
+                encrypted session. Set phone-number visibility to Nobody in Telegram’s privacy
+                settings.
+              </p>
+              <p>
+                This app cannot inspect browser extensions, malware or all Telegram account
+                activity. If a session looks unfamiliar, terminate it in Telegram Settings → Devices
+                and change your two-step verification password.
+              </p>
+            </div>
+          </details>
           {(connected || vault) && (
             <Button
               variant="destructive"
