@@ -12,13 +12,17 @@ import {
   FolderOpen,
   HardDrive,
   Laptop,
+  ListOrdered,
   LoaderCircle,
   LockKeyhole,
+  PackageCheck,
   RefreshCw,
   Search,
   Send,
   ShieldCheck,
   Trash2,
+  TriangleAlert,
+  X,
 } from "lucide-react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
@@ -34,6 +38,11 @@ import {
   ensureReadPermission,
   type ScanProgress,
 } from "@/lib/local-pdf-store";
+import { deliverFile } from "@/lib/deliver-file";
+import {
+  createTelegramManifest,
+  createTelegramPlan,
+} from "@/lib/telegram-plan";
 import {
   filterAndSortPdfs,
   formatBytes,
@@ -75,6 +84,7 @@ export function PdfReceiver() {
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [planEnabled, setPlanEnabled] = useState(false);
 
   useEffect(() => {
     setDirectorySupport(supportsDirectoryPicker());
@@ -110,6 +120,10 @@ export function PdfReceiver() {
   const totalBytes = useMemo(
     () => files.reduce((total, file) => total + file.size, 0),
     [files],
+  );
+  const transferPlan = useMemo(
+    () => (planEnabled ? createTelegramPlan(files) : null),
+    [files, planEnabled],
   );
   const pageCount = Math.max(1, Math.ceil(filteredFiles.length / PAGE_SIZE));
   const requestedPage = Math.max(1, search.page);
@@ -219,6 +233,7 @@ export function PdfReceiver() {
     const nextFiles = files.filter((file) => file.rootId !== folder.id);
     setFolders(nextFolders);
     setFiles(nextFiles);
+    if (nextFiles.length === 0) setPlanEnabled(false);
     setError("");
     void persistSnapshot(nextFolders, nextFiles).then(() => {
       setNotice(`${folder.name} was unlinked. No files on your laptop were deleted.`);
@@ -250,6 +265,18 @@ export function PdfReceiver() {
     } finally {
       setBusyAction(null);
     }
+  }
+
+  function handleDownloadPlan(): void {
+    if (!transferPlan) return;
+    const manifest = createTelegramManifest(transferPlan, new Date().toISOString());
+    const blob = new Blob([JSON.stringify(manifest, null, 2)], {
+      type: "application/json;charset=utf-8",
+    });
+    setError("");
+    void deliverFile(blob, "pdf-receiver-telegram-plan.json")
+      .then(() => setNotice("Telegram batch plan downloaded. No PDFs were uploaded."))
+      .catch((caughtError) => setError(readableError(caughtError)));
   }
 
   return (
@@ -404,6 +431,119 @@ export function PdfReceiver() {
             {error ? <CloudOff className="mt-1 size-4 shrink-0" /> : <Check className="mt-1 size-4 shrink-0" />}
             <span>{error || notice}</span>
           </div>
+        )}
+
+        {transferPlan && (
+          <section
+            aria-labelledby="transfer-plan-heading"
+            className="mt-8 overflow-hidden rounded-2xl border border-primary/20 bg-card"
+          >
+            <div className="grid gap-6 bg-primary p-5 text-primary-foreground sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+              <div>
+                <div className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-primary-foreground/65">
+                  <PackageCheck className="size-4" />
+                  Mediator · Local preparation
+                </div>
+                <h2 id="transfer-plan-heading" className="mt-3 text-2xl font-extrabold tracking-[-0.035em] sm:text-3xl">
+                  {transferPlan.arrangedFiles.length.toLocaleString("en-IN")} PDFs arranged for Telegram.
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-primary-foreground/70">
+                  Original folder paths and natural chapter order are preserved. This is a send plan only—nothing has connected or uploaded.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row lg:justify-end">
+                <button
+                  type="button"
+                  onClick={handleDownloadPlan}
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-primary-foreground px-4 py-2.5 text-sm font-bold text-primary transition hover:opacity-90"
+                >
+                  <Download className="size-4" />
+                  Download plan
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPlanEnabled(false)}
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-primary-foreground/20 px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-foreground/10"
+                >
+                  <X className="size-4" />
+                  Clear plan
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 border-b border-border lg:grid-cols-4">
+              {[
+                { label: "Batches", value: transferPlan.batches.length.toLocaleString("en-IN") },
+                { label: "Ready to send", value: formatBytes(transferPlan.sendableBytes) },
+                { label: "Over target", value: transferPlan.oversizedFiles.length.toLocaleString("en-IN") },
+                { label: "Batch target", value: formatBytes(transferPlan.targetBytes) },
+              ].map((stat) => (
+                <div key={stat.label} className="border-r border-border px-4 py-4 last:border-r-0 sm:px-6">
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                    {stat.label}
+                  </div>
+                  <div className="mt-1 text-xl font-extrabold tracking-tight">{stat.value}</div>
+                </div>
+              ))}
+            </div>
+
+            {transferPlan.oversizedFiles.length > 0 && (
+              <div role="alert" className="flex items-start gap-3 border-b border-destructive/20 bg-destructive/5 px-5 py-4 text-sm text-destructive sm:px-6">
+                <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+                <div>
+                  <strong className="font-bold">
+                    {transferPlan.oversizedFiles.length.toLocaleString("en-IN")} PDFs exceed your {formatBytes(transferPlan.targetBytes)} target.
+                  </strong>
+                  <div className="mt-1 text-xs leading-5">
+                    {transferPlan.oversizedFiles.map((file) => file.relativePath).join(", ")}. Split or reduce these files before the future transfer.
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-4">
+                <h3 className="text-sm font-extrabold">Planned send order</h3>
+                <span className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground">
+                  Folder path → natural file order
+                </span>
+              </div>
+              {transferPlan.batches.length > 0 ? (
+                <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  {transferPlan.batches.map((batch) => (
+                    <article key={batch.number} className="rounded-xl border border-border bg-background p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
+                          Batch {String(batch.number).padStart(2, "0")}
+                        </div>
+                        <div className="text-xs font-bold">{formatBytes(batch.totalBytes)}</div>
+                      </div>
+                      <div className="mt-1 text-[11px] text-muted-foreground">
+                        {batch.files.length.toLocaleString("en-IN")} PDFs · send sequentially
+                      </div>
+                      <ol className="mt-3 space-y-2">
+                        {batch.files.slice(0, 4).map((file) => (
+                          <li key={file.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 text-xs">
+                            <span className="truncate" title={file.relativePath}>{file.relativePath}</span>
+                            <span className="text-muted-foreground">{formatBytes(file.size)}</span>
+                          </li>
+                        ))}
+                      </ol>
+                      {batch.files.length > 4 && (
+                        <div className="mt-3 border-t border-border pt-2 text-[11px] text-muted-foreground">
+                          + {(batch.files.length - 4).toLocaleString("en-IN")} more in the downloaded plan
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-4 rounded-lg bg-secondary p-4 text-sm text-secondary-foreground">
+                  No PDFs fit the current target. Reduce the flagged files, then prepare the plan again.
+                </p>
+              )}
+            </div>
+          </section>
         )}
 
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -679,14 +819,27 @@ export function PdfReceiver() {
             <section className="rounded-2xl border border-border bg-card p-6">
               <div className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
                 <Send className="size-4" />
-                Telegram reality check
+                Future MTProto transfer
               </div>
-              <h2 className="mt-4 text-xl font-extrabold tracking-tight">Remote access needs an upload.</h2>
+              <h2 className="mt-4 text-xl font-extrabold tracking-tight">Whole folder. One send queue.</h2>
               <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                Standard Telegram bots currently send documents up to <strong className="font-bold text-foreground">50 MB</strong>. A 40 GB PDF cannot be sent directly, and any Telegram delivery will use internet data.
+                Prepare every linked PDF around your <strong className="font-bold text-foreground">2 GB target</strong>. The future MTProto sender can process each batch sequentially—no one-by-one selection.
               </p>
-              <div className="mt-5 rounded-lg bg-secondary p-4 text-xs leading-5 text-secondary-foreground">
-                For smaller PDFs, a separate “send selected files” step can upload only what you explicitly choose.
+              <button
+                type="button"
+                onClick={() => {
+                  setPlanEnabled(true);
+                  setError("");
+                  setNotice("All linked PDFs were arranged locally. Nothing was uploaded.");
+                }}
+                disabled={files.length === 0 || planEnabled}
+                className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <ListOrdered className="size-4" />
+                {planEnabled ? "All PDFs planned" : "Prepare all PDFs"}
+              </button>
+              <div className="mt-4 rounded-lg bg-secondary p-4 text-xs leading-5 text-secondary-foreground">
+                No Telegram connection yet. Standard Bot API remains limited to 50 MB; your custom MTProto setup and any real transfer come later.
               </div>
             </section>
 

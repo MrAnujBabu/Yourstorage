@@ -34,3 +34,4 @@ use the editor.
 - Keep all directory-handle, local File and IndexedDB access in `src/lib/local-pdf-store.ts`; this keeps browser-only work outside SSR render and makes byte handling auditable.
 - Persist only directory handles and PDF metadata, never File blobs; session-selected File objects stay in memory. A roughly 40 GB folder must not be duplicated into browser storage.
 - Any Telegram delivery is a separate explicit upload action, never a side effect of linking or opening a folder, because remote access consumes internet data and has provider size limits.
+- Keep Telegram batch calculation in the pure `src/lib/telegram-plan.ts` module; manifests contain ordered metadata only, never File objects or handles, so the future MTProto sender has a stable hand-off without an implicit upload.
