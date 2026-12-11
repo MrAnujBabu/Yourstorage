@@ -1,0 +1,111 @@
+import { webcrypto } from "node:crypto";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { encryptSession, decryptSession, type SessionVault } from "@/lib/session-vault";
+
+const state = vi.hoisted(() => ({
+  vault: null as SessionVault | null,
+  login: vi.fn(),
+  restore: vi.fn(),
+  disconnect: vi.fn(),
+  save: vi.fn(),
+}));
+vi.mock("@/lib/local-pdf-store", async (original) => ({
+  ...await original<typeof import("@/lib/local-pdf-store")>(),
+  loadStudyCatalog: async () => ({ version: 1, folders: [], items: [], channels: [] }),
+  loadLibrary: async () => ({ files: [], folders: [] }),
+  loadTelegramVault: async () => state.vault,
+  saveTelegramVault: async (vault: SessionVault | null) => {
+    await state.save(vault);
+    state.vault = vault;
+  },
+  saveStudyCatalog: async () => undefined,
+}));
+vi.mock("@/lib/browser-runtime", () => ({ prepareTelegramBrowser() {} }));
+vi.mock("@/lib/telegram-bridge", () => ({
+  TelegramBridge: class {
+    constructor(private apiId: number, private apiHash: string, private session = "test-session") {}
+    login = state.login;
+    restore = state.restore;
+    disconnect = state.disconnect;
+    async destinations() { return [{ id: "me", name: "Saved Messages" }]; }
+    encryptedSession(passphrase: string) {
+      return encryptSession({ apiId: this.apiId, apiHash: this.apiHash, session: this.session }, passphrase);
+    }
+  },
+}));
+vi.mock("@/components/study-viewer", () => ({ StudyViewer: () => null }));
+vi.mock("@/components/pdf-receiver", () => ({ PdfReceiver: () => null }));
+import { StudyHub } from "@/components/study-hub";
+
+async function signIn() {
+  render(<StudyHub />);
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(within(dialog).getByLabelText("Telegram API ID"), { target: { value: "12345" } });
+  fireEvent.change(within(dialog).getByLabelText("Telegram API Hash"), { target: { value: "a".repeat(32) } });
+  fireEvent.change(within(dialog).getByLabelText("Telegram phone number"), { target: { value: "+15555550123" } });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Connect", exact: true }));
+  await screen.findByRole("button", { name: "Telegram connected", exact: true });
+  fireEvent.click(screen.getByRole("button", { name: "Telegram connected", exact: true }));
+}
+
+describe("Telegram login across refresh", () => {
+  beforeEach(() => {
+    state.vault = null;
+    vi.clearAllMocks();
+    vi.stubGlobal("crypto", webcrypto);
+    vi.stubGlobal("isSecureContext", true);
+    state.login.mockResolvedValue(undefined);
+    state.restore.mockResolvedValue(undefined);
+    state.disconnect.mockResolvedValue(undefined);
+    state.save.mockResolvedValue(undefined);
+  });
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+  it("saves an existing login encrypted and restores after refresh without a second sign-in", async () => {
+    await signIn();
+    fireEvent.change(screen.getByLabelText("Save login passphrase"), { target: { value: "test-refresh-passphrase" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save login for refresh" }));
+    await waitFor(() => expect(state.vault).not.toBeNull());
+    const saved = state.vault;
+    if (!saved) throw new Error("Missing encrypted vault");
+    expect(JSON.stringify(saved)).not.toContain("test-refresh-passphrase");
+    expect(JSON.stringify(saved)).not.toContain("test-session");
+    expect(await decryptSession(saved, "test-refresh-passphrase")).toEqual({
+      apiId: 12345, apiHash: "a".repeat(32), session: "test-session",
+    });
+    cleanup();
+    render(<StudyHub />);
+    const dialog = await screen.findByRole("dialog");
+    expect(state.restore).not.toHaveBeenCalled();
+    fireEvent.change(within(dialog).getByLabelText("Unlock passphrase"), { target: { value: "test-refresh-passphrase" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Unlock", exact: true }));
+    await screen.findByRole("button", { name: "Telegram connected", exact: true });
+    expect(state.restore).toHaveBeenCalledOnce();
+    expect(state.login).toHaveBeenCalledOnce();
+  });
+
+  it("does not disconnect the current account if encrypted storage fails", async () => {
+    await signIn();
+    state.save.mockRejectedValue(new Error("storage unavailable"));
+    fireEvent.change(screen.getByLabelText("Save login passphrase"), { target: { value: "test-refresh-passphrase" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save login for refresh" }));
+    await waitFor(() => expect(state.save).toHaveBeenCalledOnce());
+    await waitFor(() => expect(screen.getByLabelText("Save login passphrase")).toHaveValue(""));
+    expect(state.disconnect).not.toHaveBeenCalled();
+    expect(state.vault).toBeNull();
+    expect(screen.getByRole("button", { name: "Telegram connected", exact: true })).toBeEnabled();
+  });
+
+  it("never restores with the wrong passphrase", async () => {
+    state.vault = await encryptSession({ apiId: 12345, apiHash: "a".repeat(32), session: "test-session" }, "test-refresh-passphrase");
+    render(<StudyHub />);
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Unlock passphrase"), { target: { value: "incorrect-passphrase" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Unlock", exact: true }));
+    await waitFor(() => expect(within(dialog).getByLabelText("Unlock passphrase")).toHaveValue(""));
+    expect(state.restore).not.toHaveBeenCalled();
+    expect(state.login).not.toHaveBeenCalled();
+    expect(state.vault).not.toBeNull();
+  });
+});

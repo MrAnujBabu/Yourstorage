@@ -73,7 +73,7 @@ import {
   type TelegramAuthStage,
 } from "@/lib/telegram-security";
 import { LovableIcon } from "@/components/lovable-icon";
-import { decryptSession, encryptSession, type SessionVault } from "@/lib/session-vault";
+import { decryptSession, type SessionVault } from "@/lib/session-vault";
 import type { TelegramBridge, TelegramDestination } from "@/lib/telegram-bridge";
 
 const field =
@@ -341,14 +341,9 @@ export function StudyHub() {
         await client.disconnect();
         return;
       }
-      const credentials = {
-        apiId: Number(apiId),
-        apiHash: apiHash.trim(),
-        session: client.session(),
-      };
       if (remember) {
         stage = "storage";
-        const encrypted = await encryptSession(credentials, passphrase);
+        const encrypted = await client.encryptedSession(passphrase);
         if (attempt !== authAttempt.current) {
           await client.disconnect();
           return;
@@ -370,7 +365,7 @@ export function StudyHub() {
       setNotice(
         remember
           ? "Telegram connected. Unlock your encrypted session after a reload."
-          : "Telegram connected for this tab. Reloading requires a new login.",
+          : "Telegram connected. Open Telegram connected → Save login for refresh to avoid another OTP after reload.",
       );
       try {
         setDestinations(await client.destinations());
@@ -391,6 +386,31 @@ export function StudyHub() {
         setPhone("");
         setAnswer("");
         setPassphrase("");
+      }
+    }
+  }
+  async function saveConnectedLogin() {
+    const client = bridge.current;
+    if (!connected || !client) return;
+    const attempt = ++authAttempt.current;
+    setAuthStep("connecting");
+    setError("");
+    try {
+      requireSecureTelegramBrowser(window.isSecureContext, navigator.onLine);
+      const encrypted = await client.encryptedSession(passphrase);
+      if (attempt !== authAttempt.current) return;
+      await saveTelegramVault(encrypted);
+      // Storage has completed even if the dialog was closed during the write.
+      if (bridge.current === client) setVault(encrypted);
+      if (attempt !== authAttempt.current) return;
+      setNotice("Login saved encrypted. After refresh, enter only your local unlock passphrase; no API details or OTP unless Telegram revokes the session.");
+      setAuthOpen(false);
+    } catch (err) {
+      if (attempt === authAttempt.current) setError(safeTelegramAuthError(err, "storage"));
+    } finally {
+      if (attempt === authAttempt.current) {
+        setPassphrase("");
+        setAuthStep("idle");
       }
     }
   }
@@ -769,7 +789,7 @@ export function StudyHub() {
               onClick={() => setAuthOpen(true)}
             >
               <Send />
-              {connected ? "Telegram connected" : "Connect Telegram"}
+              {connected ? "Telegram connected" : vault ? "Unlock Telegram" : "Connect Telegram"}
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -1832,9 +1852,37 @@ export function StudyHub() {
                 Connected. Your account must have access to each source and permission to write to
                 the destination.
               </p>
+              {vault ? (
+                <p className="text-sm">Login saved encrypted. After refresh, unlock with your local passphrase instead of signing in again.</p>
+              ) : (
+                <form className="space-y-3" onSubmit={(event) => {
+                  event.preventDefault();
+                  void saveConnectedLogin();
+                }}>
+                  <label className="block text-sm">
+                    Local unlock passphrase (at least 12 characters)
+                    <input
+                      aria-label="Save login passphrase"
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={12}
+                      required
+                      className={`${field} mt-1`}
+                      value={passphrase}
+                      onChange={(event) => setPassphrase(event.target.value)}
+                      disabled={authStep === "connecting"}
+                    />
+                  </label>
+                  <Button type="submit" disabled={authStep === "connecting"}>
+                    <ShieldCheck />
+                    {authStep === "connecting" ? "Saving encrypted login…" : "Save login for refresh"}
+                  </Button>
+                  <p className="text-xs text-muted-foreground">Only encrypted login is stored on this browser and website. The passphrase is never saved; refresh requires unlocking, not a new OTP. Keep it private.</p>
+                </form>
+              )}
               <Button
                 variant="outline"
-                disabled={uploading}
+                disabled={uploading || authStep === "connecting"}
                 onClick={() => {
                   setBusy("Disconnecting Telegram…");
                   void bridge.current

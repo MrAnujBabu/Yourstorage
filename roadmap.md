@@ -8,6 +8,9 @@
 
 ## Existing workstation
 
+- [ ] Fix refresh login recovery: offer encrypted saving for an already-connected account and restore after passphrase unlock without repeating API credentials/OTP. Verify save failure preserves the active connection; actual account recovery needs the user's saved login.
+- [ ] Address the reported repeat connection loss during refresh through the same encrypted recovery flow; never silently store a plaintext session or unlock key.
+
 - [x] Reproduce and fix the disconnected-client authentication hang; add a 30-second connection deadline, cancellation gate and safe errors distinguishing module loading, rejected API credentials and encrypted storage. Mobile/desktop blocked-network tests and a real MTProto handshake without phone/OTP pass; the user's account sign-in remains unverified.
 - [x] Clarify that the marked unlock passphrase is local encryption only; never repeat or reuse the value shared in chat.
 - [x] Assess the requested Lovable Secret form alternative: server secrets cannot supply browser-only MTProto login without changing the direct-client security architecture; do not expose them to the browser or treat storage as a connection fix.

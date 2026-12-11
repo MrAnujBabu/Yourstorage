@@ -45,6 +45,7 @@ use the editor.
 - Upload local files using bounded Blob slices rather than GramJS's native File buffering; completed-message records, not partial upload offsets, survive reloads.
 - Limit remote in-memory previews and offer explicit disk downloads for large media; cache only user-selected offline copies within a bounded budget and never promise permanent retention.
 - Encrypt opt-in Telegram sessions with a user-held passphrase before IndexedDB storage; never persist the unlock key, plaintext API Hash or session.
+- Allow an active Telegram client to save an encrypted login without reauthentication; refresh restores it only after user-held passphrase unlock, never by persisting an unlock key.
 
 - Keep repeated file tiles, compact rows and their action menus in `StudyFileEntry`; the hub owns catalog actions so view switches preserve behavior.
 
