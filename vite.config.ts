@@ -12,7 +12,14 @@ import { nodePolyfills } from "vite-plugin-node-polyfills";
 
 export default defineConfig({
   vite: {
-    plugins: [nodePolyfills({ include: ["buffer", "crypto", "util", "os", "path", "events", "stream", "assert"], globals: { Buffer: true, global: true, process: true } })],
+    plugins: [
+      nodePolyfills({
+        include: ["buffer", "util", "os", "path", "events", "stream", "assert", "process"],
+        protocolImports: false,
+        globals: { Buffer: false, global: false, process: false },
+      }),
+    ],
+    resolve: { alias: [{ find: /^crypto$/, replacement: "telegram/crypto/crypto.js" }] },
   },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).

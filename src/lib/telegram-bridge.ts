@@ -4,44 +4,101 @@ import bigInt from "big-integer";
 import { Buffer } from "buffer";
 import { canUpload, mediaKind, PREVIEW_LIMIT, type StudyItem } from "@/lib/study-library";
 
-export interface TelegramDestination { id: string; name: string }
+export interface TelegramDestination {
+  id: string;
+  name: string;
+}
 export class TelegramBridge {
   private client: TelegramClient;
-  constructor(apiId: number, apiHash: string) {
-    if (!Number.isSafeInteger(apiId) || apiId <= 0 || !/^[a-f0-9]{32}$/i.test(apiHash)) throw new Error("Enter a valid numeric API ID and 32-character API Hash.");
-    this.client = new TelegramClient(new StringSession(""), apiId, apiHash, { connectionRetries: 3, useWSS: true, floodSleepThreshold: 60 });
+  constructor(apiId: number, apiHash: string, session = "") {
+    if (!Number.isSafeInteger(apiId) || apiId <= 0 || !/^[a-f0-9]{32}$/i.test(apiHash))
+      throw new Error("Enter a valid numeric API ID and 32-character API Hash.");
+    this.client = new TelegramClient(new StringSession(session), apiId, apiHash, {
+      connectionRetries: 3,
+      useWSS: true,
+      floodSleepThreshold: 60,
+    });
     this.client.setLogLevel("none" as Parameters<TelegramClient["setLogLevel"]>[0]);
   }
 
   async login(phone: string, ask: (step: "code" | "password") => Promise<string>): Promise<void> {
-    await this.client.start({ phoneNumber: phone, phoneCode: () => ask("code"), password: () => ask("password"), onError: (error) => { throw error; } });
+    await this.client.start({
+      phoneNumber: phone,
+      phoneCode: () => ask("code"),
+      password: () => ask("password"),
+      onError: (error) => {
+        throw error;
+      },
+    });
   }
   async logout(): Promise<void> {
-    try { await this.client.invoke(new Api.auth.LogOut()); }
-    finally { await this.client.disconnect(); }
+    try {
+      await this.client.invoke(new Api.auth.LogOut());
+    } finally {
+      await this.client.disconnect();
+    }
   }
-  async disconnect(): Promise<void> { await this.client.disconnect(); }
-  private entity(channel: string) { return this.client.getInputEntity(/^-?\d+$/.test(channel) ? bigInt(channel) : channel); }
+  async disconnect(): Promise<void> {
+    await this.client.disconnect();
+  }
+  session(): string {
+    return String(this.client.session.save());
+  }
+  async restore(): Promise<void> {
+    await this.client.connect();
+    if (!(await this.client.checkAuthorization()))
+      throw new Error("This Telegram session expired. Forget it and log in again.");
+  }
+  private entity(channel: string) {
+    return this.client.getInputEntity(/^-?\d+$/.test(channel) ? bigInt(channel) : channel);
+  }
 
   async destinations(): Promise<TelegramDestination[]> {
     const dialogs = await this.client.getDialogs({ limit: 100 });
-    return [{ id: "me", name: "Saved Messages" }, ...dialogs.filter((dialog) => dialog.isChannel || dialog.isGroup).map((dialog) => ({ id: String(dialog.id), name: dialog.title || String(dialog.id) }))];
+    return [
+      { id: "me", name: "Saved Messages" },
+      ...dialogs
+        .filter((dialog) => dialog.isChannel || dialog.isGroup)
+        .map((dialog) => ({ id: String(dialog.id), name: dialog.title || String(dialog.id) })),
+    ];
   }
 
-  async scan(channel: string, offsetId: number, signal: AbortSignal, onProgress: (count: number) => void): Promise<{ items: StudyItem[]; nextOffset: number; exhausted: boolean }> {
+  async scan(
+    channel: string,
+    offsetId: number,
+    signal: AbortSignal,
+    onProgress: (count: number) => void,
+  ): Promise<{ items: StudyItem[]; nextOffset: number; exhausted: boolean }> {
     const entity = await this.entity(channel);
     const items: StudyItem[] = [];
-    let count = 0; let last = offsetId;
+    let count = 0;
+    let last = offsetId;
     for await (const message of this.client.iterMessages(entity, { limit: 200, offsetId })) {
       if (signal.aborted) throw new Error("Scan stopped. Previously saved items are unchanged.");
-      count++; last = message.id;
+      count++;
+      last = message.id;
       const document = message.document;
       const photo = message.photo;
       if (!document && !photo) continue;
-      const filename = String(message.file?.name || (document ? `Document-${message.id}` : `Image-${message.id}.jpg`));
-      const kind = photo ? "image" : mediaKind(filename, document?.mimeType) ?? "document";
+      const filename = String(
+        message.file?.name || (document ? `Document-${message.id}` : `Image-${message.id}.jpg`),
+      );
+      const kind = photo ? "image" : (mediaKind(filename, document?.mimeType) ?? "document");
       const caption = message.message || "";
-      items.push({ id: `tg:${channel}:${message.id}`, name: filename, kind, size: Number(message.file?.size ?? 0), date: message.date * 1000, caption, folderId: "", tags: "", notes: "", status: "not-started", starred: false, remote: { channel, messageId: message.id, protected: Boolean(message.noforwards) } });
+      items.push({
+        id: `tg:${channel}:${message.id}`,
+        name: filename,
+        kind,
+        size: Number(message.file?.size ?? 0),
+        date: message.date * 1000,
+        caption,
+        folderId: "",
+        tags: "",
+        notes: "",
+        status: "not-started",
+        starred: false,
+        remote: { channel, messageId: message.id, protected: Boolean(message.noforwards) },
+      });
       onProgress(count);
     }
     return { items, nextOffset: last, exhausted: count < 200 };
@@ -52,21 +109,34 @@ export class TelegramBridge {
     const entity = await this.entity(item.remote.channel);
     const messages = await this.client.getMessages(entity, { ids: [item.remote.messageId] });
     const message = messages[0];
-    if (!message?.media) throw new Error("This media is no longer available, or your account cannot access it.");
+    if (!message?.media)
+      throw new Error("This media is no longer available, or your account cannot access it.");
     return { message, entity };
   }
 
   async preview(item: StudyItem, progress: (fraction: number) => void): Promise<Blob> {
     const { message } = await this.message(item);
     const actualSize = Number(message.file?.size ?? item.size);
-    if (!actualSize || actualSize > PREVIEW_LIMIT) throw new Error("For large media, use Download & open to save directly to disk without filling browser memory.");
-    const buffer = await this.client.downloadMedia(message, { progressCallback: (received, total) => progress(Number(received) / Number(total)) });
-    if (!buffer || typeof buffer === "string") throw new Error("Telegram did not return the media bytes.");
+    if (!actualSize || actualSize > PREVIEW_LIMIT)
+      throw new Error(
+        "For large media, use Download & open to save directly to disk without filling browser memory.",
+      );
+    const buffer = await this.client.downloadMedia(message, {
+      progressCallback: (received, total) => progress(Number(received) / Number(total)),
+    });
+    if (!buffer || typeof buffer === "string")
+      throw new Error("Telegram did not return the media bytes.");
     const bytes = new Uint8Array(buffer);
-    return new Blob([bytes], { type: message.document?.mimeType || (item.kind === "image" ? "image/jpeg" : "application/pdf") });
+    return new Blob([bytes], {
+      type:
+        message.document?.mimeType || (item.kind === "image" ? "image/jpeg" : "application/pdf"),
+    });
   }
 
-  async *downloadChunks(item: StudyItem, progress: (fraction: number) => void): AsyncGenerator<Uint8Array> {
+  async *downloadChunks(
+    item: StudyItem,
+    progress: (fraction: number) => void,
+  ): AsyncGenerator<Uint8Array> {
     const { message, entity } = await this.message(item);
     const document = message.document;
     if (!document) {
@@ -75,44 +145,92 @@ export class TelegramBridge {
       return;
     }
     let received = 0;
-    const location = new Api.InputDocumentFileLocation({ id: document.id, accessHash: document.accessHash, fileReference: document.fileReference, thumbSize: "" });
-    for await (const chunk of this.client.iterDownload({ file: location, requestSize: 512 * 1024, fileSize: document.size, dcId: document.dcId, msgData: [entity, message.id] })) {
+    const location = new Api.InputDocumentFileLocation({
+      id: document.id,
+      accessHash: document.accessHash,
+      fileReference: document.fileReference,
+      thumbSize: "",
+    });
+    for await (const chunk of this.client.iterDownload({
+      file: location,
+      requestSize: 512 * 1024,
+      fileSize: document.size,
+      dcId: document.dcId,
+      msgData: [entity, message.id],
+    })) {
       received += chunk.length;
       progress(received / Number(document.size));
       yield new Uint8Array(chunk);
     }
   }
 
-  async upload(file: File, destination: string, caption: string, control: { wait: () => Promise<void>; progress: (fraction: number) => void }): Promise<StudyItem["remote"]> {
-    if (!canUpload(file.size)) throw new Error("Uploads must be non-empty and no larger than the app's 2 GB target.");
+  async upload(
+    file: File,
+    destination: string,
+    caption: string,
+    control: { wait: () => Promise<void>; progress: (fraction: number) => void },
+  ): Promise<StudyItem["remote"]> {
+    if (!canUpload(file.size))
+      throw new Error("Uploads must be non-empty and no larger than the app's 2 GB target.");
     const entity = await this.entity(destination);
-    const id = bigInt(new DataView(crypto.getRandomValues(new Uint8Array(8)).buffer).getBigInt64(0).toString());
+    const id = bigInt(
+      new DataView(crypto.getRandomValues(new Uint8Array(8)).buffer).getBigInt64(0).toString(),
+    );
     const chunkSize = 512 * 1024;
     const parts = Math.ceil(file.size / chunkSize);
     const large = file.size > 10 * 1024 ** 2;
     for (let part = 0; part < parts; part++) {
       await control.wait();
-      const bytes = Buffer.from(await file.slice(part * chunkSize, Math.min(file.size, (part + 1) * chunkSize)).arrayBuffer());
+      const bytes = Buffer.from(
+        await file
+          .slice(part * chunkSize, Math.min(file.size, (part + 1) * chunkSize))
+          .arrayBuffer(),
+      );
       // Only one bounded slice is read into memory; never buffer a multi-GB File.
-      const request = large ? new Api.upload.SaveBigFilePart({ fileId: id, filePart: part, fileTotalParts: parts, bytes }) : new Api.upload.SaveFilePart({ fileId: id, filePart: part, bytes });
+      const request = large
+        ? new Api.upload.SaveBigFilePart({
+            fileId: id,
+            filePart: part,
+            fileTotalParts: parts,
+            bytes,
+          })
+        : new Api.upload.SaveFilePart({ fileId: id, filePart: part, bytes });
       let sent = false;
       for (let attempt = 0; attempt < 3; attempt++) {
-        try { sent = await this.client.invoke(request); if (sent) break; }
-        catch (error) { if (attempt === 2) throw error; await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1))); }
+        try {
+          sent = await this.client.invoke(request);
+          if (sent) break;
+        } catch (error) {
+          if (attempt === 2) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)));
+        }
       }
       if (!sent) throw new Error("Telegram rejected an upload chunk. Retry this file.");
-      control.progress(Math.min(1, (part + 1) * chunkSize / file.size));
+      control.progress(Math.min(1, ((part + 1) * chunkSize) / file.size));
     }
     await control.wait();
-    const input = large ? new Api.InputFileBig({ id, parts, name: file.name }) : new Api.InputFile({ id, parts, name: file.name, md5Checksum: "" });
-    const result = await this.client.sendFile(entity, { file: input, caption, forceDocument: true, attributes: [new Api.DocumentAttributeFilename({ fileName: file.name })] });
+    const input = large
+      ? new Api.InputFileBig({ id, parts, name: file.name })
+      : new Api.InputFile({ id, parts, name: file.name, md5Checksum: "" });
+    const result = await this.client.sendFile(entity, {
+      file: input,
+      caption,
+      forceDocument: true,
+      attributes: [new Api.DocumentAttributeFilename({ fileName: file.name })],
+    });
     return { channel: destination, messageId: result.id, protected: Boolean(result.noforwards) };
   }
 
   async forward(item: StudyItem, destination: string): Promise<StudyItem["remote"]> {
     const { message, entity } = await this.message(item);
-    if (message.noforwards || item.remote?.protected) throw new Error("This channel restricts saving or forwarding. The app cannot bypass that restriction.");
-    const result = await this.client.forwardMessages(await this.entity(destination), { messages: [message.id], fromPeer: entity });
+    if (message.noforwards || item.remote?.protected)
+      throw new Error(
+        "This channel restricts saving or forwarding. The app cannot bypass that restriction.",
+      );
+    const result = await this.client.forwardMessages(await this.entity(destination), {
+      messages: [message.id],
+      fromPeer: entity,
+    });
     const saved = result[0];
     if (!saved) throw new Error("Telegram did not confirm the forwarded copy.");
     return { channel: destination, messageId: saved.id, protected: Boolean(saved.noforwards) };

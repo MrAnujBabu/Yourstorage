@@ -1,11 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  createSessionPdfLibrary,
-  scanDirectory,
-} from "@/lib/local-pdf-store";
+import { createSessionPdfLibrary, scanDirectory } from "@/lib/local-pdf-store";
 
 describe("local PDF selection", () => {
+  it("includes local PDFs, images and videos only when multimedia is explicitly enabled", () => {
+    const files = [
+      new File(["pdf"], "notes.pdf"),
+      new File(["image"], "diagram.png"),
+      new File(["video"], "lecture.mp4"),
+      new File(["ignore"], "archive.zip"),
+    ];
+    expect(createSessionPdfLibrary(files, true).files.map((item) => item.name)).toEqual([
+      "notes.pdf",
+      "diagram.png",
+      "lecture.mp4",
+    ]);
+    expect(createSessionPdfLibrary(files).files.map((item) => item.name)).toEqual(["notes.pdf"]);
+  });
   it("keeps selected PDFs as disk-backed File objects and ignores other formats", () => {
     const pdfFile = new File(["pdf"], "notes.pdf", {
       type: "application/pdf",
@@ -25,9 +36,9 @@ describe("local PDF selection", () => {
     const pdfHandle = {
       kind: "file",
       name: "chapter.pdf",
-      getFile: vi.fn().mockResolvedValue(
-        new File(["chapter"], "chapter.pdf", { lastModified: 456 }),
-      ),
+      getFile: vi
+        .fn()
+        .mockResolvedValue(new File(["chapter"], "chapter.pdf", { lastModified: 456 })),
     };
     const textHandle = {
       kind: "file",

@@ -41,4 +41,5 @@ use the editor.
 - Keep virtual catalog rules in `src/lib/study-library.ts` and persist validated metadata through `local-pdf-store.ts`; virtual moves must never move or delete originals.
 - Dynamically load the Telegram adapter only from browser actions; Telegram sessions stay in memory unless explicitly encrypted by the user, and file bytes go directly to Telegram.
 - Upload local files using bounded Blob slices rather than GramJS's native File buffering; completed-message records, not partial upload offsets, survive reloads.
-- Limit remote in-memory previews and offer explicit disk downloads for large media; never promise automatic offline caching or permanent Telegram retention.
+- Limit remote in-memory previews and offer explicit disk downloads for large media; cache only user-selected offline copies within a bounded budget and never promise permanent retention.
+- Encrypt opt-in Telegram sessions with a user-held passphrase before IndexedDB storage; never persist the unlock key, plaintext API Hash or session.

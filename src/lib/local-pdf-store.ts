@@ -1,9 +1,6 @@
-import {
-  isPdfName,
-  type PdfFolder,
-  type PdfRecord,
-} from "@/lib/pdf-utils";
+import { isPdfName, type PdfFolder, type PdfRecord } from "@/lib/pdf-utils";
 import { catalogSchema, emptyCatalog, mediaKind, type StudyCatalog } from "@/lib/study-library";
+import { vaultSchema, type SessionVault } from "@/lib/session-vault";
 
 const DATABASE_NAME = "pdf-receiver-local";
 const STORE_NAME = "library";
@@ -32,9 +29,7 @@ type IterableDirectoryHandle = FileSystemDirectoryHandle & {
   values: () => AsyncIterableIterator<FileSystemHandle>;
 };
 
-type DirectoryPicker = (options: {
-  mode: "read";
-}) => Promise<FileSystemDirectoryHandle>;
+type DirectoryPicker = (options: { mode: "read" }) => Promise<FileSystemDirectoryHandle>;
 
 function createLocalId(): string {
   return globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}`;
@@ -42,13 +37,13 @@ function createLocalId(): string {
 
 export function supportsDirectoryPicker(): boolean {
   if (typeof window === "undefined") return false;
-  return typeof (window as unknown as { showDirectoryPicker?: DirectoryPicker })
-    .showDirectoryPicker === "function";
+  return (
+    typeof (window as unknown as { showDirectoryPicker?: DirectoryPicker }).showDirectoryPicker ===
+    "function"
+  );
 }
 
-export async function ensureReadPermission(
-  handle: FileSystemHandle,
-): Promise<boolean> {
+export async function ensureReadPermission(handle: FileSystemHandle): Promise<boolean> {
   const permissionHandle = handle as PermissionCapableHandle;
   if (!permissionHandle.queryPermission || !permissionHandle.requestPermission) {
     return true;
@@ -138,8 +133,13 @@ export async function pickPdfFolder(
   };
 }
 
-export function createSessionPdfLibrary(selectedFiles: File[], includeMedia = false): LibrarySnapshot {
-  const pdfFiles = selectedFiles.filter((file) => includeMedia ? mediaKind(file.name, file.type) !== null : isPdfName(file.name));
+export function createSessionPdfLibrary(
+  selectedFiles: File[],
+  includeMedia = false,
+): LibrarySnapshot {
+  const pdfFiles = selectedFiles.filter((file) =>
+    includeMedia ? mediaKind(file.name, file.type) !== null : isPdfName(file.name),
+  );
   if (pdfFiles.length === 0) {
     throw new Error("No PDF files were found in that selection.");
   }
@@ -183,14 +183,19 @@ export async function loadStudyCatalog(): Promise<StudyCatalog> {
   const database = await openDatabase();
   try {
     return await new Promise((resolve, reject) => {
-      const request = database.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get("study-catalog");
+      const request = database
+        .transaction(STORE_NAME, "readonly")
+        .objectStore(STORE_NAME)
+        .get("study-catalog");
       request.onsuccess = () => {
         const parsed = catalogSchema.safeParse(request.result?.catalog);
         resolve(parsed.success ? parsed.data : emptyCatalog());
       };
       request.onerror = () => reject(new Error("Could not restore study folders."));
     });
-  } finally { database.close(); }
+  } finally {
+    database.close();
+  }
 }
 
 export async function saveStudyCatalog(catalog: StudyCatalog): Promise<void> {
@@ -200,11 +205,14 @@ export async function saveStudyCatalog(catalog: StudyCatalog): Promise<void> {
     await new Promise<void>((resolve, reject) => {
       const transaction = database.transaction(STORE_NAME, "readwrite");
       transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(new Error("Could not save study folders. Export your catalog as a backup."));
+      transaction.onerror = () =>
+        reject(new Error("Could not save study folders. Export your catalog as a backup."));
       transaction.onabort = transaction.onerror;
       transaction.objectStore(STORE_NAME).put({ id: "study-catalog", catalog: safe });
     });
-  } finally { database.close(); }
+  } finally {
+    database.close();
+  }
 }
 
 export async function readCatalogFile(file: File): Promise<StudyCatalog> {
@@ -212,23 +220,98 @@ export async function readCatalogFile(file: File): Promise<StudyCatalog> {
   return catalogSchema.parse(JSON.parse(await file.text()));
 }
 
-export async function saveMediaToDisk(name: string, chunks: AsyncIterable<Uint8Array>): Promise<File> {
+export async function saveMediaToDisk(
+  name: string,
+  chunks: AsyncIterable<Uint8Array>,
+): Promise<File> {
   type SavePicker = (options: { suggestedName: string }) => Promise<FileSystemFileHandle>;
   const picker = (window as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
-  if (!picker) throw new Error("Large downloads need Chrome or Edge on desktop with file-saving support.");
+  if (!picker)
+    throw new Error("Large downloads need Chrome or Edge on desktop with file-saving support.");
   const handle = await picker.call(window, { suggestedName: name });
   const writable = await handle.createWritable();
   try {
     for await (const chunk of chunks) await writable.write(new Uint8Array(chunk));
     await writable.close();
     return await handle.getFile();
-  } catch (error) { await writable.abort(); throw error; }
+  } catch (error) {
+    await writable.abort();
+    throw error;
+  }
 }
 
-export async function getPdfFile(
-  record: PdfRecord,
-  folder?: PdfFolder,
-): Promise<File> {
+export async function loadTelegramVault(): Promise<SessionVault | null> {
+  const database = await openDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const request = database
+        .transaction(STORE_NAME, "readonly")
+        .objectStore(STORE_NAME)
+        .get("telegram-vault");
+      request.onsuccess = () => {
+        const safe = vaultSchema.safeParse(request.result?.vault);
+        resolve(safe.success ? safe.data : null);
+      };
+      request.onerror = () => reject(new Error("Could not read the saved Telegram session."));
+    });
+  } finally {
+    database.close();
+  }
+}
+export async function saveTelegramVault(vault: SessionVault | null): Promise<void> {
+  const database = await openDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readwrite");
+      const store = transaction.objectStore(STORE_NAME);
+      if (vault) store.put({ id: "telegram-vault", vault: vaultSchema.parse(vault) });
+      else store.delete("telegram-vault");
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () =>
+        reject(new Error("Could not save the encrypted Telegram session."));
+    });
+  } finally {
+    database.close();
+  }
+}
+
+const OFFLINE_CACHE = "study-media-explicit-v1";
+function offlineUrl(id: string): string {
+  return `${location.origin}/__study_offline/${encodeURIComponent(id)}`;
+}
+export async function getOfflineMedia(id: string): Promise<Blob | null> {
+  if (typeof caches === "undefined") return null;
+  const cache = await caches.open(OFFLINE_CACHE);
+  const response = await cache.match(offlineUrl(id));
+  return response ? response.blob() : null;
+}
+export async function saveOfflineMedia(id: string, blob: Blob): Promise<void> {
+  if (blob.size > 100 * 1024 ** 2)
+    throw new Error(
+      "Offline browser copies are limited to 100 MB per item. Download larger files to disk.",
+    );
+  const cache = await caches.open(OFFLINE_CACHE);
+  let total = blob.size;
+  for (const request of await cache.keys()) {
+    if (request.url === offlineUrl(id)) continue;
+    const response = await cache.match(request);
+    total += Number(response?.headers.get("content-length") ?? 0);
+  }
+  if (total > 500 * 1024 ** 2)
+    throw new Error("Offline cache budget is 500 MB. Remove saved copies or download to disk.");
+  await cache.put(
+    offlineUrl(id),
+    new Response(blob, {
+      headers: { "content-type": blob.type, "content-length": String(blob.size) },
+    }),
+  );
+}
+export async function removeOfflineMedia(id: string): Promise<void> {
+  const cache = await caches.open(OFFLINE_CACHE);
+  await cache.delete(offlineUrl(id));
+}
+
+export async function getPdfFile(record: PdfRecord, folder?: PdfFolder): Promise<File> {
   if (record.file) return record.file;
   if (!record.handle) {
     throw new Error("This PDF is no longer available. Add it again from your laptop.");
@@ -254,7 +337,8 @@ function openDatabase(): Promise<IDBDatabase> {
       }
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("Could not open local library storage."));
+    request.onerror = () =>
+      reject(request.error ?? new Error("Could not open local library storage."));
     request.onblocked = () => reject(new Error("Local library storage is blocked by another tab."));
   });
 }
@@ -272,17 +356,15 @@ export async function loadLibrary(): Promise<LibrarySnapshot> {
           files: snapshot?.files ?? [],
         });
       };
-      request.onerror = () => reject(request.error ?? new Error("Could not restore the local library."));
+      request.onerror = () =>
+        reject(request.error ?? new Error("Could not restore the local library."));
     });
   } finally {
     database.close();
   }
 }
 
-export async function saveLibrary(
-  folders: PdfFolder[],
-  files: PdfRecord[],
-): Promise<void> {
+export async function saveLibrary(folders: PdfFolder[], files: PdfRecord[]): Promise<void> {
   const directoryFolders = folders.filter((folder) => folder.source === "directory");
   const directoryIds = new Set(directoryFolders.map((folder) => folder.id));
   const directoryFiles = files

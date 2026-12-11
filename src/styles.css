@@ -203,3 +203,22 @@
     animation: none;
   }
 }
+
+.files-workspace {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.2 0.004 155);
+  --card: oklch(0.996 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.2 0.004 155);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.004 155);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.97 0.002 155);
+  --muted-foreground: oklch(0.52 0.004 155);
+  --border: oklch(0.91 0.002 155);
+  --input: var(--border);
+  --accent: oklch(0.94 0.018 155);
+  --accent-foreground: var(--foreground);
+}

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-import { PdfReceiver } from "@/components/pdf-receiver";
+import { StudyHub } from "@/components/study-hub";
 
 const pdfSearchSchema = z.object({
   q: z.string().default("").catch(""),
@@ -13,15 +13,17 @@ export const Route = createFileRoute("/")({
   validateSearch: pdfSearchSchema,
   head: () => ({
     meta: [
-      { title: "PDF Receiver — Large local folders, zero uploads" },
+      { title: "Study Library — Local notes & Telegram media" },
       {
         name: "description",
-        content: "Link, search and open large PDF folders from your laptop without uploading file contents.",
+        content:
+          "Organize local notes and accessible Telegram media in custom folders, with filters and an in-app study viewer.",
       },
-      { property: "og:title", content: "PDF Receiver — Large local folders, zero uploads" },
+      { property: "og:title", content: "Study Library — Local notes & Telegram media" },
       {
         property: "og:description",
-        content: "Link, search and open large PDF folders from your laptop without uploading file contents.",
+        content:
+          "Organize local notes and accessible Telegram media in custom folders, with filters and an in-app study viewer.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -31,5 +33,5 @@ export const Route = createFileRoute("/")({
 });
 
 function PdfReceiverPage() {
-  return <PdfReceiver />;
+  return <StudyHub />;
 }
