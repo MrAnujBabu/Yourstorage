@@ -1,8 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { UpdateConnectionState } from "telegram/network";
 import type { StudyItem } from "@/lib/study-library";
 
-const { providerFailure } = vi.hoisted(() => ({
+const { providerFailure, provider } = vi.hoisted(() => ({
   providerFailure: "provider phone=+15555550123 hash=synthetic-hash session=synthetic-session",
+  provider: { getDialogs: vi.fn(), getInputEntity: vi.fn() },
+}));
+const transport = vi.hoisted(() => ({
+  callback: null as ((event: unknown) => void) | null,
 }));
 vi.mock("telegram", () => {
   const fail = async () => {
@@ -12,10 +17,14 @@ vi.mock("telegram", () => {
     TelegramClient: class {
       connected = true;
       setLogLevel() {}
-      getDialogs = fail;
-      getInputEntity = fail;
+      getDialogs = provider.getDialogs;
+      getInputEntity = provider.getInputEntity;
       invoke = fail;
       disconnect = fail;
+      addEventHandler(callback: (event: unknown) => void) {
+        transport.callback = callback;
+      }
+      removeEventHandler() {}
     },
     Api: { auth: { LogOut: class {} } },
   };
@@ -39,6 +48,50 @@ const item: StudyItem = {
 };
 
 describe("Telegram adapter privacy boundary", () => {
+  beforeEach(() => {
+    provider.getDialogs.mockReset().mockRejectedValue(new Error(providerFailure));
+    provider.getInputEntity.mockReset().mockRejectedValue(new Error(providerFailure));
+    transport.callback = null;
+  });
+
+  it("reports GramJS reconnect state and removes its listener", () => {
+    const bridge = new TelegramBridge(12345, "a".repeat(32));
+    const states: string[] = [];
+    const unsubscribe = bridge.onConnectionState((state) => states.push(state));
+    transport.callback?.(new UpdateConnectionState(UpdateConnectionState.disconnected));
+    transport.callback?.(new UpdateConnectionState(UpdateConnectionState.connected));
+    transport.callback?.(new UpdateConnectionState(UpdateConnectionState.broken));
+
+    expect(states).toEqual(["reconnecting", "reconnecting", "connected", "broken"]);
+    unsubscribe();
+    transport.callback?.(new UpdateConnectionState(UpdateConnectionState.connected));
+    expect(states).toHaveLength(4);
+  });
+
+  it("retries a read-only request once after GramJS reconnects", async () => {
+    provider.getDialogs
+      .mockRejectedValueOnce(new Error("Cannot send requests while disconnected"))
+      .mockResolvedValueOnce([]);
+    const bridge = new TelegramBridge(12345, "a".repeat(32));
+    const pending = bridge.destinations();
+    await Promise.resolve();
+    await Promise.resolve();
+    transport.callback?.(new UpdateConnectionState(UpdateConnectionState.connected));
+
+    await expect(pending).resolves.toEqual([{ id: "me", name: "Saved Messages" }]);
+    expect(provider.getDialogs).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not automatically replay a write action after a transport failure", async () => {
+    provider.getInputEntity.mockRejectedValue(new Error("Cannot send requests while disconnected"));
+    const bridge = new TelegramBridge(12345, "a".repeat(32));
+
+    await expect(bridge.forward(item, "me")).rejects.toThrow(
+      "Telegram is reconnecting. Wait for it to recover. Before retrying an upload, forward, or delete, check Telegram to see whether it already completed.",
+    );
+    expect(provider.getInputEntity).toHaveBeenCalledOnce();
+  });
+
   it.each([
     "destinations",
     "search",

@@ -133,7 +133,7 @@ import {
   type BackupRef,
   type BackupState,
 } from "@/lib/workspace-backup";
-import { telegramReconnectDelay, telegramSessionRejected } from "@/lib/telegram-security";
+import { telegramConnectionState, telegramReconnectDelay, telegramSessionRejected } from "@/lib/telegram-security";
 
 const field =
   "w-full min-w-0 rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
@@ -266,6 +266,9 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     }
   }
   async function forgetStoredLogins() {
+    // Logging out or forgetting a login drops every temporary file copy at once.
+    mediaMemory.current.clear();
+    setPdfOpening(null);
     setVault(null);
     setDeviceSession(null);
     const results = await Promise.allSettled([saveTelegramVault(null), saveDeviceSession(null)]);
@@ -364,6 +367,11 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     saved: boolean;
   } | null>(null);
   const [busy, setBusy] = useState("");
+  const [pdfOpening, setPdfOpening] = useState<{
+    id: string;
+    percent: number;
+    ready: Blob | null;
+  } | null>(null);
   const [downloadActive, setDownloadActive] = useState(false);
   const downloadControl = useRef<AbortController | null>(null);
   const filesInput = useRef<HTMLInputElement>(null);
@@ -385,6 +393,18 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   const [passphraseSaveOpen, setPassphraseSaveOpen] = useState(false);
   const [passphrase, setPassphrase] = useState("");
   const [reconnectStatus, setReconnectStatus] = useState<"idle" | "reconnecting" | "waiting" | "failed">("idle");
+  const [online, setOnline] = useState(true);
+  const [loginRejected, setLoginRejected] = useState(false);
+  useEffect(() => {
+    const sync = () => setOnline(navigator.onLine);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
   const [reconnectNonce, setReconnectNonce] = useState(0);
   const [backupState, setBackupState] = useState<BackupState>(emptyBackupState);
   const [backupReady, setBackupReady] = useState(false);
@@ -575,6 +595,8 @@ export function StudyHub({ children }: { children?: ReactNode }) {
           return;
         }
         setConnected(true);
+      setLoginRejected(false);
+        setLoginRejected(false);
         setReconnectStatus("idle");
         void requestPersistentStorage();
         setNotice("Telegram reconnected on this device.");
@@ -587,6 +609,9 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         if (telegramSessionRejected(err)) {
           await saveDeviceSession(null).catch(() => undefined);
           setDeviceSession(null);
+          mediaMemory.current.clear();
+          setPdfOpening(null);
+          setLoginRejected(true);
           setReconnectStatus("failed");
           setError("Telegram no longer accepts the saved login. Sign in again to stay connected.");
           return;
@@ -624,6 +649,49 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       window.removeEventListener("offline", onOffline);
     };
   }, [ready, deviceSession, connected, reconnectNonce]);
+  useEffect(() => {
+    if (!ready || !connected) return;
+    const client = bridge.current;
+    if (!client) return;
+    let active = true;
+    let fallbackTimer: number | null = null;
+    const clearFallback = () => {
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+    };
+    const startFreshRestore = () => {
+      if (!active || bridge.current !== client) return;
+      active = false;
+      clearFallback();
+      bridge.current = null;
+      void client.disconnect().catch(() => undefined);
+      setConnected(false);
+    };
+    const unsubscribe = client.onConnectionState((transportState) => {
+      if (!active || bridge.current !== client) return;
+      if (transportState === "connected") {
+        clearFallback();
+        setReconnectStatus("idle");
+        setConnected(true);
+        return;
+      }
+      if (transportState === "broken") {
+        startFreshRestore();
+        return;
+      }
+      setReconnectStatus("reconnecting");
+      if (fallbackTimer === null) {
+        fallbackTimer = window.setTimeout(startFreshRestore, 60_000);
+      }
+    });
+    return () => {
+      active = false;
+      clearFallback();
+      unsubscribe();
+    };
+  }, [ready, connected]);
   useEffect(() => {
     if (ready) void saveStudyCatalog(catalog).catch((err) => setError(message(err)));
   }, [catalog, ready]);
@@ -896,6 +964,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       }
       setPassphrase("");
       setConnected(true);
+      setLoginRejected(false);
       setAuthOpen(false);
       setAuthStep("idle");
       setApiHash("");
@@ -1012,6 +1081,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         return;
       }
       setConnected(true);
+      setLoginRejected(false);
       setAuthOpen(false);
       setPassphrase("");
       setNotice("Saved Telegram session unlocked in this tab.");
@@ -1176,16 +1246,21 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       }
     }
     if (download) setPendingDownload(null);
-    const controller = download ? new AbortController() : null;
+    const deferredPdf = item.kind === "pdf" && !inAppPreview && !useDiskPicker;
+    if (deferredPdf) setPdfOpening({ id: item.id, percent: 0, ready: null });
+    const controller = download || deferredPdf ? new AbortController() : null;
     if (controller) {
       downloadControl.current = controller;
       setDownloadActive(true);
     }
     let lastPercent = -1;
     const openingProgress = (fraction: number) => {
-      const percent = Math.round(fraction * 100);
+      if (!Number.isFinite(fraction)) return;
+      // A provider's 100% callback can precede the final Blob; only ready bytes reach 100.
+      const percent = Math.max(0, Math.min(deferredPdf ? 99 : 100, Math.round(fraction * 100)));
       if (percent === lastPercent) return;
       lastPercent = percent;
+      if (deferredPdf) setPdfOpening({ id: item.id, percent, ready: null });
       setBusy(`${download ? "Downloading" : "Opening"} ${item.name}: ${percent}%`);
     };
     let mediaTab: ReturnType<typeof reserveMediaTab> | null = null;
@@ -1193,6 +1268,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       download &&
       item.remote &&
       !useDiskPicker &&
+      !deferredPdf &&
       (item.kind === "pdf" || item.kind === "image")
     ) {
       try {
@@ -1204,7 +1280,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     setBusy(`${download ? "Downloading" : "Opening"} ${item.name}`);
     try {
       const saveHandle = saveHandlePromise ? await saveHandlePromise : null;
-      if (!download && !inAppPreview && (item.kind === "pdf" || item.kind === "image")) {
+      if (!download && !inAppPreview && !deferredPdf && (item.kind === "pdf" || item.kind === "image")) {
         mediaTab = reserveMediaTab();
       }
       let blob: Blob | null = mediaMemory.current.get(item.id);
@@ -1278,11 +1354,12 @@ export function StudyHub({ children }: { children?: ReactNode }) {
             }
             blob = new Blob(parts);
           } else {
-            blob = await bridge.current.preview(item, openingProgress);
+            blob = await bridge.current.preview(item, openingProgress, controller?.signal);
           }
         }
       }
       if (!blob) throw new Error("Reselect the local file, or connect its Telegram source.");
+      if (controller?.signal.aborted) throw new DOMException("Opening canceled.", "AbortError");
       if (!record) mediaMemory.current.put(item.id, blob);
       if (download) {
         if (saveHandle) {
@@ -1317,6 +1394,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
           }
         } else {
           let opened = false;
+          if (deferredPdf) opened = showReadyPdf(item, blob);
           if (mediaTab && item.remote && (item.kind === "pdf" || item.kind === "image")) {
             try {
               mediaTab.show(blob, item.kind, item.name);
@@ -1331,18 +1409,36 @@ export function StudyHub({ children }: { children?: ReactNode }) {
           }
           setPendingDownload({ blob, filename: item.name, forLovableChat, item, opened, saved: false });
         }
+      } else if (deferredPdf) {
+        showReadyPdf(item, blob);
       } else if (mediaTab && (item.kind === "pdf" || item.kind === "image")) {
         mediaTab.show(blob, item.kind, item.name);
         setNotice("Opened in a new tab.");
       } else setViewer({ id: item.id, blob });
     } catch (err) {
       mediaTab?.close();
-      if (controller?.signal.aborted) setNotice("Download canceled. Incomplete data was discarded.");
+      if (deferredPdf) setPdfOpening(null);
+      if (controller?.signal.aborted) setNotice(`${download ? "Download" : "Opening"} canceled. Incomplete data was discarded.`);
       else if (!(err instanceof DOMException && err.name === "AbortError")) setError(message(err));
     } finally {
       if (controller && downloadControl.current === controller) downloadControl.current = null;
       if (controller) setDownloadActive(false);
       setBusy("");
+    }
+  }
+  function showReadyPdf(item: StudyItem, blob: Blob): boolean {
+    let tab: ReturnType<typeof reserveMediaTab> | null = null;
+    try {
+      // No blank tab during loading. Browsers may require the explicit ready button.
+      tab = reserveMediaTab();
+      tab.show(blob, "pdf", item.name);
+      setPdfOpening({ id: item.id, percent: 100, ready: null });
+      setNotice("Opened in a new tab.");
+      return true;
+    } catch {
+      tab?.close();
+      setPdfOpening({ id: item.id, percent: 100, ready: blob });
+      return false;
     }
   }
   function openReadyDownload() {
@@ -1594,6 +1690,12 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   selected={selected.includes(item.id)}
                   offline={offlineIds.includes(item.id)}
                   disabled={Boolean(busy) || uploading}
+                  {...(pdfOpening?.id === item.id ? {
+                    openingPercent: pdfOpening.percent,
+                    ...(pdfOpening.ready ? { onOpenReady: () => {
+                      if (pdfOpening.ready) showReadyPdf(item, pdfOpening.ready);
+                    } } : {}),
+                  } : {})}
                   inMySpace={isInMySpace(item)}
                   draggable={sort === "custom" && !uploading}
                   canUp={sort === "custom" && orderedItems[0]?.id !== item.id}
@@ -1629,11 +1731,14 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                       window.confirm(
                         "Remove this entry from the app? Original files and Telegram messages stay unchanged.",
                       )
-                    )
+                    ) {
+                      mediaMemory.current.delete(item.id);
+                      if (pdfOpening?.id === item.id) setPdfOpening(null);
                       update({
                         ...current.current,
                         items: current.current.items.filter((entry) => entry.id !== item.id),
                       });
+                    }
                   }}
                   onCopy={() => {
                     const link = telegramMessageLink(item.remote);
@@ -1665,11 +1770,10 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   const invalidQueue = queue.filter((item) => !canUpload(item.size)).length;
   const filterCount = [kind !== "all", sourceFilter !== "all", period !== "all", folder !== "all", Boolean(minMB || maxMB), Boolean(query), Boolean(tag)].filter(Boolean).length;
   const importActions = <><Button variant="outline" size="sm" onClick={() => void linkFolder()}><FolderInput />Link folder</Button><Button size="sm" onClick={() => filesInput.current?.click()}><Plus />Add files</Button></>;
-  const connectionLabel = connected
-    ? "Telegram connected"
-    : reconnectStatus === "reconnecting"
-      ? "Reconnecting Telegram…"
-      : deviceSession
+  const telegramStatus = telegramConnectionState({ connected, online, reconnecting: reconnectStatus === "reconnecting", rejected: loginRejected });
+  const connectionLabel = telegramStatus.label
+    ? telegramStatus.label
+    : deviceSession
         ? "Reconnect Telegram"
         : vault
           ? "Unlock Telegram"
@@ -2361,7 +2465,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     <section className="settings-section">
       <div className="settings-section-title"><LovableIcon name="key" className="size-5" /><h2>Telegram connection</h2></div>
       <div className="settings-row">
-        <div><h3>Your Telegram account</h3><p>{connected ? "Connected in this tab" : reconnectStatus === "reconnecting" ? "Reconnecting automatically…" : deviceSession ? "Saved on this device · reconnecting when the internet returns" : vault ? "Passphrase-protected login saved · unlock to reconnect" : "Not connected"}</p></div>
+        <div><h3>Your Telegram account</h3><p>{telegramStatus.detail ? telegramStatus.detail : deviceSession ? "Saved on this device · reconnecting when the internet returns" : vault ? "Passphrase-protected login saved · unlock to reconnect" : "Not connected"}</p></div>
         <Button variant="outline" size="sm" disabled={reconnectStatus === "reconnecting"} onClick={() => setAuthOpen(true)}><StudyGlyph name="telegram" />{connected ? "Manage connection" : deviceSession ? "Reconnect" : vault ? "Unlock login" : "Connect account"}</Button>
       </div>
       <div className="settings-row">
@@ -2504,7 +2608,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                 <LoaderCircle className="size-4 animate-spin" />
                 <span>{busy}</span>
               </p>
-              {downloadActive && <Button variant="outline" size="sm" onClick={() => downloadControl.current?.abort()}>Cancel download</Button>}
+              {downloadActive && <Button variant="outline" size="sm" onClick={() => downloadControl.current?.abort()}>{busy.startsWith("Opening") ? "Cancel opening" : "Cancel download"}</Button>}
             </div>
           )}
 {uploading && <div className="workspace-transfer-banner" role="region" aria-label="Active transfer"><Upload className="size-4 shrink-0" /><span className="min-w-0 flex-1 truncate">{transfer.name}</span><span className="text-xs tabular-nums">{Math.round(transfer.fraction * 100)}%</span><Button variant="ghost" size="sm" onClick={() => { void navigate({ to: "/upload" }); }}>View upload</Button></div>}{children ?? library}</main>
@@ -2610,17 +2714,23 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         onChange={(event) => void importCatalog(event)}
       />
       <Dialog open={spacePickerOpen} onOpenChange={(open) => { setSpacePickerOpen(open); if (!open) { setSpacePickerSelected([]); setSpacePickerQuery(""); } }}>
-        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-hidden">
-          <DialogTitle>Add to My Space</DialogTitle>
-          <DialogDescription>Choose items already in My Library. My Space only shows what you add here; the original files and Telegram posts stay unchanged.</DialogDescription>
-          <label className="block text-sm">Search My Library<input aria-label="Search items to add to My Space" className={`${field} mt-1`} value={spacePickerQuery} onChange={(event) => setSpacePickerQuery(event.target.value)} placeholder="Search files, notes, or channels" /></label>
-          <div className="max-h-[45dvh] min-h-24 overflow-y-auto rounded-md border border-border" aria-label="Library items available to add">
+        <DialogContent
+          className="top-auto bottom-0 flex max-h-[90dvh] w-full translate-y-0 flex-col gap-5 overflow-hidden rounded-t-3xl border-b-0 px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] data-[state=open]:slide-in-from-bottom-8 motion-reduce:animate-none sm:top-1/2 sm:bottom-auto sm:w-[calc(100%-3rem)] sm:-translate-y-1/2 sm:rounded-2xl sm:border-b sm:p-6"
+          onOpenAutoFocus={(event) => event.preventDefault()}
+        >
+          <div aria-hidden="true" className="mx-auto h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30 sm:hidden" />
+          <div className="space-y-2 pr-7">
+            <DialogTitle>Add to My Space</DialogTitle>
+            <DialogDescription>Select files from My Library. Your originals stay unchanged.</DialogDescription>
+          </div>
+          <label className="block shrink-0 text-sm">Search My Library<input aria-label="Search items to add to My Space" className={`${field} mt-2 rounded-xl`} value={spacePickerQuery} onChange={(event) => setSpacePickerQuery(event.target.value)} placeholder="Search files, notes, or channels" /></label>
+          <div className="max-h-[45dvh] min-h-24 overflow-y-auto rounded-xl border border-border" aria-label="Library items available to add">
             {spacePickerCandidates.length ? spacePickerCandidates.map((item) => <label key={item.id} className="flex cursor-pointer items-center gap-3 border-b border-border p-3 last:border-b-0">
               <input type="checkbox" className="size-4 accent-primary" checked={spacePickerSelected.includes(item.id)} onChange={(event) => setSpacePickerSelected((ids) => event.target.checked ? [...new Set([...ids, item.id])] : ids.filter((id) => id !== item.id))} />
               <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{item.name}</span><span className="block text-xs text-muted-foreground">{item.kind.toUpperCase()} · {formatBytes(item.size)}{item.remote ? ` · ${item.remote.channel}` : " · Local file"}</span></span>
             </label>) : <p className="p-4 text-sm text-muted-foreground">No library items match your search, or everything is already in My Space.</p>}
           </div>
-          <div className="flex justify-end"><Button disabled={!spacePickerSelected.length} onClick={addSelectedToSpace}><Plus />Add {spacePickerSelected.length} to My Space</Button></div>
+          <div className="flex shrink-0 justify-end border-t border-border pt-4"><Button className="w-full rounded-full sm:w-auto" disabled={!spacePickerSelected.length} onClick={addSelectedToSpace}><Plus />Add {spacePickerSelected.length} to My Space</Button></div>
         </DialogContent>
       </Dialog>
       <Dialog open={Boolean(renameFolder)} onOpenChange={(open) => { if (!open) setRenameFolder(""); }}><DialogContent><DialogTitle>Rename folder</DialogTitle><DialogDescription>Only the name in your library changes.</DialogDescription><form className="space-y-4" onSubmit={(event) => { event.preventDefault(); try { update(renameStudyFolder(current.current, renameFolder, renameName)); setRenameFolder(""); } catch (err) { setRenameError(message(err)); } }}><input aria-label="New folder name" className={field} value={renameName} onChange={(event) => setRenameName(event.target.value)} maxLength={80} required />{renameError && <p role="alert" className="text-sm text-destructive">{renameError}</p>}<Button type="submit">Save name</Button></form></DialogContent></Dialog>

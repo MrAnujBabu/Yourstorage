@@ -33,6 +33,8 @@ vi.mock("telegram", () => ({
   TelegramClient: class {
     connected = true;
     setLogLevel() {}
+    addEventHandler() {}
+    removeEventHandler() {}
     async getInputEntity() { return "biology"; }
     async *iterMessages(_entity: unknown, options: unknown) {
       observed(options);

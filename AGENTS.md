@@ -68,4 +68,8 @@ use the editor.
 - Open the Telegram dialog only on user action, sized by `useKeyboardFrame` with a sticky submit row; auto-open blocks phones.
 - Bound GramJS authorization network inactivity to 30 seconds, pausing only while the user enters OTP/2FA; keep a Cancel control available so a stalled request cannot trap the sign-in dialog.
 - Route Telegram channel pagination through `scanChannelPages`; persist every completed page before the next request and reject repeated offsets so full scans terminate and Stop preserves progress.
-- Use `reserveMediaTab` for normal PDF/image opens before async reads; use `StudyViewer` for in-app Preview/videos. Keep Telegram previews bounded; never auto-save or redirect by default.
+- Keep PDF opens in the library with per-entry bounded progress until bytes are ready; then use `reserveMediaTab` and offer an explicit ready tap when blocked. Reserve image tabs before async reads; use `StudyViewer` for videos/explicit in-app choices. This avoids waiting in blank PDF tabs without losing popup fallback or memory bounds.
+- Use `telegramConnectionState` for distinct connected/offline/reconnecting/rejected status text.
+- Clear preview memory on logout/rejection and remove an item's bytes when the item is removed.
+- Release tab Blob URLs and polls on close/replacement; keep active readers' URLs alive.
+- Watch GramJS transport events instead of stale flags; retry interrupted reads once and, after 60s, restart from a saved device-sealed login; never replay writes, to avoid duplicates.

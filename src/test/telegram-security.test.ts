@@ -69,6 +69,11 @@ describe("Telegram credential privacy", () => {
         "The Telegram connection dropped during sign-in. Switch between Wi-Fi and mobile data or turn off any VPN or ad blocker, then sign in once more.",
       );
   });
+  it("explains reconnecting and warns before repeating writes", () => {
+    expect(safeTelegramOperationError(new Error("Cannot send requests while disconnected"))).toBe(
+      "Telegram is reconnecting. Wait for it to recover. Before retrying an upload, forward, or delete, check Telegram to see whether it already completed.",
+    );
+  });
   it("names an empty code, an unsent code and a browser fault", () => {
     expect(safeTelegramAuthError(new Error("Code is empty"))).toBe(
       "Enter the Telegram verification code.",

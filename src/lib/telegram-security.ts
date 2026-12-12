@@ -17,6 +17,7 @@ const safeOperationMessages = new Set([
   "Telegram connection was interrupted. Check your internet connection, then retry the action.",
   "Your Telegram account cannot read this channel. Check access in Telegram, then try again.",
   "This channel is not available in your Telegram account’s channel list. Search and select it again before scanning.",
+  "Telegram is reconnecting. Wait for it to recover. Before retrying an upload, forward, or delete, check Telegram to see whether it already completed.",
   "Telegram’s file reference expired. Scan the channel again before opening this file.",
 ]);
 
@@ -37,7 +38,7 @@ export function safeTelegramOperationError(error: unknown): string {
   if (detail.includes("FLOOD_WAIT"))
     return "Telegram is limiting requests. Wait before trying again.";
   if (telegramConnectionInterrupted(error) || detail === "TELEGRAM_CONNECTION_TIMEOUT" || detail === "TELEGRAM_CONNECTION_FAILED")
-    return "Telegram connection was interrupted. Check your internet connection, then retry the action.";
+    return "Telegram is reconnecting. Wait for it to recover. Before retrying an upload, forward, or delete, check Telegram to see whether it already completed.";
   const code = telegramErrorCode(error);
   if (["CHANNEL_PRIVATE", "USER_NOT_PARTICIPANT", "CHAT_FORBIDDEN", "CHANNEL_INVALID"].includes(code ?? "") || /\b(CHANNEL_PRIVATE|USER_NOT_PARTICIPANT|CHAT_FORBIDDEN|CHANNEL_INVALID)\b/.test(detail))
     return "Your Telegram account cannot read this channel. Check access in Telegram, then try again.";
@@ -343,4 +344,32 @@ export function safeTelegramAuthError(
     default:
   }
   return "Telegram sign-in failed. Check your connection and setup, then try again.";
+}
+
+export type TelegramConnectionState = "connected" | "offline" | "reconnecting" | "rejected" | "disconnected";
+
+/** One clear state for the header and Settings: offline, reconnecting and a rejected login never share wording. */
+export function telegramConnectionState(input: {
+  connected: boolean;
+  online: boolean;
+  reconnecting: boolean;
+  rejected: boolean;
+}): { state: TelegramConnectionState; label: string; detail: string } {
+  if (input.rejected)
+    return {
+      state: "rejected",
+      label: "Telegram sign-in needed",
+      detail: "Telegram rejected the saved login (signed out or session ended). Sign in again.",
+    };
+  if (!input.online)
+    return {
+      state: "offline",
+      label: "Offline",
+      detail: "You are offline. Telegram will reconnect automatically when the internet returns.",
+    };
+  if (input.reconnecting)
+    return { state: "reconnecting", label: "Reconnecting Telegram…", detail: "Reconnecting to Telegram automatically…" };
+  if (input.connected)
+    return { state: "connected", label: "Telegram connected", detail: "Connected in this tab" };
+  return { state: "disconnected", label: "", detail: "" };
 }

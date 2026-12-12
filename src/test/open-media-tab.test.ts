@@ -44,4 +44,49 @@ describe("Direct media tabs", () => {
     reserved.close();
     expect(tab.close).toHaveBeenCalledOnce();
   });
+
+  it("releases bytes and polling immediately on explicit close, even when closed is not updated yet", () => {
+    vi.useFakeTimers();
+    const tab = { opener: null, document: { title: "", body: { textContent: "" } }, location: { replace: vi.fn() }, closed: false, close: vi.fn() };
+    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:closing"), revokeObjectURL: revoke });
+    const reserved = reserveMediaTab();
+    reserved.show(new Blob(["image"]), "image", "photo.png");
+    reserved.close();
+    reserved.close();
+    expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:closing");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("releases replaced bytes while preserving the current reader until it closes", () => {
+    vi.useFakeTimers();
+    const tab = { opener: null, document: { title: "", body: { textContent: "" } }, location: { replace: vi.fn() }, closed: false, close: vi.fn() };
+    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL: vi.fn().mockReturnValueOnce("blob:first").mockReturnValueOnce("blob:second"), revokeObjectURL: revoke });
+    const reserved = reserveMediaTab();
+    reserved.show(new Blob(["first"]), "pdf", "first.pdf");
+    reserved.show(new Blob(["second"]), "pdf", "second.pdf");
+    expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:first");
+    expect(vi.getTimerCount()).toBe(1);
+    vi.advanceTimersByTime(300_000);
+    expect(revoke).not.toHaveBeenCalledWith("blob:second");
+    tab.closed = true;
+    vi.advanceTimersByTime(1000);
+    expect(revoke).toHaveBeenCalledWith("blob:second");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("releases a failed navigation's bytes without starting polling", () => {
+    vi.useFakeTimers();
+    const tab = { opener: null, document: { title: "", body: { textContent: "" } }, location: { replace: vi.fn(() => { throw new Error("Navigation failed"); }) }, closed: false, close: vi.fn() };
+    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:failed"), revokeObjectURL: revoke });
+    const reserved = reserveMediaTab();
+    expect(() => reserved.show(new Blob(["image"]), "image", "photo.png")).toThrow("Navigation failed");
+    expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:failed");
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

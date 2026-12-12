@@ -15,7 +15,7 @@ TanStack Start/Router, shared shell, route metadata, existing design और uplo
 
 Local folder linking/indexing से केवल handles और metadata persist हों; 40 GB File blobs को IndexedDB में duplicate या silently upload मत करो। Nested folders, clickable breadcrumbs, rename/re-parent और virtual file moves हों; originals या Telegram posts edit/delete न हों। Telegram upload/download अलग स्पष्ट user actions रहें; इंटरनेट लगता है।
 
-Telegram adapter browser action से dynamically load हो; पहले prepareTelegramBrowser चलाओ। SSR import में GramJS runtime initialization नहीं। Direct sliced transfers और bounded previews बचाओ; GramJS की 512 KiB request सीमा न बढ़ाओ, duplicate chunk copies हटाओ, और save picker को मूल tap में async काम से पहले बुलाओ। Picker न हो तो पूरा bounded file रखकर स्पष्ट Save tap दिखाओ। 100 MiB तक Telegram PDF/image download में tap पर tab reserve करके पूरी फ़ाइल आने पर खोलो; इससे बड़ी in-memory download के समय app खुला रखो और पूरा होने पर स्पष्ट Save/Open actions दो। Video को पूरा आने पर StudyViewer में खोलो। Oversize disk saves bounded और स्पष्ट रहें; proxy server, bot fallback या provider restrictions का bypass मत जोड़ो।
+Telegram adapter browser action से dynamically load हो; पहले prepareTelegramBrowser चलाओ। SSR import में GramJS runtime initialization नहीं। Direct sliced transfers और bounded previews बचाओ; GramJS की 512 KiB request सीमा न बढ़ाओ, duplicate chunk copies हटाओ, और save picker को मूल tap में async काम से पहले बुलाओ। Picker न हो तो पूरा bounded file रखकर स्पष्ट Save tap दिखाओ। PDF के नीचे progress दिखाओ और पूरी फ़ाइल मिलने पर ही tab खोलो; popup blocked हो तो Open PDF tap दो। Image download में tap पर tab reserve करके पूरी फ़ाइल आने पर खोलो; बड़ी in-memory download के समय app खुला रखो और पूरा होने पर स्पष्ट Save/Open actions दो। Video को पूरा आने पर StudyViewer में खोलो। Oversize disk saves bounded और स्पष्ट रहें; proxy server, bot fallback या provider restrictions का bypass मत जोड़ो।
 
 PROJECT_RECOVERY.md के सभी Telegram regression fixes बचाओ: connect() false तथा connected state की जाँच, 30-second handshake/network-inactivity bounds, OTP/2FA typing पर timer pause, Cancel और late-client cleanup, safe stage-specific errors, FloodWait seconds parsing और retry रोकना। केवल Promise.race से abandoned client जीवित मत छोड़ो।
 
@@ -31,7 +31,7 @@ Telegram PDF/video downloads expose a visible Cancel control; pass an AbortSigna
 
 Channel-wise sidebar और ऊपर quick channel/type/date filters बचाओ। ये केवल indexed catalog छाँटते हैं, Telegram requests नहीं करते। ज्ञात ID/username aliases एक source, पुराने sources और Local files उपलब्ध रहें। URL filter/search/sort/page state, refresh/Back और inclusive 7/30-day तथा current-month ranges बचाओ। Scan filters अलग रखें; originals कभी न बदलें।
 
-PDF/images के सामान्य Open file action में reserveMediaTab से async read से पहले tab reserve करो। Three-dot menu का Preview supported Telegram PDF/image/video को StudyViewer में temporary memory से दिखाए; device पर automatic save नहीं। Completed previews को bounded in-tab cache में active StudyHub session तक reuse करो; persistent offline copies explicit ही रहें। 100 MiB सामान्य limit रखें और केवल mobile पर no-disk-picker स्थिति में 100–200 MiB तक explicit warning वाला memory Preview दें। Native PDF display browser-dependent है। Open in Telegram अलग explicit action रहे; opening/copy दोनों telegramMessageLink का वही validated URL लें। Video header fullscreen, fallback, collapsible timestamp notes और चार-second notices बचाओ।
+PDF के सामान्य Open file action में library में per-entry progress रखो; bytes मिलने के बाद reserveMediaTab चलाओ और blocked popup पर Open PDF tap दो। Images के लिए async read से पहले tab reserve करो। Three-dot menu में Preview और Download PDF for Lovable हटाए गए हैं; उन्हें वापस न जोड़ो। सामान्य Download, बाकी actions, video reader और बड़े file के explicit choices बचाओ। Completed previews को bounded in-tab cache में active StudyHub session तक reuse करो; persistent offline copies explicit ही रहें। 100 MiB सामान्य limit रखें और केवल mobile पर no-disk-picker स्थिति में 100–200 MiB तक explicit warning वाला memory Preview दें। Native PDF display browser-dependent है। Open in Telegram अलग explicit action रहे; opening/copy दोनों telegramMessageLink का वही validated URL लें। Video header fullscreen, fallback, collapsible timestamp notes और चार-second notices बचाओ।
 
 मौजूदा limits बचाओ: 2 GiB upload target, 512 KiB transfer slices, 100 MiB remote preview/offline item, 500 MiB offline total और 10 MiB catalog import। बड़े remote media के लिए supported desktop browser में explicit direct-to-disk download; unlimited streaming का दावा नहीं। Interrupted current upload फिर शुरू होता है, completed-message records बचते हैं।
 
@@ -55,6 +55,42 @@ AGENTS.md, LOVABLE_SYSTEM_PROMPT.md, PROJECT_RECOVERY.md और roadmap.md प�
 ```text
 Attached repository snapshot को restore करो, नया सिस्टम मत बनाओ। पहले AGENTS.md, LOVABLE_SYSTEM_PROMPT.md, PROJECT_RECOVERY.md और roadmap.md पढ़ो। Lovable Cloud/app backend enable मत करो। Source, assets और lockfile बचाओ; केवल आवश्यक compatibility fixes करो। Catalog export अलग import होगा, local permissions फिर देनी होंगी और Telegram login/unlock नए origin पर अलग होगा। Recovery checklist चलाकर वास्तविक परिणाम और blocked checks बताओ।
 ```
+
+## नए प्रोजेक्ट में import के लिए पूरा master prompt
+
+```text
+इस repository के मौजूदा Studywithanuj सिस्टम को restore करो, नया सिस्टम मत बनाओ और न ही architecture बदलो।
+
+सख्त नियम (Strict Rules - बिल्कुल न तोड़ें):
+1. 100% Local-First Architecture:
+   - कोई भी backend (Lovable Cloud, Supabase, external database, auth backend या AI Gateway) बिल्कुल न जोड़ें और न ही enable करें।
+   - यह ऐप पूरी तरह यूजर के ब्राउज़र आधारित है (IndexedDB, browser memory और direct browser Telegram MTProto via gramjs)।
+
+2. vite.config.ts को बिल्कुल न छुएं:
+   - nodePolyfills सेटिंग्स और { crypto: "telegram/crypto/crypto.js" } ओवरराइड को कभी न हटाएं या बदलें। इसके बिना Telegram MTProto ब्राउज़र में क्रैश हो जाएगा।
+
+3. काम शुरू करने से पहले अनिवार्य दस्तावेज़ पढ़ें:
+   - सबसे पहले AGENTS.md, LOVABLE_SYSTEM_PROMPT.md, PROJECT_RECOVERY.md और roadmap.md पढ़ें।
+   - हर बदलाव से पहले और बाद में `bun run test` चलाएं; सभी टेस्ट हमेशा पास रहने चाहिए और अपेक्षित संख्या इसी checkout के test output से जाँचें।
+
+4. मौजूदा आर्किटेक्चर और हालिया फीचर्स सुरक्षित रखें:
+   - My Space Layout: Search/sort बार सबसे ऊपर (breadcrumb के ऊपर) है; Root स्तर पर केवल फ़ोल्डर्स दिखते हैं, कोई खुली फ़ाइल अलग से नहीं दिखती; बिना फ़ोल्डर वाली फ़ाइलें स्वतः "General" फ़ोल्डर में जाती हैं।
+   - Mobile Back Navigation: PDF/Video viewer खुला होने पर फ़ोन का hardware Back बटन सिर्फ viewer बंद करता है, ऐप या पेज से बाहर नहीं जाता।
+   - PDF Resume: पढ़ी जा रही PDF का आखिरी पेज याद रहता है और वहीं से दोबारा खुलती है ("Back to page 1" विकल्प के साथ)।
+   - One-tap Clear: My Library और My Space दोनों सर्च बार में एक टैप में 'X' बटन से सर्च साफ़ होती है और फ़ोकस बना रहता है।
+   - Bulk Actions: चुनी गई फ़ाइलों पर एक साथ "Add to My Space" और "Add tag" की सुविधा।
+   - Folder Access Re-grant: ब्राउज़र रीलोड के बाद लोकल फ़ोल्डर की अनुमति दोबारा माँगने का बैनर व सेटिंग्स बटन।
+   - Backup Reminder: हर 7 दिन में कैटलॉग बैकअप का हल्का रिमाइंडर।
+   - Telegram & Memory: Offline, reconnecting और session revoked के अलग-अलग स्पष्ट संदेश; Logout या फ़ाइल हटने पर temporary memory cache की तत्काल सफ़ाई।
+   - Telegram reconnect: GramJS की live transport स्थिति दिखाएँ; interrupted read-only action को recovery के बाद केवल एक बार retry करें; 60 सेकंड में recovery न हो और device-saved login हो तो नया client restore करें। Upload, forward या delete को auto-retry न करें, ताकि duplicate न बनें।
+   - My Space & Bookmarks: बुकमार्क करने से फ़ाइल My Space में जुड़ती है; बुकमार्क हटाने पर My Space से फ़ाइल कभी बाहर नहीं निकलती।
+   - 40 GB Local Folder Safety: लोकल फ़ोल्डर से केवल handles और metadata persist होते हैं, बड़े File Blobs कभी IndexedDB में डुप्लीकेट नहीं होते।
+   - Telegram Security: Phone masked रहता है, API Hash या unencrypted session कभी चैट, logs या export में नहीं जाते; encrypted vault केवल यूजर के passphrase से ही अनलॉक होता है।
+
+केवल माँगा गया बदलाव करो, संबंधित tests पास रखो, और दस्तावेज़ (roadmap.md / PROJECT_RECOVERY.md / AGENTS.md) अपडेट करके commit करो।
+```
+
+सावधानी: नया प्रोजेक्ट नए URL/origin पर खुलता है, इसलिए पुराने ब्राउज़र का IndexedDB catalog, सहेजा Telegram login और local folder permissions साथ नहीं आते। Settings से Import catalog करें, folders फिर चुनें और Telegram दोबारा connect करें।
 
 ## दस्तावेज़ों की जिम्मेदारी
 

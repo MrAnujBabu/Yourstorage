@@ -18,6 +18,8 @@ vi.mock("telegram", () => ({
     getInputEntity = transport.getInputEntity;
     getDialogs = transport.getDialogs;
     iterMessages = transport.iterMessages;
+    addEventHandler() {}
+    removeEventHandler() {}
   },
   Api: {},
 }));
@@ -69,7 +71,7 @@ describe("Channel scan recovery", () => {
   });
   it("stops after the second interrupted page instead of looping", async () => {
     transport.iterMessages.mockImplementation(async function* () { throw new Error("WebSocket was closed"); });
-    await expect(scan()).rejects.toThrow("Telegram connection was interrupted.");
+    await expect(scan()).rejects.toThrow("Telegram is reconnecting.");
     expect(transport.connect).toHaveBeenCalledTimes(1);
     expect(transport.iterMessages).toHaveBeenCalledTimes(2);
   });
@@ -82,7 +84,7 @@ describe("Channel scan recovery", () => {
   it("does not read a page when connection retries return false", async () => {
     transport.connected = false;
     transport.connect.mockResolvedValue(false);
-    await expect(scan()).rejects.toThrow("Telegram connection was interrupted.");
+    await expect(scan()).rejects.toThrow("Telegram is reconnecting.");
     expect(transport.iterMessages).not.toHaveBeenCalled();
   });
   it("does not reconnect or read after Stop", async () => {
@@ -98,7 +100,7 @@ describe("Channel scan recovery", () => {
       transport.connected = false;
       let finish: ((value: boolean) => void) | undefined;
       transport.connect.mockImplementation(() => new Promise<boolean>((resolve) => { finish = resolve; }));
-      const result = expect(scan()).rejects.toThrow("Telegram connection was interrupted.");
+      const result = expect(scan()).rejects.toThrow("Telegram is reconnecting.");
       await vi.advanceTimersByTimeAsync(30_000);
       await result;
       finish?.(true);

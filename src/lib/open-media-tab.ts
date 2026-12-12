@@ -5,6 +5,14 @@ export function reserveMediaTab() {
   tab.opener = null;
   tab.document.title = "Opening file…";
   tab.document.body.textContent = "Opening file…";
+  let activeUrl: string | null = null;
+  let timer: number | null = null;
+  function release() {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    if (activeUrl !== null) URL.revokeObjectURL(activeUrl);
+    activeUrl = null;
+  }
   return {
     show(blob: Blob, kind: "pdf" | "image", filename: string) {
       if (tab.closed) throw new Error("The file tab was closed. Open the file again.");
@@ -21,14 +29,16 @@ export function reserveMediaTab() {
         URL.revokeObjectURL(url);
         throw error;
       }
+      release();
+      activeUrl = url;
       // Keep the bytes available for PDF lazy loading and native viewer downloads.
-      const timer = window.setInterval(() => {
-        if (tab.closed) {
-          window.clearInterval(timer);
-          URL.revokeObjectURL(url);
-        }
+      timer = window.setInterval(() => {
+        if (tab.closed) release();
       }, 1000);
     },
-    close() { tab.close(); },
+    close() {
+      tab.close();
+      release();
+    },
   };
 }

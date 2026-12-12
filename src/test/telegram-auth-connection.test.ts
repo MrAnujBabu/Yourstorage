@@ -21,6 +21,8 @@ vi.mock("telegram", () => ({
     invoke = client.invoke;
     disconnect = client.disconnect;
     setLogLevel() {}
+    addEventHandler() {}
+    removeEventHandler() {}
   },
   Api: { updates: { GetState: class {} } },
 }));

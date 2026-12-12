@@ -24,5 +24,10 @@ export class MediaMemoryCache {
     this.entries.set(id, blob);
   }
 
+  /** Drop one file's temporary copy, e.g. when its entry is removed from the app. */
+  delete(id: string): void { this.entries.delete(id); }
+
+  get size(): number { return this.entries.size; }
+
   clear(): void { this.entries.clear(); }
 }

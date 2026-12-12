@@ -1,5 +1,7 @@
 import { TelegramClient, Api } from "telegram";
 import { StringSession } from "telegram/sessions";
+import { Raw } from "telegram/events/Raw";
+import { UpdateConnectionState } from "telegram/network";
 import bigInt from "big-integer";
 import { Buffer } from "buffer";
 import {
@@ -38,10 +40,17 @@ export interface TelegramDestination {
   id: string;
   name: string;
 }
+
+export type TelegramTransportState = "connected" | "reconnecting" | "broken";
+
 export class TelegramBridge {
   private client: TelegramClient;
   private cancelled = false;
   private scanConnection: Promise<void> | null = null;
+  private transportState: TelegramTransportState = "reconnecting";
+  private transportListeners = new Set<(state: TelegramTransportState) => void>();
+  private connectionEvent: Raw;
+  private connectionHandler: (update: UpdateConnectionState) => void;
 
   async logout(): Promise<void> {
     this.cancelled = true;
@@ -51,11 +60,16 @@ export class TelegramBridge {
     this.cancelled = true;
     return safeTelegramRequest(() => this.disconnectRaw());
   }
+  onConnectionState(callback: (state: TelegramTransportState) => void): () => void {
+    this.transportListeners.add(callback);
+    callback(this.transportState);
+    return () => this.transportListeners.delete(callback);
+  }
   async destinations(): Promise<TelegramDestination[]> {
-    return safeTelegramRequest(() => this.destinationsRaw());
+    return this.retryReadOnly(() => this.destinationsRaw());
   }
   async searchChannels(query: string): Promise<StudyChannel[]> {
-    return safeTelegramRequest(() => this.searchChannelsRaw(query));
+    return this.retryReadOnly(() => this.searchChannelsRaw(query));
   }
   async scan(
     channel: string,
@@ -105,7 +119,7 @@ export class TelegramBridge {
     if (signal.aborted) throw new Error("Scan stopped. Previously saved items are unchanged.");
   }
   async preview(item: StudyItem, progress: (fraction: number) => void, signal?: AbortSignal): Promise<Blob> {
-    return safeTelegramRequest(() => this.previewRaw(item, progress, signal));
+    return this.retryReadOnly(() => this.previewRaw(item, progress, signal), signal);
   }
   async *downloadChunks(
     item: StudyItem,
@@ -134,10 +148,10 @@ export class TelegramBridge {
     return safeTelegramRequest(() => this.saveBackupRaw(file, caption));
   }
   async listBackups(): Promise<BackupRef[]> {
-    return safeTelegramRequest(() => this.listBackupsRaw());
+    return this.retryReadOnly(() => this.listBackupsRaw());
   }
   async readBackup(messageId: number): Promise<string> {
-    return safeTelegramRequest(() => this.readBackupRaw(messageId));
+    return this.retryReadOnly(() => this.readBackupRaw(messageId));
   }
   /** Removes only this app's own older backup documents; returns how many were removed. */
   async pruneBackups(): Promise<number> {
@@ -157,6 +171,63 @@ export class TelegramBridge {
       floodSleepThreshold: 60,
     });
     this.client.setLogLevel("none" as Parameters<TelegramClient["setLogLevel"]>[0]);
+    this.connectionEvent = new Raw({ types: [UpdateConnectionState] });
+    this.connectionHandler = (update) => {
+      this.transportState = update.state === UpdateConnectionState.connected
+        ? "connected"
+        : update.state === UpdateConnectionState.broken
+          ? "broken"
+          : "reconnecting";
+      for (const listener of this.transportListeners) listener(this.transportState);
+    };
+    this.client.addEventHandler(this.connectionHandler, this.connectionEvent);
+  }
+
+
+  private async waitForTransportRecovery(signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
+    if (this.cancelled) throw new Error("TELEGRAM_CONNECTION_FAILED");
+    if (this.transportState === "connected") return;
+    await new Promise<void>((resolve, reject) => {
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const cleanup = () => {
+        if (timer !== null) clearTimeout(timer);
+        this.transportListeners.delete(onState);
+        signal?.removeEventListener("abort", onAbort);
+      };
+      const finish = (error?: Error) => {
+        cleanup();
+        if (error) reject(error);
+        else resolve();
+      };
+      const onAbort = () => finish(new DOMException("Download canceled.", "AbortError"));
+      const onState = (state: TelegramTransportState) => {
+        if (state === "connected") finish();
+        else if (state === "broken") finish(new Error("TELEGRAM_CONNECTION_FAILED"));
+      };
+      this.transportListeners.add(onState);
+      timer = setTimeout(() => finish(new Error("TELEGRAM_CONNECTION_TIMEOUT")), 30_000);
+      signal?.addEventListener("abort", onAbort, { once: true });
+      if (signal?.aborted) onAbort();
+      else if (this.transportState === "connected") finish();
+    });
+  }
+
+  private async retryReadOnly<T>(request: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+    try {
+      return await request();
+    } catch (error) {
+      if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
+      if (!telegramConnectionInterrupted(error))
+        throw new Error(safeTelegramOperationError(error));
+      try {
+        await this.waitForTransportRecovery(signal);
+        return await request();
+      } catch (retryError) {
+        if (retryError instanceof DOMException && retryError.name === "AbortError") throw retryError;
+        throw new Error(safeTelegramOperationError(retryError));
+      }
+    }
   }
 
   async login(phone: string, ask: (step: "code" | "password") => Promise<string>): Promise<void> {
@@ -391,7 +462,7 @@ export class TelegramBridge {
     signal?: AbortSignal,
   ): AsyncGenerator<Uint8Array<ArrayBuffer>> {
     if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
-    const { message, entity } = await this.message(item);
+    const { message, entity } = await this.retryReadOnly(() => this.message(item), signal);
     const document = message.document;
     if (!document) {
       const blob = await this.preview(item, progress, signal);

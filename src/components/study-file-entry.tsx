@@ -3,7 +3,6 @@ import {
   ArrowUp,
   Bookmark,
   Download,
-  Eye,
   ExternalLink,
   FileText,
   Image,
@@ -17,6 +16,7 @@ import {
   CheckSquare,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -39,9 +39,7 @@ export function StudyFileEntry({
   canDown,
   onSelect,
   onOpen,
-  onPreview,
   onDownload,
-  onPrepareForLovable,
   onOrganize,
   onMoveTo,
   onToggleMySpace,
@@ -51,6 +49,8 @@ export function StudyFileEntry({
   onRemove,
   onCopy,
   onDrop,
+  openingPercent,
+  onOpenReady,
 }: {
   item: StudyItem;
   offline: boolean;
@@ -74,6 +74,8 @@ export function StudyFileEntry({
   onRemove: () => void;
   onCopy: () => void;
   onDrop: (id: string) => void;
+  openingPercent?: number;
+  onOpenReady?: () => void;
 }) {
   const telegramLink = telegramMessageLink(item.remote);
   const icon =
@@ -174,12 +176,6 @@ export function StudyFileEntry({
                 <FileText />
                 {item.kind === "video" ? "Watch video" : "Open file"}
               </DropdownMenuItem>
-              {item.remote && item.kind !== "document" && (
-                <DropdownMenuItem onSelect={onPreview} disabled={disabled} className="gap-3 py-2.5">
-                  <Eye />
-                  Preview
-                </DropdownMenuItem>
-              )}
               {telegramLink && (
                 <DropdownMenuItem asChild className="gap-3 py-2.5">
                   <a href={telegramLink} target="_blank" rel="noopener noreferrer">
@@ -201,16 +197,6 @@ export function StudyFileEntry({
                 <Bookmark />
                 {item.starred ? "Remove bookmark" : "Bookmark"}
               </DropdownMenuItem>
-              {item.kind === "pdf" && (
-                <DropdownMenuItem
-                  onSelect={onPrepareForLovable}
-                  disabled={disabled}
-                  className="gap-3 py-2.5"
-                >
-                  <Download />
-                  Download PDF for Lovable
-                </DropdownMenuItem>
-              )}
               <DropdownMenuItem onSelect={onDownload} disabled={disabled} className="gap-3 py-2.5">
                 <Download />
                 Download
@@ -252,6 +238,16 @@ export function StudyFileEntry({
           </DropdownMenu>
         </div>
       </div>
+      {openingPercent !== undefined && (
+        <div className={grid ? "mt-2 space-y-2" : "col-span-full mt-2 space-y-2"}>
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>{openingPercent === 100 ? "PDF ready" : "Loading PDF"}</span>
+            <span className="tabular-nums">{openingPercent}%</span>
+          </div>
+          <Progress value={openingPercent} aria-label={`Loading ${item.name}`} />
+          {onOpenReady && <Button variant="outline" size="sm" onClick={onOpenReady}><FileText />Open PDF</Button>}
+        </div>
+      )}
     </article>
   );
 }

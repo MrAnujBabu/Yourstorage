@@ -9,6 +9,8 @@ const { recordedSizes, sourceChunks } = vi.hoisted(() => ({
 vi.mock("telegram", () => ({
   TelegramClient: class {
     setLogLevel() {}
+    addEventHandler() {}
+    removeEventHandler() {}
     getInputEntity = vi.fn(async (channel: string) => ({ channel }));
     getMessages = vi.fn(async () => [
       {

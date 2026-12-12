@@ -22,7 +22,7 @@
 - [x] Remember each catalog PDF's last-read page (`lastPage` catalog metadata) in the in-app reader and offer "Back to page 1". Covered by unit tests only: the in-app PDF reader opens through Telegram Preview, which needs a real account. PDFs opened in a browser tab are not tracked.
 - [x] One-tap search clear in My Library and My Space keeps keyboard focus; verified in the browser at 432×727.
 - [x] Bulk actions: the My Library selection bar (which also lists channel files) adds "Add to My Space" and "Add tag" beside Move; My Space selection adds "Add tag". Verified at 432×752 with two local files.
-- [ ] Keep My Library quick filters collapsible; this item is already implemented and verified.
+- [x] Keep My Library quick filters collapsible; this item is already implemented and verified.
 
 ## My Space folder navigation refresh (December 2026)
 
@@ -40,9 +40,9 @@
 
 - [ ] Verify whether the newest local commits are on GitHub `main`; sync them only when requested and never claim remote delivery without checking.
 - [x] Folder access: a banner and a Settings button ("Allow access") appear when a linked folder needs permission again; the prompt runs only from that tap. Unit-tested with stand-in folders; a real linked folder after a browser restart is not checked.
-- [ ] Review temporary media/object-URL cleanup without breaking active readers or the bounded repeat-open cache.
+- [x] Review temporary media/object-URL cleanup without breaking active readers or the bounded repeat-open cache. Explicit tab close releases bytes immediately; replacement releases the old URL and keeps only one closure poll. Active readers retain their URL until closed.
 - [x] Backup reminder: seven days after the last backup, export or "Later", a banner offers Export when the library has changes not in a backup. It never uploads or turns automatic backup on. Verified in the browser with a simulated eight-day wait.
-- [ ] Review Telegram connection states so offline, reconnecting and rejected-session messages are distinct and safe.
+- [x] Review Telegram connection states so offline, reconnecting and rejected-session messages are distinct and safe. Implemented in telegramConnectionState; the real revoked-session check remains blocked below.
 
 ## My Library collapsible quick filters
 
@@ -206,3 +206,46 @@ Work was stopped early at the user's request to save credits; the unchecked item
 - Remote in-app previews download one item up to 100 MB; larger videos use direct-to-disk download, not guaranteed in-app streaming.
 - Explicit offline media storage is bounded to 500 MB, with a 100 MB per-item limit; fresh offline website startup is not yet supported.
 - Telegram is not a permanent backup guarantee. Interrupted current-file uploads restart; completed files remain in the catalog.
+
+## Telegram status and memory cleanup (12 December 2026)
+
+- [x] Separate header/Settings messages for offline, reconnecting and a rejected login (`telegramConnectionState` in `telegram-security.ts`).
+- [x] Temporary preview memory is cleared on logout/forget/rejected login, and a removed entry's copy is dropped immediately. 218/218 tests pass.
+- [ ] Verify the rejected-login message with a real revoked Telegram session; needs the user's account.
+
+## File-tab cleanup follow-up (12 December 2026)
+
+- [x] Required pre-change suite: 218/218 passed. Fix retained object URLs and polling on explicit close and repeated display; add regressions for close, replacement and navigation failure.
+- [x] Post-change suite: 221/221 passed. Browser checks at 432×752 and 1280×1800 opened a selected local image in a Blob tab and closed it; Vite configuration and all local-first limits unchanged.
+- [x] Prepare this scoped cleanup and documentation for the completion commit. Broader My Space redesign, missing svg-84 and account/device-dependent tasks above remain outside this cleanup.
+
+## Rounded Add to My Space box (12 December 2026)
+
+- [x] Update only the screenshot's Add to My Space dialog: rounded corners and a bottom-opening mobile layout, with a centered desktop box. The user confirmed the bottom-opening choice.
+- [x] Search, selection and add behavior unchanged. Browser checks at 432×752 and 1280×1800 verified searching/selecting a real session-selected local image, adding to General and persistence after reload; no page errors. 221/221 tests pass. Native phone keyboard and real Telegram checks still require the user's device/account.
+
+## Upload feature verification (12 December 2026)
+
+- [x] In the Lovable local preview at 432×727, choose two local text files, verify the Upload queue and enabled Upload selected action, default Saved Messages destination and queue retention across My Library/Upload navigation. Without a Telegram session, Upload selected opens the connection dialog; no page errors. Existing full suite passes 221/221. No upload code or architecture changed.
+- [ ] Verify an actual Telegram-confirmed upload and read the message back; blocked on an authorized user Telegram session. The browser check above stops at sign-in and is not proof of delivery. The app sends directly to Telegram, not to Lovable Chat or Lovable storage.
+
+## Video bookmark verification (12 December 2026)
+
+- [x] At 432×727 and 1280×1800, bookmark two metadata-imported videos through the real menu: unfiled video appears in General, assigned video remains in Biology. No Bookmarker folder is created. Reload and removing the bookmark preserve My Space membership; no page errors. This checks catalog organization, not actual Telegram video transfer/playback. Existing behavior is correct; no bookmark code changed.
+
+## File menu simplification (12 December 2026)
+
+- [x] Remove only the circled Preview and Download PDF for Lovable menu entries; retain normal Download and all other actions. User confirmed no new Delete action.
+- [x] Verify mobile/desktop remote-PDF menus at 432×727 and 1280×1800. Before and after changes, all 221/221 tests pass. Reader regressions now use the retained Watch video and Open file paths; internal readers, large-file choices and transfer limits remain unchanged.
+
+## PDF opening progress (12 December 2026)
+
+- [x] Show bounded loading percentage below the selected PDF entry; keep the library visible until all bytes are ready, then attempt to open the PDF. Blocked popup offers an explicit Open PDF tap. No blank tab during loading; limits and cancellation preserved.
+- [x] Regression tests exercise 65%, cap at 99 before final bytes, 100% when ready, blocked-popup retry without another download and cancellation. All 223/223 tests pass. At 432×727 and 1280×1800 a delayed offline real PDF stayed in the library, reached 100 and opened from the ready button without page errors. Authenticated Telegram and native Android Firefox remain account/device-dependent.
+
+## Telegram disconnect investigation (12 December 2026)
+
+- [x] Review reconnect/refresh/auth/scan paths and run the full suite: 223/223 pass. Mocked checks retain device login after temporary failure, restore after refresh and reject only provider-confirmed revoked sessions. Scan transport recovery is covered. No account error appears in preview snapshot logs.
+- [x] Listen to GramJS transport events, show reconnecting instead of a stale connected label, and after 60 seconds restart from the saved device-sealed login; integration tests cover recovery and status.
+- [x] Fix the reported interruption path: retry a failed read-only request once after recovery, and never replay uploads, forwards or deletes; the safe message warns the user to check Telegram before retrying writes.
+- [ ] Confirm the user's actual once-daily disconnect with their account/device. Code-level reconnect behavior and the 231/231 test suite pass; only an authorized device/account can confirm the original live failure. No connector/backend, credentials or Vite configuration changed.

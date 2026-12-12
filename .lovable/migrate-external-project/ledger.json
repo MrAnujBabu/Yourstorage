@@ -1,10 +1,10 @@
 [
   {
     "capability": "code",
-    "source": "Lovable TanStack Start code archive (project-revival-main.zip)",
+    "source": "Lovable TanStack Start code archive (Yourstorage-main.zip)",
     "outcome": "migrate",
     "status": "verified",
-    "next_action": "none; re-imported 2026-12-12 into this project; build OK, 132/132 tests pass, home renders"
+    "next_action": "none; imported 2026-12-12; build OK, 213/213 tests pass, all 5 pages render"
   },
   {
     "capability": "schema",
@@ -39,7 +39,7 @@
     "source": "5 icon PNGs referenced by src/assets/*.asset.json pointers owned by another project; bytes not in archive",
     "outcome": "migrate",
     "status": "verified",
-    "next_action": "none; 20 icons re-registered as assets of this project and load"
+    "next_action": "none; 20 icons re-registered as assets of this project"
   },
   {
     "capability": "external providers",

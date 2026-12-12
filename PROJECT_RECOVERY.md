@@ -122,6 +122,7 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 - vault में encrypted API ID/Hash/session रहते हैं; फोन, OTP, 2FA और unlock key नहीं। passphrase Telegram password नहीं है।
 - Refresh पर **Unlock Telegram** → decrypt → bounded connect → authorization check। गलत passphrase पर safe failure; encryption save failure से पहले से active connection नष्ट न करें।
 - Telegram session revoke/expire कर सकता है; ऐसे में सुरक्षित re-login आवश्यक है। नया origin/browser vault या folder handle खुद नहीं पाता। shared/compromised passphrase दोबारा उपयोग न करें।
+- GramJS के `UpdateConnectionState` events से live reconnect स्थिति दिखाएँ; stale React `connected` flag को live socket proof न मानें। Interrupted read-only requests recovery का इंतज़ार करके केवल एक बार retry हों। लगातार 60 सेकंड reconnect न होने पर पुराना client बंद करके, यदि device-sealed login मौजूद है, उससे नया client restore करें। Upload/forward/delete को कभी स्वतः दोहराएँ नहीं—Telegram ने स्वीकार किया हो सकता है; retry से पहले destination में जाँचें।
 
 ### F. Credentials सुरक्षा और browser सीमाएँ
 
@@ -142,14 +143,14 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 - Telegram newest-to-oldest scan में start से पुराना मिलने पर history रोकें। **90% savings या निश्चित 10× speed guarantee नहीं**; परिणाम channel/network पर निर्भर है।
 - Source/filter बदलते ही pagination offset/done reset। `scanChannelPages()` से हर पूरी page अगले request से पहले persist करें; repeated offset reject करें। Stop पूरी saved pages बचाता है, अधूरी page का वादा नहीं।
 - Added private sources केवल account-discovered accessible channels से resolve करें। invite auto-join या saving/forwarding restrictions bypass नहीं। website ingestion इस feature में नहीं है।
-- सामान्य PDF/image Open file click में async bytes पढ़ने **से पहले** `reserveMediaTab()` चलाएँ। popup blocked हो तो समझने योग्य error दें; fetch failure पर reserved tab close करें।
+- सामान्य PDF Open file में library में फ़ाइल के नीचे progress रखें; पूरी bytes मिलने के बाद `reserveMediaTab()` चलाएँ। popup blocked हो तो उसी entry में Open PDF tap दें; image के लिए async bytes से पहले tab reserve करें।
 - सही PDF/image MIME के Blob URL पर tab navigate करें। `opener=null`; tab close होने पर URL revoke। native PDF rendering हर mobile browser में समान नहीं—कहीं download हो सकता है।
-- तीन-बिंदु menu का **Preview** supported Telegram PDF/image/video को `StudyViewer` में temporary browser memory से दिखाता है; device पर automatic save नहीं। सामान्य सीमा 100 MiB है; disk picker न होने वाले mobile browser पर ही स्पष्ट warning के बाद 100–200 MiB memory preview दें।
-- 100 MiB तक Telegram PDF/image download के bounded-memory path में tap के समय tab reserve करें और bytes पूरी होते ही उसी tab में खोलें। इससे बड़ी in-memory download के समय app खुला रखें; पूरी होने के बाद ready panel में स्पष्ट Save और Open file taps दें। Video को पूरा आने पर StudyViewer में खोलें। बड़े direct-to-disk downloads bounded रहें और blank tab न खोलें।
+- तीन-बिंदु menu से Preview हटाया गया है; video reader और बड़े files के explicit in-app choices बचते हैं। सामान्य सीमा 100 MiB है; disk picker न होने वाले mobile browser पर ही स्पष्ट warning के बाद 100–200 MiB memory preview दें।
+- 100 MiB तक Telegram PDF download के bounded-memory path में entry progress के साथ प्रतीक्षा करें और bytes पूरी होने पर tab खोलें; image के लिए tap पर tab reserve करें। इससे बड़ी in-memory download के समय app खुला रखें; पूरी होने के बाद ready panel में स्पष्ट Save और Open file taps दें। Video को पूरा आने पर StudyViewer में खोलें। बड़े direct-to-disk downloads bounded रहें और blank tab न खोलें।
 - “Opened in a new tab.” compact success notice **4 सेकंड** में हटे; progress bounded और percentage-deduplicated रहे।
 - **Open in Telegram** अलग explicit action है; default PDF/image open Telegram redirect नहीं। Public links `https://t.me/<username>/<message_id>`, private IDs `https://t.me/c/<id_without_-100>/<message_id>`; validated helper opening/copy दोनों में साझा है।
 - Browser बिना file-save picker के async transfer पूरा होने के बाद synthetic download click रोक सकता है। ऐसे में app पूरी हुई bounded file को अस्थायी रूप से रखता है और स्पष्ट **Save PDF / Save file** button दिखाता है; उसी user tap से browser download शुरू होता है। Desktop picker को पहली tap में async read से पहले खोलें और “saved” तभी कहें जब writable close हो जाए।
-- PDF menu का **Download PDF for Lovable** असली PDF को device पर save करता है; उसे Lovable Chat के **Attach files** से उपयोगकर्ता manually जोड़ता है। ऐप फ़ाइल को Chat में खुद नहीं भेजता या account से connect नहीं करता। Catalog JSON में metadata है, PDF bytes नहीं।
+- PDF menu से Download PDF for Lovable हटाया गया है; सामान्य Download बना रहता है। ऐप फ़ाइल को Chat में खुद नहीं भेजता या account से connect नहीं करता। Catalog JSON में metadata है, PDF bytes नहीं।
 - Video के visible header में fullscreen control; native video fullscreen जहाँ संभव, अन्यथा full-viewport fallback। notes collapsible; Timestamp notes खोलता है। browser codec support और native fullscreen capability की guarantee नहीं।
 - Remote preview पहले bounded media bytes download करके Blob बनाता है; यह unlimited instant CDN streaming नहीं है। बड़े video के लिए explicit disk download रखें।
 
@@ -188,7 +189,7 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 
 1. GitHub commit/lockfile/assets पहचानें; credentials रहित source restore करें। route `/` खुले; root Outlet और route-specific head metadata बचें।
 2. `bun run test --maxWorkers=2` चलाएँ। विशेष रूप से `telegram-security`, `telegram-auth-connection`, `telegram-refresh`, `session-vault`, `channel-sync`, `channel-scan`, `local-pdf-store`, `open-media-tab`, `study-viewer` tests बचें। असफल tests ठीक किए बिना पूर्ण verification न कहें।
-3. Desktop/mobile browser में folder/file import, grid/list/menu, collections/notes और export/import read-back करें। My Space में six colors, nested breadcrumbs, folder/file destination moves और embedded directory-picker fallback भी जाँचें। Menu Preview का in-app open और device पर बिना save, PDF/image नया tab, download के बाद auto-open और blocked-popup fallback, mobile का अलग Save tap, video playback/fullscreen/notes और toast dismissal जाँचें।
+3. Desktop/mobile browser में folder/file import, grid/list/menu, collections/notes और export/import read-back करें। My Space में six colors, nested breadcrumbs, folder/file destination moves और embedded directory-picker fallback भी जाँचें। PDF/image नया tab, download के बाद auto-open और blocked-popup fallback, mobile का अलग Save tap, video playback/fullscreen/notes और toast dismissal जाँचें। File menu में Preview और Download PDF for Lovable नहीं हैं; सामान्य Download और अन्य actions बचाएँ।
 4. blocked-network connect, 30-second recovery, Cancel, wrong-passphrase और repeated reload जाँचें; output में कोई private field न आए।
 5. उपयोगकर्ता सुरक्षित form में login करे। actual account से channel खोजें, छोटा selected-date scan चलाएँ, UI में तारीख/type/keyword और Stop/resume का परिणाम read-back करें।
 6. अपने authorized destination में छोटा upload करें; Telegram-confirmed message वापस UI से पढ़ें। वास्तविक remote preview, बड़ी direct-to-disk download, restore और logout जाँचें; dummy/demo-only result को real-account verification न कहें।
@@ -221,3 +222,21 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 - `foldersNeedingAccess` only reads permission state; `regrantFolderAccess` prompts and must be called from a tap. Both stay in `local-pdf-store.ts`.
 - `backupReminderDue` (workspace-backup.ts) uses optional `remindAt`, `lastExportAt`, `lastExportFingerprint` in the saved backup settings; older settings stay readable. The reminder only offers Export; it never sends anything to Telegram.
 - Verified 12 December: 210/210 tests; bulk tag/My Space and the reminder in a 432×752 browser. Folder re-grant is unit-tested only.
+
+## 12. December 2026: temporary file-tab cleanup
+
+- `open-media-tab.ts` releases its Blob URL and closure poll immediately on explicit close, even before the browser updates `tab.closed`. Replacing the displayed file releases the previous URL and retains one poll; failed navigation releases the new URL without starting a poll.
+- Active native PDF/image tabs keep their bytes available until closed; do not replace this lifecycle with a fixed expiration that breaks lazy reading or native downloads. The bounded repeat-open memory cache and explicit offline storage are unchanged.
+- The in-app StudyViewer already revokes its own URL when the file changes or the reader unmounts. Explicit download URLs retain their existing bounded grace period so mobile downloads can start.
+- Verification: 221/221 tests pass, including three tab-lifecycle regressions. At 432×752 and 1280×1800, a selected local image opened in a Blob tab and closed without page errors; these checks do not exercise real Telegram downloads.
+
+## 13. December 2026: rounded Add to My Space dialog
+
+- The existing picker opens at the bottom on mobile with rounded upper corners and stays centered with rounded corners on desktop. Search does not autofocus on opening, avoiding an unsolicited phone keyboard; search, checkboxes and catalog membership actions are unchanged.
+- At 432×752 and 1280×1800, searching and selecting a local image, adding it to General and reloading preserved the item. Screenshots confirmed the rounded shape and viewport placement with no page errors. Native phone keyboard behavior remains device-dependent.
+
+## 14. December 2026: simplified file menu and video bookmarks
+
+- Only the Preview and Download PDF for Lovable entries were removed from the file menu. Normal Download, Open file/Watch video, Telegram links and all organization/removal actions are unchanged; no new Delete action was requested. Internal reader and large-file dialog choices remain available through their existing paths.
+- Video bookmarks follow the existing rule: keep an assigned folder or use General for an unfiled video. There is no automatically created Bookmarker folder. Removing the bookmark leaves the video in My Space.
+- At 432×727 and 1280×1800, metadata-imported PDF/video entries verified the menu exclusions, General/assigned-folder destinations and membership after reload/unbookmark, without page errors. All 221/221 tests pass before and after the change. These checks do not verify Telegram video bytes or playback.
