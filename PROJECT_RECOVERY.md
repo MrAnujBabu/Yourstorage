@@ -214,3 +214,10 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 - `lastPage` is optional, backward-compatible item metadata (`resumePdfPage` in `study-library.ts`); rescans keep it. Only the in-app reader tracks it; PDFs opened in a browser tab do not.
 - Search clear buttons in My Library and My Space keep focus in the box.
 - Verified 12 December: 201/201 tests; Back/close and search clear in a 432×727 browser with a synthetic local video. PDF resume is unit-tested only; a real Android phone and a real Telegram Preview remain unchecked.
+
+## 11. December 2026: bulk actions, folder access, backup reminder
+
+- `tagStudyItems` (study-library.ts) adds tags to many files and follows the My Space tagging rule; bulk "Add to My Space" reuses `addItemsToMySpace`.
+- `foldersNeedingAccess` only reads permission state; `regrantFolderAccess` prompts and must be called from a tap. Both stay in `local-pdf-store.ts`.
+- `backupReminderDue` (workspace-backup.ts) uses optional `remindAt`, `lastExportAt`, `lastExportFingerprint` in the saved backup settings; older settings stay readable. The reminder only offers Export; it never sends anything to Telegram.
+- Verified 12 December: 210/210 tests; bulk tag/My Space and the reminder in a 432×752 browser. Folder re-grant is unit-tested only.

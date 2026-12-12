@@ -43,6 +43,8 @@ import { StudyViewer } from "@/components/study-viewer";
 import {
   createSessionPdfLibrary,
   getPdfFile,
+  foldersNeedingAccess,
+  regrantFolderAccess,
   loadLibrary,
   loadStudyCatalog,
   pickPdfFolder,
@@ -99,6 +101,7 @@ import {
   isInMySpace,
   mySpaceFolderIds,
   retagStudyItem,
+  tagStudyItems,
   mergeCatalogs,
   scanChannelPages,
   telegramMessageLink,
@@ -117,6 +120,8 @@ import { createDeviceKey, decryptSession, openSession, type DeviceSession, type 
 import type { TelegramBridge, TelegramDestination } from "@/lib/telegram-bridge";
 import {
   autoBackupWait,
+  backupReminderDue,
+  BACKUP_REMINDER_MS,
   backupCaption,
   backupFileName,
   catalogFingerprint,
@@ -197,6 +202,8 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   const spaceSearch = useRef<HTMLInputElement>(null);
   const [localFiles, setLocalFiles] = useState<PdfRecord[]>([]);
   const [localFolders, setLocalFolders] = useState<PdfFolder[]>([]);
+  const [needAccess, setNeedAccess] = useState<string[]>([]);
+  const [bulkTag, setBulkTag] = useState("");
   const [ready, setReady] = useState(false);
   const [legacy, setLegacy] = useState(false);
   const folder = search.folder ?? "all";
@@ -219,6 +226,33 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   function manageChannels() { void navigate({ to: "/channels" }); }
   function exportCatalog() {
     downloadBlob(new Blob([JSON.stringify(current.current, null, 2)], { type: "application/json" }), "study-catalog.json");
+    const now = Date.now();
+    rememberBackupState({ ...backupState, lastExportAt: now, lastExportFingerprint: catalogFingerprint(current.current), remindAt: now + BACKUP_REMINDER_MS });
+  }
+  function rememberBackupState(nextState: BackupState) {
+    setBackupState(nextState);
+    void saveBackupState(nextState).catch(() => undefined);
+  }
+  async function allowFolderAccess() {
+    const waiting = localFolders.filter((entry) => needAccess.includes(entry.id));
+    const still = await regrantFolderAccess(waiting);
+    setNeedAccess(still);
+    if (still.length) setError(`${still.length} linked folder${still.length === 1 ? "" : "s"} still need access. Tap Allow access again, or link the folder again if the browser keeps refusing.`);
+    else setNotice("Folder access restored. Your files stay on this device.");
+  }
+  function tagSelected(ids: string[]) {
+    if (!ids.length || !bulkTag.trim()) return;
+    update(tagStudyItems(current.current, ids, bulkTag));
+    setNotice(`Tag added to ${ids.length} file${ids.length === 1 ? "" : "s"}.`);
+    setBulkTag("");
+    setSelected([]);
+  }
+  function addSelectionToMySpace() {
+    const ids = new Set(selected);
+    const count = current.current.items.filter((item) => ids.has(item.id) && !isInMySpace(item)).length;
+    if (count) update(addItemsToMySpace(current.current, [...ids], crypto.randomUUID()));
+    setNotice(count ? `Added ${count} file${count === 1 ? "" : "s"} to My Space.` : "Those files are already in My Space.");
+    setSelected([]);
   }
   async function offerAvailableBackups(client: TelegramBridge, forceOpen = false) {
     try {
@@ -255,6 +289,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         lastAt: now,
         lastFingerprint: catalogFingerprint(catalogNow),
         lastItems: catalogNow.items.length,
+        remindAt: now + BACKUP_REMINDER_MS,
       };
       setBackupState(nextState);
       await saveBackupState(nextState);
@@ -599,6 +634,18 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     }
   }, [catalog]);
   const backupFingerprint = useMemo(() => catalogFingerprint(catalog), [catalog]);
+  useEffect(() => {
+    let active = true;
+    void foldersNeedingAccess(localFolders).then((ids) => { if (active) setNeedAccess(ids); }).catch(() => undefined);
+    return () => { active = false; };
+  }, [localFolders]);
+  useEffect(() => {
+    // The reminder clock starts the first time this browser holds a library.
+    if (!backupReady || backupState.remindAt !== undefined || isCatalogEmpty(catalog)) return;
+    rememberBackupState({ ...backupState, remindAt: Date.now() + BACKUP_REMINDER_MS });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [backupReady, backupState, catalog]);
+  const reminderDue = backupReady && backupReminderDue({ state: backupState, empty: isCatalogEmpty(catalog), fingerprint: backupFingerprint, now: Date.now() });
   useEffect(() => {
     if (!backupReady) return;
     const wait = autoBackupWait({
@@ -1850,6 +1897,8 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   </option>
                 ))}
               </select>
+              <Button variant="outline" size="sm" onClick={addSelectionToMySpace}><FolderPlus />Add to My Space</Button>
+              <span className="flex items-center gap-2"><input aria-label="Tag for selected files" className={`${field} max-w-40`} placeholder="Tag" value={bulkTag} maxLength={40} onChange={(event) => setBulkTag(event.target.value)} /><Button variant="outline" size="sm" disabled={!bulkTag.trim()} onClick={() => tagSelected(selected)}>Add tag</Button></span>
               <Button variant="ghost" size="sm" onClick={() => setSelected([])}>
                 Clear selection
               </Button>
@@ -1996,6 +2045,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     {selectedSpaceItems.length > 0 && <div className="mb-4 flex flex-wrap items-center gap-3 bg-secondary p-3">
       <span className="text-xs font-semibold">{selectedSpaceItems.length} selected</span>
       <Button variant="outline" size="sm" onClick={() => startMovingItems(selectedSpaceItems)}><FolderInput />Move to…</Button>
+      <span className="flex items-center gap-2"><input aria-label="Tag for selected files" className={`${field} max-w-40`} placeholder="Tag" value={bulkTag} maxLength={40} onChange={(event) => setBulkTag(event.target.value)} /><Button variant="outline" size="sm" disabled={!bulkTag.trim()} onClick={() => tagSelected(selectedSpaceItems)}>Add tag</Button></span>
       <Button variant="ghost" size="sm" onClick={() => setSelected([])}>Clear selection</Button>
     </div>}
     <div className="mb-3 flex items-center justify-between border-b border-border pb-3 text-xs text-muted-foreground">
@@ -2322,7 +2372,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         <div><h3>Automatic catalog backup</h3><p>When enabled, changed catalog details are sent to Telegram Saved Messages after a quiet minute, at most every ten minutes. Uses internet data; file contents are never uploaded.</p></div>
         <label className="flex shrink-0 items-center gap-2 text-sm"><input aria-label="Automatic catalog backup" type="checkbox" checked={backupState.auto === true} onChange={(event) => setAutomaticBackup(event.target.checked)} />On</label>
       </div>
-      <div className="settings-row"><div><h3>Local folder access</h3><p>{localFolders.length} linked or selected folders. Permissions are specific to this browser.</p></div><Button variant="ghost" size="sm" onClick={() => setLegacy(true)}><FolderInput />Local PDFs</Button></div>
+      <div className="settings-row"><div><h3>Local folder access</h3><p>{localFolders.length} linked or selected folders. Permissions are specific to this browser.</p></div><div className="flex flex-wrap gap-2">{needAccess.length > 0 && <Button variant="outline" size="sm" onClick={() => void allowFolderAccess()}><FolderInput />Allow access again</Button>}<Button variant="ghost" size="sm" onClick={() => setLegacy(true)}><FolderInput />Local PDFs</Button></div></div>
     </section>
     <section className="settings-section"><div className="settings-section-title"><LovableIcon name="storage" className="size-5" /><h2>Storage & reading</h2></div><div className="settings-row"><div><h3>Website storage</h3><p>{formatBytes(storage.usage)} used{storage.quota ? ` · ${formatBytes(storage.quota)} available budget` : " · browser estimate unavailable"}</p></div><Button variant="ghost" size="icon" aria-label="Refresh storage usage" title="Refresh storage usage" onClick={() => { void browserStorageUsage().then(setStorage).catch(() => setError("Could not read browser storage usage.")); }}><LovableIcon name="history" /></Button></div><div className="settings-row"><div><h3>Offline copies</h3><p>{offlineIds.length} saved copies · 100 MB per item · 500 MB total budget.</p></div><Button variant="outline" size="sm" disabled={!offlineIds.length || Boolean(busy)} onClick={() => { if (!window.confirm("Remove all saved offline copies? Original files and your catalog stay unchanged.")) return; void clearOfflineMedia().then(() => { setOfflineIds([]); mediaMemory.current.clear(); setNotice("Offline copies removed. Original files are unchanged."); }).catch(() => setError("Could not clear offline copies.")); }}><Trash2 />Clear copies</Button></div><div className="settings-row"><div><h3>Temporary reading memory</h3><p>Recent bounded previews are reused in this tab. Nothing is downloaded automatically.</p></div><Button variant="ghost" size="sm" onClick={() => { mediaMemory.current.clear(); setNotice("Temporary preview memory cleared."); }}><Trash2 />Clear</Button></div></section>
     <div className="settings-safety"><LovableIcon name="shield" className="size-6" /><p>Your original files stay on your device. Telegram transfers use internet data. Keep an independent backup; browser data can be cleared.</p></div>
@@ -2422,6 +2472,19 @@ export function StudyHub({ children }: { children?: ReactNode }) {
               >
                 <StudyGlyph name="close" />
               </Button>
+            </div>
+          )}
+          {needAccess.length > 0 && (
+            <div role="region" aria-label="Folder access" className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-border bg-secondary p-3 text-sm">
+              <span className="min-w-0 flex-1">{needAccess.length} linked folder{needAccess.length === 1 ? "" : "s"} need access again in this browser. Files stay on your device.</span>
+              <Button size="sm" onClick={() => void allowFolderAccess()}><FolderInput />Allow access</Button>
+            </div>
+          )}
+          {reminderDue && (
+            <div role="region" aria-label="Backup reminder" className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-border bg-secondary p-3 text-sm">
+              <span className="min-w-0 flex-1">Your library has changes that are not in a backup yet. Export saves folders, tags and notes only, never files or logins.</span>
+              <Button variant="outline" size="sm" onClick={exportCatalog}><Download />Export catalog</Button>
+              <Button variant="ghost" size="sm" onClick={() => rememberBackupState({ ...backupState, remindAt: Date.now() + BACKUP_REMINDER_MS })}>Later</Button>
             </div>
           )}
           {busy && (

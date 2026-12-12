@@ -252,6 +252,24 @@ export function retagStudyItem(item: StudyItem, tags: string): StudyItem {
   return { ...item, tags, inMySpace: readd ? undefined : item.inMySpace };
 }
 
+/**
+ * Adds one or more tags to many files at once, keeping the tags each file already has.
+ * Tagging follows the My Space rule above; folders and original files are untouched.
+ */
+export function tagStudyItems(catalog: StudyCatalog, ids: string[], tags: string): StudyCatalog {
+  const added = parseStudyTags(tags);
+  if (!added.length) return catalog;
+  const wanted = new Set(ids);
+  return {
+    ...catalog,
+    items: catalog.items.map((item) =>
+      wanted.has(item.id)
+        ? retagStudyItem(item, parseStudyTags([item.tags, ...added].join(",")).join(", "))
+        : item,
+    ),
+  };
+}
+
 /** Folders shown in My Space: created there, or holding a My Space file, plus their parents. */
 export function mySpaceFolderIds(catalog: StudyCatalog): Set<string> {
   const direct = new Set<string>();

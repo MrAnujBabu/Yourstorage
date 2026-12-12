@@ -108,6 +108,11 @@ export const backupStateSchema = z.object({
   lastAt: z.number().nonnegative().default(0),
   lastFingerprint: z.string().default(""),
   lastItems: z.number().nonnegative().default(0),
+  /** Device export of the catalog; optional so older saved settings stay readable. */
+  lastExportAt: z.number().nonnegative().optional(),
+  lastExportFingerprint: z.string().optional(),
+  /** Earliest time the gentle backup reminder may appear again. */
+  remindAt: z.number().nonnegative().optional(),
 });
 export type BackupState = z.infer<typeof backupStateSchema>;
 export const emptyBackupState = (): BackupState => ({
@@ -116,6 +121,26 @@ export const emptyBackupState = (): BackupState => ({
   lastFingerprint: "",
   lastItems: 0,
 });
+
+export const BACKUP_REMINDER_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * A gentle reminder, never an automatic backup: shown only when the catalog has
+ * details that neither the last Telegram backup nor the last export contains,
+ * and the waiting time since the last backup, export or "Later" has passed.
+ */
+export function backupReminderDue(input: {
+  state: BackupState;
+  empty: boolean;
+  fingerprint: string;
+  now: number;
+}): boolean {
+  const { state } = input;
+  if (input.empty || !input.fingerprint || state.remindAt === undefined) return false;
+  if (input.fingerprint === state.lastFingerprint) return false;
+  if (input.fingerprint === state.lastExportFingerprint) return false;
+  return input.now >= state.remindAt;
+}
 
 /** Milliseconds until the next automatic backup, or null when none is due. */
 export function autoBackupWait(input: {

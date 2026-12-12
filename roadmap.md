@@ -3,7 +3,7 @@
 ## Import into the new project (12 December 2026)
 
 - [x] Archive restored without Lovable Cloud or any backend; `vite.config.ts` polyfills and crypto override unchanged; `bun run test` passed 196/196 before changes and 201/201 after the three refinements below.
-- [ ] GitHub: check whether `MrAnujBabu/Yourstorage` `main` holds this code and deliver it there; waits on the user connecting GitHub.
+- [x] GitHub: `MrAnujBabu/Yourstorage` `main` was at `494804f` (checked 12 December); 24 new/changed files were delivered as one commit `c7e0689` on top of it, without a force push. The original local commit hashes (`ba1e205`, `dc81de0`, `12520d1`, `a761cae`) were not in the archive, so they are not separate commits on GitHub. Asset pointer files and the migration ledger on `main` were left unchanged. This was a one-off delivery, not a live sync: later changes here do not reach that repository on their own.
 - [ ] Real Telegram account: live channel scan, Saved Messages backup and large transfer; only the user can do this in the app.
 
 ## Telegram download cancellation (December 2026)
@@ -16,7 +16,7 @@
 - [x] Close StudyViewer before navigating away when browser Back is pressed (`use-close-on-back.ts`); verified at 432×727 with a local video: Back closes the reader and stays on the page, and closing with X leaves no extra history step. Not checked on a real Android phone.
 - [x] Remember each catalog PDF's last-read page (`lastPage` catalog metadata) in the in-app reader and offer "Back to page 1". Covered by unit tests only: the in-app PDF reader opens through Telegram Preview, which needs a real account. PDFs opened in a browser tab are not tracked.
 - [x] One-tap search clear in My Library and My Space keeps keyboard focus; verified in the browser at 432×727.
-- [ ] Add bulk selection and batch My Space/folder/tag actions across Library and Channels.
+- [x] Bulk actions: the My Library selection bar (which also lists channel files) adds "Add to My Space" and "Add tag" beside Move; My Space selection adds "Add tag". Verified at 432×752 with two local files.
 - [ ] Keep My Library quick filters collapsible; this item is already implemented and verified.
 
 ## My Space folder navigation refresh (December 2026)
@@ -34,9 +34,9 @@
 ## Follow-up review items from the user's issue table
 
 - [ ] Verify whether the newest local commits are on GitHub `main`; sync them only when requested and never claim remote delivery without checking.
-- [ ] Review local-folder permission recovery and add a clear user-gesture re-grant action if the existing flows do not make it discoverable.
+- [x] Folder access: a banner and a Settings button ("Allow access") appear when a linked folder needs permission again; the prompt runs only from that tap. Unit-tested with stand-in folders; a real linked folder after a browser restart is not checked.
 - [ ] Review temporary media/object-URL cleanup without breaking active readers or the bounded repeat-open cache.
-- [ ] Consider a lightweight catalog-backup reminder while keeping Telegram backup opt-in and local-first.
+- [x] Backup reminder: seven days after the last backup, export or "Later", a banner offers Export when the library has changes not in a backup. It never uploads or turns automatic backup on. Verified in the browser with a simulated eight-day wait.
 - [ ] Review Telegram connection states so offline, reconnecting and rejected-session messages are distinct and safe.
 
 ## My Library collapsible quick filters

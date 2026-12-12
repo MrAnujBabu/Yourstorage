@@ -81,6 +81,41 @@ export async function ensureReadPermission(handle: FileSystemHandle): Promise<bo
   return (await permissionHandle.requestPermission({ mode: "read" })) === "granted";
 }
 
+/**
+ * Linked folders the browser will ask about again (typically after a restart).
+ * Only reads the permission state; it never shows a prompt.
+ */
+export async function foldersNeedingAccess(folders: PdfFolder[]): Promise<string[]> {
+  const waiting: string[] = [];
+  for (const folder of folders) {
+    const handle = folder.handle as PermissionCapableHandle | undefined;
+    if (!handle?.queryPermission) continue;
+    try {
+      if ((await handle.queryPermission({ mode: "read" })) === "prompt") waiting.push(folder.id);
+    } catch {
+      // A handle the browser can no longer describe is left for the open-file error path.
+    }
+  }
+  return waiting;
+}
+
+/**
+ * Asks the browser for read access to the given folders. Must run from a tap.
+ * Returns the folders that still need access, so the user can tap again for them.
+ */
+export async function regrantFolderAccess(folders: PdfFolder[]): Promise<string[]> {
+  const waiting: string[] = [];
+  for (const folder of folders) {
+    if (!folder.handle) continue;
+    try {
+      if (!(await ensureReadPermission(folder.handle))) waiting.push(folder.id);
+    } catch {
+      waiting.push(folder.id);
+    }
+  }
+  return waiting;
+}
+
 export async function scanDirectory(
   directory: FileSystemDirectoryHandle,
   rootId: string,
