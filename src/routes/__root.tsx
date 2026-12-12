@@ -7,12 +7,13 @@ import {
   HeadContent,
   Scripts,
   redirect,
+  stripSearchParams,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import { StudyHub } from "@/components/study-hub";
-import { isHomeAlias, studySearchSchema } from "@/lib/study-search";
+import { isHomeAlias, studySearchDefaults, studySearchSchema } from "@/lib/study-search";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -79,6 +80,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   validateSearch: studySearchSchema,
+  // Keeps default filters out of the URL so pages open without a redirect.
+  search: { middlewares: [stripSearchParams(studySearchDefaults)] },
   beforeLoad: ({ location }) => {
     // "/index" must open My Library instead of the Page not found screen.
     if (isHomeAlias(location.pathname)) throw redirect({ to: "/", search: true, replace: true });

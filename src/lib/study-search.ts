@@ -17,6 +17,9 @@ export const studySearchSchema = z.object({
   view: z.string().default("grid").catch("grid"),
 });
 
+/** Default filter values; stripped from URLs so pages open on a clean address. */
+export const studySearchDefaults = studySearchSchema.parse({});
+
 /** "/index" is what the editor's page list and old links open; it is My Library, not a missing page. */
 export function isHomeAlias(pathname: string): boolean {
   return /^\/index(\.html?)?\/?$/i.test(pathname);

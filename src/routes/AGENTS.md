@@ -1,0 +1,1 @@
+- Root search middleware strips `studySearchDefaults` so default filters never appear in URLs or cause an SSR redirect.
