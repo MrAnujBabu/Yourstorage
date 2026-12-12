@@ -1,5 +1,34 @@
 # Study library
 
+## My Space explicit membership
+
+- [x] Show only explicitly added items in My Space; old catalog entries remain in My Library only, with opt-in membership stored in the existing IndexedDB catalog.
+- [x] Add existing Library items with a picker, import new local files directly into My Space, and allow removal without removing the Library entry.
+- [x] Add schema/merge regression tests and verify empty, add, remove, reload persistence, and direct import at 411×745; all 132 tests passed, with no mobile overflow or page errors.
+
+## Repeat-open data savings and folder navigation
+
+- [x] Keep completed remote media available for repeat opens throughout the active app session, within the existing bounded memory budget; do not silently create persistent offline copies.
+- [x] Add clickable recursive folder breadcrumbs and safe folder re-parenting, while keeping file moves virtual and originals unchanged.
+- [x] Add regression tests and verify the repeat-open/folder flows on desktop and mobile. The normal 57 MiB PDF open was reopened in a second tab with one mocked Telegram fetch; session cache remains bounded and clears at reload/unmount. All 130 tests passed; the folder/tag/move/reorder preview flow passed at desktop and mobile widths. Real Telegram transfer remains account-gated.
+
+## My Space personal study page
+
+- [x] Use the attached walkthrough as inspiration, not a template; create an original My Space page for folder-based reading, tags, virtual moves, and manual rearrangement using the existing local catalog, without a backend.
+- [x] Polish the page and navigation, then verify its create/tag/move/reorder flows with focused tests and desktop/mobile browser checks. All 130 tests passed; catalog import, nested folder creation, tag filtering, virtual move, manual reorder, and mobile overflow were exercised.
+- [x] Commit the finished changes locally; report GitHub sync only if the connected project confirms it.
+
+## Multi-page workspace redesign
+
+- [x] Build dedicated My Library, My Space, Channels, Telegram Upload and Settings pages with shared connection/transfer state and mobile navigation.
+- [x] Apply the uploaded cube logo/favicon and matching icons, with a restrained Lovable-style visual system.
+- [x] Add folder rename and folder-targeted local import, with URL-backed Notion-like filters and view selection.
+- [x] Improve repeat opens using bounded temporary media reuse and avoid reading cached media bytes on library startup.
+- [x] Verify local import, folders, filters, navigation and file opening on desktop/mobile; run all tests. Verified desktop 1280×1800/mobile 411×721 with actual synthetic local files, export/import read-back, folder rename/targeted import, URL filter reload, direct page loads, image rendering and PDF Blob navigation. All 124 tests pass. Native PDF plugin rendering is not claimed.
+
+
+- [ ] Verify the redesigned Channels/Upload/Settings flows with the user’s actual Telegram account and native Android downloads; blocked on their session/device. Existing mocked security/download regression tests pass; no backend was added.
+
 ## Mobile download and performance reliability (verified in sandbox)
 
 - [x] Add a three-dot Preview action for supported Telegram PDFs/images/videos; open in the in-app reader without device saving and respect existing bounded-memory limits. Covered by the mocked `telegram-refresh` Preview tests (111/111); real-account check still pending.
@@ -9,6 +38,11 @@
 - [x] Remove redundant copies while normalizing Telegram chunks and writing to disk. GramJS caps `requestSize` at 512 KiB; keep that ceiling and existing preview/memory limits.
 - [x] Add regression coverage for picker timing, streaming writes, arbitrary chunk offsets, Telegram PDF/video opening, and the 116 MiB no-blank-tab flow. `bunx vitest run --maxWorkers=2`: 109/109 passed. Earlier Playwright checks at 432×752 and 1280×900 saved byte-identical synthetic PDFs and opened new PDF tabs; Telegram-specific flows use a mocked adapter.
 - [ ] Verify a real Telegram download and native Android/Firefox save/open behavior; blocked because the user's signed-in Telegram session, physical phone and published origin are not available in this sandbox.
+
+## Telegram sign-in fault on Android Chrome (open)
+
+- [ ] User report: "This browser could not run Telegram sign-in" right after Connect, Chrome 158 on Android in the Lovable preview. Not reproduced in headless Chromium (desktop and Android emulation) with dummy credentials: module load, handshake, SendCode reply and a manual DC 5 switch all succeed. Blocked on the `[telegram-auth] … at=…` console line from the user's next attempt.
+- [x] Add identifier-only stack function names (`at=`) to the sign-in diagnostic for browser runtime faults; test proves message, URL and query text never appear.
 
 ## Snapshot restore (new Lovable project)
 
@@ -93,6 +127,7 @@
 
 - [x] Give code-less sign-in failures (dropped connection, empty or unsent code, browser fault) their own safe messages and log a credential-free `[telegram-auth]` trace. Polyfills, WSS connection and Telegram's reply were verified in the sandbox browser.
 - [x] Unlock asks Telegram directly instead of GramJS `checkAuthorization()`, so only a real revocation says the saved session is no longer accepted.
+- [x] Fix "This browser could not run Telegram sign-in" outside the editor preview: the built bundle shipped an empty `crypto` module; node-polyfills now overrides `crypto` to GramJS's browser crypto. Verified on a production build up to Telegram's reply.
 - [ ] Confirm why the user's saved session fails to unlock; blocked on the user retrying Unlock and reading the new message.
 
 ## Deliberate limits

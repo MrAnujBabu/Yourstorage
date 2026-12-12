@@ -1,0 +1,18 @@
+import { z } from "zod";
+
+// Shared by all workspace pages so navigation never loses catalog filters.
+export const studySearchSchema = z.object({
+  q: z.string().default("").catch(""),
+  tag: z.string().default("").catch(""),
+  sort: z.string().default("custom").catch("custom"),
+  page: z.number().int().default(1).catch(1),
+  kind: z.string().default("all").catch("all"),
+  source: z.string().default("all").catch("all"),
+  range: z.string().default("all").catch("all"),
+  after: z.string().default("").catch(""),
+  before: z.string().default("").catch(""),
+  folder: z.string().default("all").catch("all"),
+  minMB: z.string().default("").catch(""),
+  maxMB: z.string().default("").catch(""),
+  view: z.string().default("grid").catch("grid"),
+});

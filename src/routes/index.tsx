@@ -1,30 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
-
-import { StudyHub } from "@/components/study-hub";
-
-const pdfSearchSchema = z.object({
-  q: z.string().default("").catch(""),
-  sort: z.string().default("custom").catch("custom"),
-  page: z.number().int().default(1).catch(1),
-  kind: z.string().default("all").catch("all"),
-  source: z.string().default("all").catch("all"),
-  range: z.string().default("all").catch("all"),
-  after: z.string().default("").catch(""),
-  before: z.string().default("").catch(""),
-});
+import { useStudyWorkspace } from "@/components/study-workspace-context";
 
 export const Route = createFileRoute("/")({
-  validateSearch: pdfSearchSchema,
   head: () => ({
     meta: [
-      { title: "Study Library — Local notes & Telegram media" },
+      { title: "My Library — Studywithanuj" },
       {
         name: "description",
         content:
           "Organize local notes and accessible Telegram media in custom folders, with filters and direct PDF and image opening.",
       },
-      { property: "og:title", content: "Study Library — Local notes & Telegram media" },
+      { property: "og:title", content: "My Library — Studywithanuj" },
       {
         property: "og:description",
         content:
@@ -38,5 +24,5 @@ export const Route = createFileRoute("/")({
 });
 
 function PdfReceiverPage() {
-  return <StudyHub />;
+  return <>{useStudyWorkspace().library}</>;
 }

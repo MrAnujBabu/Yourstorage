@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from "react";
+import { useNavigate, useSearch, useLocation } from "@tanstack/react-router";
 import {
   ArrowDown,
   List,
+  MoreHorizontal,
   BookOpen,
   Check,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
   Download,
   Eye,
   Folder,
@@ -34,6 +36,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { StudyNavigation } from "@/components/study-navigation";
+import { StudyWorkspaceContext } from "@/components/study-workspace-context";
+import { MediaMemoryCache } from "@/lib/media-memory-cache";
 import { PdfReceiver } from "@/components/pdf-receiver";
 import { StudyFileEntry } from "@/components/study-file-entry";
 import { StudyViewer } from "@/components/study-viewer";
@@ -52,6 +58,9 @@ import {
   loadTelegramVault,
   saveTelegramVault,
   getOfflineMedia,
+  listOfflineMediaIds,
+  clearOfflineMedia,
+  browserStorageUsage,
   saveOfflineMedia,
   removeOfflineMedia,
   supportsDirectoryPicker,
@@ -75,6 +84,13 @@ import {
   MEMORY_DOWNLOAD_LIMIT,
   largeMediaOptions,
   reorderItem,
+  moveStudyFolder,
+  parseStudyTags,
+  studyFolderPath,
+  studyFolderTrail,
+  renameStudyFolder,
+  localItemsInFolder,
+  itemsInMySpace,
   scanChannelPages,
   telegramMessageLink,
   type StudyCatalog,
@@ -113,26 +129,36 @@ function fromLocal(record: PdfRecord): StudyItem {
   };
 }
 
-export function StudyHub() {
-  const search = useSearch({ from: "/" });
-  const navigate = useNavigate({ from: "/" });
+function PageHeading({ icon, title, subtitle, children }: { icon: Parameters<typeof LovableIcon>[0]["name"]; title: string; subtitle: string; children?: ReactNode }) {
+  return <div className="workspace-page-heading"><div className="min-w-0"><div className="mb-3 flex items-center gap-2 text-xs text-muted-foreground"><LovableIcon name={icon} />Workspace / {title}</div><h1 className="text-3xl font-semibold">{title}</h1><p className="mt-2 text-sm text-muted-foreground">{subtitle}</p></div><div className="flex flex-wrap gap-2">{children}</div></div>;
+}
+function FilterControl({ label, icon, children }: { label: string; icon: Parameters<typeof LovableIcon>[0]["name"]; children: ReactNode }) {
+  return <Popover><PopoverTrigger asChild><Button variant="outline" size="sm" className="filter-chip"><LovableIcon name={icon} />{label}<ChevronDown className="size-3 opacity-50" /></Button></PopoverTrigger><PopoverContent align="start" className="w-64 space-y-3">{children}</PopoverContent></Popover>;
+}
+
+export function StudyHub({ children }: { children?: ReactNode }) {
+  const search = useSearch({ from: "__root__" });
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const currentPage = pathname === "/space" || pathname === "/channels" || pathname === "/upload" || pathname === "/settings" ? pathname : "/";
+  const navigate = useNavigate({ from: currentPage });
   const kind = ["all", "pdf", "image", "video", "document"].includes(search.kind) ? search.kind : "all";
   const query = search.q;
+  const tag = search.tag ?? "";
   const sort = ["custom", "name", "newest", "largest"].includes(search.sort) ? search.sort : "custom";
   const sourceFilter = search.source;
   const period = ["all", "7", "30", "month", "custom"].includes(search.range) ? search.range : "all";
   const { after, before } = catalogDateRange(period, search.after, search.before);
   const page = Math.max(1, search.page);
-  function setKind(value: string) { void navigate({ search: (prev) => ({ ...prev, kind: value, page: 1 }) }); }
-  function setQuery(value: string) { void navigate({ replace: true, search: (prev) => ({ ...prev, q: value, page: 1 }) }); }
-  function setSort(value: string) { void navigate({ search: (prev) => ({ ...prev, sort: value, page: 1 }) }); }
-  function setSourceFilter(value: string) { void navigate({ search: (prev) => ({ ...prev, source: value, page: 1 }) }); }
-  function setAfter(value: string) { void navigate({ search: (prev) => ({ ...prev, range: "custom", after: value, before, page: 1 }) }); }
-  function setBefore(value: string) { void navigate({ search: (prev) => ({ ...prev, range: "custom", before: value, after, page: 1 }) }); }
-  function setPage(value: number) { void navigate({ search: (prev) => ({ ...prev, page: value }) }); }
+  function setKind(value: string) { void navigate({ to: ".", search: (prev) => ({ ...prev, kind: value, page: 1 }) }); }
+  function setQuery(value: string) { void navigate({ to: ".", replace: true, search: (prev) => ({ ...prev, q: value, page: 1 }) }); }
+  function setTag(value: string) { void navigate({ to: ".", search: (prev) => ({ ...prev, tag: value, page: 1 }) }); }
+  function setSort(value: string) { void navigate({ to: ".", search: (prev) => ({ ...prev, sort: value, page: 1 }) }); }
+  function setSourceFilter(value: string) { void navigate({ to: ".", search: (prev) => ({ ...prev, source: value, page: 1 }) }); }
+  function setAfter(value: string) { void navigate({ to: ".", search: (prev) => ({ ...prev, range: "custom", after: value, before, page: 1 }) }); }
+  function setBefore(value: string) { void navigate({ to: ".", search: (prev) => ({ ...prev, range: "custom", before: value, after, page: 1 }) }); }
+  function setPage(value: number) { void navigate({ to: ".", search: (prev) => ({ ...prev, page: value }) }); }
   function resetFilters() {
-    setMinMB(""); setMaxMB("");
-    void navigate({ search: (prev) => ({ ...prev, source: "all", kind: "all", range: "all", after: "", before: "", q: "", page: 1 }) });
+    void navigate({ to: ".", search: (prev) => ({ ...prev, source: "all", kind: "all", folder: "all", minMB: "", maxMB: "", range: "all", after: "", before: "", q: "", tag: "", page: 1 }) });
   }
   const [catalog, setCatalog] = useState<StudyCatalog>(emptyCatalog);
   const current = useRef(catalog);
@@ -140,11 +166,26 @@ export function StudyHub() {
   const [localFolders, setLocalFolders] = useState<PdfFolder[]>([]);
   const [ready, setReady] = useState(false);
   const [legacy, setLegacy] = useState(false);
-  const [folder, setFolder] = useState("all");
-  const [grid, setGrid] = useState(true);
-  const [minMB, setMinMB] = useState("");
-  const [maxMB, setMaxMB] = useState("");
-  const previousLocalFilters = useRef({ folder, minMB, maxMB });
+  const folder = search.folder ?? "all";
+  const minMB = search.minMB ?? "";
+  const maxMB = search.maxMB ?? "";
+  const grid = (search.view ?? "grid") !== "list";
+  function setFolder(value: string) { void navigate({ to: ".", search: (prev) => ({ ...prev, folder: value, page: 1 }) }); }
+  function setMinMB(value: string) { void navigate({ to: ".", search: (prev) => ({ ...prev, minMB: value, page: 1 }) }); }
+  function setMaxMB(value: string) { void navigate({ to: ".", search: (prev) => ({ ...prev, maxMB: value, page: 1 }) }); }
+  function setGrid(value: boolean) { void navigate({ to: ".", search: (prev) => ({ ...prev, view: value ? "grid" : "list" }) }); }
+  const mediaMemory = useRef(new MediaMemoryCache());
+  const [renameFolder, setRenameFolder] = useState("");
+  const [renameName, setRenameName] = useState("");
+  const [renameError, setRenameError] = useState("");
+  const [moveFolder, setMoveFolder] = useState("");
+  const [moveParent, setMoveParent] = useState("");
+  const [moveFolderError, setMoveFolderError] = useState("");
+  const [storage, setStorage] = useState({ usage: 0, quota: 0 });
+  function manageChannels() { void navigate({ to: "/channels" }); }
+  function exportCatalog() {
+    downloadBlob(new Blob([JSON.stringify(current.current, null, 2)], { type: "application/json" }), "study-catalog.json");
+  }
   const [syncAfter, setSyncAfter] = useState("");
   const [syncBefore, setSyncBefore] = useState("");
   const [syncKind, setSyncKind] = useState("all");
@@ -152,6 +193,9 @@ export function StudyHub() {
   const [syncPeriod, setSyncPeriod] = useState("all");
   const [advanced, setAdvanced] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
+  const [spacePickerOpen, setSpacePickerOpen] = useState(false);
+  const [spacePickerQuery, setSpacePickerQuery] = useState("");
+  const [spacePickerSelected, setSpacePickerSelected] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [pendingDownload, setPendingDownload] = useState<{
@@ -174,7 +218,6 @@ export function StudyHub() {
   const [authOpen, setAuthOpen] = useState(false);
   const [largeItem, setLargeItem] = useState<StudyItem | null>(null);
   const authFrame = useKeyboardFrame(authOpen);
-  const [sourcesOpen, setSourcesOpen] = useState(false);
   const [vault, setVault] = useState<SessionVault | null>(null);
   const [remember, setRemember] = useState(false);
   const [passphrase, setPassphrase] = useState("");
@@ -247,6 +290,36 @@ export function StudyHub() {
       items: current.current.items.map((item) => (item.id === id ? { ...item, ...patch } : item)),
     });
   }
+  function toggleMySpace(id: string) {
+    const item = current.current.items.find((entry) => entry.id === id);
+    if (!item) return;
+    const adding = item.inMySpace !== true;
+    patchItem(id, { inMySpace: adding });
+    setSelected((ids) => ids.filter((entryId) => entryId !== id));
+    setNotice(adding ? "Added to My Space." : "Removed from My Space. It remains in My Library.");
+  }
+  function addSelectedToSpace() {
+    const ids = new Set(spacePickerSelected);
+    const count = current.current.items.filter((item) => ids.has(item.id) && item.inMySpace !== true).length;
+    if (!count) return;
+    update({
+      ...current.current,
+      items: current.current.items.map((item) => ids.has(item.id) ? { ...item, inMySpace: true } : item),
+    });
+    setSpacePickerSelected([]);
+    setSpacePickerQuery("");
+    setSpacePickerOpen(false);
+    setNotice(`${count} ${count === 1 ? "item" : "items"} added to My Space.`);
+  }
+  function moveItems(ids: string[], destination: string) {
+    if (!destination) return;
+    const folderId = destination === "unfiled" ? "" : destination;
+    update({
+      ...current.current,
+      items: current.current.items.map((item) => ids.includes(item.id) ? { ...item, folderId } : item),
+    });
+    setSelected([]);
+  }
   useEffect(() => {
     folderInput.current?.setAttribute("webkitdirectory", "");
     let active = true;
@@ -257,13 +330,8 @@ export function StudyHub() {
         setLocalFolders(local.folders);
         setVault(storedVault);
         update({ ...saved, items: mergeItems(saved.items, local.files.map(fromLocal)) });
-        void Promise.all(
-          saved.items.map(async (item) => ((await getOfflineMedia(item.id)) ? item.id : null)),
-        )
-          .then((ids) => {
-            if (active) setOfflineIds(ids.filter((id): id is string => id !== null));
-          })
-          .catch(() => undefined);
+        void listOfflineMediaIds().then((ids) => { if (active) setOfflineIds(ids); }).catch(() => undefined);
+        void browserStorageUsage().then((value) => { if (active) setStorage(value); }).catch(() => undefined);
       })
       .catch(() => {
         if (active)
@@ -277,6 +345,7 @@ export function StudyHub() {
       });
     return () => {
       active = false;
+      mediaMemory.current.clear();
       cancelRef.current = true;
       scanControl.current?.abort();
       authAttempt.current++;
@@ -298,23 +367,50 @@ export function StudyHub() {
   }, [channel, syncAfter, syncBefore, syncKind, syncQuery]);
   useEffect(() => {
     setSelected([]);
-  }, [query, kind, folder, minMB, maxMB, after, before, sourceFilter]);
-  useEffect(() => {
-    const previous = previousLocalFilters.current;
-    if (previous.folder === folder && previous.minMB === minMB && previous.maxMB === maxMB) return;
-    previousLocalFilters.current = { folder, minMB, maxMB };
-    void navigate({ replace: true, search: (prev) => ({ ...prev, page: 1 }) });
-  }, [folder, minMB, maxMB, navigate]);
+  }, [query, tag, kind, folder, minMB, maxMB, after, before, sourceFilter]);
   const channelOptions = useMemo(() => catalogChannels(catalog), [catalog]);
   const selectedChannel = channelOptions.find((entry) => channelMatchesSource(entry, sourceFilter));
+  const tagOptions = useMemo(
+    () => [...new Set(catalog.items.flatMap((item) => parseStudyTags(item.tags)))].sort((a, b) => a.localeCompare(b)),
+    [catalog.items],
+  );
+  const spaceCatalogItems = useMemo(() => itemsInMySpace(catalog.items), [catalog.items]);
+  const spaceTagOptions = useMemo(
+    () => [...new Set(spaceCatalogItems.flatMap((item) => parseStudyTags(item.tags)))].sort((a, b) => a.localeCompare(b)),
+    [spaceCatalogItems],
+  );
+  const spacePickerCandidates = useMemo(() => {
+    const needle = spacePickerQuery.trim().toLowerCase();
+    return catalog.items.filter((item) => item.inMySpace !== true &&
+      (!needle || `${item.name} ${item.caption} ${item.tags} ${item.remote?.channel ?? ""}`.toLowerCase().includes(needle)));
+  }, [catalog.items, spacePickerQuery]);
   const filtered = useMemo(
     () =>
-      filterStudyItems(catalog.items, { query, kind, folder, sort, minMB, maxMB, after, before, source: sourceFilter, channels: catalog.channels }),
-    [catalog.items, catalog.channels, query, kind, folder, sort, minMB, maxMB, after, before, sourceFilter],
+      filterStudyItems(catalog.items, { query, tag, kind, folder, sort, minMB, maxMB, after, before, source: sourceFilter, channels: catalog.channels }),
+    [catalog.items, catalog.channels, query, tag, kind, folder, sort, minMB, maxMB, after, before, sourceFilter],
   );
   const pages = Math.max(1, Math.ceil(filtered.length / 25));
   const activePage = Math.min(page, pages);
   const visible = filtered.slice((activePage - 1) * 25, activePage * 25);
+  const spaceItems = useMemo(() => {
+    const items = filterStudyItems(spaceCatalogItems, {
+      query, tag, kind, folder, sort, minMB, maxMB, after, before, source: "all", channels: catalog.channels,
+    });
+    return folder === "all" ? items.filter((item) => !item.folderId) : items;
+  }, [spaceCatalogItems, catalog.channels, query, tag, kind, folder, sort, minMB, maxMB, after, before]);
+  const spaceFolders = useMemo(() => {
+    if (folder === "starred") return [];
+    if (query.trim()) {
+      const needle = query.trim().toLowerCase();
+      return catalog.folders.filter((entry) => studyFolderPath(catalog, entry.id).toLowerCase().includes(needle));
+    }
+    const parentId = catalog.folders.some((entry) => entry.id === folder) ? folder : "";
+    return catalog.folders.filter((entry) => entry.parentId === parentId);
+  }, [catalog, folder, query]);
+  const spacePages = Math.max(1, Math.ceil(spaceItems.length / 25));
+  const spaceActivePage = Math.min(page, spacePages);
+  const spaceVisible = spaceItems.slice((spaceActivePage - 1) * 25, spaceActivePage * 25);
+  const selectedSpaceItems = selected.filter((id) => spaceItems.some((item) => item.id === id));
   const title =
     folder === "all"
       ? (selectedChannel?.name ?? (sourceFilter === "local" ? "Local files" : sourceFilter !== "all" ? sourceFilter : "Files"))
@@ -331,7 +427,8 @@ export function StudyHub() {
     setLocalFolders(nextFolders);
     update({
       ...current.current,
-      items: mergeItems(current.current.items, records.map(fromLocal)),
+      items: mergeItems(current.current.items, localItemsInFolder(records.map(fromLocal), current.current, folder)
+        .map((item) => currentPage === "/space" ? { ...item, inMySpace: true } : item)),
     });
     await saveLibrary(nextFolders, nextFiles);
     setNotice(`${records.length} local items added. No file bytes were uploaded.`);
@@ -360,11 +457,19 @@ export function StudyHub() {
       const result = createSessionPdfLibrary(files, true);
       await addLocal(result.files, result.folders);
       setNotice(
-        `${result.files.length} items added for this visit. Reselect session files after a reload.`,
+        `${result.files.length} items added ${currentPage === "/space" ? "to My Space" : "for this visit"}. Reselect session files after a reload.`,
       );
     } catch (err) {
       setError(message(err));
     }
+  }
+  async function addDroppedFiles(files: File[]) {
+    if (!files.length) return;
+    try {
+      const result = createSessionPdfLibrary(files, true);
+      await addLocal(result.files, result.folders);
+      setNotice(`${result.files.length} items added ${currentPage === "/space" ? "to My Space" : "for this visit"}. No files were uploaded.`);
+    } catch (err) { setError(message(err)); }
   }
   async function login() {
     const attempt = ++authAttempt.current;
@@ -611,6 +716,7 @@ export function StudyHub() {
         parts.push(chunk);
       }
       const blob = new Blob(parts);
+      mediaMemory.current.put(item.id, blob);
       let opened = false;
       if (previewInApp || (item.remote && item.kind === "video")) {
         setViewer({ id: item.id, blob });
@@ -677,7 +783,7 @@ export function StudyHub() {
       if (!download && !inAppPreview && (item.kind === "pdf" || item.kind === "image")) {
         mediaTab = reserveMediaTab();
       }
-      let blob: Blob | null = await getOfflineMedia(item.id);
+      let blob: Blob | null = mediaMemory.current.get(item.id);
       const record = localFiles.find((file) => file.id === item.localId);
       if (!blob && record) {
         try {
@@ -692,6 +798,7 @@ export function StudyHub() {
             );
         }
       }
+      if (!blob && offlineIds.includes(item.id)) blob = await getOfflineMedia(item.id);
       if (!blob && item.remote) {
         if (!connected || !bridge.current)
           throw new Error("Connect Telegram to open this remote file.");
@@ -740,6 +847,7 @@ export function StudyHub() {
         }
       }
       if (!blob) throw new Error("Reselect the local file, or connect its Telegram source.");
+      if (!record) mediaMemory.current.put(item.id, blob);
       if (download) {
         if (saveHandle) {
           const savedFile = await saveMediaToDisk(item.name, blob.stream(), saveHandle);
@@ -947,6 +1055,22 @@ export function StudyHub() {
     setNewFolder(false);
     setFolderName("");
   }
+  function startMovingFolder(id: string) {
+    const entry = catalog.folders.find((folderEntry) => folderEntry.id === id);
+    if (!entry) return;
+    setMoveFolder(id);
+    setMoveParent(entry.parentId);
+    setMoveFolderError("");
+  }
+  function saveFolderMove(event: React.FormEvent) {
+    event.preventDefault();
+    try {
+      update(moveStudyFolder(current.current, moveFolder, moveParent));
+      setMoveFolder("");
+    } catch (err) {
+      setMoveFolderError(message(err));
+    }
+  }
   function removeFolder(id: string) {
     if (
       !window.confirm(
@@ -967,10 +1091,20 @@ export function StudyHub() {
     setFolder("all");
   }
   function folderPath(id: string): string {
-    const entry = catalog.folders.find((item) => item.id === id);
-    if (!entry) return "Unfiled";
-    const parentEntry = catalog.folders.find((item) => item.id === entry.parentId);
-    return parentEntry ? `${parentEntry.name} / ${entry.name}` : entry.name;
+    return studyFolderPath(catalog, id);
+  }
+  function folderBreadcrumbs(rootLabel: string) {
+    const trail = studyFolderTrail(catalog, folder);
+    if (!trail.length) return null;
+    return <nav aria-label="Folder breadcrumbs" className="mb-4 flex min-w-0 flex-wrap items-center gap-1 text-sm">
+      <Button variant="ghost" size="sm" onClick={() => setFolder("all")}>{rootLabel}</Button>
+      {trail.map((entry, index) => <span key={entry.id} className="inline-flex min-w-0 items-center gap-1">
+        <ChevronRight className="size-3 shrink-0 text-muted-foreground" />
+        {index === trail.length - 1
+          ? <span aria-current="page" className="max-w-40 truncate px-2 py-1 font-medium">{entry.name}</span>
+          : <Button variant="ghost" size="sm" className="max-w-40 truncate" onClick={() => setFolder(entry.id)}>{entry.name}</Button>}
+      </span>)}
+    </nav>;
   }
   async function importCatalog(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -1000,264 +1134,466 @@ export function StudyHub() {
     }
   }
 
-  if (legacy)
+  function renderEntry(item: StudyItem, asGrid = grid, orderedItems: StudyItem[] = filtered) {
     return (
-      <>
-        <div className="border-b border-border bg-background px-5 py-3">
-          <Button
-            variant="outline"
-            onClick={() => {
-              setLegacy(false);
-              void loadLibrary().then((local) => {
-                setLocalFiles(local.files);
-                setLocalFolders(local.folders);
-                update({
-                  ...current.current,
-                  items: mergeItems(current.current.items, local.files.map(fromLocal)),
-                });
-              });
-            }}
-          >
-            <ChevronLeft />
-            Study library
-          </Button>
-        </div>
-        <PdfReceiver />
-      </>
+                <StudyFileEntry
+                  key={item.id}
+                  item={item}
+                  grid={asGrid}
+                  selected={selected.includes(item.id)}
+                  offline={offlineIds.includes(item.id)}
+                  disabled={Boolean(busy) || uploading}
+                  inMySpace={item.inMySpace === true}
+                  draggable={sort === "custom" && !uploading}
+                  canUp={sort === "custom" && orderedItems[0]?.id !== item.id}
+                  canDown={sort === "custom" && orderedItems.at(-1)?.id !== item.id}
+                  onSelect={() =>
+                    setSelected(
+                      selected.includes(item.id)
+                        ? selected.filter((id) => id !== item.id)
+                        : [...selected, item.id],
+                    )
+                  }
+                  onOpen={() => void openItem(item)}
+                  onPreview={() => void openItem(item, false, false, true)}
+                  onDownload={() => void openItem(item, true)}
+                  onPrepareForLovable={() => void openItem(item, true, true)}
+                  onOrganize={() => setEditItem(item.id)}
+                  onToggleMySpace={() => toggleMySpace(item.id)}
+                  onStar={() => patchItem(item.id, { starred: !item.starred })}
+                  onMove={(direction) =>
+                    update({
+                      ...current.current,
+                      items: reorderItem(
+                        current.current.items,
+                        item.id,
+                        direction,
+                        orderedItems.map((entry) => entry.id),
+                      ),
+                    })
+                  }
+                  onRemove={() => {
+                    if (
+                      window.confirm(
+                        "Remove this entry from the app? Original files and Telegram messages stay unchanged.",
+                      )
+                    )
+                      update({
+                        ...current.current,
+                        items: current.current.items.filter((entry) => entry.id !== item.id),
+                      });
+                  }}
+                  onCopy={() => {
+                    const link = telegramMessageLink(item.remote);
+                    if (!link) return;
+                    void navigator.clipboard
+                      .writeText(link)
+                      .then(() => setNotice("Telegram link copied."))
+                      .catch(() =>
+                        setError("Could not copy the link. Allow clipboard access and try again."),
+                      );
+                  }}
+                  onDrop={(id) => {
+                    const a = current.current.items.findIndex((entry) => entry.id === id);
+                    const b = current.current.items.findIndex((entry) => entry.id === item.id);
+                    if (sort !== "custom" || uploading || a < 0 || b < 0 || !orderedItems.some((entry) => entry.id === id) || !orderedItems.some((entry) => entry.id === item.id)) return;
+                    const next = [...current.current.items];
+                    const moved = next.splice(a, 1)[0];
+                    if (moved) {
+                      next.splice(b, 0, moved);
+                      update({ ...current.current, items: next });
+                    }
+                  }}
+                />
     );
-  return (
-    <div className="files-workspace min-h-screen bg-background text-foreground">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8">
-          <div className="flex items-center gap-3">
-            <LovableIcon name="library" className="size-6" />
-            <p className="text-lg font-semibold">Files</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="hidden sm:inline-flex"
-              onClick={() => setLegacy(true)}
-            >
-              <FolderInput />
-              Local PDFs
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => setSourcesOpen(!sourcesOpen)}>
-              <Search />
-              <span className="hidden sm:inline">Channels</span>
-            </Button>
-            <Button
-              variant={connected ? "secondary" : "outline"}
-              size="sm"
-              onClick={() => setAuthOpen(true)}
-            >
-              <Send />
-              {connected ? "Telegram connected" : vault ? "Unlock Telegram" : "Connect Telegram"}
-            </Button>
+  }
+  const localQueue = catalog.items.filter((item) => item.localId && !item.remote);
+  const queue = selected.length ? localQueue.filter((item) => selected.includes(item.id)) : localQueue;
+  const queueSize = queue.reduce((sum, item) => sum + item.size, 0);
+  const invalidQueue = queue.filter((item) => !canUpload(item.size)).length;
+  const filterCount = [kind !== "all", sourceFilter !== "all", period !== "all", folder !== "all", Boolean(minMB || maxMB), Boolean(query), Boolean(tag)].filter(Boolean).length;
+  const importActions = <><Button variant="outline" size="sm" onClick={() => void linkFolder()}><FolderInput />Link folder</Button><Button size="sm" onClick={() => filesInput.current?.click()}><Plus />Add files</Button></>;
+  const connectionLabel = connected ? "Telegram connected" : vault ? "Unlock Telegram" : "Connect Telegram";
+  const connectionControl = <Button variant={connected ? "secondary" : "outline"} size="sm" aria-label={connectionLabel} title={connectionLabel} className="connection-button" onClick={() => setAuthOpen(true)}><Send /><span className="hidden sm:inline">{connectionLabel}</span></Button>;
+  const filters = <div className="workspace-filters" aria-label="Quick library filters">
+    <FilterControl icon="people" label={selectedChannel?.name ?? (sourceFilter === "local" ? "Local files" : "Source")}>
+      <label className="text-xs font-medium">Channel<select aria-label="Quick channel filter" className={`${field} mt-2`} value={selectedChannel?.id ?? sourceFilter} onChange={(event) => { void navigate({ to: ".", search: (prev) => ({ ...prev, folder: "all", source: event.target.value, page: 1 }) }); }}><option value="all">All sources · {catalog.items.length}</option>{channelOptions.map((entry) => <option key={entry.id} value={entry.id}>{entry.name} · {entry.count}</option>)}<option value="local">Local files</option>{sourceFilter !== "all" && sourceFilter !== "local" && !selectedChannel && <option value={sourceFilter}>{sourceFilter}</option>}</select></label>
+    </FilterControl>
+    <FilterControl icon="file" label={kind === "all" ? "Type" : labels[kind as keyof typeof labels]}><label className="text-xs font-medium">Media type<select aria-label="Quick media filter" className={`${field} mt-2`} value={kind} onChange={(event) => setKind(event.target.value)}><option value="all">All media</option>{Object.entries(labels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label></FilterControl>
+    <FilterControl icon="history" label={period === "all" ? "Date" : period === "custom" ? "Custom dates" : period === "month" ? "This month" : `Last ${period} days`}><label className="text-xs font-medium">Date range<select aria-label="Quick date range" className={`${field} mt-2`} value={period} onChange={(event) => { void navigate({ to: ".", search: (prev) => ({ ...prev, range: event.target.value, after, before, page: 1 }) }); }}><option value="all">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="custom">Custom dates</option></select></label>{period === "custom" && <><label className="block text-xs">From date<input aria-label="Quick from date" type="date" className={`${field} mt-1`} value={after} onChange={(event) => setAfter(event.target.value)} /></label><label className="block text-xs">To date<input aria-label="Quick to date" type="date" className={`${field} mt-1`} value={before} onChange={(event) => setBefore(event.target.value)} /></label></>}</FilterControl>
+    <FilterControl icon="tray" label={folder === "all" ? "Folder" : title}><label className="text-xs font-medium">Folder<select aria-label="Library folder filter" className={`${field} mt-2`} value={folder} onChange={(event) => setFolder(event.target.value)}><option value="all">All folders</option><option value="starred">Starred</option><option value="">Unfiled</option>{catalog.folders.map((entry) => <option key={entry.id} value={entry.id}>{folderPath(entry.id)}</option>)}</select></label></FilterControl>
+    <FilterControl icon="filter" label={tag || "Tag"}><label className="text-xs font-medium">Tag<select aria-label="Library tag filter" className={`${field} mt-2`} value={tag} onChange={(event) => setTag(event.target.value)}><option value="">All tags</option>{tagOptions.map((entry) => <option key={entry} value={entry}>{entry}</option>)}</select></label></FilterControl>
+    <FilterControl icon="storage" label={minMB || maxMB ? "Size filtered" : "Size"}><label className="block text-xs">Min size (MB)<input aria-label="Quick min size" type="number" min="0" className={`${field} mt-1`} value={minMB} onChange={(event) => setMinMB(event.target.value)} /></label><label className="block text-xs">Max size (MB)<input aria-label="Quick max size" type="number" min="0" className={`${field} mt-1`} value={maxMB} onChange={(event) => setMaxMB(event.target.value)} /></label></FilterControl>
+    {filterCount > 0 && <Button variant="ghost" size="sm" onClick={resetFilters} aria-label="Clear library filters"><X />Clear {filterCount}</Button>}
+  </div>;
+  const library = <>
+    {folderBreadcrumbs("My Library")}
+    <PageHeading icon="books" title={folder === "all" && sourceFilter === "all" ? "My Library" : title} subtitle={`${filtered.length} items · ${catalog.folders.length} folders · ${formatBytes(filtered.reduce((sum,item) => sum + item.size, 0))} indexed`}>
+      {catalog.folders.some((entry) => entry.id === folder) && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Folder options" title="Folder options"><MoreHorizontal /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => { setRenameFolder(folder); setRenameName(catalog.folders.find((entry) => entry.id === folder)?.name ?? ""); setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => startMovingFolder(folder)}>Move folder…</DropdownMenuItem><DropdownMenuItem onSelect={() => removeFolder(folder)}><Trash2 />Remove folder</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
+      <Button variant="outline" size="sm" onClick={() => { setParent(catalog.folders.some((entry) => entry.id === folder) ? folder : ""); setNewFolder(true); }}><FolderPlus />New folder</Button>{importActions}
+    </PageHeading>
+          {catalog.folders.length > 0 && (
+            <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+              {catalog.folders
+                .filter(
+                  (entry) =>
+                    entry.parentId === (folder === "all" || folder === "starred" ? "" : folder),
+                )
+                .map((entry) => (
+                  <Button
+                    key={entry.id}
+                    variant="outline"
+                    className="h-auto min-w-0 flex-col items-start gap-2 rounded-lg p-3"
+                    onClick={() => setFolder(entry.id)}
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      const id = event.dataTransfer.getData("text/plain");
+                      patchItem(id, { folderId: entry.id });
+                    }}
+                  >
+                    <span
+                      className="grid w-full grid-cols-3 gap-1 rounded-md bg-muted p-2"
+                      aria-hidden="true"
+                    >
+                      {[0, 1, 2].map((index) => {
+                        const preview = catalog.items.filter((item) => item.folderId === entry.id)[
+                          index
+                        ];
+                        return (
+                          <span
+                            key={index}
+                            className="flex aspect-square items-center justify-center rounded-sm bg-background text-muted-foreground"
+                          >
+                            {preview ? (
+                              <LovableIcon name="file" />
+                            ) : (
+                              <Folder className="size-4 opacity-30" />
+                            )}
+                          </span>
+                        );
+                      })}
+                    </span>
+                    <span className="max-w-full truncate">{entry.name}</span>
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {catalog.items.filter((item) => item.folderId === entry.id).length} files
+                    </span>
+                  </Button>
+                ))}
+            </div>
+          )}
+    {filters}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button className="rounded-full px-5">
-                  New <ChevronDown />
+                <Button variant="ghost" size="sm">
+                  {kind === "all" ? "All files" : labels[kind as keyof typeof labels]}{" "}
+                  <span className="text-muted-foreground">{filtered.length}</span>
+                  <ChevronDown />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-60 p-2">
-                <DropdownMenuItem
-                  className="gap-3 p-3"
-                  onSelect={() => filesInput.current?.click()}
+              <DropdownMenuContent align="start">
+                {["all", "pdf", "image", "video", "document"].map((type) => (
+                  <DropdownMenuItem key={type} onSelect={() => setKind(type)}>
+                    {kind === type && <Check className="size-4" />}
+                    {type === "all" ? "All files" : labels[type as keyof typeof labels]}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <div className="flex items-center gap-1">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" aria-label="Sort library">
+                    <ArrowDown />
+                    {{ custom: "My order", name: "Name", newest: "Updated", largest: "Size" }[sort]}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {[
+                    { value: "custom", label: "My order" },
+                    { value: "newest", label: "Updated" },
+                    { value: "name", label: "Name" },
+                    { value: "largest", label: "Size" },
+                  ].map((option) => (
+                    <DropdownMenuItem key={option.value} onSelect={() => setSort(option.value)}>
+                      {sort === option.value && <Check className="size-4" />}
+                      {option.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Filters"
+                title="Filters"
+                aria-pressed={advanced}
+                onClick={() => setAdvanced(!advanced)}
+              >
+                <LovableIcon name="filter" />
+              </Button>
+              <div className="flex border-l border-border pl-1" role="group" aria-label="File view">
+                <Button
+                  variant={grid ? "secondary" : "ghost"}
+                  size="icon"
+                  aria-label="Grid view"
+                  title="Grid view"
+                  aria-pressed={grid}
+                  onClick={() => setGrid(true)}
                 >
-                  <LovableIcon name="upload" />
-                  Add new files
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="gap-3 p-3"
-                  onSelect={() => {
+                  <LayoutGrid />
+                </Button>
+                <Button
+                  variant={!grid ? "secondary" : "ghost"}
+                  size="icon"
+                  aria-label="List view"
+                  title="List view"
+                  aria-pressed={!grid}
+                  onClick={() => setGrid(false)}
+                >
+                  <List />
+                </Button>
+              </div>
+            </div>
+          </div>
+          <div className="mb-5">
+            <div className="relative mx-auto max-w-2xl sm:mx-0">
+              <Search className="absolute top-3 left-3 size-4 text-muted-foreground" />
+              <input
+                className={`${field} pl-9 pr-10`}
+                aria-label="Search library"
+                placeholder="Search files"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              {query && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-0.5 right-0.5 size-8"
+                  aria-label="Clear search"
+                  onClick={() => setQuery("")}
+                >
+                  <X />
+                </Button>
+              )}
+            </div>
+          </div>
+          {advanced && (
+            <div className="mb-4 grid grid-cols-2 gap-3 border-b border-border pb-4 sm:grid-cols-4">
+              <label className="text-xs font-semibold">Source channel
+                <select aria-label="Filter source channel" className={`${field} mt-1`} value={selectedChannel?.id ?? sourceFilter} onChange={(event) => setSourceFilter(event.target.value)}>
+                  <option value="all">All sources</option>
+                  <option value="local">Local files</option>
+                  {channelOptions.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+                  {sourceFilter !== "all" && sourceFilter !== "local" && !selectedChannel && <option value={sourceFilter}>{sourceFilter}</option>}
+                </select>
+              </label>
+              {[
+                { label: "Min size (MB)", value: minMB, set: setMinMB, type: "number" },
+                { label: "Max size (MB)", value: maxMB, set: setMaxMB, type: "number" },
+                { label: "From date", value: after, set: setAfter, type: "date" },
+                { label: "To date", value: before, set: setBefore, type: "date" },
+              ].map((entry) => (
+                <label key={entry.label} className="text-xs font-semibold">
+                  {entry.label}
+                  <input
+                    aria-label={entry.label}
+                    className={`${field} mt-1`}
+                    type={entry.type}
+                    min={entry.type === "number" ? "0" : undefined}
+                    value={entry.value}
+                    onChange={(event) => entry.set(event.target.value)}
+                  />
+                </label>
+              ))}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={resetFilters}
+              >
+                Reset filters
+              </Button>
+            </div>
+          )}
+          {selected.length > 0 && (
+            <div className="mb-4 flex flex-wrap items-center gap-3 bg-secondary p-3">
+              <span className="text-xs font-semibold">{selected.length} selected</span>
+              <select
+                aria-label="Move selected to folder"
+                className={`${field} max-w-52`}
+                value=""
+                onChange={(event) => {
+                  if (!event.target.value) return;
+                  const folderId = event.target.value === "unfiled" ? "" : event.target.value;
+                  update({
+                    ...current.current,
+                    items: current.current.items.map((item) =>
+                      selected.includes(item.id) ? { ...item, folderId } : item,
+                    ),
+                  });
+                  setSelected([]);
+                }}
+              >
+                <option value="">Move to…</option>
+                <option value="unfiled">Unfiled</option>
+                {catalog.folders.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {folderPath(entry.id)}
+                  </option>
+                ))}
+              </select>
+              <Button variant="ghost" size="sm" onClick={() => setSelected([])}>
+                Clear selection
+              </Button>
+            </div>
+          )}
+          <div className="mb-2 flex items-center justify-between border-b border-border pb-3 text-xs text-muted-foreground">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                aria-label="Select visible items"
+                checked={visible.length > 0 && visible.every((item) => selected.includes(item.id))}
+                onChange={(event) =>
+                  setSelected(
+                    event.target.checked
+                      ? [...new Set([...selected, ...visible.map((item) => item.id)])]
+                      : selected.filter((id) => !visible.some((item) => item.id === id)),
+                  )
+                }
+              />
+              {filtered.length} results
+            </label>
+            <span>
+              Page {activePage} of {pages}
+            </span>
+          </div>
+          {!ready ? (
+            <div className="py-16 text-center text-muted-foreground">Loading library…</div>
+          ) : !visible.length ? (
+            <div className="flex min-h-[40dvh] flex-col items-center justify-center gap-4 py-12 text-center">
+              <LovableIcon name="file" className="size-10 opacity-60" />
+              <h2 className="text-xl font-medium">
+                {catalog.items.length ? "No matching files" : "No files yet"}
+              </h2>
+              <p className="max-w-sm text-sm text-muted-foreground">
+                {catalog.items.length
+                  ? "Try another search or filter."
+                  : "Add study files or group them into collections."}
+              </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button
+                  variant="ghost"
+                  onClick={() => {
                     setParent("");
                     setNewFolder(true);
                   }}
                 >
-                  <FolderPlus />
-                  Create new collection
-                </DropdownMenuItem>
-                <DropdownMenuItem className="gap-3 p-3" onSelect={() => void linkFolder()}>
-                  <FolderInput />
-                  Link local folder
-                </DropdownMenuItem>
-                <DropdownMenuItem className="gap-3 p-3" onSelect={() => setSourcesOpen(true)}>
-                  <Send />
-                  Import Telegram media
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-      </header>
-      <div className="mx-auto grid max-w-[1600px] lg:grid-cols-[230px_minmax(0,1fr)]">
-        <aside className="hidden lg:block border-b border-border bg-card/60 px-4 py-5 lg:min-h-[calc(100dvh-80px)] lg:border-r lg:border-b-0">
-          <div className="mb-4 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase text-muted-foreground">
-              Collections
-            </span>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label="Create folder"
-              title="Create folder"
-              onClick={() => {
-                setNewFolder(true);
-                setParent(folder === "all" || folder === "starred" ? "" : folder);
-              }}
-            >
-              <FolderPlus />
-            </Button>
-          </div>
-          <nav className="flex flex-wrap gap-1 lg:flex-col">
-            <Button
-              variant={folder === "all" && sourceFilter === "all" ? "secondary" : "ghost"}
-              className="justify-start"
-              onClick={() => { setFolder("all"); setSourceFilter("all"); }}
-            >
-              <LovableIcon name="grid" />
-              All material <span className="ml-auto text-xs">{catalog.items.length}</span>
-            </Button>
-            <Button
-              variant={folder === "starred" ? "secondary" : "ghost"}
-              className="justify-start"
-              onClick={() => setFolder("starred")}
-            >
-              <Star />
-              Starred
-            </Button>
-            {catalog.folders.map((entry) => (
-              <div key={entry.id} className="flex min-w-0 items-center">
-                <Button
-                  variant={folder === entry.id ? "secondary" : "ghost"}
-                  className="min-w-0 flex-1 justify-start"
-                  onClick={() => setFolder(entry.id)}
-                  title={folderPath(entry.id)}
-                >
-                  <Folder />
-                  <span className="truncate">
-                    {entry.parentId ? "↳ " : ""}
-                    {entry.name}
-                  </span>
+                  Create collection
                 </Button>
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  title={`Remove ${entry.name}`}
-                  aria-label={`Remove ${entry.name}`}
-                  onClick={() => removeFolder(entry.id)}
+                  variant="outline"
+                  className="rounded-full"
+                  onClick={() => filesInput.current?.click()}
                 >
-                  <Trash2 className="text-muted-foreground" />
+                  <LovableIcon name="upload" />
+                  Add files
                 </Button>
               </div>
-            ))}
-          </nav>
-          <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
-            <h2 className="text-xs font-semibold uppercase text-muted-foreground">Channels</h2>
-            <Button size="icon" variant="ghost" aria-label="Manage channels" title="Manage channels" onClick={() => setSourcesOpen(!sourcesOpen)}><Plus /></Button>
-          </div>
-          <nav aria-label="Library channels" className="mt-2 flex max-h-80 flex-col gap-1 overflow-y-auto">
-            <Button variant={sourceFilter === "all" ? "secondary" : "ghost"} className="justify-start" aria-pressed={sourceFilter === "all"} onClick={() => { setFolder("all"); setSourceFilter("all"); }}><Send />All sources<span className="ml-auto text-xs tabular-nums">{catalog.items.length}</span></Button>
-            {channelOptions.map((entry) => (
-              <Button key={entry.id} variant={channelMatchesSource(entry, sourceFilter) ? "secondary" : "ghost"} className="min-w-0 justify-start" title={entry.name} aria-label={`Show channel ${entry.name}`} aria-pressed={channelMatchesSource(entry, sourceFilter)} onClick={() => { setFolder("all"); setSourceFilter(entry.id); }}>
-                <Send /><span className="min-w-0 flex-1 truncate text-left">{entry.name}</span><span className="text-xs tabular-nums">{entry.count}</span>
-              </Button>
-            ))}
-            <Button variant={sourceFilter === "local" ? "secondary" : "ghost"} className="justify-start" aria-pressed={sourceFilter === "local"} onClick={() => { setFolder("all"); setSourceFilter("local"); }}><Folder />Local files<span className="ml-auto text-xs tabular-nums">{catalog.items.filter((item) => !item.remote).length}</span></Button>
-          </nav>
-          <div className="mt-6 hidden border-t border-border pt-5 text-xs leading-5 text-muted-foreground lg:block">
-            <ShieldCheck className="mb-2 size-5 text-primary" />
-            Local linking never uploads files. Telegram transfers use internet data.
-          </div>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                downloadBlob(
-                  new Blob([JSON.stringify(current.current, null, 2)], {
-                    type: "application/json",
-                  }),
-                  "study-catalog.json",
-                )
+            </div>
+          ) : (
+            <div
+              className={
+                grid ? "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 xl:grid-cols-4" : "min-w-0"
               }
             >
-              <Download />
-              Export catalog
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => importInput.current?.click()}>
-              <Upload />
-              Import catalog
-            </Button>
-          </div>
-        </aside>
-        <main className="min-w-0 px-4 pt-6 pb-28 sm:px-8 sm:pb-6">
-          <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-bold sm:text-3xl break-words">{title}</h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {filtered.length} items · {catalog.folders.length} folders ·{" "}
-                {formatBytes(filtered.reduce((sum, item) => sum + item.size, 0))} indexed
-              </p>
+              {visible.map((item) => renderEntry(item))}
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setParent(folder === "all" || folder === "starred" ? "" : folder);
-                  setNewFolder(true);
-                }}
-              >
-                <FolderPlus />
-                Create collection
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => importInput.current?.click()}>
-                <Upload />
-                Import catalog
-              </Button>
+          )}
+          {pages > 1 && (
+            <div className="mt-4 flex items-center justify-end gap-3">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() =>
-                  downloadBlob(
-                    new Blob([JSON.stringify(current.current, null, 2)], {
-                      type: "application/json",
-                    }),
-                    "study-catalog.json",
-                  )
-                }
+                disabled={activePage === 1}
+                onClick={() => setPage(activePage - 1)}
               >
-                <Download />
-                Export
+                Previous
+              </Button>
+              <span className="text-xs">
+                {activePage} / {pages}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={activePage === pages}
+                onClick={() => setPage(activePage + 1)}
+              >
+                Next
               </Button>
             </div>
-          </div>
-          <section aria-label="Quick library filters" className="mb-6 grid min-w-0 grid-cols-2 gap-3 border-y border-border py-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
-            <label className="col-span-2 min-w-0 text-xs font-medium sm:col-span-1">Channel
-              <select aria-label="Quick channel filter" className={`${field} mt-1`} value={selectedChannel?.id ?? sourceFilter} onChange={(event) => { setFolder("all"); setSourceFilter(event.target.value); }}>
-                <option value="all">All sources · {catalog.items.length}</option>
-                {channelOptions.map((entry) => <option key={entry.id} value={entry.id}>{entry.name} · {entry.count}</option>)}
-                <option value="local">Local files · {catalog.items.filter((item) => !item.remote).length}</option>
-                {sourceFilter !== "all" && sourceFilter !== "local" && !selectedChannel && <option value={sourceFilter}>{sourceFilter}</option>}
-              </select>
-            </label>
-            <label className="min-w-0 text-xs font-medium">Media type
-              <select aria-label="Quick media filter" className={`${field} mt-1`} value={kind} onChange={(event) => setKind(event.target.value)}><option value="all">All media</option>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-            </label>
-            <label className="min-w-0 text-xs font-medium">Date range
-              <select aria-label="Quick date range" className={`${field} mt-1`} value={period} onChange={(event) => { void navigate({ search: (prev) => ({ ...prev, range: event.target.value, after, before, page: 1 }) }); }}><option value="all">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="custom">Custom dates</option></select>
-            </label>
-            <Button variant="ghost" size="icon" className="self-end" aria-label="Clear library filters" title="Clear library filters" onClick={resetFilters}><X /></Button>
-            {period === "custom" && <>
-              <label className="min-w-0 text-xs font-medium">From date<input aria-label="Quick from date" type="date" className={`${field} mt-1`} value={after} onChange={(event) => setAfter(event.target.value)} /></label>
-              <label className="min-w-0 text-xs font-medium">To date<input aria-label="Quick to date" type="date" className={`${field} mt-1`} value={before} onChange={(event) => setBefore(event.target.value)} /></label>
-            </>}
-          </section>
-          {sourcesOpen && (
-            <section className="mb-6 border-y border-border py-4">
+          )}
+  </>;
+  const space = <>
+    {folderBreadcrumbs("My Space")}
+    <PageHeading icon="storage" title="My Space" subtitle={`${spaceCatalogItems.length} added items · ${catalog.folders.length} personal folders`}>
+      {catalog.folders.some((entry) => entry.id === folder) && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="My Space folder options" title="Folder options"><MoreHorizontal /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => { setRenameFolder(folder); setRenameName(catalog.folders.find((entry) => entry.id === folder)?.name ?? ""); setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => startMovingFolder(folder)}>Move folder…</DropdownMenuItem><DropdownMenuItem onSelect={() => removeFolder(folder)}><Trash2 />Remove folder</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
+      <Button variant="outline" size="sm" onClick={() => { setParent(catalog.folders.some((entry) => entry.id === folder) ? folder : ""); setNewFolder(true); }}><FolderPlus />New folder</Button>{importActions}<Button variant="outline" size="sm" onClick={() => { setSpacePickerSelected([]); setSpacePickerQuery(""); setSpacePickerOpen(true); }}><Plus />Add from My Library</Button>
+    </PageHeading>
+    <div className="mb-5 flex flex-wrap items-end gap-3 border-b border-border pb-4">
+      <label className="relative min-w-48 max-w-2xl flex-1">
+        <Search className="absolute top-3 left-3 size-4 text-muted-foreground" />
+        <input aria-label="Search My Space" className={`${field} pl-9`} placeholder="Search folders and study items" value={query} onChange={(event) => setQuery(event.target.value)} />
+      </label>
+      <FilterControl icon="filter" label={tag || "Tags"}>
+        <label className="text-xs font-medium">Filter by tag<select aria-label="My Space tag filter" className={`${field} mt-2`} value={tag} onChange={(event) => setTag(event.target.value)}><option value="">All tags</option>{spaceTagOptions.map((entry) => <option key={entry} value={entry}>{entry}</option>)}</select></label>
+      </FilterControl>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild><Button variant="outline" size="sm" aria-label="Sort My Space"><ArrowDown />{{ custom: "My order", name: "Name", newest: "Updated", largest: "Size" }[sort]}</Button></DropdownMenuTrigger>
+        <DropdownMenuContent align="end">{[
+          { value: "custom", label: "My order" },
+          { value: "newest", label: "Updated" },
+          { value: "name", label: "Name" },
+          { value: "largest", label: "Size" },
+        ].map((option) => <DropdownMenuItem key={option.value} onSelect={() => setSort(option.value)}>{sort === option.value && <Check className="size-4" />}{option.label}</DropdownMenuItem>)}</DropdownMenuContent>
+      </DropdownMenu>
+      <div className="flex border-l border-border pl-1" role="group" aria-label="My Space view">
+        <Button variant={grid ? "secondary" : "ghost"} size="icon" aria-label="My Space grid view" aria-pressed={grid} onClick={() => setGrid(true)}><LayoutGrid /></Button>
+        <Button variant={!grid ? "secondary" : "ghost"} size="icon" aria-label="My Space list view" aria-pressed={!grid} onClick={() => setGrid(false)}><List /></Button>
+      </div>
+    </div>
+    {spaceFolders.length > 0 && <section className="mb-7">
+      <div className="section-heading"><h2>Folders</h2><span>{spaceFolders.length} in this location</span></div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {spaceFolders.map((entry) => <Button key={entry.id} variant="outline" className="h-auto min-w-0 justify-start gap-3 rounded-lg p-4 text-left" onClick={() => setFolder(entry.id)} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const id = event.dataTransfer.getData("text/plain"); patchItem(id, { folderId: entry.id }); }}>
+          <span className="grid size-10 shrink-0 place-items-center rounded-md bg-secondary text-secondary-foreground"><Folder className="size-5" /></span>
+          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{entry.name}</span><span className="mt-1 block truncate text-xs text-muted-foreground">{query.trim() ? folderPath(entry.id) : `${catalog.folders.filter((child) => child.parentId === entry.id).length} folders · ${spaceCatalogItems.filter((item) => item.folderId === entry.id).length} items`}</span></span>
+        </Button>)}
+      </div>
+    </section>}
+    <div className="section-heading"><h2>{folder === "all" ? "Unfiled study items" : folder === "starred" ? "Starred items" : "Items in this folder"}</h2><span>{spaceItems.length} items</span></div>
+    {selectedSpaceItems.length > 0 && <div className="mb-4 flex flex-wrap items-center gap-3 bg-secondary p-3">
+      <span className="text-xs font-semibold">{selectedSpaceItems.length} selected</span>
+      <select aria-label="Move selected in My Space" className={`${field} max-w-52`} value="" onChange={(event) => moveItems(selectedSpaceItems, event.target.value)}>
+        <option value="">Move to…</option><option value="unfiled">Unfiled</option>{catalog.folders.map((entry) => <option key={entry.id} value={entry.id}>{folderPath(entry.id)}</option>)}
+      </select>
+      <Button variant="ghost" size="sm" onClick={() => setSelected([])}>Clear selection</Button>
+    </div>}
+    <div className="mb-3 flex items-center justify-between border-b border-border pb-3 text-xs text-muted-foreground">
+      <label className="flex items-center gap-2"><input type="checkbox" aria-label="Select visible My Space items" checked={spaceVisible.length > 0 && spaceVisible.every((item) => selected.includes(item.id))} onChange={(event) => setSelected(event.target.checked ? [...new Set([...selected, ...spaceVisible.map((item) => item.id)])] : selected.filter((id) => !spaceVisible.some((item) => item.id === id)))} />{spaceItems.length} items</label>
+      <span>Page {spaceActivePage} of {spacePages}</span>
+    </div>
+    {!ready ? <div className="py-16 text-center text-muted-foreground">Loading your space…</div> : !spaceVisible.length ? <div className="flex min-h-[30dvh] flex-col items-center justify-center gap-3 py-12 text-center"><LovableIcon name="books" className="size-10 opacity-60" /><h2 className="text-xl font-medium">{spaceCatalogItems.length ? spaceItems.length ? "No matching study items" : "No files in this folder" : "Your My Space is empty"}</h2><p className="max-w-sm text-sm text-muted-foreground">{spaceCatalogItems.length ? "Try a different search or open another folder." : "Add only the files you want to keep here. Your full library stays in My Library."}</p><div className="flex flex-wrap justify-center gap-2"><Button variant="outline" size="sm" onClick={() => { setSpacePickerSelected([]); setSpacePickerQuery(""); setSpacePickerOpen(true); }}><Plus />Add from My Library</Button><Button size="sm" onClick={() => filesInput.current?.click()}><Plus />Import new files</Button><Button variant="ghost" size="sm" onClick={() => { setParent(catalog.folders.some((entry) => entry.id === folder) ? folder : ""); setNewFolder(true); }}><FolderPlus />New folder</Button></div></div> : <div className={grid ? "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 xl:grid-cols-4" : "min-w-0"}>
+      {spaceVisible.map((item) => <div key={item.id} className="min-w-0">{renderEntry(item, grid, spaceItems)}{parseStudyTags(item.tags).length > 0 && <div aria-label={`Tags for ${item.name}`} className="mt-1 flex flex-wrap gap-1">{parseStudyTags(item.tags).map((itemTag) => <Button key={itemTag} variant="secondary" size="sm" className="h-6 px-2 text-[11px]" onClick={() => setTag(itemTag)}>{itemTag}</Button>)}</div>}</div>)}
+    </div>}
+    {spacePages > 1 && <div className="mt-4 flex items-center justify-end gap-3"><Button variant="outline" size="sm" disabled={spaceActivePage === 1} onClick={() => setPage(spaceActivePage - 1)}>Previous</Button><span className="text-xs">{spaceActivePage} / {spacePages}</span><Button variant="outline" size="sm" disabled={spaceActivePage === spacePages} onClick={() => setPage(spaceActivePage + 1)}>Next</Button></div>}
+  </>;
+  const channels = <>
+    <PageHeading icon="people" title="Channels" subtitle="Your Telegram sources, all in one place."><Button variant="outline" size="sm" onClick={() => setAuthOpen(true)}><Send />{connected ? "Manage connection" : "Connect Telegram"}</Button></PageHeading>
+    <div className="workspace-stats"><div><span>Added channels</span><strong>{catalog.channels.length}</strong></div><div><span>Indexed media</span><strong>{catalog.items.filter((item) => item.remote).length}</strong></div><div><span>Connection</span><strong className="text-base">{connected ? "Connected" : vault ? "Saved · locked" : "Not connected"}</strong></div></div>
+    {channelOptions.length > 0 && <section className="mb-8"><div className="section-heading"><h2>My sources</h2><span>{channelOptions.length} sources</span></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{channelOptions.map((entry) => <article className="channel-tile" key={entry.id}><div className="channel-avatar"><LovableIcon name="people" className="size-6" /></div><div className="min-w-0"><h3 className="truncate text-sm font-semibold" title={entry.name}>{entry.name}</h3><p className="mt-1 text-xs text-muted-foreground">{entry.private ? "Private" : "Public"} · {entry.count} indexed files</p></div><div className="mt-3 flex gap-2"><Button variant="outline" size="sm" onClick={() => { setChannel(entry.id); setScanOffset(0); setScanDone(false); }}><Search />Select</Button><Button variant="ghost" size="sm" onClick={() => { void navigate({ to: "/", search: (prev) => ({ ...prev, source: entry.id, folder: "all", page: 1 }) }); }}>View files</Button></div></article>)}</div></section>}
+            <section className="channel-workbench border-t border-border pt-6">
               <h2 className="mb-3 text-base font-semibold">Telegram channels</h2>
               <form
                 className="mb-3 flex gap-2"
@@ -1434,7 +1770,16 @@ export function StudyHub() {
                   </Button>
                 )}
               </div>
-              {connected && (
+            </section>
+  </>;
+  const upload = <>
+    <PageHeading icon="upload" title="Telegram Upload" subtitle="From your device to your Telegram."><Button variant="outline" size="sm" onClick={manageChannels}><LovableIcon name="people" />Manage channels</Button></PageHeading>
+    <section className="import-dropzone" aria-label="Local import" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); if (uploading || busy) return; void addDroppedFiles(Array.from(event.dataTransfer.files)); }}>
+      <div className="import-icon"><LovableIcon name="upload" className="size-8" /></div><h2 className="mt-4 text-xl font-semibold">Add your study material</h2><p className="mt-2 text-sm text-muted-foreground">Drop files here, or choose them from your device.</p><div className="mt-5 flex flex-wrap justify-center gap-2">{importActions}</div>
+      <label className="mx-auto mt-5 block max-w-xs text-left text-xs text-muted-foreground">Import into<select aria-label="Import destination folder" className={`${field} mt-1`} value={catalog.folders.some((entry) => entry.id === folder) ? folder : "all"} onChange={(event) => setFolder(event.target.value)}><option value="all">My Library · Unfiled</option>{catalog.folders.map((entry) => <option key={entry.id} value={entry.id}>{folderPath(entry.id)}</option>)}</select></label>
+    </section>
+    <div className="workspace-stats"><div><span>Ready to send</span><strong>{queue.length}</strong></div><div><span>Total size</span><strong>{formatBytes(queueSize)}</strong></div><div><span>Confirmed on Telegram</span><strong>{catalog.items.filter((item) => item.localId && item.remote).length}</strong></div></div>
+    <section className="mb-7 border-y border-border py-5"><div className="section-heading"><h2>Send to Telegram</h2><span>{connected ? "Connected" : "Connection required"}</span></div>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <label className="text-xs font-semibold">Telegram destination</label>
                   <select
@@ -1466,66 +1811,157 @@ export function StudyHub() {
                     Refresh
                   </Button>
                 </div>
-              )}
-            </section>
-          )}
-          {catalog.folders.length > 0 && (
-            <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-              {catalog.folders
-                .filter(
-                  (entry) =>
-                    entry.parentId === (folder === "all" || folder === "starred" ? "" : folder),
-                )
-                .map((entry) => (
-                  <Button
-                    key={entry.id}
-                    variant="outline"
-                    className="h-auto min-w-0 flex-col items-start gap-2 rounded-lg p-3"
-                    onClick={() => setFolder(entry.id)}
-                    onDragOver={(event) => event.preventDefault()}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      const id = event.dataTransfer.getData("text/plain");
-                      patchItem(id, { folderId: entry.id });
-                    }}
-                  >
-                    <span
-                      className="grid w-full grid-cols-3 gap-1 rounded-md bg-muted p-2"
-                      aria-hidden="true"
-                    >
-                      {[0, 1, 2].map((index) => {
-                        const preview = catalog.items.filter((item) => item.folderId === entry.id)[
-                          index
-                        ];
-                        return (
-                          <span
-                            key={index}
-                            className="flex aspect-square items-center justify-center rounded-sm bg-background text-muted-foreground"
-                          >
-                            {preview ? (
-                              <LovableIcon name="file" />
-                            ) : (
-                              <Folder className="size-4 opacity-30" />
-                            )}
-                          </span>
-                        );
-                      })}
-                    </span>
-                    <span className="max-w-full truncate">{entry.name}</span>
-                    <span className="text-xs font-normal text-muted-foreground">
-                      {catalog.items.filter((item) => item.folderId === entry.id).length} files
-                    </span>
-                  </Button>
-                ))}
+
+      {!connected && <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Connect your Telegram account to choose a destination.</p><Button variant="outline" size="sm" onClick={() => setAuthOpen(true)}><Send />Connect Telegram</Button></div>}
+    </section>
+    <section aria-label="Upload queue"><div className="section-heading"><h2>Upload queue</h2><div className="flex gap-2"><Button size="sm" variant="ghost" onClick={() => setSelected(localQueue.map((item) => item.id))}>Select all</Button><Button size="sm" variant="ghost" onClick={() => setSelected([])}>Clear selection</Button></div></div>
+      {invalidQueue > 0 && <p className="mb-3 text-sm text-destructive">{invalidQueue} empty or over-2-GB files will be skipped.</p>}
+      {localQueue.length ? localQueue.map((item) => renderEntry(item, false)) : <div className="queue-empty"><LovableIcon name="tray" className="size-9 opacity-40" /><p>No local files waiting to send</p></div>}
+    </section>
+          <section className="mt-8 border-t border-border pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-base font-semibold">Direct Telegram upload</h2>
+                <p className="mt-1 max-w-xl text-xs leading-5 text-muted-foreground">
+                  2 GB per-file target · Keep this tab and laptop awake. Completed files are
+                  remembered; an interrupted file restarts on retry.
+                </p>
+              </div>
+              <Button
+                disabled={Boolean(busy) || uploading || !localFiles.length}
+                onClick={() => void uploadQueue()}
+              >
+                <Upload />
+                {selected.length ? "Upload selected" : "Upload local files"}
+              </Button>
             </div>
-          )}
-          {folder !== "all" && (
-            <Button variant="ghost" size="sm" className="mb-3" onClick={() => setFolder("all")}>
-              <ChevronLeft />
-              All files
+            {uploading && (
+              <div className="mt-4">
+                <p className="mb-2 break-words text-sm">{transfer.name}</p>
+                <progress
+                  aria-label="Upload progress"
+                  value={transfer.fraction}
+                  max={1}
+                  className="h-2 w-full accent-primary"
+                />
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs text-muted-foreground">
+                    {Math.round(transfer.fraction * 100)}% · {formatBytes(transfer.speed)}/s · ~
+                    {Math.ceil(transfer.eta / 60)} min
+                  </span>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        pauseRef.current = !pauseRef.current;
+                        setPaused(pauseRef.current);
+                      }}
+                    >
+                      {paused ? <Play /> : <Pause />}
+                      {paused ? "Resume" : "Pause"}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        cancelRef.current = true;
+                        pauseRef.current = false;
+                      }}
+                    >
+                      Stop
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
+  </>;
+  const settings = <>
+    <PageHeading icon="settings" title="Settings" subtitle="Your connections, storage and library backup." />
+    <section className="settings-section"><div className="settings-section-title"><LovableIcon name="key" className="size-5" /><h2>Telegram connection</h2></div><div className="settings-row"><div><h3>Your Telegram account</h3><p>{connected ? "Connected in this tab" : vault ? "Encrypted login saved · unlock to reconnect" : "Not connected"}</p></div><Button variant="outline" size="sm" onClick={() => setAuthOpen(true)}><Send />{connected ? "Manage connection" : vault ? "Unlock login" : "Connect account"}</Button></div><div className="settings-row"><div><h3>Encrypted login</h3><p>{vault ? "Saved in this browser. Your passphrase is required after refresh." : "Save your active login with a passphrase to reuse it after refresh."}</p></div><Button variant="ghost" size="sm" onClick={() => setAuthOpen(true)}><LovableIcon name="lock" />{vault ? "Manage" : "Save login"}</Button></div></section>
+    <section className="settings-section"><div className="settings-section-title"><LovableIcon name="database" className="size-5" /><h2>Library & backup</h2></div><div className="settings-row"><div><h3>Catalog backup</h3><p>{catalog.items.length} items · {catalog.folders.length} folders. File bytes and login details are not included.</p></div><div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => importInput.current?.click()}><Upload />Import</Button><Button variant="outline" size="sm" onClick={exportCatalog}><Download />Export</Button></div></div><div className="settings-row"><div><h3>Local folder access</h3><p>{localFolders.length} linked or selected folders. Permissions are specific to this browser.</p></div><Button variant="ghost" size="sm" onClick={() => setLegacy(true)}><FolderInput />Local PDFs</Button></div></section>
+    <section className="settings-section"><div className="settings-section-title"><LovableIcon name="storage" className="size-5" /><h2>Storage & reading</h2></div><div className="settings-row"><div><h3>Website storage</h3><p>{formatBytes(storage.usage)} used{storage.quota ? ` · ${formatBytes(storage.quota)} available budget` : " · browser estimate unavailable"}</p></div><Button variant="ghost" size="icon" aria-label="Refresh storage usage" title="Refresh storage usage" onClick={() => { void browserStorageUsage().then(setStorage).catch(() => setError("Could not read browser storage usage.")); }}><LovableIcon name="history" /></Button></div><div className="settings-row"><div><h3>Offline copies</h3><p>{offlineIds.length} saved copies · 100 MB per item · 500 MB total budget.</p></div><Button variant="outline" size="sm" disabled={!offlineIds.length || Boolean(busy)} onClick={() => { if (!window.confirm("Remove all saved offline copies? Original files and your catalog stay unchanged.")) return; void clearOfflineMedia().then(() => { setOfflineIds([]); mediaMemory.current.clear(); setNotice("Offline copies removed. Original files are unchanged."); }).catch(() => setError("Could not clear offline copies.")); }}><Trash2 />Clear copies</Button></div><div className="settings-row"><div><h3>Temporary reading memory</h3><p>Recent bounded previews are reused in this tab. Nothing is downloaded automatically.</p></div><Button variant="ghost" size="sm" onClick={() => { mediaMemory.current.clear(); setNotice("Temporary preview memory cleared."); }}><Trash2 />Clear</Button></div></section>
+    <div className="settings-safety"><LovableIcon name="shield" className="size-6" /><p>Your original files stay on your device. Telegram transfers use internet data. Keep an independent backup; browser data can be cleared.</p></div>
+  </>;
+  if (legacy)
+    return (
+      <>
+        <div className="border-b border-border bg-background px-5 py-3">
+          <Button
+            variant="outline"
+            onClick={() => {
+              setLegacy(false);
+              void loadLibrary().then((local) => {
+                setLocalFiles(local.files);
+                setLocalFolders(local.folders);
+                update({
+                  ...current.current,
+                  items: mergeItems(current.current.items, local.files.map(fromLocal)),
+                });
+              });
+            }}
+          >
+            <ChevronLeft />
+            Study library
+          </Button>
+        </div>
+        <PdfReceiver />
+      </>
+    );
+  return (
+    <StudyWorkspaceContext.Provider value={{ library, space, channels, upload, settings }}>
+    <div className="files-workspace min-h-screen bg-background text-foreground">
+      <header className="workspace-header"><div className="workspace-brand"><span className="workspace-brand-icon"><LovableIcon name="cube" className="size-6 !brightness-100" /></span><div><p className="font-semibold">Studywithanuj</p><span className="text-[11px] text-muted-foreground">Personal workspace</span></div></div><div className="flex items-center gap-2">{connectionControl}<DropdownMenu><DropdownMenuTrigger asChild><Button size="sm" className="px-4">New <ChevronDown className="size-3" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-56"><DropdownMenuItem onSelect={() => filesInput.current?.click()}><LovableIcon name="upload" />Add new files</DropdownMenuItem><DropdownMenuItem onSelect={() => { setParent(""); setNewFolder(true); }}><FolderPlus />Create new collection</DropdownMenuItem><DropdownMenuItem onSelect={() => void linkFolder()}><FolderInput />Link local folder</DropdownMenuItem><DropdownMenuItem onSelect={manageChannels}><LovableIcon name="people" />Import Telegram media</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div></header>
+      <div className="workspace-body">
+        <aside className="workspace-sidebar"><StudyNavigation /><div className="mb-3 mt-8 flex items-center justify-between"><span className="text-[11px] font-medium uppercase text-muted-foreground">My folders</span><Button size="icon" variant="ghost" className="size-7" aria-label="Create folder" title="Create folder" onClick={() => { setParent(""); setNewFolder(true); }}><Plus className="size-4" /></Button></div>
+          <nav className="flex flex-wrap gap-1 lg:flex-col">
+            <Button
+              variant={folder === "all" && sourceFilter === "all" ? "secondary" : "ghost"}
+              className="justify-start"
+              onClick={() => { void navigate({ to: "/", search: (prev) => ({ ...prev, folder: "all", source: "all", page: 1 }) }); }}
+            >
+              <LovableIcon name="grid" />
+              All material <span className="ml-auto text-xs">{catalog.items.length}</span>
             </Button>
-          )}
-          {error && (
+            <Button
+              variant={folder === "starred" ? "secondary" : "ghost"}
+              className="justify-start"
+              onClick={() => { void navigate({ to: "/", search: (prev) => ({ ...prev, folder: "starred", page: 1 }) }); }}
+            >
+              <Star />
+              Starred
+            </Button>
+            {catalog.folders.map((entry) => {
+              const depth = studyFolderTrail(catalog, entry.id).length - 1;
+              const indent = depth > 2 ? "pl-9" : depth === 2 ? "pl-6" : depth === 1 ? "pl-3" : "";
+              return <div key={entry.id} className={`flex min-w-0 items-center ${indent}`}>
+                <Button
+                  variant={folder === entry.id ? "secondary" : "ghost"}
+                  className="min-w-0 flex-1 justify-start"
+                onClick={() => { void navigate({ to: currentPage === "/space" ? "/space" : "/", search: (prev) => ({ ...prev, folder: entry.id, page: 1 }) }); }}
+                  title={folderPath(entry.id)}
+                >
+                  <Folder />
+                  <span className="truncate">
+                    {entry.name}
+                  </span>
+                </Button>
+                <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-7" aria-label={`Folder actions for ${entry.name}`} title="Folder actions"><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="start"><DropdownMenuItem onSelect={() => { setRenameFolder(entry.id); setRenameName(entry.name); setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => startMovingFolder(entry.id)}>Move folder…</DropdownMenuItem><DropdownMenuItem onSelect={() => { setParent(entry.id); setNewFolder(true); }}><FolderPlus />New subfolder</DropdownMenuItem><DropdownMenuItem onSelect={() => removeFolder(entry.id)}><Trash2 />Remove {entry.name}</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+              </div>;
+            })}
+          </nav>
+<div className="mt-7 flex items-center justify-between"><h2 className="text-[11px] font-medium uppercase text-muted-foreground">Sources</h2><Button variant="ghost" size="icon" className="size-7" title="Manage channels" aria-label="Manage channels" onClick={manageChannels}><Plus className="size-4" /></Button></div>          <nav aria-label="Library channels" className="mt-2 flex max-h-80 flex-col gap-1 overflow-y-auto">
+            <Button variant={sourceFilter === "all" ? "secondary" : "ghost"} className="justify-start" aria-pressed={sourceFilter === "all"} onClick={() => { void navigate({ to: "/", search: (prev) => ({ ...prev, folder: "all", source: "all", page: 1 }) }); }}><Send />All sources<span className="ml-auto text-xs tabular-nums">{catalog.items.length}</span></Button>
+            {channelOptions.map((entry) => (
+              <Button key={entry.id} variant={channelMatchesSource(entry, sourceFilter) ? "secondary" : "ghost"} className="min-w-0 justify-start" title={entry.name} aria-label={`Show channel ${entry.name}`} aria-pressed={channelMatchesSource(entry, sourceFilter)} onClick={() => { void navigate({ to: "/", search: (prev) => ({ ...prev, folder: "all", source: entry.id, page: 1 }) }); }}>
+                <Send /><span className="min-w-0 flex-1 truncate text-left">{entry.name}</span><span className="text-xs tabular-nums">{entry.count}</span>
+              </Button>
+            ))}
+            <Button variant={sourceFilter === "local" ? "secondary" : "ghost"} className="justify-start" aria-pressed={sourceFilter === "local"} onClick={() => { void navigate({ to: "/", search: (prev) => ({ ...prev, folder: "all", source: "local", page: 1 }) }); }}><Folder />Local files<span className="ml-auto text-xs tabular-nums">{catalog.items.filter((item) => !item.remote).length}</span></Button>
+          </nav>
+<div className="workspace-sidebar-foot"><LovableIcon name="shield" /><span>Local-first · Your files stay yours</span></div></aside>
+        <main className="workspace-content">          {error && (
             <div
               role="alert"
               className="mb-4 flex items-start gap-3 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"
@@ -1541,6 +1977,15 @@ export function StudyHub() {
               </Button>
             </div>
           )}
+          {busy && (
+            <p role="status" className="mb-4 flex items-center gap-2 text-sm">
+              <LoaderCircle className="size-4 animate-spin" />
+              {busy}
+            </p>
+          )}
+{uploading && <div className="workspace-transfer-banner" role="region" aria-label="Active transfer"><Upload className="size-4 shrink-0" /><span className="min-w-0 flex-1 truncate">{transfer.name}</span><span className="text-xs tabular-nums">{Math.round(transfer.fraction * 100)}%</span><Button variant="ghost" size="sm" onClick={() => { void navigate({ to: "/upload" }); }}>View upload</Button></div>}{children ?? library}</main>
+      </div>
+      <StudyNavigation mobile />
           {notice && (
             <div
               role="status"
@@ -1618,398 +2063,6 @@ export function StudyHub() {
               </Button>
             </div>
           )}
-          {busy && (
-            <p role="status" className="mb-4 flex items-center gap-2 text-sm">
-              <LoaderCircle className="size-4 animate-spin" />
-              {busy}
-            </p>
-          )}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm">
-                  {kind === "all" ? "All files" : labels[kind as keyof typeof labels]}{" "}
-                  <span className="text-muted-foreground">{filtered.length}</span>
-                  <ChevronDown />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                {["all", "pdf", "image", "video", "document"].map((type) => (
-                  <DropdownMenuItem key={type} onSelect={() => setKind(type)}>
-                    {kind === type && <Check className="size-4" />}
-                    {type === "all" ? "All files" : labels[type as keyof typeof labels]}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <div className="flex items-center gap-1">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" aria-label="Sort library">
-                    <ArrowDown />
-                    {{ custom: "My order", name: "Name", newest: "Updated", largest: "Size" }[sort]}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {[
-                    { value: "custom", label: "My order" },
-                    { value: "newest", label: "Updated" },
-                    { value: "name", label: "Name" },
-                    { value: "largest", label: "Size" },
-                  ].map((option) => (
-                    <DropdownMenuItem key={option.value} onSelect={() => setSort(option.value)}>
-                      {sort === option.value && <Check className="size-4" />}
-                      {option.label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Filters"
-                title="Filters"
-                aria-pressed={advanced}
-                onClick={() => setAdvanced(!advanced)}
-              >
-                <LovableIcon name="filter" />
-              </Button>
-              <div className="flex border-l border-border pl-1" role="group" aria-label="File view">
-                <Button
-                  variant={grid ? "secondary" : "ghost"}
-                  size="icon"
-                  aria-label="Grid view"
-                  title="Grid view"
-                  aria-pressed={grid}
-                  onClick={() => setGrid(true)}
-                >
-                  <LayoutGrid />
-                </Button>
-                <Button
-                  variant={!grid ? "secondary" : "ghost"}
-                  size="icon"
-                  aria-label="List view"
-                  title="List view"
-                  aria-pressed={!grid}
-                  onClick={() => setGrid(false)}
-                >
-                  <List />
-                </Button>
-              </div>
-            </div>
-          </div>
-          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mb-5 sm:border-0 sm:p-0">
-            <div className="relative mx-auto max-w-2xl sm:mx-0">
-              <Search className="absolute top-3 left-3 size-4 text-muted-foreground" />
-              <input
-                className={`${field} pl-9 pr-10`}
-                aria-label="Search library"
-                placeholder="Search files"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-              {query && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute top-0.5 right-0.5 size-8"
-                  aria-label="Clear search"
-                  onClick={() => setQuery("")}
-                >
-                  <X />
-                </Button>
-              )}
-            </div>
-          </div>
-          {advanced && (
-            <div className="mb-4 grid grid-cols-2 gap-3 border-b border-border pb-4 sm:grid-cols-4">
-              <label className="text-xs font-semibold">Source channel
-                <select aria-label="Filter source channel" className={`${field} mt-1`} value={selectedChannel?.id ?? sourceFilter} onChange={(event) => setSourceFilter(event.target.value)}>
-                  <option value="all">All sources</option>
-                  <option value="local">Local files</option>
-                  {channelOptions.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-                  {sourceFilter !== "all" && sourceFilter !== "local" && !selectedChannel && <option value={sourceFilter}>{sourceFilter}</option>}
-                </select>
-              </label>
-              {[
-                { label: "Min size (MB)", value: minMB, set: setMinMB, type: "number" },
-                { label: "Max size (MB)", value: maxMB, set: setMaxMB, type: "number" },
-                { label: "From date", value: after, set: setAfter, type: "date" },
-                { label: "To date", value: before, set: setBefore, type: "date" },
-              ].map((entry) => (
-                <label key={entry.label} className="text-xs font-semibold">
-                  {entry.label}
-                  <input
-                    aria-label={entry.label}
-                    className={`${field} mt-1`}
-                    type={entry.type}
-                    min={entry.type === "number" ? "0" : undefined}
-                    value={entry.value}
-                    onChange={(event) => entry.set(event.target.value)}
-                  />
-                </label>
-              ))}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={resetFilters}
-              >
-                Reset filters
-              </Button>
-            </div>
-          )}
-          {selected.length > 0 && (
-            <div className="mb-4 flex flex-wrap items-center gap-3 bg-secondary p-3">
-              <span className="text-xs font-semibold">{selected.length} selected</span>
-              <select
-                aria-label="Move selected to folder"
-                className={`${field} max-w-52`}
-                value=""
-                onChange={(event) => {
-                  if (!event.target.value) return;
-                  const folderId = event.target.value === "unfiled" ? "" : event.target.value;
-                  update({
-                    ...current.current,
-                    items: current.current.items.map((item) =>
-                      selected.includes(item.id) ? { ...item, folderId } : item,
-                    ),
-                  });
-                  setSelected([]);
-                }}
-              >
-                <option value="">Move to…</option>
-                <option value="unfiled">Unfiled</option>
-                {catalog.folders.map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {folderPath(entry.id)}
-                  </option>
-                ))}
-              </select>
-              <Button variant="ghost" size="sm" onClick={() => setSelected([])}>
-                Clear selection
-              </Button>
-            </div>
-          )}
-          <div className="mb-2 flex items-center justify-between border-b border-border pb-3 text-xs text-muted-foreground">
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                aria-label="Select visible items"
-                checked={visible.length > 0 && visible.every((item) => selected.includes(item.id))}
-                onChange={(event) =>
-                  setSelected(
-                    event.target.checked
-                      ? [...new Set([...selected, ...visible.map((item) => item.id)])]
-                      : selected.filter((id) => !visible.some((item) => item.id === id)),
-                  )
-                }
-              />
-              {filtered.length} results
-            </label>
-            <span>
-              Page {activePage} of {pages}
-            </span>
-          </div>
-          {!ready ? (
-            <div className="py-16 text-center text-muted-foreground">Loading library…</div>
-          ) : !visible.length ? (
-            <div className="flex min-h-[40dvh] flex-col items-center justify-center gap-4 py-12 text-center">
-              <LovableIcon name="file" className="size-10 opacity-60" />
-              <h2 className="text-xl font-medium">
-                {catalog.items.length ? "No matching files" : "No files yet"}
-              </h2>
-              <p className="max-w-sm text-sm text-muted-foreground">
-                {catalog.items.length
-                  ? "Try another search or filter."
-                  : "Add study files or group them into collections."}
-              </p>
-              <div className="flex flex-wrap justify-center gap-2">
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setParent("");
-                    setNewFolder(true);
-                  }}
-                >
-                  Create collection
-                </Button>
-                <Button
-                  variant="outline"
-                  className="rounded-full"
-                  onClick={() => filesInput.current?.click()}
-                >
-                  <LovableIcon name="upload" />
-                  Add files
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div
-              className={
-                grid ? "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 xl:grid-cols-4" : "min-w-0"
-              }
-            >
-              {visible.map((item) => (
-                <StudyFileEntry
-                  key={item.id}
-                  item={item}
-                  grid={grid}
-                  selected={selected.includes(item.id)}
-                  offline={offlineIds.includes(item.id)}
-                  disabled={Boolean(busy) || uploading}
-                  draggable={sort === "custom" && !uploading}
-                  canUp={sort === "custom" && filtered[0]?.id !== item.id}
-                  canDown={sort === "custom" && filtered.at(-1)?.id !== item.id}
-                  onSelect={() =>
-                    setSelected(
-                      selected.includes(item.id)
-                        ? selected.filter((id) => id !== item.id)
-                        : [...selected, item.id],
-                    )
-                  }
-                  onOpen={() => void openItem(item)}
-                  onPreview={() => void openItem(item, false, false, true)}
-                  onDownload={() => void openItem(item, true)}
-                  onPrepareForLovable={() => void openItem(item, true, true)}
-                  onOrganize={() => setEditItem(item.id)}
-                  onStar={() => patchItem(item.id, { starred: !item.starred })}
-                  onMove={(direction) =>
-                    update({
-                      ...current.current,
-                      items: reorderItem(
-                        current.current.items,
-                        item.id,
-                        direction,
-                        filtered.map((entry) => entry.id),
-                      ),
-                    })
-                  }
-                  onRemove={() => {
-                    if (
-                      window.confirm(
-                        "Remove this entry from the app? Original files and Telegram messages stay unchanged.",
-                      )
-                    )
-                      update({
-                        ...current.current,
-                        items: current.current.items.filter((entry) => entry.id !== item.id),
-                      });
-                  }}
-                  onCopy={() => {
-                    const link = telegramMessageLink(item.remote);
-                    if (!link) return;
-                    void navigator.clipboard
-                      .writeText(link)
-                      .then(() => setNotice("Telegram link copied."))
-                      .catch(() =>
-                        setError("Could not copy the link. Allow clipboard access and try again."),
-                      );
-                  }}
-                  onDrop={(id) => {
-                    const a = current.current.items.findIndex((entry) => entry.id === id);
-                    const b = current.current.items.findIndex((entry) => entry.id === item.id);
-                    if (sort !== "custom" || uploading || a < 0 || b < 0) return;
-                    const next = [...current.current.items];
-                    const moved = next.splice(a, 1)[0];
-                    if (moved) {
-                      next.splice(b, 0, moved);
-                      update({ ...current.current, items: next });
-                    }
-                  }}
-                />
-              ))}
-            </div>
-          )}
-          {pages > 1 && (
-            <div className="mt-4 flex items-center justify-end gap-3">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={activePage === 1}
-                onClick={() => setPage(activePage - 1)}
-              >
-                Previous
-              </Button>
-              <span className="text-xs">
-                {activePage} / {pages}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={activePage === pages}
-                onClick={() => setPage(activePage + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          )}
-          <section className="mt-8 border-t border-border pt-5">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 className="text-base font-semibold">Direct Telegram upload</h2>
-                <p className="mt-1 max-w-xl text-xs leading-5 text-muted-foreground">
-                  2 GB per-file target · Keep this tab and laptop awake. Completed files are
-                  remembered; an interrupted file restarts on retry.
-                </p>
-              </div>
-              <Button
-                disabled={Boolean(busy) || uploading || !localFiles.length}
-                onClick={() => void uploadQueue()}
-              >
-                <Upload />
-                {selected.length ? "Upload selected" : "Upload local files"}
-              </Button>
-            </div>
-            {uploading && (
-              <div className="mt-4">
-                <p className="mb-2 break-words text-sm">{transfer.name}</p>
-                <progress
-                  aria-label="Upload progress"
-                  value={transfer.fraction}
-                  max={1}
-                  className="h-2 w-full accent-primary"
-                />
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-xs text-muted-foreground">
-                    {Math.round(transfer.fraction * 100)}% · {formatBytes(transfer.speed)}/s · ~
-                    {Math.ceil(transfer.eta / 60)} min
-                  </span>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        pauseRef.current = !pauseRef.current;
-                        setPaused(pauseRef.current);
-                      }}
-                    >
-                      {paused ? <Play /> : <Pause />}
-                      {paused ? "Resume" : "Pause"}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        cancelRef.current = true;
-                        pauseRef.current = false;
-                      }}
-                    >
-                      Stop
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </section>
-          <p className="mt-6 text-xs leading-5 text-muted-foreground">
-            Telegram copies are not permanent guarantees. Keep an independent backup. Offline
-            reading needs a local file or an explicitly saved copy. Browser storage can be cleared;
-            loading this website from scratch offline is not yet supported. In-app remote previews
-            are limited to {formatBytes(PREVIEW_LIMIT)}; larger media can be downloaded directly to
-            disk.
-          </p>
-        </main>
-      </div>
       <input
         ref={filesInput}
         type="file"
@@ -2032,6 +2085,22 @@ export function StudyHub() {
         hidden
         onChange={(event) => void importCatalog(event)}
       />
+      <Dialog open={spacePickerOpen} onOpenChange={(open) => { setSpacePickerOpen(open); if (!open) { setSpacePickerSelected([]); setSpacePickerQuery(""); } }}>
+        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-hidden">
+          <DialogTitle>Add to My Space</DialogTitle>
+          <DialogDescription>Choose items already in My Library. My Space only shows what you add here; the original files and Telegram posts stay unchanged.</DialogDescription>
+          <label className="block text-sm">Search My Library<input aria-label="Search items to add to My Space" className={`${field} mt-1`} value={spacePickerQuery} onChange={(event) => setSpacePickerQuery(event.target.value)} placeholder="Search files, notes, or channels" /></label>
+          <div className="max-h-[45dvh] min-h-24 overflow-y-auto rounded-md border border-border" aria-label="Library items available to add">
+            {spacePickerCandidates.length ? spacePickerCandidates.map((item) => <label key={item.id} className="flex cursor-pointer items-center gap-3 border-b border-border p-3 last:border-b-0">
+              <input type="checkbox" className="size-4 accent-primary" checked={spacePickerSelected.includes(item.id)} onChange={(event) => setSpacePickerSelected((ids) => event.target.checked ? [...new Set([...ids, item.id])] : ids.filter((id) => id !== item.id))} />
+              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{item.name}</span><span className="block text-xs text-muted-foreground">{item.kind.toUpperCase()} · {formatBytes(item.size)}{item.remote ? ` · ${item.remote.channel}` : " · Local file"}</span></span>
+            </label>) : <p className="p-4 text-sm text-muted-foreground">No library items match your search, or everything is already in My Space.</p>}
+          </div>
+          <div className="flex justify-end"><Button disabled={!spacePickerSelected.length} onClick={addSelectedToSpace}><Plus />Add {spacePickerSelected.length} to My Space</Button></div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={Boolean(renameFolder)} onOpenChange={(open) => { if (!open) setRenameFolder(""); }}><DialogContent><DialogTitle>Rename folder</DialogTitle><DialogDescription>Only the name in your library changes.</DialogDescription><form className="space-y-4" onSubmit={(event) => { event.preventDefault(); try { update(renameStudyFolder(current.current, renameFolder, renameName)); setRenameFolder(""); } catch (err) { setRenameError(message(err)); } }}><input aria-label="New folder name" className={field} value={renameName} onChange={(event) => setRenameName(event.target.value)} maxLength={80} required />{renameError && <p role="alert" className="text-sm text-destructive">{renameError}</p>}<Button type="submit">Save name</Button></form></DialogContent></Dialog>
+      <Dialog open={Boolean(moveFolder)} onOpenChange={(open) => { if (!open) setMoveFolder(""); }}><DialogContent><DialogTitle>Move folder</DialogTitle><DialogDescription>Only its place in your library changes. Files and originals stay unchanged.</DialogDescription><form className="space-y-4" onSubmit={saveFolderMove}><label className="block text-sm">New parent<select aria-label="Move folder to" className={`${field} mt-1`} value={moveParent} onChange={(event) => setMoveParent(event.target.value)}><option value="">Library root</option>{catalog.folders.filter((entry) => !studyFolderTrail(catalog, entry.id).some((ancestor) => ancestor.id === moveFolder)).map((entry) => <option key={entry.id} value={entry.id}>{folderPath(entry.id)}</option>)}</select></label>{moveFolderError && <p role="alert" className="text-sm text-destructive">{moveFolderError}</p>}<Button type="submit">Move folder</Button></form></DialogContent></Dialog>
       <Dialog open={newFolder} onOpenChange={setNewFolder}>
         <DialogContent className="w-[calc(100%-2rem)]">
           <DialogTitle>Create a collection</DialogTitle>
@@ -2039,6 +2108,7 @@ export function StudyHub() {
             Organize your library without moving original files.
           </DialogDescription>
           <form onSubmit={createFolder} className="space-y-4">
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <label className="block text-sm">
               Collection name
               <input
@@ -2600,5 +2670,6 @@ export function StudyHub() {
         />
       )}
     </div>
+    </StudyWorkspaceContext.Provider>
   );
 }

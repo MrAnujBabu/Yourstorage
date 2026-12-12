@@ -13,6 +13,7 @@ import {
   Play,
   Trash2,
   FolderPlus,
+  FolderMinus,
   CheckSquare,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,8 @@ export function StudyFileEntry({
   onDownload,
   onPrepareForLovable,
   onOrganize,
+  onToggleMySpace,
+  inMySpace,
   onStar,
   onMove,
   onRemove,
@@ -62,6 +65,8 @@ export function StudyFileEntry({
   onDownload: () => void;
   onPrepareForLovable: () => void;
   onOrganize: () => void;
+  onToggleMySpace: () => void;
+  inMySpace: boolean;
   onStar: () => void;
   onMove: (direction: -1 | 1) => void;
   onRemove: () => void;
@@ -184,6 +189,10 @@ export function StudyFileEntry({
               <DropdownMenuItem onSelect={onOrganize} className="gap-3 py-2.5">
                 <FolderPlus />
                 Add to collection
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={onToggleMySpace} className="gap-3 py-2.5">
+                {inMySpace ? <FolderMinus /> : <FolderPlus />}
+                {inMySpace ? "Remove from My Space" : "Add to My Space"}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={onStar} className="gap-3 py-2.5">
                 <Bookmark />

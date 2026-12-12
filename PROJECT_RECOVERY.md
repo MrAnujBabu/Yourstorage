@@ -48,9 +48,11 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 
 | फ़ाइल | जिम्मेदारी |
 |---|---|
-| `src/routes/index.tsx` | मुख्य content route और उसके title/description/social metadata |
+| `src/routes/index.tsx`, `space.tsx`, `channels.tsx`, `upload.tsx`, `settings.tsx` | My Library, My Space, Channels, Telegram Upload और Settings के अलग pages तथा metadata |
 | `src/routes/__root.tsx` | साझा shell, Outlet, providers; content route का विकल्प नहीं |
-| `src/components/study-hub.tsx` | library actions, setup/unlock, scan/transfer state, notices |
+| `src/components/study-hub.tsx` | root में एक बार mounted shared library/setup/scan/transfer state; StudyWorkspaceContext से pages को views |
+| `src/lib/study-search.ts` | root में shared validated filter/search/folder/size/tag/view state; page edit उसी current page पर रहे |
+| `src/lib/media-memory-cache.ts` | Active app session में completed-preview reuse: अधिकतम 3 items/100 MiB; persistent या auto-download नहीं |
 | `src/components/study-file-entry.tsx` | Grid/list item और समान action menu |
 | `src/components/study-viewer.tsx` | मुख्यतः video/अन्य media; PDF/image का default path नहीं |
 | `src/lib/local-pdf-store.ts` | directory handles, local File access, IndexedDB, explicit offline cache, disk save |
@@ -63,13 +65,24 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 | `src/lib/telegram-plan.ts` | natural-order metadata-only batches/manifests; implicit upload नहीं |
 | `src/test/` | व्यवहार और regression tests |
 
+### Multi-page workspace (December 2026 update)
+
+- My Library में nested folders/create/rename/remove/re-parent, clickable breadcrumbs, folder-targeted local import, virtual file moves, Grid/List और Notion-style Source/Type/Date/Folder/Size/Tag filters हैं। Tags and notes existing file menu में हैं; PDF full-text search या new AND/OR query builder नहीं जोड़ा गया।
+- My Space local catalog का opt-in reading collection है: केवल manually added items दिखते हैं; पुराने/अन्य Library items अपने-आप शामिल नहीं होते। Library menu से item जोड़ें, My Space के “Add from My Library” से पुराने items चुनें, या My Space पर नए local files import करें। जोड़ना IndexedDB metadata में सुरक्षित होता है; item menu से My Space से हटाने पर वह My Library में रहता है। Folders, tags, virtual moves और manual ordering बने रहते हैं; originals या Telegram posts नहीं बदलते। Walkthrough केवल inspiration था, exact UI copy नहीं की गई।
+- Opt-in membership was verified at 411×745 with a metadata-only imported catalog: My Space started empty; add/remove kept the Library entry; the selection returned after reload; and direct local import appeared only in the selected Space list. `bun run test --maxWorkers=2`: 132/132 passed. This did not exercise Telegram media fetching.
+- Channels पर discovery और existing bounded scans; Telegram Upload पर local selection/drop area, destination और existing explicit pause/resume upload queue; Settings पर connection, vault, catalog import/export और explicit offline-copy clearing हैं।
+- Root में StudyHub एक बार mounted है; routes बदलने से connection/selected Files/transfer state unmount नहीं होते। Refresh अभी भी memory-only login/selected Files खोता है; vault unlock और local reselection की पुरानी सीमाएँ वही हैं।
+- Uploaded white isometric cube (export_2/svg-38.png) header और resized public/favicon.png में है; ZIP में PNG assets हैं, raw SVG नहीं। Uploaded matching icons CDN pointers हैं।
+- Startup offline cache की keys पढ़ता है, हर media Blob नहीं। Local session File सीधे reuse होता है; completed remote previews का in-tab cache अधिकतम 3 items/100 MiB रखता है और StudyHub mounted रहने तक repeat opens में reuse होता है, फिर unmount पर clear होता है। Cache केवल explicit open/download के बाद भरता है; कोई background fetch या auto-save नहीं। Reload के बाद पुन: उपयोग के लिए explicit offline copy चाहिए। Large preview/download, Telegram 512 KiB और offline limits बदले नहीं।
+- Desktop 1280×1800 और mobile 411×721 browser checks: actual synthetic local file import into folder, rename, URL filters/reload, pages/direct loads, catalog export/import read-back, local image display और PDF Blob-tab navigation pass। Native Android PDF plugin और real Telegram authenticated transfers unverified हैं।
+
 ## 4. Telegram में आई समस्याएँ और लागू समाधान
 
 ### A. Import/runtime समस्या: Buffer/process और browser-only dependency
 
 - GramJS को SSR render/module evaluation में runtime setup के साथ import न करें। Hub में type-only import सुरक्षित है; runtime import browser action से होता है।
 - पहले dynamically `prepareTelegramBrowser()` चलाएँ, उसके बाद Telegram adapter dynamically import करें। यह Buffer/process/global तैयार करता है।
-- `vite.config.ts` में existing node-polyfills और `crypto` alias बचाएँ। duplicate TanStack/React/Tailwind plugins, दूसरा router या असंबंधित bundler setup न जोड़ें।
+- `vite.config.ts` में existing node-polyfills, `crypto` alias और node-polyfills का `crypto` override (`telegram/crypto/crypto.js`) बचाएँ। override के बिना built/published bundle में `crypto` खाली module बनता है और Connect पर "This browser could not run Telegram sign-in" आता है, जबकि editor preview ठीक चलता है; इसलिए sign-in को built bundle पर भी जाँचें। duplicate TanStack/React/Tailwind plugins, दूसरा router या असंबंधित bundler setup न जोड़ें।
 - वर्तमान configuration package और lockfile को देखें; पुराने prompt में दिया Vite version actual installed version का प्रमाण नहीं है।
 
 ### B. “Connect” अटकना: handshake false, timeout और late connection
@@ -92,7 +105,7 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 - GramJS FloodWait में literal `FLOOD_WAIT` हमेशा नहीं होता। `telegramWaitSeconds()` numeric `.seconds` या **“A wait of N seconds is required”** जाँचता है। अनजान error से कोई भी संख्या उठाने वाला broad regex मत लगाएँ; वह sensitive input को wait time समझ सकता है।
 - वर्तमान UI wait को लगभग minute/hour में दिखाता है। rate limit मिलने पर बार-बार retry न करें; upload retry भी FloodWait मिलने पर रुकता है।
 - बिना Telegram code वाली GramJS failures (connection टूटना, खाली OTP, code न भेजा जाना, browser runtime fault) `telegramAuthReason()` में केवल fixed fragments से पहचानी जाती हैं और अपना अलग safe message पाती हैं; generic fallback सिर्फ़ सच में अनजान error के लिए है।
-- UI के तीनों sign-in catch `reportTelegramAuthError()` बुलाते हैं, जो console में `[telegram-auth] stage=… type=… code=… status=… reason=…` लिखता है। इस line में error message कभी न जोड़ें; केवल letter-only code, three-digit status और fixed reason tokens।
+- UI के तीनों sign-in catch `reportTelegramAuthError()` बुलाते हैं, जो console में `[telegram-auth] stage=… type=… code=… status=… reason=…` लिखता है। इस line में error message कभी न जोड़ें; केवल letter-only code, three-digit status और fixed reason tokens। Browser runtime fault (TypeError आदि) पर `at=` में stack के केवल identifier-only function names (अधिकतम चार) जुड़ते हैं ताकि फ़ोन पर असली जगह पता चले; message, URL या query कभी नहीं।
 - `restore()` सीधे `updates.GetState` बुलाता है, GramJS का `checkAuthorization()` नहीं: वह हर failure को false बना देता था, जिससे टूटा connection या rate limit भी “session revoked” दिखता था और user को बेवजह saved session भुलाने को कहा जाता था।
 - invalid API ID/Hash, expired OTP, गलत 2FA, revoked session, offline/HTTPS और storage failure के fixed safe messages बचाएँ। API ID और 32-character Hash उसी Telegram application से हों।
 

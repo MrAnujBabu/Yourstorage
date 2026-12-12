@@ -104,6 +104,17 @@ describe("Telegram credential privacy", () => {
     expect(telegramAuthDiagnostic(new Error("Not connected"), "authentication")).toBe(
       "stage=authentication type=Error reason=CONNECTION_LOST",
     );
+    const fault = new TypeError("Cannot read +15555550123 session=synthetic-session");
+    fault.stack = [
+      "TypeError: Cannot read +15555550123 session=synthetic-session",
+      "    at MTProtoSender._connect (https://example.test/a.js?phone=+15555550123:10:5)",
+      "    at async TelegramClient.connect (https://example.test/a.js:20:7)",
+      "    at https://example.test/a.js?session=synthetic-session:30:1",
+      "    at +15555550123 (https://example.test/a.js:40:1)",
+    ].join("\n");
+    expect(telegramAuthDiagnostic(fault, "authentication")).toBe(
+      "stage=authentication type=TypeError reason=BROWSER_RUNTIME at=MTProtoSender._connect>TelegramClient.connect",
+    );
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       reportTelegramAuthError(raw);

@@ -9,6 +9,7 @@ vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
   useSearch: () => ({ q: "", sort: "custom", page: 1, kind: "all", source: "all", range: "all", after: "", before: "" }),
   useNavigate: () => () => Promise.resolve(),
+  useLocation: () => "/",
 }));
 
 const state = vi.hoisted(() => ({
@@ -58,13 +59,15 @@ vi.mock("@/lib/telegram-bridge", () => ({
   },
 }));
 vi.mock("@/components/study-viewer", () => ({
-  StudyViewer: ({ item }: { item: StudyItem }) => (
+  StudyViewer: ({ item, onClose }: { item: StudyItem; onClose: () => void }) => (
     <div data-testid={item.kind === "video" ? "telegram-downloaded-video" : "telegram-preview-viewer"}>
       {item.name}
+      <button type="button" onClick={onClose}>Close reader</button>
     </div>
   ),
 }));
 vi.mock("@/components/pdf-receiver", () => ({ PdfReceiver: () => null }));
+vi.mock("@/components/study-navigation", () => ({ StudyNavigation: () => null }));
 import { StudyHub } from "@/components/study-hub";
 
 async function openDialog(name: "Connect Telegram" | "Unlock Telegram") {
@@ -210,6 +213,90 @@ describe("Telegram login across refresh", () => {
     expect(state.preview).toHaveBeenCalledOnce();
     expect(openTab).not.toHaveBeenCalled();
     expect(screen.queryByRole("region", { name: "Download ready" })).not.toBeInTheDocument();
+  });
+
+  it("reuses a Telegram note after closing its reader while the app stays open", async () => {
+    state.items = [
+      {
+        id: "tg:study:57",
+        name: "cell-cycle-notes.pdf",
+        kind: "pdf",
+        size: 57 * 1024 ** 2,
+        date: Date.UTC(2026, 11, 12),
+        caption: "",
+        folderId: "",
+        tags: "",
+        notes: "",
+        status: "not-started",
+        starred: false,
+        remote: { channel: "biology", messageId: 57, protected: false },
+      },
+    ];
+    state.preview.mockResolvedValue(new Blob(["%PDF-1.7"]));
+    await signIn();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    const actions = await screen.findByRole("button", { name: "File actions for cell-cycle-notes.pdf" });
+    fireEvent.keyDown(actions, { key: "Enter", code: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Preview" }));
+    expect(await screen.findByTestId("telegram-preview-viewer")).toHaveTextContent("cell-cycle-notes.pdf");
+    fireEvent.click(screen.getByRole("button", { name: "Close reader" }));
+    await waitFor(() => expect(screen.queryByTestId("telegram-preview-viewer")).not.toBeInTheDocument());
+
+    fireEvent.keyDown(actions, { key: "Enter", code: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Preview" }));
+
+    expect(await screen.findByTestId("telegram-preview-viewer")).toHaveTextContent("cell-cycle-notes.pdf");
+    expect(state.preview).toHaveBeenCalledOnce();
+  });
+
+  it("reopens a Telegram PDF in a fresh tab without downloading it again", async () => {
+    state.items = [
+      {
+        id: "tg:study:57-direct",
+        name: "cell-cycle-direct.pdf",
+        kind: "pdf",
+        size: 57 * 1024 ** 2,
+        date: Date.UTC(2026, 11, 12),
+        caption: "",
+        folderId: "",
+        tags: "",
+        notes: "",
+        status: "not-started",
+        starred: false,
+        remote: { channel: "biology", messageId: 57, protected: false },
+      },
+    ];
+    state.preview.mockResolvedValue(new Blob(["%PDF-1.7"]));
+    const makeTab = () => ({
+      opener: window,
+      document: { title: "", body: { textContent: "" } },
+      location: { replace: vi.fn() },
+      closed: false,
+      close: vi.fn(),
+    });
+    const firstTab = makeTab();
+    const secondTab = makeTab();
+    const tabs = [firstTab, secondTab];
+    vi.spyOn(window, "open").mockImplementation(() => tabs.shift() as unknown as Window);
+    let urlId = 0;
+    vi.stubGlobal("URL", {
+      createObjectURL: vi.fn(() => `blob:cell-cycle-${urlId++}`),
+      revokeObjectURL: vi.fn(),
+    });
+
+    await signIn();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    const openFile = await screen.findByRole("button", { name: "Open cell-cycle-direct.pdf" });
+    fireEvent.click(openFile);
+    await waitFor(() => expect(firstTab.location.replace).toHaveBeenCalledWith("blob:cell-cycle-0"));
+    firstTab.closed = true;
+
+    fireEvent.click(openFile);
+    await waitFor(() => expect(secondTab.location.replace).toHaveBeenCalledWith("blob:cell-cycle-1"));
+
+    expect(state.preview).toHaveBeenCalledOnce();
+    secondTab.closed = true;
+    await new Promise((resolve) => window.setTimeout(resolve, 1100));
   });
 
   it("keeps a large Telegram PDF in the app until download completes, then offers Save and Open", async () => {

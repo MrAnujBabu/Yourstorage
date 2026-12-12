@@ -111,9 +111,25 @@ export function telegramAuthReason(error: unknown): TelegramAuthReason | null {
   return null;
 }
 
+// Names of the code functions on top of a browser runtime fault's stack. Only
+// plain identifiers are kept: never the message, a URL, a query string or any
+// frame text that could carry user input.
+function runtimeFaultFrames(error: Error): string {
+  const names: string[] = [];
+  for (const line of (error.stack ?? "").split("\n")) {
+    const match = /^\s*at (?:async )?(?:new )?([^\s(]+) \(/.exec(line) ?? /^([^@\s]+)@/.exec(line);
+    const name = match?.[1];
+    if (!name || !/^[A-Za-z_$][A-Za-z0-9_$.]{0,39}$/.test(name)) continue;
+    names.push(name);
+    if (names.length === 4) break;
+  }
+  return names.join(">");
+}
+
 // A diagnostic line built only from fixed tokens: the stage, the error class
 // name, Telegram's letter-only code, a three-digit status and our own reason.
-// It never contains the message, so no phone, API Hash, OTP or session leaks.
+// A browser runtime fault also lists identifier-only function names from its
+// stack. It never contains the message, so no phone, API Hash, OTP or session leaks.
 export function telegramAuthDiagnostic(error: unknown, stage: TelegramAuthStage): string {
   const parts = [`stage=${stage}`];
   if (error instanceof Error) {
@@ -131,6 +147,10 @@ export function telegramAuthDiagnostic(error: unknown, stage: TelegramAuthStage)
     if (internal?.[1]) parts.push(`reason=${internal[1]}`);
     const reason = telegramAuthReason(error);
     if (reason) parts.push(`reason=${reason}`);
+    if (reason === "BROWSER_RUNTIME") {
+      const at = runtimeFaultFrames(error);
+      if (at) parts.push(`at=${at}`);
+    }
   } else parts.push("type=unknown");
   return parts.join(" ");
 }

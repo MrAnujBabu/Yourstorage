@@ -42,23 +42,23 @@ use the editor.
 
 ## Study hub architecture
 
-- Keep catalog channel/type/date/search/sort/page filters in validated route search state and alias/date helpers in study-library.ts; this preserves refresh/history and prevents filtering from triggering transfers.
+- Mount one StudyHub around root Outlet; share My Library/My Space/Channels/Upload/Settings views without resetting Telegram/transfers; keep filters in validated URL state.
 - Apply channel sync bounds and media predicates before catalog merging; reset pagination whenever source or filters change so selected ranges cannot reuse stale offsets. Date inputs use local calendar-day bounds with an exclusive next-day end.
 - Keep success notices transient, progress updates percentage-bounded, and video fullscreen in the visible reader header; preserve bounded remote previews instead of increasing memory limits to imply faster streaming.
 
 - Keep virtual catalog rules in `src/lib/study-library.ts` and persist validated metadata through `local-pdf-store.ts`; virtual moves must never move or delete originals.
 - Dynamically load the Telegram adapter only from browser actions; Telegram sessions stay in memory unless explicitly encrypted by the user, and file bytes go directly to Telegram.
 - Upload local files using bounded Blob slices rather than GramJS's native File buffering; completed-message records, not partial upload offsets, survive reloads.
-- Limit remote in-memory previews and offer explicit disk downloads for large media; cache only user-selected offline copies within a bounded budget and never promise permanent retention.
+- Keep offline cache ID-only at startup; active-session previews cap at 3 items/100 MiB; only explicit saves persist media.
 - Encrypt opt-in Telegram sessions with a user-held passphrase before IndexedDB storage; never persist the unlock key, plaintext API Hash or session.
 - Allow an active Telegram client to save an encrypted login without reauthentication; refresh restores it only after user-held passphrase unlock, never by persisting an unlock key.
 
-- Keep repeated file tiles, compact rows and their action menus in `StudyFileEntry`; the hub owns catalog actions so view switches preserve behavior.
+- Keep StudyFileEntry menus and StudyHub actions; persist explicit My Space membership in the existing catalog, avoiding a duplicate library.
 - Generate external Telegram message URLs through `telegramMessageLink` in `study-library.ts`; opening and copying must target the same validated message without downloading file bytes.
 
 - Store added Telegram channel metadata in the validated catalog; resolve private sources only from account-discovered channels, never auto-join invites or bypass access restrictions.
 - Render authentication failures through fixed safe messages in `telegram-security.ts`; raw provider exceptions may contain credentials and must not reach the UI or telemetry.
-- Log sign-in failures via `reportTelegramAuthError`: fixed tokens only.
+- Log sign-in failures via `reportTelegramAuthError`: fixed tokens only (runtime faults add stack function names).
 - Sanitize operational Telegram errors at the adapter boundary without retaining their cause; every viewer, channel and transfer caller must receive only safe errors.
 - Verify bounded MTProto connection success before login or restore and stop cancelled clients before requesting authentication; GramJS may return false without throwing after retries.
 - Open the Telegram dialog only on user action, sized by `useKeyboardFrame` with a sticky submit row; auto-open blocks phones.
