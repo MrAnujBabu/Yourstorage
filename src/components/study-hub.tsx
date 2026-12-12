@@ -60,6 +60,9 @@ import {
   emptyCatalog,
   filterStudyItems,
   filterChannels,
+  catalogChannels,
+  catalogDateRange,
+  channelMatchesSource,
   resolveChannelSource,
   type StudyChannel,
   mediaKind,
@@ -105,6 +108,26 @@ function fromLocal(record: PdfRecord): StudyItem {
 }
 
 export function StudyHub() {
+  const search = useSearch({ from: "/" });
+  const navigate = useNavigate({ from: "/" });
+  const kind = ["all", "pdf", "image", "video", "document"].includes(search.kind) ? search.kind : "all";
+  const query = search.q;
+  const sort = ["custom", "name", "newest", "largest"].includes(search.sort) ? search.sort : "custom";
+  const sourceFilter = search.source;
+  const period = ["all", "7", "30", "month", "custom"].includes(search.range) ? search.range : "all";
+  const { after, before } = catalogDateRange(period, search.after, search.before);
+  const page = Math.max(1, search.page);
+  function setKind(value: string) { void navigate({ search: (prev) => ({ ...prev, kind: value, page: 1 }) }); }
+  function setQuery(value: string) { void navigate({ replace: true, search: (prev) => ({ ...prev, q: value, page: 1 }) }); }
+  function setSort(value: string) { void navigate({ search: (prev) => ({ ...prev, sort: value, page: 1 }) }); }
+  function setSourceFilter(value: string) { void navigate({ search: (prev) => ({ ...prev, source: value, page: 1 }) }); }
+  function setAfter(value: string) { void navigate({ search: (prev) => ({ ...prev, range: "custom", after: value, before, page: 1 }) }); }
+  function setBefore(value: string) { void navigate({ search: (prev) => ({ ...prev, range: "custom", before: value, after, page: 1 }) }); }
+  function setPage(value: number) { void navigate({ search: (prev) => ({ ...prev, page: value }) }); }
+  function resetFilters() {
+    setMinMB(""); setMaxMB("");
+    void navigate({ search: (prev) => ({ ...prev, source: "all", kind: "all", range: "all", after: "", before: "", q: "", page: 1 }) });
+  }
   const [catalog, setCatalog] = useState<StudyCatalog>(emptyCatalog);
   const current = useRef(catalog);
   const [localFiles, setLocalFiles] = useState<PdfRecord[]>([]);
@@ -112,22 +135,16 @@ export function StudyHub() {
   const [ready, setReady] = useState(false);
   const [legacy, setLegacy] = useState(false);
   const [folder, setFolder] = useState("all");
-  const [kind, setKind] = useState("all");
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState("custom");
   const [grid, setGrid] = useState(true);
   const [minMB, setMinMB] = useState("");
   const [maxMB, setMaxMB] = useState("");
-  const [after, setAfter] = useState("");
-  const [before, setBefore] = useState("");
-  const [sourceFilter, setSourceFilter] = useState("all");
+  const previousLocalFilters = useRef({ folder, minMB, maxMB });
   const [syncAfter, setSyncAfter] = useState("");
   const [syncBefore, setSyncBefore] = useState("");
   const [syncKind, setSyncKind] = useState("all");
   const [syncQuery, setSyncQuery] = useState("");
   const [syncPeriod, setSyncPeriod] = useState("all");
   const [advanced, setAdvanced] = useState(false);
-  const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -265,19 +282,27 @@ export function StudyHub() {
     setScanDone(false);
   }, [channel, syncAfter, syncBefore, syncKind, syncQuery]);
   useEffect(() => {
-    setPage(1);
-  }, [query, kind, folder, sort, minMB, maxMB, after, before, sourceFilter]);
+    setSelected([]);
+  }, [query, kind, folder, minMB, maxMB, after, before, sourceFilter]);
+  useEffect(() => {
+    const previous = previousLocalFilters.current;
+    if (previous.folder === folder && previous.minMB === minMB && previous.maxMB === maxMB) return;
+    previousLocalFilters.current = { folder, minMB, maxMB };
+    void navigate({ replace: true, search: (prev) => ({ ...prev, page: 1 }) });
+  }, [folder, minMB, maxMB, navigate]);
+  const channelOptions = useMemo(() => catalogChannels(catalog), [catalog]);
+  const selectedChannel = channelOptions.find((entry) => channelMatchesSource(entry, sourceFilter));
   const filtered = useMemo(
     () =>
-      filterStudyItems(catalog.items, { query, kind, folder, sort, minMB, maxMB, after, before, source: sourceFilter }),
-    [catalog.items, query, kind, folder, sort, minMB, maxMB, after, before, sourceFilter],
+      filterStudyItems(catalog.items, { query, kind, folder, sort, minMB, maxMB, after, before, source: sourceFilter, channels: catalog.channels }),
+    [catalog.items, catalog.channels, query, kind, folder, sort, minMB, maxMB, after, before, sourceFilter],
   );
   const pages = Math.max(1, Math.ceil(filtered.length / 25));
   const activePage = Math.min(page, pages);
   const visible = filtered.slice((activePage - 1) * 25, activePage * 25);
   const title =
     folder === "all"
-      ? "Files"
+      ? (selectedChannel?.name ?? (sourceFilter === "local" ? "Local files" : sourceFilter !== "all" ? sourceFilter : "Files"))
       : folder === "starred"
         ? "Starred material"
         : (catalog.folders.find((entry) => entry.id === folder)?.name ?? "Your study library");
@@ -902,9 +927,9 @@ export function StudyHub() {
           </div>
           <nav className="flex flex-wrap gap-1 lg:flex-col">
             <Button
-              variant={folder === "all" ? "secondary" : "ghost"}
+              variant={folder === "all" && sourceFilter === "all" ? "secondary" : "ghost"}
               className="justify-start"
-              onClick={() => setFolder("all")}
+              onClick={() => { setFolder("all"); setSourceFilter("all"); }}
             >
               <LovableIcon name="grid" />
               All material <span className="ml-auto text-xs">{catalog.items.length}</span>
@@ -943,6 +968,19 @@ export function StudyHub() {
               </div>
             ))}
           </nav>
+          <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
+            <h2 className="text-xs font-semibold uppercase text-muted-foreground">Channels</h2>
+            <Button size="icon" variant="ghost" aria-label="Manage channels" title="Manage channels" onClick={() => setSourcesOpen(!sourcesOpen)}><Plus /></Button>
+          </div>
+          <nav aria-label="Library channels" className="mt-2 flex max-h-80 flex-col gap-1 overflow-y-auto">
+            <Button variant={sourceFilter === "all" ? "secondary" : "ghost"} className="justify-start" aria-pressed={sourceFilter === "all"} onClick={() => { setFolder("all"); setSourceFilter("all"); }}><Send />All sources<span className="ml-auto text-xs tabular-nums">{catalog.items.length}</span></Button>
+            {channelOptions.map((entry) => (
+              <Button key={entry.id} variant={channelMatchesSource(entry, sourceFilter) ? "secondary" : "ghost"} className="min-w-0 justify-start" title={entry.name} aria-label={`Show channel ${entry.name}`} aria-pressed={channelMatchesSource(entry, sourceFilter)} onClick={() => { setFolder("all"); setSourceFilter(entry.id); }}>
+                <Send /><span className="min-w-0 flex-1 truncate text-left">{entry.name}</span><span className="text-xs tabular-nums">{entry.count}</span>
+              </Button>
+            ))}
+            <Button variant={sourceFilter === "local" ? "secondary" : "ghost"} className="justify-start" aria-pressed={sourceFilter === "local"} onClick={() => { setFolder("all"); setSourceFilter("local"); }}><Folder />Local files<span className="ml-auto text-xs tabular-nums">{catalog.items.filter((item) => !item.remote).length}</span></Button>
+          </nav>
           <div className="mt-6 hidden border-t border-border pt-5 text-xs leading-5 text-muted-foreground lg:block">
             <ShieldCheck className="mb-2 size-5 text-primary" />
             Local linking never uploads files. Telegram transfers use internet data.
@@ -974,8 +1012,8 @@ export function StudyHub() {
             <div>
               <h1 className="text-2xl font-bold sm:text-3xl break-words">{title}</h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                {catalog.items.length} items · {catalog.folders.length} folders ·{" "}
-                {formatBytes(catalog.items.reduce((sum, item) => sum + item.size, 0))} indexed
+                {filtered.length} items · {catalog.folders.length} folders ·{" "}
+                {formatBytes(filtered.reduce((sum, item) => sum + item.size, 0))} indexed
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -1011,6 +1049,27 @@ export function StudyHub() {
               </Button>
             </div>
           </div>
+          <section aria-label="Quick library filters" className="mb-6 grid min-w-0 grid-cols-2 gap-3 border-y border-border py-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+            <label className="col-span-2 min-w-0 text-xs font-medium sm:col-span-1">Channel
+              <select aria-label="Quick channel filter" className={`${field} mt-1`} value={selectedChannel?.id ?? sourceFilter} onChange={(event) => { setFolder("all"); setSourceFilter(event.target.value); }}>
+                <option value="all">All sources · {catalog.items.length}</option>
+                {channelOptions.map((entry) => <option key={entry.id} value={entry.id}>{entry.name} · {entry.count}</option>)}
+                <option value="local">Local files · {catalog.items.filter((item) => !item.remote).length}</option>
+                {sourceFilter !== "all" && sourceFilter !== "local" && !selectedChannel && <option value={sourceFilter}>{sourceFilter}</option>}
+              </select>
+            </label>
+            <label className="min-w-0 text-xs font-medium">Media type
+              <select aria-label="Quick media filter" className={`${field} mt-1`} value={kind} onChange={(event) => setKind(event.target.value)}><option value="all">All media</option>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+            </label>
+            <label className="min-w-0 text-xs font-medium">Date range
+              <select aria-label="Quick date range" className={`${field} mt-1`} value={period} onChange={(event) => { void navigate({ search: (prev) => ({ ...prev, range: event.target.value, after, before, page: 1 }) }); }}><option value="all">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="custom">Custom dates</option></select>
+            </label>
+            <Button variant="ghost" size="icon" className="self-end" aria-label="Clear library filters" title="Clear library filters" onClick={resetFilters}><X /></Button>
+            {period === "custom" && <>
+              <label className="min-w-0 text-xs font-medium">From date<input aria-label="Quick from date" type="date" className={`${field} mt-1`} value={after} onChange={(event) => setAfter(event.target.value)} /></label>
+              <label className="min-w-0 text-xs font-medium">To date<input aria-label="Quick to date" type="date" className={`${field} mt-1`} value={before} onChange={(event) => setBefore(event.target.value)} /></label>
+            </>}
+          </section>
           {sourcesOpen && (
             <section className="mb-6 border-y border-border py-4">
               <h2 className="mb-3 text-base font-semibold">Telegram channels</h2>
@@ -1419,9 +1478,11 @@ export function StudyHub() {
           {advanced && (
             <div className="mb-4 grid grid-cols-2 gap-3 border-b border-border pb-4 sm:grid-cols-4">
               <label className="text-xs font-semibold">Source channel
-                <select aria-label="Filter source channel" className={`${field} mt-1`} value={sourceFilter} onChange={(event) => setSourceFilter(event.target.value)}>
+                <select aria-label="Filter source channel" className={`${field} mt-1`} value={selectedChannel?.id ?? sourceFilter} onChange={(event) => setSourceFilter(event.target.value)}>
                   <option value="all">All sources</option>
-                  {[...new Set(catalog.items.flatMap((item) => item.remote ? [item.remote.channel] : []))].map((id) => <option key={id} value={id}>{catalog.channels.find((entry) => entry.id === id)?.name ?? id}</option>)}
+                  <option value="local">Local files</option>
+                  {channelOptions.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+                  {sourceFilter !== "all" && sourceFilter !== "local" && !selectedChannel && <option value={sourceFilter}>{sourceFilter}</option>}
                 </select>
               </label>
               {[
@@ -1445,13 +1506,7 @@ export function StudyHub() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => {
-                  setMinMB("");
-                  setMaxMB("");
-                  setAfter("");
-                  setBefore("");
-                  setSourceFilter("all");
-                }}
+                onClick={resetFilters}
               >
                 Reset filters
               </Button>

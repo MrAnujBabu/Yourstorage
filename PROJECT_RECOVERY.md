@@ -28,6 +28,7 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 | Collections | Virtual folders/subfolders, ordering, tags, notes; original files/posts को move/delete नहीं करते |
 | Telegram | सुरक्षित API ID/Hash form, OTP/2FA, public search और account-accessible private/own channels |
 | Sync | सीमित page scan या Scan all remaining; तारीख/type/filename-caption keyword; हर पूरी page सहेजना |
+| चैनलवार पढ़ाई | Desktop sidebar में चैनल और कुल फ़ाइल संख्या; mobile/desktop पर ऊपर Channel, Media type और Date range; Local files अलग |
 | PDF/image | local/offline/remote bytes से नया browser tab; compact StudyViewer नहीं |
 | Video | bounded media preview, controls, header fullscreen/fallback, collapsible timestamp notes |
 | Telegram link | स्पष्ट Open in Telegram और Copy Telegram link; दोनों उसी validated message के लिए |
@@ -110,6 +111,9 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 
 ## 5. Sync और media की छोटी लेकिन ज़रूरी बातें
 
+- पढ़ने वाले quick filters केवल पहले से indexed catalog पर लागू हैं; channel चुनना नया scan, upload या media download नहीं करता। Scan filters अलग हैं। Sidebar/quick selector channel बदलते समय collection को All पर लौटाते हैं; अन्य चुने filters साथ लागू रहते हैं।
+- Channel ID और ज्ञात username एक source माने जाते हैं; पुराने catalog के अनजान source भी सूची में रहते हैं। Local files अलग चयन है। Counts पूरे channel के हैं; results चुने type/date/search के हैं। Originals नहीं बदलते।
+- Channel/type/date/search/sort/page URL में रहते हैं; refresh और Back/Forward पर लौटते हैं। Last 7/30 days में आज शामिल है; This month पहली तारीख से आज तक। Custom dates और advanced size filters उपलब्ध हैं। Filter बदलने पर page/selection reset, Clear library filters से पढ़ने वाले filters साफ होते हैं।
 - Date filters **local calendar days** हैं: शुरुआत inclusive, To की अगली midnight exclusive। उलटी/invalid range reject करें।
 - पहली request में end-date `offsetDate`, API-level document/video/photo filter; PDFs के लिए documents आने पर filename/type predicate भी आवश्यक है। keyword filename/caption पर है, PDF की अंदरूनी OCR/full-text search नहीं।
 - Telegram newest-to-oldest scan में start से पुराना मिलने पर history रोकें। **90% savings या निश्चित 10× speed guarantee नहीं**; परिणाम channel/network पर निर्भर है।

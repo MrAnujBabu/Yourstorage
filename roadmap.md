@@ -22,7 +22,7 @@
 ## Planned refinements
 
 - [x] Add BENEFITS.md documenting system benefits, feature list, comparison matrix, honest limits, quick start and planned refinements; documentation only, application behavior unchanged.
-- [ ] Add channel-wise categorization: a Channels switcher in the left sidebar with per-channel file counts plus a top quick filter bar (channel, type, date range) so scanned sources are not shown as one mixed list. Existing Advanced filters source selection remains the interim path.
+- [x] Add channel-wise categorization: sidebar channel counts, top channel/type/date filters, local-only selection, URL restoration and alias-aware sources. All 92 tests pass. Desktop/mobile browser checks with an imported 32-item synthetic catalog verify channel isolation, combined/custom dates, pagination/refresh, local-only selection, advanced/quick agreement and grid/list menus without Telegram requests or runtime errors. This does not verify a new authenticated Telegram scan/download; those existing account/published-origin checks remain blocked separately.
 - [ ] Replace the 100 MB remote preview error with a smart large-media choice offering Open in Telegram and explicit disk download; keep the memory guard and do not claim unlimited streaming.
 - [ ] Evaluate a mobile download fallback for small/medium remote files where the desktop disk picker is unavailable.
 

@@ -3,6 +3,13 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { encryptSession, decryptSession, type SessionVault } from "@/lib/session-vault";
 
+// These tests isolate login storage; navigation is exercised separately in the browser.
+vi.mock("@tanstack/react-router", async (original) => ({
+  ...(await original<typeof import("@tanstack/react-router")>()),
+  useSearch: () => ({ q: "", sort: "custom", page: 1, kind: "all", source: "all", range: "all", after: "", before: "" }),
+  useNavigate: () => () => Promise.resolve(),
+}));
+
 const state = vi.hoisted(() => ({
   vault: null as SessionVault | null,
   login: vi.fn(),

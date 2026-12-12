@@ -74,6 +74,27 @@ export const channelSchema = z.object({
   owned: z.boolean(),
 });
 export type StudyChannel = z.infer<typeof channelSchema>;
+export function channelMatchesSource(channel: StudyChannel, source: string): boolean {
+  return channel.id === source || Boolean(channel.username && channel.username.toLowerCase() === source.replace(/^@/, "").toLowerCase());
+}
+export function catalogChannels(catalog: StudyCatalog): (StudyChannel & { count: number })[] {
+  const sources = [...catalog.channels];
+  for (const item of catalog.items) {
+    const source = item.remote?.channel;
+    if (source && !sources.some((entry) => channelMatchesSource(entry, source)))
+      sources.push({ id: source, name: source, username: "", private: /^-?\d+$/.test(source), owned: false });
+  }
+  return sources.map((entry) => ({ ...entry, count: catalog.items.filter((item) => item.remote && channelMatchesSource(entry, item.remote.channel)).length }));
+}
+export function catalogDateRange(range: string, after: string, before: string, now = new Date()): { after: string; before: string } {
+  if (range === "custom") return { after, before };
+  if (!["7", "30", "month"].includes(range)) return { after: "", before: "" };
+  const dateString = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const start = new Date(now);
+  if (range === "month") start.setDate(1);
+  else start.setDate(start.getDate() - Number(range) + 1);
+  return { after: dateString(start), before: dateString(now) };
+}
 export function filterChannels(
   channels: StudyChannel[],
   query: string,
@@ -138,6 +159,7 @@ export function filterStudyItems(
     after: string;
     before: string;
     source?: string;
+    channels?: StudyChannel[];
   },
 ): StudyItem[] {
   const query = filters.query.toLowerCase().trim();
@@ -155,7 +177,8 @@ export function filterStudyItems(
       item.size <= max &&
       item.date >= bounds.start &&
       item.date < bounds.end &&
-      (!filters.source || filters.source === "all" || item.remote?.channel === filters.source),
+      (!filters.source || filters.source === "all" || (filters.source === "local" ? !item.remote :
+        Boolean(item.remote && (item.remote.channel === filters.source || filters.channels?.some((channel) => channelMatchesSource(channel, filters.source ?? "") && channelMatchesSource(channel, item.remote?.channel ?? "")))))),
   );
   if (filters.sort === "name")
     result.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));

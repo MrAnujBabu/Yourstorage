@@ -44,6 +44,7 @@ use the editor.
 
 ## Study hub architecture
 
+- Keep catalog channel/type/date/search/sort/page filters in validated route search state and alias/date helpers in study-library.ts; this preserves refresh/history and prevents filtering from triggering transfers.
 - Apply channel sync bounds and media predicates before catalog merging; reset pagination whenever source or filters change so selected ranges cannot reuse stale offsets. Date inputs use local calendar-day bounds with an exclusive next-day end.
 - Keep success notices transient, progress updates percentage-bounded, and video fullscreen in the visible reader header; preserve bounded remote previews instead of increasing memory limits to imply faster streaming.
 

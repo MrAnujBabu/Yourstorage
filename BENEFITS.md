@@ -84,6 +84,7 @@
 | Direct Telegram Client | GramJS MTProto सै सीधा लॉगिन, सर्च, स्कैन, अपलोड और डownsलोड। |
 | Channel Search | पब्लिक और अपने निजी चैनल सर्च, Add और Select करनै कै लिए। |
 | Sync Filters | तारीख/समय सीमा, मीडियै प्रकार और कीवर्ड सै सिंक सीमित करनै कै लिए। |
+| Channel Switcher / Quick Filters | Sidebar में चैनल और फ़ाइल संख्या; ऊपर चैनल, मीडिया प्रकार, Last 7/30 days, This month और custom dates; Local files अलग। यह indexed सामग्री छाँटता है, नया scan/download नहीं करता। |
 | Grid / List Views | फ़ाइल टाइल्स, कॉम्पैक्ट रो, कलैक्शन प्रीव्यू, सॉर्ट और ग्रिड/लिस्ट टॉगल। |
 | File Menu (⋯) | Open, Watch, Add to collection, Bookmark, Download, Copy Telegram link, File info & notes, Move, Remove। |
 | Open in Telegram | किसी भै फ़ाइल कै Telegram मैसेज को 1-क्लिक मै खोलनै कै लिए। |
@@ -143,10 +144,8 @@
 
 ## 📈 संभावित सुधार (Road Ahead)
 
-* **चैनलवार श्रेणीकरण (Channel Switcher):** बाएँ साइडबार मै सीधे चैनल कै नाम
-  (फ़ाइल संख्यै कै साथ) ताक़ि एक टैप मै कवल उसी चैनल कै नोट्स दैखें।
-* **क्विक फ़िल्टर बार:** चैनल, प्रकार और तारीख सीमा कै तीन सीधे ड्रॉपडाउन,
-  Advanced filters खोलनै कै झंझट कै बिना।
+चैनल स्विचर और क्विक फ़िल्टर बार अब उपलब्ध हैं; मोबाइल पर ऊपर Channel चयन इस्तेमाल करें। चुने फ़िल्टर URL में रहते हैं, इसलिए refresh और Back पर वही सूची लौटती है।
+
 * **Smart Large Media Handler:** 100 MB सै बड़ी फ़ाइल पर लाल त्रुटि कै बजाय
   सीधे "Open in Telegram" / "Save to disk" कै विकल्प।
 * **मोबाइल डाउनलोड फ़ॉलबैक:** छोटी-मध्यम फ़ाइलों कै लिए मोबाइल पर मानक ब्रॉउज़र डाउनलोड।

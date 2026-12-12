@@ -23,6 +23,8 @@ API Hash, phone, OTP, 2FA, session और passphrase chat, GitHub, logs, screens
 
 Channel sync में date/type/filename-caption keyword filters merging से पहले लगें। Local calendar-day start inclusive और next-day end exclusive हो। Source/filter बदलने पर pagination reset; हर पूरी scan page अगले request से पहले persist; repeated offsets reject; पुराने दिन पर early stop। Private/own sources केवल authorized account-discovered channels से। Website ingestion या PDF OCR search मौजूद मत बताओ।
 
+Channel-wise sidebar और ऊपर quick channel/type/date filters बचाओ। ये केवल indexed catalog छाँटते हैं, Telegram requests नहीं करते। ज्ञात ID/username aliases एक source, पुराने sources और Local files उपलब्ध रहें। URL filter/search/sort/page state, refresh/Back और inclusive 7/30-day तथा current-month ranges बचाओ। Scan filters अलग रखें; originals कभी न बदलें।
+
 PDF/images पुराने compact viewer के बजाय reserveMediaTab से खोलो: tab click के समय async read से पहले reserve, सही MIME Blob URL, opener isolation, failure cleanup और URL revocation। Native PDF display browser-dependent है। Open in Telegram अलग explicit action रहे; opening/copy दोनों telegramMessageLink का वही validated URL लें। Video header fullscreen, fallback, collapsible timestamp notes और चार-second notices बचाओ।
 
 मौजूदा limits बचाओ: 2 GiB upload target, 512 KiB transfer slices, 100 MiB remote preview/offline item, 500 MiB offline total और 10 MiB catalog import। बड़े remote media के लिए supported desktop browser में explicit direct-to-disk download; unlimited streaming का दावा नहीं। Interrupted current upload फिर शुरू होता है, completed-message records बचते हैं।
