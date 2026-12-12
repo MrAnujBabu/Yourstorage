@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useKeyboardFrame } from "@/hooks/use-keyboard-frame";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -44,6 +45,7 @@ import {
   readCatalogFile,
   saveLibrary,
   saveMediaToDisk,
+  canSaveMediaToDisk,
   saveStudyCatalog,
   loadTelegramVault,
   saveTelegramVault,
@@ -68,6 +70,8 @@ import {
   mediaKind,
   mergeItems,
   PREVIEW_LIMIT,
+  MEMORY_DOWNLOAD_LIMIT,
+  largeMediaOptions,
   reorderItem,
   scanChannelPages,
   telegramMessageLink,
@@ -76,7 +80,7 @@ import {
   syncDateBounds,
 } from "@/lib/study-library";
 import {
-  safeTelegramAuthError,
+  reportTelegramAuthError,
   requireSecureTelegramBrowser,
   type TelegramAuthStage,
 } from "@/lib/telegram-security";
@@ -158,6 +162,8 @@ export function StudyHub() {
   const [editItem, setEditItem] = useState<string | null>(null);
   const [viewer, setViewer] = useState<{ id: string; blob: Blob } | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
+  const [largeItem, setLargeItem] = useState<StudyItem | null>(null);
+  const authFrame = useKeyboardFrame(authOpen);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [vault, setVault] = useState<SessionVault | null>(null);
   const [remember, setRemember] = useState(false);
@@ -255,9 +261,8 @@ export function StudyHub() {
       })
       .finally(() => {
         if (active) {
+          // The Telegram dialog opens only from a deliberate user action, never on load.
           setReady(true);
-          // Opening setup never starts a connection or reads file bytes.
-          setAuthOpen(true);
         }
       });
     return () => {
@@ -421,7 +426,7 @@ export function StudyHub() {
       }
     } catch (err) {
       if (attempt !== authAttempt.current) return;
-      setError(safeTelegramAuthError(err, stage));
+      setError(reportTelegramAuthError(err, stage));
       setAuthStep("idle");
       await bridge.current?.disconnect().catch(() => undefined);
       bridge.current = null;
@@ -453,7 +458,7 @@ export function StudyHub() {
       );
       setAuthOpen(false);
     } catch (err) {
-      if (attempt === authAttempt.current) setError(safeTelegramAuthError(err, "storage"));
+      if (attempt === authAttempt.current) setError(reportTelegramAuthError(err, "storage"));
     } finally {
       if (attempt === authAttempt.current) {
         setPassphrase("");
@@ -496,7 +501,7 @@ export function StudyHub() {
       }
     } catch (err) {
       if (attempt !== authAttempt.current) return;
-      setError(safeTelegramAuthError(err, stage));
+      setError(reportTelegramAuthError(err, stage));
       await bridge.current?.disconnect().catch(() => undefined);
       bridge.current = null;
       setConnected(false);
@@ -565,9 +570,49 @@ export function StudyHub() {
       scanControl.current = null;
     }
   }
+  async function downloadToMemory(item: StudyItem) {
+    setLargeItem(null);
+    setNotice("");
+    if (!connected || !bridge.current) {
+      setError("Connect Telegram to download this file.");
+      return;
+    }
+    setError("");
+    let lastPercent = -1;
+    setBusy(`Downloading ${item.name}`);
+    try {
+      const parts: Uint8Array<ArrayBuffer>[] = [];
+      let received = 0;
+      for await (const chunk of bridge.current.downloadChunks(item, (fraction) => {
+        const percent = Math.round(fraction * 100);
+        if (percent === lastPercent) return;
+        lastPercent = percent;
+        setBusy(`Downloading ${item.name}: ${percent}%`);
+      })) {
+        received += chunk.byteLength;
+        // Telegram's real size can exceed the catalog's; never buffer past the limit.
+        if (received > MEMORY_DOWNLOAD_LIMIT)
+          throw new Error("This file is too large for this browser. Open it in Telegram instead.");
+        parts.push(new Uint8Array(chunk));
+      }
+      downloadBlob(new Blob(parts), item.name);
+      setNotice("Download started. A local copy takes disk space and can be opened offline.");
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy("");
+    }
+  }
   async function openItem(item: StudyItem, download = false) {
     setError("");
     setNotice("");
+    const diskPicker = canSaveMediaToDisk();
+    const tooLarge = Boolean(item.remote) && item.size > PREVIEW_LIMIT;
+    // Decide before reserving a tab, so a large remote file never opens a blank one.
+    if (tooLarge && !item.localId && (!download || !diskPicker)) {
+      setLargeItem(item);
+      return;
+    }
     let lastPercent = -1;
     const openingProgress = (fraction: number) => {
       const percent = Math.round(fraction * 100);
@@ -599,7 +644,12 @@ export function StudyHub() {
       if (!blob && item.remote) {
         if (!connected || !bridge.current)
           throw new Error("Connect Telegram to open this remote file.");
-        if (download) {
+        if (tooLarge && (!download || !diskPicker)) {
+          mediaTab?.close();
+          setLargeItem(item);
+          return;
+        }
+        if (download && diskPicker) {
           blob = await saveMediaToDisk(
             item.name,
             bridge.current.downloadChunks(item, openingProgress),
@@ -1924,12 +1974,87 @@ export function StudyHub() {
         </DialogContent>
       </Dialog>
       <Dialog
+        open={Boolean(largeItem)}
+        onOpenChange={(open) => {
+          if (!open) setLargeItem(null);
+        }}
+      >
+        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-auto">
+          <DialogTitle className="pr-5 text-base leading-6">Large file</DialogTitle>
+          {largeItem &&
+            (() => {
+              const options = largeMediaOptions(largeItem, canSaveMediaToDisk());
+              return (
+                <>
+                  <DialogDescription className="break-words">
+                    <span className="font-medium text-foreground">{largeItem.name}</span> ·{" "}
+                    {formatBytes(largeItem.size)}
+                  </DialogDescription>
+                  <p className="text-sm">
+                    {options.saveToDisk
+                      ? `Files over ${formatBytes(PREVIEW_LIMIT)} are not loaded into browser memory. Save it straight to disk, or open it in Telegram.`
+                      : `Mobile browser memory limit protected: files over ${formatBytes(PREVIEW_LIMIT)} are not loaded here, so the tab cannot crash.`}
+                  </p>
+                  <div className="grid gap-2">
+                    {options.telegramLink && (
+                      <Button asChild>
+                        <a
+                          href={options.telegramLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setLargeItem(null)}
+                        >
+                          <Send />
+                          Open in Telegram
+                        </a>
+                      </Button>
+                    )}
+                    {options.saveToDisk && (
+                      <Button
+                        variant={options.telegramLink ? "outline" : "default"}
+                        onClick={() => {
+                          setLargeItem(null);
+                          void openItem(largeItem, true);
+                        }}
+                      >
+                        <Download />
+                        Save to disk
+                      </Button>
+                    )}
+                    {options.memoryDownload && (
+                      <Button variant="outline" onClick={() => void downloadToMemory(largeItem)}>
+                        <Download />
+                        Download anyway
+                      </Button>
+                    )}
+                  </div>
+                  {options.memoryDownload && (
+                    <p className="text-xs leading-5 text-muted-foreground">
+                      Download anyway keeps the whole file in memory until it is saved. Close other
+                      tabs first; on a low-memory phone the page may reload.
+                    </p>
+                  )}
+                  {!options.telegramLink && !options.saveToDisk && !options.memoryDownload && (
+                    <p className="text-xs leading-5 text-muted-foreground">
+                      No Telegram link is available for this file. Use Chrome or Edge on a computer
+                      to save it to disk.
+                    </p>
+                  )}
+                </>
+              );
+            })()}
+        </DialogContent>
+      </Dialog>
+      <Dialog
         open={authOpen}
         onOpenChange={(open) => {
           if (!open) closeAuth();
         }}
       >
-        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-auto">
+        <DialogContent
+          className="max-h-[90dvh] w-[calc(100%-2rem)] scroll-pb-20 overflow-auto"
+          {...(authFrame ? { style: authFrame } : {})}
+        >
           <DialogTitle>Telegram connection</DialogTitle>
           <DialogDescription>
             Telegram connects directly; remembered sessions are encrypted in this browser.
@@ -2210,7 +2335,13 @@ export function StudyHub() {
                   {error}
                 </p>
               )}
-              <div className="flex flex-wrap gap-2">
+              <p className="text-xs leading-5 text-muted-foreground">
+                Use only material you are authorized to access. Protected content and channel
+                restrictions are not bypassed. Saved sessions require your unlock passphrase after
+                reload. Browser data deletion removes saved sessions. Telegram can expire or revoke
+                a session; lifetime connection is not guaranteed.
+              </p>
+              <div className="sticky -bottom-6 -mx-6 -mb-6 flex flex-wrap gap-2 border-t border-border bg-background px-6 py-3">
                 <Button type="submit" disabled={authStep === "connecting"}>
                   <Send />
                   {authStep === "idle"
@@ -2227,12 +2358,6 @@ export function StudyHub() {
                   </Button>
                 )}
               </div>
-              <p className="text-xs leading-5 text-muted-foreground">
-                Use only material you are authorized to access. Protected content and channel
-                restrictions are not bypassed. Saved sessions require your unlock passphrase after
-                reload. Browser data deletion removes saved sessions. Telegram can expire or revoke
-                a session; lifetime connection is not guaranteed.
-              </p>
             </form>
           )}
         </DialogContent>

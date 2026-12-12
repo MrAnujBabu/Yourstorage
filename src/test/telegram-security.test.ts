@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   safeTelegramAuthError,
+  telegramAuthDiagnostic,
+  reportTelegramAuthError,
   safeTelegramOperationError,
   safeTelegramRequest,
   requireSecureTelegramBrowser,
@@ -54,6 +56,63 @@ describe("Telegram credential privacy", () => {
     expect(safeTelegramAuthError(digits)).toBe(
       "Telegram sign-in failed. Check your connection and setup, then try again.",
     );
+  });
+  it("names a dropped connection instead of the generic sign-in failure", () => {
+    for (const raw of [
+      "Cannot send requests while disconnected. Please reconnect.",
+      "Not connected",
+      "WebSocket was closed",
+      "Request was unsuccessful 5 time(s)",
+    ])
+      expect(safeTelegramAuthError(new Error(raw))).toBe(
+        "The Telegram connection dropped during sign-in. Switch between Wi-Fi and mobile data or turn off any VPN or ad blocker, then sign in once more.",
+      );
+  });
+  it("names an empty code, an unsent code and a browser fault", () => {
+    expect(safeTelegramAuthError(new Error("Code is empty"))).toBe(
+      "Enter the Telegram verification code.",
+    );
+    expect(safeTelegramAuthError(new Error("Failed to retrieve phone code hash"))).toBe(
+      "Telegram did not send a verification code. Wait a few minutes, then try once.",
+    );
+    expect(safeTelegramAuthError(new TypeError("x is not a function +15555550123"))).toBe(
+      "This browser could not run Telegram sign-in. Update it or open the app in Chrome, then try again.",
+    );
+  });
+  it("shows a single-word Telegram code", () => {
+    const forbidden = Object.assign(new Error("403: FORBIDDEN"), { errorMessage: "FORBIDDEN" });
+    expect(safeTelegramAuthError(forbidden)).toBe(
+      "Telegram refused this sign-in (FORBIDDEN). Do not retry repeatedly.",
+    );
+  });
+  it("logs only fixed tokens, never the phone, hash, OTP or session", () => {
+    class RPCError extends Error {}
+    const raw = Object.assign(
+      new RPCError("400: SOME_NEW_RULE phone=+15555550123 hash=synthetic-hash otp=123456"),
+      { errorMessage: "SOME_NEW_RULE", code: 400 },
+    );
+    expect(telegramAuthDiagnostic(raw, "authentication")).toBe(
+      "stage=authentication type=RPCError code=SOME_NEW_RULE status=400",
+    );
+    const secret = Object.assign(new Error("session=synthetic-session +15555550123"), {
+      errorMessage: "PHONE_15555550123",
+      code: 15555550123,
+    });
+    expect(telegramAuthDiagnostic(secret, "authentication")).toBe(
+      "stage=authentication type=Error",
+    );
+    expect(telegramAuthDiagnostic(new Error("Not connected"), "authentication")).toBe(
+      "stage=authentication type=Error reason=CONNECTION_LOST",
+    );
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      reportTelegramAuthError(raw);
+      expect(warn).toHaveBeenCalledWith(
+        "[telegram-auth] stage=authentication type=RPCError code=SOME_NEW_RULE status=400",
+      );
+    } finally {
+      warn.mockRestore();
+    }
   });
   it("identifies rejected API credentials without disclosing them", () => {
     expect(safeTelegramAuthError(new Error("API_ID_INVALID synthetic-hash"))).toBe(

@@ -166,11 +166,10 @@ export class TelegramBridge {
   async restore(): Promise<void> {
     await this.connectForAuth();
     try {
-      const authorized = await withTelegramConnectionDeadline(() =>
-        this.client.checkAuthorization(),
-      );
-      if (!authorized)
-        throw new Error("This Telegram session expired. Forget it and log in again.");
+      // GramJS checkAuthorization() turns every failure into "not authorized",
+      // which reported a dropped connection or a rate limit as a revoked session.
+      // Ask Telegram directly so the real error reaches the safe error mapping.
+      await withTelegramConnectionDeadline(() => this.client.invoke(new Api.updates.GetState()));
     } catch (error) {
       this.cancelled = true;
       void this.client.disconnect().catch(() => undefined);

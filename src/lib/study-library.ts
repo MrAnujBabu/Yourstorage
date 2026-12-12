@@ -4,6 +4,8 @@ export type MediaKind = "pdf" | "image" | "video" | "document";
 export type StudyStatus = "not-started" | "in-progress" | "completed";
 export const UPLOAD_LIMIT = 2 * 1024 ** 3;
 export const PREVIEW_LIMIT = 100 * 1024 ** 2;
+/** Largest remote file a browser without a disk picker may explicitly buffer for download. */
+export const MEMORY_DOWNLOAD_LIMIT = 200 * 1024 ** 2;
 
 export interface ChannelSyncFilters {
   after: string;
@@ -60,6 +62,19 @@ export function telegramMessageLink(remote: StudyItem["remote"]): string | null 
   return /^[a-zA-Z][a-zA-Z0-9_]{3,31}$/.test(channel)
     ? `https://t.me/${channel}/${remote.messageId}`
     : null;
+}
+/** Choices offered instead of an in-memory preview for remote media above the preview limit. */
+export function largeMediaOptions(
+  item: Pick<StudyItem, "size" | "remote">,
+  canSaveToDisk: boolean,
+) {
+  const large = Boolean(item.remote) && item.size > PREVIEW_LIMIT;
+  return {
+    large,
+    telegramLink: large ? telegramMessageLink(item.remote) : null,
+    saveToDisk: large && canSaveToDisk,
+    memoryDownload: large && !canSaveToDisk && item.size <= MEMORY_DOWNLOAD_LIMIT,
+  };
 }
 export interface StudyFolder {
   id: string;

@@ -1,5 +1,4 @@
 <!-- LOVABLE:BEGIN -->
-
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -28,7 +27,6 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
-
 <!-- LOVABLE:END -->
 
 ## Local PDF architecture
@@ -60,8 +58,10 @@ use the editor.
 
 - Store added Telegram channel metadata in the validated catalog; resolve private sources only from account-discovered channels, never auto-join invites or bypass access restrictions.
 - Render authentication failures through fixed safe messages in `telegram-security.ts`; raw provider exceptions may contain credentials and must not reach the UI or telemetry.
+- Log sign-in failures via `reportTelegramAuthError`: fixed tokens only.
 - Sanitize operational Telegram errors at the adapter boundary without retaining their cause; every viewer, channel and transfer caller must receive only safe errors.
 - Verify bounded MTProto connection success before login or restore and stop cancelled clients before requesting authentication; GramJS may return false without throwing after retries.
+- Open the Telegram dialog only on user action, sized by `useKeyboardFrame` with a sticky submit row; auto-open blocks phones.
 - Bound GramJS authorization network inactivity to 30 seconds, pausing only while the user enters OTP/2FA; keep a Cancel control available so a stalled request cannot trap the sign-in dialog.
 - Route Telegram channel pagination through `scanChannelPages`; persist every completed page before the next request and reject repeated offsets so full scans terminate and Stop preserves progress.
 - Open local, offline and remote PDFs/images through `reserveMediaTab`, reserving the tab before asynchronous byte reads to avoid popup blocking; retain `StudyViewer` for other media and never redirect to Telegram by default.

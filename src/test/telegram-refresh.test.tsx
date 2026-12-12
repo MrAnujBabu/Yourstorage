@@ -54,9 +54,14 @@ vi.mock("@/components/study-viewer", () => ({ StudyViewer: () => null }));
 vi.mock("@/components/pdf-receiver", () => ({ PdfReceiver: () => null }));
 import { StudyHub } from "@/components/study-hub";
 
+async function openDialog(name: "Connect Telegram" | "Unlock Telegram") {
+  fireEvent.click(await screen.findByRole("button", { name }));
+  return screen.findByRole("dialog");
+}
+
 async function signIn() {
   render(<StudyHub />);
-  const dialog = await screen.findByRole("dialog");
+  const dialog = await openDialog("Connect Telegram");
   fireEvent.change(within(dialog).getByLabelText("Telegram API ID"), {
     target: { value: "12345" },
   });
@@ -87,6 +92,19 @@ describe("Telegram login across refresh", () => {
     vi.unstubAllGlobals();
   });
 
+  it("keeps the Telegram dialog closed on load until the user asks for it", async () => {
+    state.vault = await encryptSession(
+      { apiId: 12345, apiHash: "a".repeat(32), session: "test-session" },
+      "test-refresh-passphrase",
+    );
+    render(<StudyHub />);
+    const button = await screen.findByRole("button", { name: "Unlock Telegram" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(state.restore).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
   it("saves an existing login encrypted and restores after refresh without a second sign-in", async () => {
     await signIn();
     fireEvent.change(screen.getByLabelText("Save login passphrase"), {
@@ -105,7 +123,7 @@ describe("Telegram login across refresh", () => {
     });
     cleanup();
     render(<StudyHub />);
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await openDialog("Unlock Telegram");
     expect(state.restore).not.toHaveBeenCalled();
     fireEvent.change(within(dialog).getByLabelText("Unlock passphrase"), {
       target: { value: "test-refresh-passphrase" },
@@ -119,7 +137,7 @@ describe("Telegram login across refresh", () => {
   it("cancels a stalled sign-in and restores an enabled Connect button", async () => {
     state.login.mockImplementation(() => new Promise<void>(() => {}));
     render(<StudyHub />);
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await openDialog("Connect Telegram");
     fireEvent.change(within(dialog).getByLabelText("Telegram API ID"), {
       target: { value: "12345" },
     });
@@ -160,7 +178,7 @@ describe("Telegram login across refresh", () => {
       "test-refresh-passphrase",
     );
     render(<StudyHub />);
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await openDialog("Unlock Telegram");
     fireEvent.change(within(dialog).getByLabelText("Unlock passphrase"), {
       target: { value: "incorrect-passphrase" },
     });

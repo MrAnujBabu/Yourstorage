@@ -10,7 +10,7 @@ const client = vi.hoisted(() => ({
         onError: (error: unknown) => never;
       }) => Promise<void>
     >(),
-  checkAuthorization: vi.fn<() => Promise<boolean>>(),
+  invoke: vi.fn<() => Promise<unknown>>(),
   disconnect: vi.fn<() => Promise<void>>(),
 }));
 vi.mock("telegram", () => ({
@@ -18,21 +18,22 @@ vi.mock("telegram", () => ({
     connected = false;
     connect = client.connect;
     start = client.start;
-    checkAuthorization = client.checkAuthorization;
+    invoke = client.invoke;
     disconnect = client.disconnect;
     setLogLevel() {}
   },
-  Api: {},
+  Api: { updates: { GetState: class {} } },
 }));
 vi.mock("telegram/sessions", () => ({ StringSession: class {} }));
 import { TelegramBridge } from "@/lib/telegram-bridge";
+import { safeTelegramAuthError } from "@/lib/telegram-security";
 
 describe("Telegram authentication connection gate", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     client.disconnect.mockResolvedValue();
     client.start.mockResolvedValue();
-    client.checkAuthorization.mockResolvedValue(true);
+    client.invoke.mockResolvedValue({});
   });
 
   it("does not start sign-in when GramJS returns false after connection retries", async () => {
@@ -125,7 +126,7 @@ describe("Telegram authentication connection gate", () => {
     vi.useFakeTimers();
     try {
       client.connect.mockResolvedValue(true);
-      client.checkAuthorization.mockImplementation(() => new Promise<boolean>(() => {}));
+      client.invoke.mockImplementation(() => new Promise<unknown>(() => {}));
       const bridge = new TelegramBridge(12345, "a".repeat(32), "saved-session");
       const restore = bridge.restore();
       const rejection = expect(restore).rejects.toThrow("TELEGRAM_CONNECTION_TIMEOUT");
@@ -135,6 +136,31 @@ describe("Telegram authentication connection gate", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("reports a revoked saved session only when Telegram says so", async () => {
+    client.connect.mockResolvedValue(true);
+    client.invoke.mockRejectedValue(
+      Object.assign(new Error("401: AUTH_KEY_UNREGISTERED (caused by updates.GetState)"), {
+        errorMessage: "AUTH_KEY_UNREGISTERED",
+      }),
+    );
+    const bridge = new TelegramBridge(12345, "a".repeat(32), "saved-session");
+    const failure = await bridge.restore().catch((error: unknown) => error);
+    expect(safeTelegramAuthError(failure)).toBe(
+      "Telegram no longer accepts this session. Forget the saved session and sign in again.",
+    );
+    expect(client.disconnect).toHaveBeenCalledOnce();
+  });
+
+  it("does not call a dropped connection during unlock a revoked session", async () => {
+    client.connect.mockResolvedValue(true);
+    client.invoke.mockRejectedValue(new Error("Not connected"));
+    const bridge = new TelegramBridge(12345, "a".repeat(32), "saved-session");
+    const failure = await bridge.restore().catch((error: unknown) => error);
+    expect(safeTelegramAuthError(failure)).toBe(
+      "The Telegram connection dropped during sign-in. Switch between Wi-Fi and mobile data or turn off any VPN or ad blocker, then sign in once more.",
+    );
   });
 
   it("closes a transport that finishes after the 30-second connection deadline", async () => {

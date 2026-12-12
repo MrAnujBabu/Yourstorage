@@ -9,6 +9,7 @@ import {
   resolveChannelSource,
   reorderItem,
   telegramMessageLink,
+  largeMediaOptions,
   type StudyItem,
 } from "@/lib/study-library";
 
@@ -132,5 +133,34 @@ describe("study library rules", () => {
     });
     expect(Object.keys(parsed.items[0] ?? {})).not.toContain("file");
     expect(JSON.stringify(parsed)).not.toContain("secret");
+  });
+});
+
+describe("Large remote media choices", () => {
+  const MB = 1024 ** 2;
+  const remote = { channel: "biology_notes", messageId: 42, protected: false };
+  it("keeps files up to 100 MB on the normal preview path", () => {
+    expect(largeMediaOptions({ size: 100 * MB, remote }, false).large).toBe(false);
+    expect(largeMediaOptions({ size: 500 * MB }, false).large).toBe(false);
+  });
+  it("offers Telegram and direct-to-disk saving on desktop, never a memory download", () => {
+    expect(largeMediaOptions({ size: 900 * MB, remote }, true)).toEqual({
+      large: true,
+      telegramLink: "https://t.me/biology_notes/42",
+      saveToDisk: true,
+      memoryDownload: false,
+    });
+  });
+  it("allows an explicit memory download on mobile only between 100 MB and 200 MB", () => {
+    expect(largeMediaOptions({ size: 150 * MB, remote }, false)).toMatchObject({
+      saveToDisk: false,
+      memoryDownload: true,
+    });
+    expect(largeMediaOptions({ size: 200 * MB, remote }, false).memoryDownload).toBe(true);
+    expect(largeMediaOptions({ size: 200 * MB + 1, remote }, false)).toMatchObject({
+      telegramLink: "https://t.me/biology_notes/42",
+      saveToDisk: false,
+      memoryDownload: false,
+    });
   });
 });
