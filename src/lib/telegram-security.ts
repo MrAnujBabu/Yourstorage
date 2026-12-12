@@ -14,6 +14,10 @@ const safeOperationMessages = new Set([
   "This backup is larger than the 10 MB limit.",
   "Telegram did not confirm the backup.",
   "Telegram could not complete this action. Check your connection and channel permissions, then try again.",
+  "Telegram connection was interrupted. Check your internet connection, then retry the action.",
+  "Your Telegram account cannot read this channel. Check access in Telegram, then try again.",
+  "This channel is not available in your Telegram account’s channel list. Search and select it again before scanning.",
+  "Telegram’s file reference expired. Scan the channel again before opening this file.",
 ]);
 
 export function safeTelegramOperationError(error: unknown): string {
@@ -32,7 +36,20 @@ export function safeTelegramOperationError(error: unknown): string {
     return `Telegram is limiting requests. Wait ${waitText(wait)} before trying again.`;
   if (detail.includes("FLOOD_WAIT"))
     return "Telegram is limiting requests. Wait before trying again.";
+  if (telegramConnectionInterrupted(error) || detail === "TELEGRAM_CONNECTION_TIMEOUT" || detail === "TELEGRAM_CONNECTION_FAILED")
+    return "Telegram connection was interrupted. Check your internet connection, then retry the action.";
+  const code = telegramErrorCode(error);
+  if (["CHANNEL_PRIVATE", "USER_NOT_PARTICIPANT", "CHAT_FORBIDDEN", "CHANNEL_INVALID"].includes(code ?? "") || /\b(CHANNEL_PRIVATE|USER_NOT_PARTICIPANT|CHAT_FORBIDDEN|CHANNEL_INVALID)\b/.test(detail))
+    return "Your Telegram account cannot read this channel. Check access in Telegram, then try again.";
+  if (detail.includes("Could not find the input entity") || detail.includes("Could not find input entity"))
+    return "This channel is not available in your Telegram account’s channel list. Search and select it again before scanning.";
+  if (code === "FILE_REFERENCE_EXPIRED" || detail.includes("FILE_REFERENCE_EXPIRED"))
+    return "Telegram’s file reference expired. Scan the channel again before opening this file.";
   return "Telegram could not complete this action. Check your connection and channel permissions, then try again.";
+}
+
+export function telegramConnectionInterrupted(error: unknown): boolean {
+  return error instanceof Error && connectionLostFragments.some((fragment) => error.message.includes(fragment));
 }
 
 export async function safeTelegramRequest<T>(request: () => Promise<T>): Promise<T> {

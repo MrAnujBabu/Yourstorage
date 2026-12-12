@@ -43,6 +43,7 @@ export function StudyFileEntry({
   onDownload,
   onPrepareForLovable,
   onOrganize,
+  onMoveTo,
   onToggleMySpace,
   inMySpace,
   onStar,
@@ -65,6 +66,7 @@ export function StudyFileEntry({
   onDownload: () => void;
   onPrepareForLovable: () => void;
   onOrganize: () => void;
+  onMoveTo?: () => void;
   onToggleMySpace: () => void;
   inMySpace: boolean;
   onStar: () => void;
@@ -188,8 +190,9 @@ export function StudyFileEntry({
               )}
               <DropdownMenuItem onSelect={onOrganize} className="gap-3 py-2.5">
                 <FolderPlus />
-                Add to collection
+                {onMoveTo ? "File details & notes" : "Add to collection"}
               </DropdownMenuItem>
+              {onMoveTo && <DropdownMenuItem onSelect={onMoveTo} className="gap-3 py-2.5"><FolderPlus />Move to folder…</DropdownMenuItem>}
               <DropdownMenuItem onSelect={onToggleMySpace} className="gap-3 py-2.5">
                 {inMySpace ? <FolderMinus /> : <FolderPlus />}
                 {inMySpace ? "Remove from My Space" : "Add to My Space"}

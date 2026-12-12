@@ -5,6 +5,7 @@ import {
   filterStudyItems,
   itemsInMySpace,
   itemSchema,
+  resumePdfPage,
   mergeItems,
   mediaKind,
   normalizeChannel,
@@ -14,6 +15,10 @@ import {
   telegramMessageLink,
   largeMediaOptions,
   addItemsToMySpace,
+  moveStudyFolder,
+  moveStudyItems,
+  studyFolderTrail,
+  toggleStudyBookmark,
   type StudyItem,
 } from "@/lib/study-library";
 
@@ -41,6 +46,46 @@ const filters = {
   before: "",
 };
 describe("study library rules", () => {
+  it("keeps old folder metadata valid and accepts the six My Space colors", () => {
+    const folders = [
+      { id: "legacy", name: "Legacy", parentId: "" },
+      { id: "colored", name: "Colored", parentId: "", color: "magenta", createdAt: 123 },
+    ];
+    expect(catalogSchema.parse({ version: 1, items: [], folders }).folders).toEqual(folders);
+    expect(catalogSchema.safeParse({
+      version: 1, items: [], folders: [{ id: "bad", name: "Bad", parentId: "", color: "orange" }],
+    }).success).toBe(false);
+  });
+  it("moves only selected files virtually and preserves their My Space membership", () => {
+    const catalog = {
+      version: 1 as const,
+      folders: [{ id: "target", name: "Target", parentId: "", inMySpace: true }],
+      items: [
+        { ...item("mine", "pdf"), inMySpace: true },
+        { ...item("outside", "pdf"), inMySpace: false },
+      ],
+      channels: [],
+    };
+    const moved = moveStudyItems(catalog, ["mine"], "target");
+    expect(moved.items).toMatchObject([
+      { id: "mine", folderId: "target", inMySpace: true },
+      { id: "outside", folderId: "", inMySpace: false },
+    ]);
+    expect(() => moveStudyItems(catalog, ["mine"], "missing")).toThrow("available destination");
+  });
+  it("rejects moving a folder into itself or a descendant", () => {
+    const catalog = {
+      version: 1 as const,
+      folders: [
+        { id: "parent", name: "Parent", parentId: "" },
+        { id: "child", name: "Child", parentId: "parent" },
+      ],
+      items: [],
+      channels: [],
+    };
+    expect(() => moveStudyFolder(catalog, "parent", "child")).toThrow("inside itself");
+    expect(studyFolderTrail(catalog, "child").map((entry) => entry.id)).toEqual(["parent", "child"]);
+  });
   it("keeps My Space opt-in while leaving every item available in My Library", () => {
     const existing = { ...item("existing", "pdf"), tags: "" };
     const added = { ...item("added", "pdf"), inMySpace: true };
@@ -61,6 +106,14 @@ describe("study library rules", () => {
       { id: "general-space", name: "General", parentId: "", inMySpace: true },
     ]);
     expect(added.items[0]).toMatchObject({ inMySpace: true, folderId: "general-space" });
+  });
+  it("bookmarks into General and keeps the file in My Space when the bookmark is removed", () => {
+    const catalog = { version: 1 as const, folders: [], items: [{ ...item("saved", "pdf"), tags: "" }], channels: [] };
+    const bookmarked = toggleStudyBookmark(catalog, "saved", "general-space");
+    expect(bookmarked.items[0]).toMatchObject({ starred: true, inMySpace: true, folderId: "general-space" });
+    expect(bookmarked.folders[0]).toMatchObject({ id: "general-space", name: "General", inMySpace: true });
+    const unbookmarked = toggleStudyBookmark(bookmarked, "saved", "unused");
+    expect(unbookmarked.items[0]).toMatchObject({ starred: false, inMySpace: true, folderId: "general-space" });
   });
   it("reuses the existing My Space General folder and preserves folders already assigned", () => {
     const catalog = {
@@ -211,5 +264,23 @@ describe("Large remote media choices", () => {
       saveToDisk: false,
       memoryDownload: false,
     });
+  });
+});
+
+describe("Resume reading", () => {
+  const base = { id: "local:a", name: "a.pdf", kind: "pdf" as const, size: 1, date: 0 };
+  it("reopens a PDF on the remembered page and stays inside the document", () => {
+    expect(resumePdfPage({ kind: "pdf", lastPage: 12 })).toBe(12);
+    expect(resumePdfPage({ kind: "pdf", lastPage: 12 }, 5)).toBe(5);
+    expect(resumePdfPage({ kind: "pdf" })).toBe(1);
+    expect(resumePdfPage({ kind: "video", lastPage: 12 })).toBe(1);
+  });
+  it("keeps older catalog exports readable and rejects an invalid page", () => {
+    expect(itemSchema.parse(base).lastPage).toBeUndefined();
+    expect(itemSchema.safeParse({ ...base, lastPage: 0 }).success).toBe(false);
+  });
+  it("keeps the remembered page when a channel or folder is scanned again", () => {
+    const old = { ...itemSchema.parse(base), lastPage: 9 };
+    expect(mergeItems([old], [itemSchema.parse(base)])[0]?.lastPage).toBe(9);
   });
 });

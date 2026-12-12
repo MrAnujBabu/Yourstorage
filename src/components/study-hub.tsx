@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent 
 import { useNavigate, useSearch, useLocation } from "@tanstack/react-router";
 import {
   ArrowDown,
+  Home,
   List,
   BookOpen,
   Check,
@@ -32,6 +33,8 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { StudyNavigation } from "@/components/study-navigation";
 import { StudyGlyph } from "@/components/study-glyph";
+import { StudyQuickFilters } from "@/components/study-quick-filters";
+import { quickLibraryFilterCount } from "@/lib/study-search";
 import { StudyWorkspaceContext } from "@/components/study-workspace-context";
 import { MediaMemoryCache } from "@/lib/media-memory-cache";
 import { PdfReceiver } from "@/components/pdf-receiver";
@@ -78,6 +81,7 @@ import {
   resolveChannelSource,
   type StudyChannel,
   mediaKind,
+  moveStudyItems,
   mergeItems,
   PREVIEW_LIMIT,
   MEMORY_DOWNLOAD_LIMIT,
@@ -91,6 +95,7 @@ import {
   localItemsInFolder,
   itemsInMySpace,
   addItemsToMySpace,
+  toggleStudyBookmark,
   isInMySpace,
   mySpaceFolderIds,
   retagStudyItem,
@@ -99,6 +104,7 @@ import {
   telegramMessageLink,
   type StudyCatalog,
   type StudyItem,
+  type StudyFolderColor,
   syncDateBounds,
 } from "@/lib/study-library";
 import {
@@ -126,6 +132,14 @@ import { telegramReconnectDelay, telegramSessionRejected } from "@/lib/telegram-
 const field =
   "w-full min-w-0 rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
 const labels = { pdf: "PDFs", image: "Images", video: "Videos", document: "Documents" };
+const folderColorNames: Record<StudyFolderColor, string> = {
+  navy: "Navy",
+  magenta: "Magenta",
+  emerald: "Emerald",
+  teal: "Teal",
+  green: "Green",
+  blue: "Blue",
+};
 function message(error: unknown): string {
   return error instanceof Error ? error.message : "Something went wrong. Please try again.";
 }
@@ -179,6 +193,8 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   }
   const [catalog, setCatalog] = useState<StudyCatalog>(emptyCatalog);
   const current = useRef(catalog);
+  const librarySearch = useRef<HTMLInputElement>(null);
+  const spaceSearch = useRef<HTMLInputElement>(null);
   const [localFiles, setLocalFiles] = useState<PdfRecord[]>([]);
   const [localFolders, setLocalFolders] = useState<PdfFolder[]>([]);
   const [ready, setReady] = useState(false);
@@ -196,6 +212,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   const [renameName, setRenameName] = useState("");
   const [renameError, setRenameError] = useState("");
   const [moveFolder, setMoveFolder] = useState("");
+  const [moveItemIds, setMoveItemIds] = useState<string[]>([]);
   const [moveParent, setMoveParent] = useState("");
   const [moveFolderError, setMoveFolderError] = useState("");
   const [storage, setStorage] = useState({ usage: 0, quota: 0 });
@@ -311,11 +328,14 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     saved: boolean;
   } | null>(null);
   const [busy, setBusy] = useState("");
+  const [downloadActive, setDownloadActive] = useState(false);
+  const downloadControl = useRef<AbortController | null>(null);
   const filesInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
   const importInput = useRef<HTMLInputElement>(null);
   const [newFolder, setNewFolder] = useState(false);
   const [folderName, setFolderName] = useState("");
+  const [folderColor, setFolderColor] = useState<StudyFolderColor>("navy");
   const [parent, setParent] = useState("");
   const [editItem, setEditItem] = useState<string | null>(null);
   const [viewer, setViewer] = useState<{ id: string; blob: Blob } | null>(null);
@@ -408,6 +428,20 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       items: current.current.items.map((item) => (item.id === id ? { ...item, ...patch } : item)),
     });
   }
+  function toggleBookmark(id: string) {
+    const item = current.current.items.find((entry) => entry.id === id);
+    if (!item) return;
+    const bookmarking = !item.starred;
+    const next = toggleStudyBookmark(current.current, id, crypto.randomUUID());
+    update(next);
+    if (bookmarking) {
+      const saved = next.items.find((entry) => entry.id === id);
+      const folderName = next.folders.find((entry) => entry.id === saved?.folderId)?.name;
+      setNotice(`Bookmarked and added to My Space${folderName ? ` in ${folderName}` : ""}.`);
+    } else {
+      setNotice("Bookmark removed. The file remains in My Space.");
+    }
+  }
   function toggleMySpace(id: string) {
     const item = current.current.items.find((entry) => entry.id === id);
     if (!item) return;
@@ -426,15 +460,6 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     setSpacePickerQuery("");
     setSpacePickerOpen(false);
     setNotice(`${count} ${count === 1 ? "item" : "items"} added to My Space.`);
-  }
-  function moveItems(ids: string[], destination: string) {
-    if (!destination) return;
-    const folderId = destination === "unfiled" ? "" : destination;
-    update({
-      ...current.current,
-      items: current.current.items.map((item) => ids.includes(item.id) ? { ...item, folderId } : item),
-    });
-    setSelected([]);
   }
   useEffect(() => {
     folderInput.current?.setAttribute("webkitdirectory", "");
@@ -646,6 +671,22 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     const parentId = catalog.folders.some((entry) => entry.id === folder) ? folder : "";
     return mine.filter((entry) => entry.parentId === parentId);
   }, [catalog, folder, query, tag, spaceFolderIds]);
+  const spaceParentId = catalog.folders.some((entry) => entry.id === folder) ? folder : "";
+  const spaceCurrentFolderCount = catalog.folders.filter(
+    (entry) => entry.parentId === spaceParentId && spaceFolderIds.has(entry.id),
+  ).length;
+  const moveDestinationFolders = catalog.folders
+    .filter((entry) => currentPage !== "/space" || spaceFolderIds.has(entry.id))
+    .filter((entry) => !moveFolder || !studyFolderTrail(catalog, entry.id).some((ancestor) => ancestor.id === moveFolder));
+  const movingFolderEntry = catalog.folders.find((entry) => entry.id === moveFolder);
+  const movingItemEntries = catalog.items.filter((item) => moveItemIds.includes(item.id));
+  const moveTargetUnchanged = moveFolder
+    ? movingFolderEntry?.parentId === moveParent
+    : movingItemEntries.length === 0 || movingItemEntries.every((item) => item.folderId === moveParent);
+  const currentSpaceFolder = catalog.folders.find((entry) => entry.id === folder);
+  const spaceFolderCountForBreadcrumb = !tag && !query.trim() && folder !== "starred"
+    ? spaceCurrentFolderCount
+    : undefined;
   const spacePages = Math.max(1, Math.ceil(spaceItems.length / 25));
   const spaceActivePage = Math.min(page, spacePages);
   const spaceVisible = spaceItems.slice((spaceActivePage - 1) * 25, spaceActivePage * 25);
@@ -677,6 +718,9 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   }
   async function linkFolder() {
     if (!supportsDirectoryPicker()) {
+      setNotice(window.self !== window.top
+        ? "This embedded preview uses the browser folder picker. Selected files are available for this visit; choose the folder again after a reload."
+        : "Choose a folder in your browser. Selected files are available for this visit; choose the folder again after a reload.");
       folderInput.current?.click();
       return;
     }
@@ -1011,6 +1055,9 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       return;
     }
     setError("");
+    const controller = new AbortController();
+    downloadControl.current = controller;
+    setDownloadActive(true);
     let lastPercent = -1;
     setBusy(`Downloading ${item.name}`);
     try {
@@ -1021,7 +1068,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         if (percent === lastPercent) return;
         lastPercent = percent;
         setBusy(`Downloading ${item.name}: ${percent}%`);
-      })) {
+      }, controller.signal)) {
         received += chunk.byteLength;
         // Telegram's real size can exceed the catalog's; never buffer past the limit.
         if (received > MEMORY_DOWNLOAD_LIMIT)
@@ -1038,8 +1085,11 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       if (!previewInApp)
         setPendingDownload({ blob, filename: item.name, forLovableChat, item, opened, saved: false });
     } catch (err) {
-      setError(message(err));
+      if (controller.signal.aborted) setNotice("Download canceled. Incomplete data was discarded.");
+      else setError(message(err));
     } finally {
+      if (downloadControl.current === controller) downloadControl.current = null;
+      setDownloadActive(false);
       setBusy("");
     }
   }
@@ -1070,6 +1120,11 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       }
     }
     if (download) setPendingDownload(null);
+    const controller = download ? new AbortController() : null;
+    if (controller) {
+      downloadControl.current = controller;
+      setDownloadActive(true);
+    }
     let lastPercent = -1;
     const openingProgress = (fraction: number) => {
       const percent = Math.round(fraction * 100);
@@ -1123,7 +1178,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         if (download && saveHandle) {
           const savedFile = await saveMediaToDisk(
             item.name,
-            bridge.current.downloadChunks(item, openingProgress),
+            bridge.current.downloadChunks(item, openingProgress, controller?.signal),
             saveHandle,
           );
           let opened = false;
@@ -1156,7 +1211,19 @@ export function StudyHub({ children }: { children?: ReactNode }) {
           }
           return;
         } else {
-          blob = await bridge.current.preview(item, openingProgress);
+          if (download) {
+            const parts: Uint8Array<ArrayBuffer>[] = [];
+            let received = 0;
+            for await (const chunk of bridge.current.downloadChunks(item, openingProgress, controller?.signal)) {
+              received += chunk.byteLength;
+              if (received > MEMORY_DOWNLOAD_LIMIT)
+                throw new Error("This file is too large for this browser. Open it in Telegram instead.");
+              parts.push(chunk);
+            }
+            blob = new Blob(parts);
+          } else {
+            blob = await bridge.current.preview(item, openingProgress);
+          }
         }
       }
       if (!blob) throw new Error("Reselect the local file, or connect its Telegram source.");
@@ -1214,8 +1281,11 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       } else setViewer({ id: item.id, blob });
     } catch (err) {
       mediaTab?.close();
-      if (!(err instanceof DOMException && err.name === "AbortError")) setError(message(err));
+      if (controller?.signal.aborted) setNotice("Download canceled. Incomplete data was discarded.");
+      else if (!(err instanceof DOMException && err.name === "AbortError")) setError(message(err));
     } finally {
+      if (controller && downloadControl.current === controller) downloadControl.current = null;
+      if (controller) setDownloadActive(false);
       setBusy("");
     }
   }
@@ -1362,24 +1432,48 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     const id = crypto.randomUUID();
     update({
       ...current.current,
-      folders: [...current.current.folders, { id, name, parentId: parent, ...(currentPage === "/space" ? { inMySpace: true } : {}) }],
+      folders: [...current.current.folders, {
+        id,
+        name,
+        parentId: parent,
+        createdAt: Date.now(),
+        ...(currentPage === "/space" ? { inMySpace: true, color: folderColor } : {}),
+      }],
     });
     setFolder(id);
     setNewFolder(false);
     setFolderName("");
+    setFolderColor("navy");
   }
   function startMovingFolder(id: string) {
     const entry = catalog.folders.find((folderEntry) => folderEntry.id === id);
     if (!entry) return;
+    setMoveItemIds([]);
     setMoveFolder(id);
     setMoveParent(entry.parentId);
+    setMoveFolderError("");
+  }
+  function startMovingItems(ids: string[]) {
+    const moving = current.current.items.filter((item) => ids.includes(item.id));
+    if (!moving.length) return;
+    setMoveFolder("");
+    setMoveItemIds(moving.map((item) => item.id));
+    setMoveParent(moving[0]?.folderId ?? "");
     setMoveFolderError("");
   }
   function saveFolderMove(event: React.FormEvent) {
     event.preventDefault();
     try {
-      update(moveStudyFolder(current.current, moveFolder, moveParent));
+      if (moveFolder) {
+        update(moveStudyFolder(current.current, moveFolder, moveParent));
+        setNotice("Folder moved. Its files and originals were not changed.");
+      } else {
+        update(moveStudyItems(current.current, moveItemIds, moveParent));
+        setSelected((ids) => ids.filter((id) => !moveItemIds.includes(id)));
+        setNotice(`${moveItemIds.length} ${moveItemIds.length === 1 ? "file" : "files"} moved. Original files were not changed.`);
+      }
       setMoveFolder("");
+      setMoveItemIds([]);
     } catch (err) {
       setMoveFolderError(message(err));
     }
@@ -1406,17 +1500,18 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   function folderPath(id: string): string {
     return studyFolderPath(catalog, id);
   }
-  function folderBreadcrumbs(rootLabel: string) {
+  function folderBreadcrumbs(rootLabel: string, showRoot = false, folderCount?: number) {
     const trail = studyFolderTrail(catalog, folder);
-    if (!trail.length) return null;
+    if (!trail.length && !showRoot) return null;
     return <nav aria-label="Folder breadcrumbs" className="mb-4 flex min-w-0 flex-wrap items-center gap-1 text-sm">
-      <Button variant="ghost" size="sm" onClick={() => setFolder("all")}>{rootLabel}</Button>
+      {trail.length ? <Button variant="ghost" size="sm" onClick={() => setFolder("all")}>{rootLabel}</Button> : <span aria-current="page" className="px-2 py-1 font-medium">{rootLabel}</span>}
       {trail.map((entry, index) => <span key={entry.id} className="inline-flex min-w-0 items-center gap-1">
         <StudyGlyph name="right" className="size-3 shrink-0 text-muted-foreground" />
         {index === trail.length - 1
           ? <span aria-current="page" className="max-w-40 truncate px-2 py-1 font-medium">{entry.name}</span>
           : <Button variant="ghost" size="sm" className="max-w-40 truncate" onClick={() => setFolder(entry.id)}>{entry.name}</Button>}
       </span>)}
+      {folderCount !== undefined && <span className="ml-1 rounded-full bg-secondary px-2 py-1 text-xs text-muted-foreground">{folderCount} {folderCount === 1 ? "folder" : "folders"}</span>}
     </nav>;
   }
   async function importCatalog(event: ChangeEvent<HTMLInputElement>) {
@@ -1459,8 +1554,9 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   onDownload={() => void openItem(item, true)}
                   onPrepareForLovable={() => void openItem(item, true, true)}
                   onOrganize={() => setEditItem(item.id)}
+                  {...(currentPage === "/space" ? { onMoveTo: () => startMovingItems([item.id]) } : {})}
                   onToggleMySpace={() => toggleMySpace(item.id)}
-                  onStar={() => patchItem(item.id, { starred: !item.starred })}
+                  onStar={() => toggleBookmark(item.id)}
                   onMove={(direction) =>
                     update({
                       ...current.current,
@@ -1590,7 +1686,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                 ))}
             </div>
           )}
-    {filters}
+    <StudyQuickFilters activeCount={quickLibraryFilterCount({ source: sourceFilter, kind, range: period, folder, tag, minMB, maxMB })}>{filters}</StudyQuickFilters>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -1670,6 +1766,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
               <Search className="absolute top-3 left-3 size-4 text-muted-foreground" />
               <input
                 className={`${field} pl-9 pr-10`}
+                ref={librarySearch}
                 aria-label="Search library"
                 placeholder="Search files"
                 value={query}
@@ -1681,7 +1778,8 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   size="icon"
                   className="absolute top-0.5 right-0.5 size-8"
                   aria-label="Clear search"
-                  onClick={() => setQuery("")}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => { setQuery(""); librarySearch.current?.focus(); }}
                 >
                   <StudyGlyph name="close" />
                 </Button>
@@ -1844,16 +1942,21 @@ export function StudyHub({ children }: { children?: ReactNode }) {
           )}
   </>;
   const space = <>
-    {folderBreadcrumbs("My Space")}
+    {folderBreadcrumbs("My Space", true, spaceFolderCountForBreadcrumb)}
     <PageHeading icon="storage" title="My Space" subtitle={`${spaceCatalogItems.length} files · ${spaceFolderIds.size} folders`}>
       {catalog.folders.some((entry) => entry.id === folder) && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="My Space folder options" title="Folder options"><StudyGlyph name="dots" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => { setRenameFolder(folder); setRenameName(catalog.folders.find((entry) => entry.id === folder)?.name ?? ""); setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => startMovingFolder(folder)}>Move folder…</DropdownMenuItem><DropdownMenuItem onSelect={() => removeFolder(folder)}><Trash2 />Remove folder</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
-      <Button variant="outline" size="sm" onClick={() => { setParent(catalog.folders.some((entry) => entry.id === folder) ? folder : ""); setNewFolder(true); }}><FolderPlus />New folder</Button><Button size="sm" onClick={() => filesInput.current?.click()}><Plus />Add files</Button><Button variant="outline" size="sm" onClick={() => { setSpacePickerSelected([]); setSpacePickerQuery(""); setSpacePickerOpen(true); }}><Plus />Add from My Library</Button>
+      <Button variant="outline" size="sm" onClick={() => { setParent(spaceParentId); setNewFolder(true); }}><FolderPlus />New folder</Button><Button size="sm" onClick={() => filesInput.current?.click()}><Plus />Add files</Button><Button variant="outline" size="sm" onClick={() => { setSpacePickerSelected([]); setSpacePickerQuery(""); setSpacePickerOpen(true); }}><Plus />Add from My Library</Button>
     </PageHeading>
     <div className="mb-5 flex flex-wrap items-end gap-3 border-b border-border pb-4">
-      <label className="relative min-w-48 max-w-2xl flex-1">
+      <div className="relative min-w-48 max-w-2xl flex-1">
         <Search className="absolute top-3 left-3 size-4 text-muted-foreground" />
-        <input aria-label="Search My Space" className={`${field} pl-9`} placeholder="Search folders and study items" value={query} onChange={(event) => setQuery(event.target.value)} />
-      </label>
+        <input ref={spaceSearch} aria-label="Search My Space" className={`${field} pl-9 pr-10`} placeholder="Search folders and study items" value={query} onChange={(event) => setQuery(event.target.value)} />
+        {query && (
+          <Button variant="ghost" size="icon" className="absolute top-0.5 right-0.5 size-8" aria-label="Clear My Space search" onMouseDown={(event) => event.preventDefault()} onClick={() => { setQuery(""); spaceSearch.current?.focus(); }}>
+            <StudyGlyph name="close" />
+          </Button>
+        )}
+      </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild><Button variant="outline" size="sm" aria-label="Sort My Space"><ArrowDown />{{ custom: "My order", name: "Name", newest: "Updated", largest: "Size" }[sort]}</Button></DropdownMenuTrigger>
         <DropdownMenuContent align="end">{[
@@ -1872,21 +1975,27 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       <Button size="sm" variant={tag ? "outline" : "secondary"} className="shrink-0 rounded-full" aria-pressed={!tag} onClick={() => setTag("")}>All</Button>
       {spaceTagOptions.map((entry) => <Button key={entry} size="sm" variant={tag === entry ? "secondary" : "outline"} className="shrink-0 rounded-full" aria-pressed={tag === entry} onClick={() => setTag(tag === entry ? "" : entry)}>{entry}</Button>)}
     </div>}
-    {spaceFolders.length > 0 && <section className="mb-7">
-      <div className="section-heading"><h2>Folders</h2><span>{spaceFolders.length} in this location</span></div>
+    {spaceFolders.length > 0 && <section className="mb-7" aria-label="My Space folders">
+      <div className="section-heading"><h2>Folders ({spaceFolders.length})</h2><span>in this location</span></div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {spaceFolders.map((entry) => <Button key={entry.id} variant="outline" className="h-auto min-w-0 justify-start gap-3 rounded-lg p-4 text-left" onClick={() => setFolder(entry.id)} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const id = event.dataTransfer.getData("text/plain"); patchItem(id, { folderId: entry.id }); }}>
-          <span className="grid size-10 shrink-0 place-items-center rounded-md bg-secondary text-secondary-foreground"><Folder className="size-5" /></span>
-          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{entry.name}</span><span className="mt-1 block truncate text-xs text-muted-foreground">{query.trim() ? folderPath(entry.id) : `${catalog.folders.filter((child) => child.parentId === entry.id).length} folders · ${spaceCatalogItems.filter((item) => item.folderId === entry.id).length} items`}</span></span>
-        </Button>)}
+        {spaceFolders.map((entry) => {
+          const childFolders = catalog.folders.filter((child) => child.parentId === entry.id && spaceFolderIds.has(child.id)).length;
+          const itemCount = spaceCatalogItems.filter((item) => item.folderId === entry.id).length;
+          return <article key={entry.id} className="my-space-folder-card flex min-w-0 items-center gap-1 rounded-lg border border-border bg-card p-2">
+            <Button variant="ghost" aria-label={`Open folder ${entry.name}`} className="h-auto min-w-0 flex-1 justify-start gap-3 whitespace-normal p-2 text-left hover:bg-transparent" onClick={() => setFolder(entry.id)}>
+              <span className="my-space-folder-icon grid size-11 shrink-0 place-items-center rounded-lg" data-folder-color={entry.color ?? "navy"}><Folder className="size-5" /></span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{entry.name}</span><span className="mt-1 block truncate text-xs text-muted-foreground">{entry.createdAt ? new Date(entry.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Date unavailable"} · {childFolders} {childFolders === 1 ? "folder" : "folders"}</span></span>
+              <span aria-label={`${itemCount} files`} className="shrink-0 rounded-full border border-border px-2.5 py-1 text-xs tabular-nums text-muted-foreground">{itemCount}</span>
+            </Button>
+            <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-9 shrink-0" aria-label={`Folder actions for ${entry.name}`} title="Folder actions"><StudyGlyph name="dots" className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => { setRenameFolder(entry.id); setRenameName(entry.name); setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => startMovingFolder(entry.id)}><FolderInput />Move to…</DropdownMenuItem><DropdownMenuItem onSelect={() => { setParent(entry.id); setNewFolder(true); }}><FolderPlus />New subfolder</DropdownMenuItem><DropdownMenuItem onSelect={() => removeFolder(entry.id)}><Trash2 />Remove folder</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+          </article>;
+        })}
       </div>
     </section>}
-    <div className="section-heading"><h2>{tag ? `Tagged ${tag}` : query.trim() ? "Search results" : folder === "all" ? "Files" : folder === "starred" ? "Starred files" : "Files in this folder"}</h2><span>{spaceItems.length} items</span></div>
+    <div className="section-heading"><h2>{tag ? `Tagged ${tag}` : query.trim() ? "Search results" : folder === "all" ? "Files" : folder === "starred" ? "Starred files" : "Files in this folder"} ({spaceItems.length})</h2><span>in this location</span></div>
     {selectedSpaceItems.length > 0 && <div className="mb-4 flex flex-wrap items-center gap-3 bg-secondary p-3">
       <span className="text-xs font-semibold">{selectedSpaceItems.length} selected</span>
-      <select aria-label="Move selected in My Space" className={`${field} max-w-52`} value="" onChange={(event) => moveItems(selectedSpaceItems, event.target.value)}>
-        <option value="">Move to…</option><option value="unfiled">Unfiled</option>{catalog.folders.map((entry) => <option key={entry.id} value={entry.id}>{folderPath(entry.id)}</option>)}
-      </select>
+      <Button variant="outline" size="sm" onClick={() => startMovingItems(selectedSpaceItems)}><FolderInput />Move to…</Button>
       <Button variant="ghost" size="sm" onClick={() => setSelected([])}>Clear selection</Button>
     </div>}
     <div className="mb-3 flex items-center justify-between border-b border-border pb-3 text-xs text-muted-foreground">
@@ -2316,10 +2425,13 @@ export function StudyHub({ children }: { children?: ReactNode }) {
             </div>
           )}
           {busy && (
-            <p role="status" className="mb-4 flex items-center gap-2 text-sm">
-              <LoaderCircle className="size-4 animate-spin" />
-              {busy}
-            </p>
+            <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+              <p role="status" className="flex min-w-0 flex-1 items-center gap-2">
+                <LoaderCircle className="size-4 animate-spin" />
+                <span>{busy}</span>
+              </p>
+              {downloadActive && <Button variant="outline" size="sm" onClick={() => downloadControl.current?.abort()}>Cancel download</Button>}
+            </div>
           )}
 {uploading && <div className="workspace-transfer-banner" role="region" aria-label="Active transfer"><Upload className="size-4 shrink-0" /><span className="min-w-0 flex-1 truncate">{transfer.name}</span><span className="text-xs tabular-nums">{Math.round(transfer.fraction * 100)}%</span><Button variant="ghost" size="sm" onClick={() => { void navigate({ to: "/upload" }); }}>View upload</Button></div>}{children ?? library}</main>
       </div>
@@ -2438,17 +2550,33 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         </DialogContent>
       </Dialog>
       <Dialog open={Boolean(renameFolder)} onOpenChange={(open) => { if (!open) setRenameFolder(""); }}><DialogContent><DialogTitle>Rename folder</DialogTitle><DialogDescription>Only the name in your library changes.</DialogDescription><form className="space-y-4" onSubmit={(event) => { event.preventDefault(); try { update(renameStudyFolder(current.current, renameFolder, renameName)); setRenameFolder(""); } catch (err) { setRenameError(message(err)); } }}><input aria-label="New folder name" className={field} value={renameName} onChange={(event) => setRenameName(event.target.value)} maxLength={80} required />{renameError && <p role="alert" className="text-sm text-destructive">{renameError}</p>}<Button type="submit">Save name</Button></form></DialogContent></Dialog>
-      <Dialog open={Boolean(moveFolder)} onOpenChange={(open) => { if (!open) setMoveFolder(""); }}><DialogContent><DialogTitle>Move folder</DialogTitle><DialogDescription>Only its place in your library changes. Files and originals stay unchanged.</DialogDescription><form className="space-y-4" onSubmit={saveFolderMove}><label className="block text-sm">New parent<select aria-label="Move folder to" className={`${field} mt-1`} value={moveParent} onChange={(event) => setMoveParent(event.target.value)}><option value="">Library root</option>{catalog.folders.filter((entry) => !studyFolderTrail(catalog, entry.id).some((ancestor) => ancestor.id === moveFolder)).map((entry) => <option key={entry.id} value={entry.id}>{folderPath(entry.id)}</option>)}</select></label>{moveFolderError && <p role="alert" className="text-sm text-destructive">{moveFolderError}</p>}<Button type="submit">Move folder</Button></form></DialogContent></Dialog>
-      <Dialog open={newFolder} onOpenChange={setNewFolder}>
+      <Dialog open={Boolean(moveFolder || moveItemIds.length)} onOpenChange={(open) => { if (!open) { setMoveFolder(""); setMoveItemIds([]); setMoveFolderError(""); } }}>
+        <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-hidden">
+          <DialogTitle>{moveFolder ? `Move “${movingFolderEntry?.name ?? "folder"}” to…` : movingItemEntries.length === 1 ? `Move “${movingItemEntries[0]?.name ?? "file"}” to…` : `Move ${movingItemEntries.length} files to…`}</DialogTitle>
+          <DialogDescription>Choose where it should appear. Original files and Telegram posts stay unchanged.</DialogDescription>
+          <form className="flex min-h-0 flex-col gap-3" onSubmit={saveFolderMove}>
+            <div className="max-h-[45dvh] space-y-1 overflow-y-auto rounded-md border border-border p-1" role="group" aria-label="Move destination folders">
+              <Button type="button" variant={moveParent === "" ? "secondary" : "ghost"} aria-pressed={moveParent === ""} className="w-full justify-start gap-3" onClick={() => setMoveParent("")}>
+                <Home className="size-4 text-primary" />Top level ({currentPage === "/space" ? "My Space" : "My Library"})
+              </Button>
+              {moveDestinationFolders.map((entry) => <Button key={entry.id} type="button" variant={moveParent === entry.id ? "secondary" : "ghost"} aria-pressed={moveParent === entry.id} className="w-full justify-start gap-3 text-left" onClick={() => setMoveParent(entry.id)}>
+                <Folder className="size-4 shrink-0 text-primary" /><span className="min-w-0 flex-1 truncate">{folderPath(entry.id)}</span>{moveParent === entry.id && <Check className="size-4 shrink-0" />}
+              </Button>)}
+              {!moveDestinationFolders.length && <p className="p-3 text-sm text-muted-foreground">No other folders are available. Choose the top level.</p>}
+            </div>
+            {moveFolderError && <p role="alert" className="text-sm text-destructive">{moveFolderError}</p>}
+            <div className="flex flex-wrap justify-end gap-2"><Button variant="outline" type="button" onClick={() => { setMoveFolder(""); setMoveItemIds([]); }}>Cancel</Button><Button type="submit" disabled={moveTargetUnchanged}>Move here</Button></div>
+          </form>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={newFolder} onOpenChange={(open) => { setNewFolder(open); if (!open) { setFolderName(""); setFolderColor("navy"); } }}>
         <DialogContent className="w-[calc(100%-2rem)]">
-          <DialogTitle>Create a collection</DialogTitle>
-          <DialogDescription>
-            Organize your library without moving original files.
-          </DialogDescription>
+          <DialogTitle>Create Folder</DialogTitle>
+          <DialogDescription>{currentPage === "/space" ? "Organize My Space without moving original files." : "Organize your library without moving original files."}</DialogDescription>
           <form onSubmit={createFolder} className="space-y-4">
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <label className="block text-sm">
-              Collection name
+              <span className="font-semibold uppercase tracking-wide text-muted-foreground">Folder name</span>
               <input
                 className={`${field} mt-1`}
                 aria-label="Folder name"
@@ -2458,26 +2586,20 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                 required
               />
             </label>
-            <label className="block text-sm">
+            {currentPage === "/space" ? <fieldset className="space-y-2">
+              <legend className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Select color</legend>
+              <div className="flex flex-wrap gap-3" role="group" aria-label="Select folder color">
+                {(Object.keys(folderColorNames) as StudyFolderColor[]).map((color) => <button key={color} type="button" className="my-space-color-swatch" data-folder-color={color} aria-label={`Choose ${folderColorNames[color]} folder color`} aria-pressed={folderColor === color} onClick={() => setFolderColor(color)}>{folderColor === color && <Check className="size-4" />}</button>)}
+              </div>
+            </fieldset> : <label className="block text-sm">
               Parent folder
-              <select
-                className={`${field} mt-1`}
-                aria-label="Parent folder"
-                value={parent}
-                onChange={(event) => setParent(event.target.value)}
-              >
+              <select className={`${field} mt-1`} aria-label="Parent folder" value={parent} onChange={(event) => setParent(event.target.value)}>
                 <option value="">Library root</option>
-                {catalog.folders.map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {folderPath(entry.id)}
-                  </option>
-                ))}
+                {catalog.folders.map((entry) => <option key={entry.id} value={entry.id}>{folderPath(entry.id)}</option>)}
               </select>
-            </label>
-            <Button type="submit">
-              <FolderPlus />
-              Create collection
-            </Button>
+            </label>}
+            {currentPage === "/space" && <p className="text-sm text-muted-foreground">New folders are created inside {currentSpaceFolder?.name ?? "My Space"}.</p>}
+            <div className="flex flex-wrap gap-2"><Button type="submit"><FolderPlus />Create</Button><Button type="button" variant="outline" onClick={() => setNewFolder(false)}>Cancel</Button></div>
           </form>
         </DialogContent>
       </Dialog>
@@ -3074,6 +3196,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
           blob={viewer.blob}
           onClose={() => setViewer(null)}
           onNotes={(notes) => patchItem(activeItem.id, { notes })}
+          onPage={(lastPage) => patchItem(activeItem.id, { lastPage })}
         />
       )}
     </div>

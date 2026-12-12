@@ -21,15 +21,19 @@ const item: StudyItem = {
   starred: false,
 };
 
-function renderViewer(overrides: Partial<StudyItem> = {}) {
+function renderViewer(
+  overrides: Partial<StudyItem> = {},
+  handlers: { onClose?: () => void; onPage?: (page: number) => void } = {},
+) {
   return render(
     <StudyViewer
       item={{ ...item, ...overrides }}
       blob={new Blob(["test"])}
       offline={false}
       onOffline={() => undefined}
-      onClose={() => undefined}
+      onClose={handlers.onClose ?? (() => undefined)}
       onNotes={() => undefined}
+      {...(handlers.onPage ? { onPage: handlers.onPage } : {})}
     />,
   );
 }
@@ -96,5 +100,27 @@ describe("Study media viewer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Timestamp" }));
     expect(onNotes).toHaveBeenCalledWith("0:00 — ");
     expect(screen.getByRole("textbox", { name: "Study notes" })).toBeInTheDocument();
+  });
+
+  it("closes the reader when the browser Back button is pressed", () => {
+    window.history.replaceState({}, "");
+    const onClose = vi.fn();
+    renderViewer({}, { onClose });
+    expect(onClose).not.toHaveBeenCalled();
+    // Back removes the step the reader added, so the page itself stays open.
+    window.history.replaceState({}, "");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("reopens a PDF on its last-read page and offers a jump back to page one", () => {
+    window.history.replaceState({}, "");
+    const onPage = vi.fn();
+    renderViewer({ lastPage: 7 }, { onPage });
+    expect(screen.getByLabelText("PDF page")).toHaveValue(7);
+    fireEvent.click(screen.getByRole("button", { name: "Back to page 1" }));
+    expect(screen.getByLabelText("PDF page")).toHaveValue(1);
+    expect(onPage).toHaveBeenCalledWith(1);
+    expect(screen.queryByRole("button", { name: "Back to page 1" })).not.toBeInTheDocument();
   });
 });

@@ -10,6 +10,7 @@ vi.mock("telegram", () => {
   };
   return {
     TelegramClient: class {
+      connected = true;
       setLogLevel() {}
       getDialogs = fail;
       getInputEntity = fail;

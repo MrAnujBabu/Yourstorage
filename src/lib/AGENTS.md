@@ -1,0 +1,5 @@
+- Channel scanning may retry one read-only page after a recognized transport interruption; hydrate missing numeric peers from bounded authorized dialogs, never auto-join or replay writes, so refresh recovery cannot bypass access or duplicate uploads.
+- Keep the My Library disclosure preference in local-pdf-store.ts browser-only helpers, read after hydration and write on explicit toggles; count the six filter groups independently of search/sort so hiding controls cannot clear URL filters.
+- Keep My Space folder colors and optional creation timestamps as backward-compatible catalog metadata in study-library.ts; virtual moves update catalog links only, never original files.
+- Bookmarking adds an item to My Space through study-library.ts; removing the bookmark never removes My Space membership.
+- Keep Telegram media downloads chunked and abort-aware; cancellation discards incomplete data and never saves partial catalog entries.

@@ -19,6 +19,7 @@ import {
   safeTelegramRequest,
   safeTelegramOperationError,
   telegramWaitSeconds,
+  telegramConnectionInterrupted,
   withTelegramConnectionDeadline,
   withTelegramAuthorizationDeadline,
 } from "@/lib/telegram-security";
@@ -40,6 +41,7 @@ export interface TelegramDestination {
 export class TelegramBridge {
   private client: TelegramClient;
   private cancelled = false;
+  private scanConnection: Promise<void> | null = null;
 
   async logout(): Promise<void> {
     this.cancelled = true;
@@ -62,17 +64,56 @@ export class TelegramBridge {
     onProgress: (count: number) => void,
     filters: ChannelSyncFilters = { after: "", before: "", kind: "all", query: "" },
   ): Promise<{ items: StudyItem[]; nextOffset: number; exhausted: boolean }> {
-    return safeTelegramRequest(() => this.scanRaw(channel, offsetId, signal, onProgress, filters));
+    return safeTelegramRequest(async () => {
+      await this.ensureScanConnection(signal);
+      try {
+        return await this.scanRaw(channel, offsetId, signal, onProgress, filters);
+      } catch (error) {
+        // Only replay a read-only page after a confirmed socket interruption.
+        // Permission, flood and unknown errors must never trigger repeated requests.
+        if (!telegramConnectionInterrupted(error)) throw error;
+        await this.ensureScanConnection(signal, true);
+        return this.scanRaw(channel, offsetId, signal, onProgress, filters);
+      }
+    });
   }
-  async preview(item: StudyItem, progress: (fraction: number) => void): Promise<Blob> {
-    return safeTelegramRequest(() => this.previewRaw(item, progress));
+  private async ensureScanConnection(signal: AbortSignal, force = false): Promise<void> {
+    if (signal.aborted) throw new Error("Scan stopped. Previously saved items are unchanged.");
+    if (this.cancelled) throw new Error("TELEGRAM_CONNECTION_FAILED");
+    if (force || !this.client.connected) {
+      if (!this.scanConnection) {
+        this.scanConnection = (async () => {
+          let active = true;
+          try {
+            await withTelegramConnectionDeadline(async () => {
+              const result = await this.client.connect();
+              if (!active || this.cancelled || signal.aborted) {
+                void this.client.disconnect().catch(() => undefined);
+                throw new Error("TELEGRAM_CONNECTION_FAILED");
+              }
+              if (!result && !this.client.connected) throw new Error("TELEGRAM_CONNECTION_FAILED");
+            });
+          } catch (error) {
+            active = false;
+            void this.client.disconnect().catch(() => undefined);
+            throw error;
+          }
+        })().finally(() => { this.scanConnection = null; });
+      }
+      await this.scanConnection;
+    }
+    if (signal.aborted) throw new Error("Scan stopped. Previously saved items are unchanged.");
+  }
+  async preview(item: StudyItem, progress: (fraction: number) => void, signal?: AbortSignal): Promise<Blob> {
+    return safeTelegramRequest(() => this.previewRaw(item, progress, signal));
   }
   async *downloadChunks(
     item: StudyItem,
     progress: (fraction: number) => void,
+    signal?: AbortSignal,
   ): AsyncGenerator<Uint8Array<ArrayBuffer>> {
     try {
-      yield* this.downloadChunksRaw(item, progress);
+      yield* this.downloadChunksRaw(item, progress, signal);
     } catch (error) {
       throw new Error(safeTelegramOperationError(error));
     }
@@ -207,8 +248,19 @@ export class TelegramBridge {
       throw error;
     }
   }
-  private entity(channel: string) {
-    return this.client.getInputEntity(/^-?\d+$/.test(channel) ? bigInt(channel) : channel);
+  private async entity(channel: string) {
+    const numeric = /^-?\d+$/.test(channel);
+    try {
+      return await this.client.getInputEntity(numeric ? bigInt(channel) : channel);
+    } catch (error) {
+      if (!numeric || !(error instanceof Error) || !/Could not find (?:the )?input entity/.test(error.message)) throw error;
+      // StringSession restores authorization, not channel access hashes. Hydrate
+      // only from this account's own dialogs; never join or guess private peers.
+      const dialogs = await this.client.getDialogs({ limit: 1000 });
+      const dialog = dialogs.find((entry) => String(entry.id) === channel);
+      if (!dialog?.entity) throw new Error("This channel is not available in your Telegram account’s channel list. Search and select it again before scanning.");
+      return this.client.getInputEntity(dialog.entity);
+    }
   }
 
   private async destinationsRaw(): Promise<TelegramDestination[]> {
@@ -312,7 +364,8 @@ export class TelegramBridge {
     return { message, entity };
   }
 
-  private async previewRaw(item: StudyItem, progress: (fraction: number) => void): Promise<Blob> {
+  private async previewRaw(item: StudyItem, progress: (fraction: number) => void, signal?: AbortSignal): Promise<Blob> {
+    if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
     const { message } = await this.message(item);
     const actualSize = Number(message.file?.size ?? item.size);
     if (!actualSize || actualSize > PREVIEW_LIMIT)
@@ -322,6 +375,7 @@ export class TelegramBridge {
     const buffer = await this.client.downloadMedia(message, {
       progressCallback: (received, total) => progress(Number(received) / Number(total)),
     });
+    if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
     if (!buffer || typeof buffer === "string")
       throw new Error("Telegram did not return the media bytes.");
     const bytes = new Uint8Array(buffer);
@@ -334,11 +388,13 @@ export class TelegramBridge {
   private async *downloadChunksRaw(
     item: StudyItem,
     progress: (fraction: number) => void,
+    signal?: AbortSignal,
   ): AsyncGenerator<Uint8Array<ArrayBuffer>> {
+    if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
     const { message, entity } = await this.message(item);
     const document = message.document;
     if (!document) {
-      const blob = await this.preview(item, progress);
+      const blob = await this.preview(item, progress, signal);
       yield new Uint8Array(await blob.arrayBuffer());
       return;
     }
@@ -356,6 +412,7 @@ export class TelegramBridge {
       dcId: document.dcId,
       msgData: [entity, message.id],
     })) {
+      if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
       received += chunk.length;
       progress(received / Number(document.size));
       yield new Uint8Array(chunk);

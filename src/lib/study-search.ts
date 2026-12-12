@@ -20,6 +20,26 @@ export const studySearchSchema = z.object({
 /** Default filter values; stripped from URLs so pages open on a clean address. */
 export const studySearchDefaults = studySearchSchema.parse({});
 
+/** Count active groups in the six-control strip, not search, sort or view. */
+export function quickLibraryFilterCount(filters: {
+  source: string;
+  kind: string;
+  range: string;
+  folder: string;
+  tag: string;
+  minMB: string;
+  maxMB: string;
+}): number {
+  return [
+    filters.source !== "all",
+    filters.kind !== "all",
+    filters.range !== "all",
+    filters.folder !== "all",
+    Boolean(filters.tag),
+    Boolean(filters.minMB || filters.maxMB),
+  ].filter(Boolean).length;
+}
+
 /** "/index" is what the editor's page list and old links open; it is My Library, not a missing page. */
 export function isHomeAlias(pathname: string): boolean {
   return /^\/index(\.html?)?\/?$/i.test(pathname);

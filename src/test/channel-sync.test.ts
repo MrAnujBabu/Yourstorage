@@ -31,6 +31,7 @@ describe("Selected channel sync", () => {
 const { observed } = vi.hoisted(() => ({ observed: vi.fn() }));
 vi.mock("telegram", () => ({
   TelegramClient: class {
+    connected = true;
     setLogLevel() {}
     async getInputEntity() { return "biology"; }
     async *iterMessages(_entity: unknown, options: unknown) {

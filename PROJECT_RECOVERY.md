@@ -56,7 +56,7 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 | `src/components/study-file-entry.tsx` | Grid/list item और समान action menu |
 | `src/components/study-viewer.tsx` | मुख्यतः video/अन्य media; PDF/image का default path नहीं |
 | `src/lib/local-pdf-store.ts` | directory handles, local File access, IndexedDB, explicit offline cache, disk save |
-| `src/lib/study-library.ts` | catalog validation, virtual organization, filters, links, scan pagination, limits |
+| `src/lib/study-library.ts` | catalog validation, optional folder color/creation metadata, virtual organization and moves |
 | `src/lib/browser-runtime.ts` | GramJS import से पहले browser runtime preparation |
 | `src/lib/telegram-bridge.ts` | direct MTProto, auth/restore, discovery, scan, transfer adapter |
 | `src/lib/telegram-security.ts` | सुरक्षित error mapping, FloodWait parsing, deadlines, secure-browser guards |
@@ -67,8 +67,13 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 
 ### Multi-page workspace (December 2026 update)
 
+- My Library's six quick-filter controls have a Filters disclosure using StudyGlyph right/down arrows. The UI-only expanded preference is stored locally through local-pdf-store.ts and read after hydration; collapse does not alter URL filters. The collapsed label counts Source, Type, Date, Folder, Tag and Size groups (min/max together), excluding search/sort/view. Motion respects reduced-motion preferences.
+
 - My Library में nested folders/create/rename/remove/re-parent, clickable breadcrumbs, folder-targeted local import, virtual file moves, Grid/List और Notion-style Source/Type/Date/Folder/Size/Tag filters हैं। Tags and notes existing file menu में हैं; PDF full-text search या new AND/OR query builder नहीं जोड़ा गया।
 - My Space local catalog का opt-in reading collection है: केवल manually added items दिखते हैं; पुराने/अन्य Library items अपने-आप शामिल नहीं होते। Library menu से item जोड़ें, My Space के “Add from My Library” से पुराने items चुनें, या My Space पर नए local files import करें। जोड़ना IndexedDB metadata में सुरक्षित होता है; item menu से My Space से हटाने पर वह My Library में रहता है। Folders, tags, virtual moves और manual ordering बने रहते हैं; originals या Telegram posts नहीं बदलते। Walkthrough केवल inspiration था, exact UI copy नहीं की गई।
+- My Space folders use a saved six-color palette, optional creation timestamps, clickable nested breadcrumbs and a current-location view with folders before files. Folder and file move dialogs choose a destination. In a cross-origin embedded preview, folder linking falls back from `showDirectoryPicker` to a directory-enabled file input and discloses session-only access.
+- Bookmarking puts a file in My Space (preserving its folder or using General); removing its bookmark does not remove My Space membership.
+- Telegram chunked PDF/video downloads show Cancel; cancellation stops before the next chunk, closes reserved tabs, aborts incomplete disk writes and discards buffered data. A currently in-flight Telegram request may finish its current chunk before the stop is observed; no transfer is resumed automatically.
 - Opt-in membership was verified at 411×745 with a metadata-only imported catalog: My Space started empty; add/remove kept the Library entry; the selection returned after reload; and direct local import appeared only in the selected Space list. `bun run test --maxWorkers=2`: 132/132 passed. This did not exercise Telegram media fetching.
 - Channels पर discovery और existing bounded scans; Telegram Upload पर local selection/drop area, destination और existing explicit pause/resume upload queue; Settings पर connection, vault, catalog import/export और explicit offline-copy clearing हैं।
 - Root में StudyHub एक बार mounted है; routes बदलने से connection/selected Files/transfer state unmount नहीं होते। Refresh अभी भी memory-only login/selected Files खोता है; vault unlock और local reselection की पुरानी सीमाएँ वही हैं।
@@ -119,6 +124,8 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 - Telegram session revoke/expire कर सकता है; ऐसे में सुरक्षित re-login आवश्यक है। नया origin/browser vault या folder handle खुद नहीं पाता। shared/compromised passphrase दोबारा उपयोग न करें।
 
 ### F. Credentials सुरक्षा और browser सीमाएँ
+
+- Channel scans check the transport before reading a page and retry that read once only for a recognized connection interruption. Permission errors, FloodWait and unknown errors are not automatically replayed. A restored numeric channel missing its access hash is resolved from at most 1,000 authorized account dialogs; absent channels require searching/selecting again. No invites are joined, no permissions bypassed, and no session is deleted by scan recovery.
 
 - फोन input masked रहे। सभी sensitive form fields failure/cancel/close पर साफ हों। screenshots, test output, repository और telemetry में credentials न जाएँ।
 - GramJS logging disabled रहे। operational errors `safeTelegramRequest()`/`safeTelegramOperationError()` से sanitized हों; raw exception या उसकी `cause` को बाहर न भेजें।
@@ -171,6 +178,7 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 
 - पिछले snapshot में **86 tests pass** दर्ज हैं; local mobile/desktop video और **116 MB synthetic local PDF** opening checks हुए थे। यह वास्तविक heavy Telegram download की जाँच नहीं है।
 - Current regression coverage verifies a mocked 116 MiB Telegram PDF stays in the app until transfer completion, then offers Save/Open; the tab opens only after the user taps Open. Preview tests verify supported files open inside the app without a device save, including the warned 116 MiB memory path. These are not real Telegram or Android/Firefox transfer checks.
+- December 12 verification: `bun run test` passes 196/196 tests, including user-visible Telegram download cancellation. A synthetic local browser flow verified bookmarking an unfiled PDF into General and keeping it in My Space after unbookmarking at 411×745; nested Parent > Child creation, breadcrumb return, and navigation passed at 411×745 and 1280×1800. The `/` preview logged a React hydration mismatch warning for empty input style attributes; these interactions completed, but that warning's cause is unconfirmed.
 - पहले live checks में Telegram connection, public search, **1,714 media items / 17 pages** का full scan और Saved Messages में एक dummy PDF confirmation दर्ज है। ये हर channel/device/session पर success की guarantee नहीं हैं।
 - native PDF plugin headless browser में visibly verify नहीं हुआ था; वास्तविक phone/browser display अलग check है।
 - वास्तविक filtered Telegram scan, heavy download/forward, encrypted account restore, server emergency logout, **40 GB transfer** और **published origin** पर पूरा flow अभी सभी end-to-end verified नहीं है।
@@ -180,7 +188,7 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 
 1. GitHub commit/lockfile/assets पहचानें; credentials रहित source restore करें। route `/` खुले; root Outlet और route-specific head metadata बचें।
 2. `bun run test --maxWorkers=2` चलाएँ। विशेष रूप से `telegram-security`, `telegram-auth-connection`, `telegram-refresh`, `session-vault`, `channel-sync`, `channel-scan`, `local-pdf-store`, `open-media-tab`, `study-viewer` tests बचें। असफल tests ठीक किए बिना पूर्ण verification न कहें।
-3. Desktop/mobile browser में folder/file import, grid/list/menu, collections/notes और export/import read-back करें। Menu Preview का in-app open और device पर बिना save, PDF/image नया tab, download के बाद auto-open और blocked-popup fallback, mobile का अलग Save tap, video playback/fullscreen/notes और toast dismissal जाँचें।
+3. Desktop/mobile browser में folder/file import, grid/list/menu, collections/notes और export/import read-back करें। My Space में six colors, nested breadcrumbs, folder/file destination moves और embedded directory-picker fallback भी जाँचें। Menu Preview का in-app open और device पर बिना save, PDF/image नया tab, download के बाद auto-open और blocked-popup fallback, mobile का अलग Save tap, video playback/fullscreen/notes और toast dismissal जाँचें।
 4. blocked-network connect, 30-second recovery, Cancel, wrong-passphrase और repeated reload जाँचें; output में कोई private field न आए।
 5. उपयोगकर्ता सुरक्षित form में login करे। actual account से channel खोजें, छोटा selected-date scan चलाएँ, UI में तारीख/type/keyword और Stop/resume का परिणाम read-back करें।
 6. अपने authorized destination में छोटा upload करें; Telegram-confirmed message वापस UI से पढ़ें। वास्तविक remote preview, बड़ी direct-to-disk download, restore और logout जाँचें; dummy/demo-only result को real-account verification न कहें।
@@ -199,3 +207,10 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 - `/index` और `/index.html` अब root `beforeLoad` में `isHomeAlias` से My Library (`/`) पर redirect होते हैं; पहले यहाँ "Page not found" आता था।
 - My Space की सदस्यता `isInMySpace` तय करता है: उपयोगकर्ता द्वारा जोड़ा गया item, या tag किया गया item जिसे हटाया नहीं गया। हटाना (`inMySpace: false`) याद रहता है; नए tags उसे फिर जोड़ते हैं। My Space केवल `mySpaceFolderIds` वाले folders दिखाता है (वहीं बने, या जिनमें उसका item है, और उनके parents)। Tag chips एक tap में सभी tagged files दिखाते हैं।
 - **अब UI से जुड़ा:** "Stay connected on this device" (`session-vault.ts` का AES-GCM device seal) sign-in पर default है और refresh पर अपने-आप reconnect करता है; passphrase lock विकल्प रहता है (`telegram-refresh.test.tsx`)। Settings में Saved Messages के लिए "Back up now", "Find backups", automatic catalog backup और खाली library पर restore offer जुड़े हैं। Bridge की backup/restore methods असली account पर पूरी तरह जाँचनी बाकी हैं।
+
+## 10. December 2026 import: Back button, resume reading, search clear
+
+- `useCloseOnBack` adds one same-address history step while StudyViewer is open; browser Back closes the reader, and closing with X steps back so nothing is left behind. It spreads the router's existing history state; do not replace it with a bare `pushState({})`.
+- `lastPage` is optional, backward-compatible item metadata (`resumePdfPage` in `study-library.ts`); rescans keep it. Only the in-app reader tracks it; PDFs opened in a browser tab do not.
+- Search clear buttons in My Library and My Space keep focus in the box.
+- Verified 12 December: 201/201 tests; Back/close and search clear in a 432×727 browser with a synthetic local video. PDF resume is unit-tested only; a real Android phone and a real Telegram Preview remain unchecked.

@@ -47,6 +47,8 @@ use the editor.
 - Keep success notices transient, progress updates percentage-bounded, and video fullscreen in the visible reader header; preserve bounded remote previews instead of increasing memory limits to imply faster streaming.
 
 - Keep virtual catalog rules in `src/lib/study-library.ts` and persist validated metadata through `local-pdf-store.ts`; virtual moves must never move or delete originals.
+- Bookmarking adds items to My Space; unbookmarking must leave My Space membership unchanged.
+- Store optional My Space folder colors and creation timestamps as validated catalog metadata; keep older exports readable and folder moves virtual.
 - Dynamically load the Telegram adapter only from browser actions; Telegram sessions stay in memory unless explicitly encrypted by the user, and file bytes go directly to Telegram.
 - Upload local files using bounded Blob slices rather than GramJS's native File buffering; completed-message records, not partial upload offsets, survive reloads.
 - Keep offline cache ID-only at startup; active-session previews cap at 3 items/100 MiB; only explicit saves persist media.

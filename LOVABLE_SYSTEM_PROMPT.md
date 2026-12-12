@@ -25,6 +25,10 @@ Channel sync में date/type/filename-caption keyword filters merging से
 
 My Library, My Space, Channels, Telegram Upload और Settings के अलग pages, shared root-mounted connection/transfer state, cube logo/favicon और supplied icons बचाओ। My Library पूरा indexed catalog है; My Space केवल वे items दिखाता है जिन्हें उपयोगकर्ता उसमें जोड़ता है या tag करता है (हटाया हुआ item केवल tag के कारण वापस नहीं आता), और केवल वे folders जो My Space में बने या जिनमें ऐसे items हैं। /index हमेशा My Library पर redirect हो, 404 नहीं। पुराने catalog items अपने-आप My Space में न दिखें। My Space में folders, tags, virtual moves और manual ordering बचाओ। Catalog folder/tag/size/view सहित filters URL में रहें; page बदलने पर Telegram disconnect या transfer abort न हो।
 
+My Space folder creation offers six saved colors (navy, magenta, emerald, teal, green, blue); creating inside a folder makes a child there automatically. Keep clickable nested breadcrumbs, folders above files in the same location, and a destination-choice dialog for moving files or folders. Bookmarking adds the file to My Space, keeping its folder or creating/reusing General; unbookmarking leaves it in My Space. Color and optional creation time are backward-compatible catalog metadata only; virtual moves never touch original files. In cross-origin embedded previews, avoid `showDirectoryPicker` and use the directory-enabled file input fallback with an honest session-only notice.
+
+Telegram PDF/video downloads expose a visible Cancel control; pass an AbortSignal through bounded chunk reads, stop between network chunks, discard partial files, close reserved tabs and abort incomplete disk writes. Keep the existing chunk and memory limits.
+
 Channel-wise sidebar और ऊपर quick channel/type/date filters बचाओ। ये केवल indexed catalog छाँटते हैं, Telegram requests नहीं करते। ज्ञात ID/username aliases एक source, पुराने sources और Local files उपलब्ध रहें। URL filter/search/sort/page state, refresh/Back और inclusive 7/30-day तथा current-month ranges बचाओ। Scan filters अलग रखें; originals कभी न बदलें।
 
 PDF/images के सामान्य Open file action में reserveMediaTab से async read से पहले tab reserve करो। Three-dot menu का Preview supported Telegram PDF/image/video को StudyViewer में temporary memory से दिखाए; device पर automatic save नहीं। Completed previews को bounded in-tab cache में active StudyHub session तक reuse करो; persistent offline copies explicit ही रहें। 100 MiB सामान्य limit रखें और केवल mobile पर no-disk-picker स्थिति में 100–200 MiB तक explicit warning वाला memory Preview दें। Native PDF display browser-dependent है। Open in Telegram अलग explicit action रहे; opening/copy दोनों telegramMessageLink का वही validated URL लें। Video header fullscreen, fallback, collapsible timestamp notes और चार-second notices बचाओ।
@@ -37,6 +41,10 @@ PDF/images के सामान्य Open file action में reserveMediaT
 ```
 
 ## प्रत्येक update पर छोटा prompt
+
+My Library के छह quick filters का Filters टॉगल, right/down StudyGlyph, बंद होने पर active group count और स्थानीय remembered preference बचाएँ। Collapse से URL में लागू filters साफ न हों; search/sort/view count में न आएँ और size की min/max सीमा एक ही group हो।
+
+Channel-scan recovery must preserve bounded transport recovery, one read-only retry for recognized interruptions, and numeric peer resolution from authorized dialogs only. Never retry permission/FloodWait/unknown failures or delete a saved login because a scan fails.
 
 ```text
 AGENTS.md, LOVABLE_SYSTEM_PROMPT.md, PROJECT_RECOVERY.md और roadmap.md पढ़कर केवल यह बदलाव करो: [अपना बदलाव लिखें]। Local-first, बिना Lovable Cloud/app backend वाली architecture और सभी Telegram/media/security fixes बचाओ। संबंधित tests और उपलब्ध वास्तविक flows verify करो। बदले दस्तावेज़ तथा roadmap update करके commit करो; बाकी blockers साफ बताओ।

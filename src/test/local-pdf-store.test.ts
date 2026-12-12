@@ -5,9 +5,23 @@ import {
   requestMediaSaveHandle,
   saveMediaToDisk,
   scanDirectory,
+  supportsDirectoryPicker,
 } from "@/lib/local-pdf-store";
 
 describe("local PDF selection", () => {
+  it("avoids showDirectoryPicker inside an embedded preview even when the API exists", () => {
+    const previousPicker = Object.getOwnPropertyDescriptor(window, "showDirectoryPicker");
+    const previousTop = Object.getOwnPropertyDescriptor(window, "top");
+    Object.defineProperty(window, "showDirectoryPicker", { configurable: true, value: vi.fn() });
+    Object.defineProperty(window, "top", { configurable: true, value: {} });
+    try {
+      expect(supportsDirectoryPicker()).toBe(false);
+    } finally {
+      if (previousPicker) Object.defineProperty(window, "showDirectoryPicker", previousPicker);
+      else Reflect.deleteProperty(window, "showDirectoryPicker");
+      if (previousTop) Object.defineProperty(window, "top", previousTop);
+    }
+  });
   it("indexes a 40 GB folder without reading or uploading its contents", async () => {
     const readBytes = vi.fn(() => {
       throw new Error("Must not read file bytes during import");

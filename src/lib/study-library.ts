@@ -49,10 +49,18 @@ export const itemSchema = z.object({
   status: z.enum(["not-started", "in-progress", "completed"]).default("not-started"),
   starred: z.boolean().default(false),
   inMySpace: z.boolean().optional(),
+  // Last PDF page read in the in-app reader; older exports simply omit it.
+  lastPage: z.number().int().positive().optional(),
   localId: z.string().optional(),
   remote: remoteSchema.optional(),
 });
 export type StudyItem = z.infer<typeof itemSchema>;
+/** Page the in-app reader should open a PDF on: the remembered one, kept inside the document. */
+export function resumePdfPage(item: Pick<StudyItem, "kind" | "lastPage">, pageCount?: number): number {
+  if (item.kind !== "pdf") return 1;
+  const page = item.lastPage ?? 1;
+  return pageCount ? Math.min(Math.max(1, pageCount), page) : page;
+}
 export function telegramMessageLink(remote: StudyItem["remote"]): string | null {
   if (!remote || !Number.isSafeInteger(remote.messageId) || remote.messageId <= 0) return null;
   const channel = remote.channel.trim().replace(/^@/, "");
@@ -81,10 +89,13 @@ export const folderSchema = z.object({
   id: z.string(),
   name: z.string().min(1),
   parentId: z.string(),
+  color: z.enum(["navy", "magenta", "emerald", "teal", "green", "blue"]).optional(),
+  createdAt: z.number().nonnegative().optional(),
   /** Set on folders the user created inside My Space. */
   inMySpace: z.boolean().optional(),
 });
 export type StudyFolder = z.infer<typeof folderSchema>;
+export type StudyFolderColor = NonNullable<StudyFolder["color"]>;
 export const channelSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -189,6 +200,24 @@ export function moveStudyFolder(catalog: StudyCatalog, id: string, parentId: str
   };
 }
 
+/** Moves selected catalog entries without changing My Space membership or original files. */
+export function moveStudyItems(
+  catalog: StudyCatalog,
+  itemIds: string[],
+  folderId: string,
+): StudyCatalog {
+  const selectedIds = new Set(itemIds);
+  if (folderId && !catalog.folders.some((folder) => folder.id === folderId))
+    throw new Error("Choose an available destination folder.");
+  if (!selectedIds.size) return catalog;
+  return {
+    ...catalog,
+    items: catalog.items.map((item) =>
+      selectedIds.has(item.id) ? { ...item, folderId } : item,
+    ),
+  };
+}
+
 export function renameStudyFolder(catalog: StudyCatalog, id: string, input: string): StudyCatalog {
   const folder = catalog.folders.find((entry) => entry.id === id);
   if (!folder) throw new Error("This folder is no longer available.");
@@ -264,6 +293,21 @@ export function addItemsToMySpace(
         : item,
     ),
   };
+}
+
+/** Bookmarks also add a file to My Space, preserving its current folder or using General. */
+export function toggleStudyBookmark(
+  catalog: StudyCatalog,
+  itemId: string,
+  newGeneralFolderId: string,
+): StudyCatalog {
+  const item = catalog.items.find((entry) => entry.id === itemId);
+  if (!item) return catalog;
+  const next = {
+    ...catalog,
+    items: catalog.items.map((entry) => entry.id === itemId ? { ...entry, starred: !entry.starred } : entry),
+  };
+  return item.starred ? next : addItemsToMySpace(next, [itemId], newGeneralFolderId);
 }
 
 /**
@@ -380,6 +424,7 @@ export function mergeItems(current: StudyItem[], incoming: StudyItem[]): StudyIt
             status: old.status,
             starred: old.starred,
             inMySpace: old.inMySpace ?? item.inMySpace,
+            ...(old.lastPage ? { lastPage: old.lastPage } : {}),
           }
         : item,
     );

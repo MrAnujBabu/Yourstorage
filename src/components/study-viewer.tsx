@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import type { StudyItem } from "@/lib/study-library";
+import { resumePdfPage, type StudyItem } from "@/lib/study-library";
+import { useCloseOnBack } from "@/hooks/use-close-on-back";
 import { PdfPage } from "@/components/pdf-page";
 
 export function StudyViewer({
@@ -21,6 +22,7 @@ export function StudyViewer({
   onOffline,
   onClose,
   onNotes,
+  onPage,
 }: {
   item: StudyItem;
   blob: Blob;
@@ -28,9 +30,11 @@ export function StudyViewer({
   onOffline: () => void;
   onClose: () => void;
   onNotes: (notes: string) => void;
+  onPage?: (page: number) => void;
 }) {
   const [url, setUrl] = useState("");
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(() => resumePdfPage(item));
+  const close = useCloseOnBack(onClose);
   const [pageCount, setPageCount] = useState(1);
   const [zoom, setZoom] = useState(100);
   const [rotation, setRotation] = useState(0);
@@ -39,7 +43,16 @@ export function StudyViewer({
   const [notesOpen, setNotesOpen] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const screen = useRef<HTMLDivElement>(null);
-  const updatePageCount = useCallback((count: number) => setPageCount(count), []);
+  const updatePageCount = useCallback((count: number) => {
+    setPageCount(count);
+    // A remembered page past the end of a replaced file falls back to the last page.
+    setPage((value) => Math.min(value, Math.max(1, count)));
+  }, []);
+  function goToPage(next: number) {
+    const value = Math.min(pageCount, Math.max(1, Math.trunc(next) || 1));
+    setPage(value);
+    onPage?.(value);
+  }
 
   useEffect(() => {
     const objectUrl = URL.createObjectURL(blob);
@@ -87,7 +100,7 @@ export function StudyViewer({
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open) close();
       }}
     >
       <DialogContent
@@ -119,12 +132,15 @@ export function StudyViewer({
                 min={1}
                 max={pageCount}
                 value={page}
-                onChange={(event) =>
-                  setPage(Math.min(pageCount, Math.max(1, Number(event.target.value))))
-                }
+                onChange={(event) => goToPage(Number(event.target.value))}
               />{" "}
               / {pageCount}
             </label>
+          )}
+          {item.kind === "pdf" && page > 1 && (
+            <Button variant="outline" size="sm" onClick={() => goToPage(1)}>
+              Back to page 1
+            </Button>
           )}
           {item.kind !== "video" && (
             <>

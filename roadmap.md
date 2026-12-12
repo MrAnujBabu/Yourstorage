@@ -1,5 +1,55 @@
 # Study library
 
+## Import into the new project (12 December 2026)
+
+- [x] Archive restored without Lovable Cloud or any backend; `vite.config.ts` polyfills and crypto override unchanged; `bun run test` passed 196/196 before changes and 201/201 after the three refinements below.
+- [ ] GitHub: check whether `MrAnujBabu/Yourstorage` `main` holds this code and deliver it there; waits on the user connecting GitHub.
+- [ ] Real Telegram account: live channel scan, Saved Messages backup and large transfer; only the user can do this in the app.
+
+## Telegram download cancellation (December 2026)
+
+- [x] Show Cancel beside active PDF/video download progress; pass cancellation through chunk reads, discard incomplete bytes and close reserved tabs or incomplete disk writes. The user-visible canceled state is covered by `telegram-refresh.test.tsx`.
+- [x] Run the full suite: `bun run test` passes 196/196 tests; real Telegram transfer and native mobile save checks remain account/device-gated below.
+
+## Additional mobile and study-flow refinements
+
+- [x] Close StudyViewer before navigating away when browser Back is pressed (`use-close-on-back.ts`); verified at 432×727 with a local video: Back closes the reader and stays on the page, and closing with X leaves no extra history step. Not checked on a real Android phone.
+- [x] Remember each catalog PDF's last-read page (`lastPage` catalog metadata) in the in-app reader and offer "Back to page 1". Covered by unit tests only: the in-app PDF reader opens through Telegram Preview, which needs a real account. PDFs opened in a browser tab are not tracked.
+- [x] One-tap search clear in My Library and My Space keeps keyboard focus; verified in the browser at 432×727.
+- [ ] Add bulk selection and batch My Space/folder/tag actions across Library and Channels.
+- [ ] Keep My Library quick filters collapsible; this item is already implemented and verified.
+
+## My Space folder navigation refresh (December 2026)
+
+- [x] Match the existing Studywithanuj layout while adding colored folders, nested breadcrumbs, unified folder/file cards, and a destination picker for moving files and folders.
+- [x] Verify folder-in-folder creation: making a folder inside `Parent` creates `Child`, opens it, and preserves `My Space > Parent > Child`; breadcrumbs return to the parent at 411×745 and 1280×1800.
+- [x] Handle directory selection in embedded previews with a safe browser-folder-input fallback; regression tests cover the cross-origin picker guard and older catalog compatibility.
+- [x] Commit the verified changes locally before workspace credits approach the user's low-credit threshold.
+- [ ] After local verification, check whether the requested GitHub repository received these changes; report PR/merge and remote reachability only when verified.
+
+## Bookmark into My Space (December 2026)
+
+- [x] Bookmarking a study file adds it to My Space, preserving its folder or placing an unfiled file in General. The user confirmed unbookmarking must leave membership unchanged; the 411px browser flow verified both behaviors.
+
+## Follow-up review items from the user's issue table
+
+- [ ] Verify whether the newest local commits are on GitHub `main`; sync them only when requested and never claim remote delivery without checking.
+- [ ] Review local-folder permission recovery and add a clear user-gesture re-grant action if the existing flows do not make it discoverable.
+- [ ] Review temporary media/object-URL cleanup without breaking active readers or the bounded repeat-open cache.
+- [ ] Consider a lightweight catalog-backup reminder while keeping Telegram backup opt-in and local-first.
+- [ ] Review Telegram connection states so offline, reconnecting and rejected-session messages are distinct and safe.
+
+## My Library collapsible quick filters
+
+- [x] Add a remembered Filters disclosure with right/down StudyGlyph arrows and a six-group active count; keep applied filters unchanged when hidden.
+- [x] Verify collapse/expand, navigation, refresh and active counts on mobile/desktop; run all tests and commit without changing backend or Vite configuration.
+
+## Channel scan error recovery
+
+- [x] Recover a disconnected scan transport once; resolve restored numeric channels from authorized dialogs and preserve safe actionable errors. Regression coverage includes failed/late connections, Stop, missing channels, permissions and no FloodWait retries.
+- [x] Run all tests and desktop/mobile checks: 177/177 passed; unauthenticated scan opens explicit sign-in at 432px and 1280px without page errors.
+- [ ] Verify the originally failing scan with the user's Telegram account; no authenticated account is available in the sandbox. Retry that channel in the user's browser.
+
 ## Always-connected Telegram, safe project moves and simple My Space (December 2026)
 
 Work was stopped early at the user's request to save credits; the unchecked items are ready to continue.
@@ -12,7 +62,7 @@ Work was stopped early at the user's request to save credits; the unchecked item
 - [ ] Simplify the rest of My Space further (single Add menu, compact folder chips, My Space-only folders in the sidebar and Move list) and verify at 432×752 and desktop in the browser.
 - [x] Remove default filter values from page addresses so opening a page does not redirect first (`/`, `/space`, `/settings` open clean; `/index` still redirects to My Library).
 - [x] Use the user's uploaded arrow icons (svg-*.png) for navigation and for a collapse/hide toggle, and replace the Telegram connection button icon with one of them.
-- [ ] Keep newly added My Space files inside a folder; preserve an existing folder and automatically create/reuse a simple “General” folder for files without one.
+- [x] Keep newly added My Space files inside a folder; preserve an existing folder and automatically create/reuse a simple “General” folder for files without one. Verified in the local browser flow.
 - [ ] Replace the circled Telegram connection button's paper-plane icon with the supplied `svg-84` linked-nodes SVG.
 - [ ] After the requested changes and checks pass, commit the completed work.
 

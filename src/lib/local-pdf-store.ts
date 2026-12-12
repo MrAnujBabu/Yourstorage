@@ -13,6 +13,23 @@ const DATABASE_NAME = "pdf-receiver-local";
 const STORE_NAME = "library";
 const SNAPSHOT_ID = "current";
 
+/** UI-only preference: no catalog, media or login material is stored here. */
+export function loadLibraryFiltersExpanded(): boolean {
+  try {
+    return window.localStorage.getItem("study-library-filters-expanded") !== "false";
+  } catch {
+    return true;
+  }
+}
+
+export function saveLibraryFiltersExpanded(expanded: boolean): void {
+  try {
+    window.localStorage.setItem("study-library-filters-expanded", String(expanded));
+  } catch {
+    // The toggle still works in memory when browser storage is unavailable.
+  }
+}
+
 export interface ScanProgress {
   entries: number;
   pdfs: number;
@@ -44,6 +61,8 @@ function createLocalId(): string {
 
 export function supportsDirectoryPicker(): boolean {
   if (typeof window === "undefined") return false;
+  // showDirectoryPicker is rejected by browsers when the app is inside a cross-origin preview frame.
+  if (window.self !== window.top) return false;
   return (
     typeof (window as unknown as { showDirectoryPicker?: DirectoryPicker }).showDirectoryPicker ===
     "function"

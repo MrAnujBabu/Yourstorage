@@ -314,14 +314,17 @@ describe("Telegram login across refresh", () => {
         remote: { channel: "biology", messageId: 7, protected: false },
       },
     ];
-    let finishPreview: (blob: Blob) => void = () => {
-      throw new Error("Telegram preview did not start.");
+    let finishDownload: () => void = () => {
+      throw new Error("Telegram file download did not start.");
     };
-    state.preview.mockImplementation(
-      () => new Promise<Blob>((resolve) => {
-        finishPreview = resolve;
-      }),
-    );
+    state.downloadChunks.mockImplementation(async function* (
+      _item: StudyItem,
+      onProgress?: (fraction: number) => void,
+    ) {
+      await new Promise<void>((resolve) => { finishDownload = resolve; });
+      onProgress?.(1);
+      yield new Uint8Array([37, 80, 68, 70]);
+    });
     const tab = {
       opener: window,
       document: { title: "", body: { textContent: "" } },
@@ -340,11 +343,11 @@ describe("Telegram login across refresh", () => {
     const actions = await screen.findByRole("button", { name: "File actions for chapter.pdf" });
     fireEvent.keyDown(actions, { key: "Enter", code: "Enter" });
     fireEvent.click(await screen.findByRole("menuitem", { name: "Download" }));
-    await waitFor(() => expect(state.preview).toHaveBeenCalledOnce());
+    await waitFor(() => expect(state.downloadChunks).toHaveBeenCalledOnce());
     expect(window.open).toHaveBeenCalledWith("about:blank", "_blank");
     expect(tab.location.replace).not.toHaveBeenCalled();
 
-    finishPreview(new Blob(["%PDF-1.7"]));
+    finishDownload();
 
     await waitFor(() => expect(tab.location.replace).toHaveBeenCalledWith("blob:telegram-pdf"));
     expect(screen.getByRole("region", { name: "Download ready" })).toBeInTheDocument();
@@ -545,6 +548,55 @@ describe("Telegram login across refresh", () => {
     expect(window.open).toHaveBeenCalledOnce();
   });
 
+  it("cancels a Telegram file download and discards the incomplete file", async () => {
+    state.items = [
+      {
+        id: "tg:study:14",
+        name: "chapter.pdf",
+        kind: "pdf",
+        size: 12 * 1024 ** 2,
+        date: Date.UTC(2026, 11, 12),
+        caption: "",
+        folderId: "",
+        tags: "",
+        notes: "",
+        status: "not-started",
+        starred: false,
+        remote: { channel: "biology", messageId: 14, protected: false },
+      },
+    ];
+    state.downloadChunks.mockImplementation(async function* (
+      _item: StudyItem,
+      onProgress?: (fraction: number) => void,
+      signal?: AbortSignal,
+    ) {
+      onProgress?.(0.35);
+      await new Promise<void>((resolve) => signal?.addEventListener("abort", () => resolve(), { once: true }));
+      if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
+      yield new Uint8Array([37, 80, 68, 70]);
+    });
+    vi.spyOn(window, "open").mockReturnValue({
+      opener: window,
+      document: { title: "", body: { textContent: "" } },
+      location: { replace: vi.fn() },
+      closed: false,
+      close: vi.fn(),
+    } as unknown as Window);
+
+    await signIn();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    const actions = await screen.findByRole("button", { name: "File actions for chapter.pdf" });
+    fireEvent.keyDown(actions, { key: "Enter", code: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Download" }));
+    await waitFor(() => expect(state.downloadChunks).toHaveBeenCalledOnce());
+    const cancelButton = screen.getByText("Cancel download").closest("button");
+    if (!cancelButton) throw new Error("Cancel download control is not a button.");
+    fireEvent.click(cancelButton);
+
+    expect(await screen.findByText("Download canceled. Incomplete data was discarded.")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Download ready" })).not.toBeInTheDocument();
+  });
+
   it("previews a 116 MiB Telegram PDF in app memory without saving a device copy", async () => {
     state.items = [
       {
@@ -618,6 +670,13 @@ describe("Telegram login across refresh", () => {
         remote: { channel: "biology", messageId: 8, protected: false },
       },
     ];
+    state.downloadChunks.mockImplementation(async function* (
+      _item: StudyItem,
+      onProgress?: (fraction: number) => void,
+    ) {
+      onProgress?.(1);
+      yield new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]);
+    });
     await signIn();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     const actions = await screen.findByRole("button", { name: "File actions for lecture.mp4" });
