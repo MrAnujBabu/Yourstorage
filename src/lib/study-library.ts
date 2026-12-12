@@ -314,6 +314,15 @@ export function addItemsToMySpace(
 }
 
 /** Bookmarks also add a file to My Space, preserving its current folder or using General. */
+/**
+ * My Space shows files only inside folders: any My Space file without a folder is
+ * placed in General (created when missing). Returns the same catalog when nothing is loose.
+ */
+export function fileLooseMySpaceItems(catalog: StudyCatalog, newGeneralFolderId: string): StudyCatalog {
+  const loose = catalog.items.filter((item) => !item.folderId && isInMySpace(item)).map((item) => item.id);
+  return loose.length ? addItemsToMySpace(catalog, loose, newGeneralFolderId) : catalog;
+}
+
 export function toggleStudyBookmark(
   catalog: StudyCatalog,
   itemId: string,

@@ -1,5 +1,10 @@
 # Study library
 
+## My Space: folders only (12 December 2026)
+
+- [x] My Space order follows the user's reference screenshot: title and actions, then search/sort/view, then the breadcrumb directly above the folders.
+- [x] The top of My Space lists folders only; files appear inside a folder. Any My Space file without a folder is placed in General (created when missing) when My Space is opened. Search and tag results still list matching files. My Library is unchanged.
+
 ## Import into the new project (12 December 2026)
 
 - [x] Archive restored without Lovable Cloud or any backend; `vite.config.ts` polyfills and crypto override unchanged; `bun run test` passed 196/196 before changes and 201/201 after the three refinements below.

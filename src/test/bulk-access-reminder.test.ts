@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { foldersNeedingAccess, regrantFolderAccess } from "@/lib/local-pdf-store";
 import type { PdfFolder } from "@/lib/pdf-utils";
-import { emptyCatalog, isInMySpace, itemSchema, tagStudyItems } from "@/lib/study-library";
+import { emptyCatalog, fileLooseMySpaceItems, isInMySpace, itemSchema, tagStudyItems } from "@/lib/study-library";
 import {
   BACKUP_REMINDER_MS,
   backupReminderDue,
@@ -70,5 +70,29 @@ describe("Backup reminder", () => {
     const old = backupStateSchema.parse({ auto: null, lastAt: 5, lastFingerprint: "x", lastItems: 2 });
     expect(old.auto).toBeNull();
     expect(old.remindAt).toBeUndefined();
+  });
+});
+
+describe("My Space files live inside folders", () => {
+  const item = (id: string, extra: Record<string, unknown> = {}) => itemSchema.parse({ id, name: `${id}.pdf`, kind: "pdf", size: 1, date: 0, ...extra });
+  it("creates General for a My Space file without a folder and leaves library-only files alone", () => {
+    const catalog = { ...emptyCatalog(), items: [item("mine", { inMySpace: true }), item("tagged", { tags: "exam" }), item("library")] };
+    const next = fileLooseMySpaceItems(catalog, "g1");
+    expect(next.folders).toEqual([{ id: "g1", name: "General", parentId: "", inMySpace: true }]);
+    expect(next.items.map((entry) => entry.folderId)).toEqual(["g1", "g1", ""]);
+  });
+  it("reuses an existing General folder and keeps files that already have a folder", () => {
+    const catalog = {
+      ...emptyCatalog(),
+      folders: [{ id: "g0", name: "General", parentId: "", inMySpace: true }, { id: "bio", name: "Biology", parentId: "", inMySpace: true }],
+      items: [item("loose", { inMySpace: true }), item("filed", { inMySpace: true, folderId: "bio" })],
+    };
+    const next = fileLooseMySpaceItems(catalog, "g1");
+    expect(next.folders).toHaveLength(2);
+    expect(next.items.map((entry) => entry.folderId)).toEqual(["g0", "bio"]);
+  });
+  it("changes nothing when every My Space file is already in a folder", () => {
+    const catalog = { ...emptyCatalog(), folders: [{ id: "bio", name: "Biology", parentId: "", inMySpace: true }], items: [item("filed", { inMySpace: true, folderId: "bio" })] };
+    expect(fileLooseMySpaceItems(catalog, "g1")).toBe(catalog);
   });
 });

@@ -102,6 +102,7 @@ import {
   mySpaceFolderIds,
   retagStudyItem,
   tagStudyItems,
+  fileLooseMySpaceItems,
   mergeCatalogs,
   scanChannelPages,
   telegramMessageLink,
@@ -718,6 +719,14 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     const parentId = catalog.folders.some((entry) => entry.id === folder) ? folder : "";
     return mine.filter((entry) => entry.parentId === parentId);
   }, [catalog, folder, query, tag, spaceFolderIds]);
+  // The top of My Space lists folders only; files always live inside one.
+  const spaceRootOnly = folder === "all" && !tag && !query.trim();
+  useEffect(() => {
+    if (!ready || currentPage !== "/space") return;
+    const filed = fileLooseMySpaceItems(current.current, crypto.randomUUID());
+    if (filed !== current.current) update(filed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, currentPage, catalog]);
   const spaceParentId = catalog.folders.some((entry) => entry.id === folder) ? folder : "";
   const spaceCurrentFolderCount = catalog.folders.filter(
     (entry) => entry.parentId === spaceParentId && spaceFolderIds.has(entry.id),
@@ -1991,7 +2000,6 @@ export function StudyHub({ children }: { children?: ReactNode }) {
           )}
   </>;
   const space = <>
-    {folderBreadcrumbs("My Space", true, spaceFolderCountForBreadcrumb)}
     <PageHeading icon="storage" title="My Space" subtitle={`${spaceCatalogItems.length} files · ${spaceFolderIds.size} folders`}>
       {catalog.folders.some((entry) => entry.id === folder) && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="My Space folder options" title="Folder options"><StudyGlyph name="dots" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => { setRenameFolder(folder); setRenameName(catalog.folders.find((entry) => entry.id === folder)?.name ?? ""); setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => startMovingFolder(folder)}>Move folder…</DropdownMenuItem><DropdownMenuItem onSelect={() => removeFolder(folder)}><Trash2 />Remove folder</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
       <Button variant="outline" size="sm" onClick={() => { setParent(spaceParentId); setNewFolder(true); }}><FolderPlus />New folder</Button><Button size="sm" onClick={() => filesInput.current?.click()}><Plus />Add files</Button><Button variant="outline" size="sm" onClick={() => { setSpacePickerSelected([]); setSpacePickerQuery(""); setSpacePickerOpen(true); }}><Plus />Add from My Library</Button>
@@ -2020,6 +2028,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         <Button variant={!grid ? "secondary" : "ghost"} size="icon" aria-label="My Space list view" aria-pressed={!grid} onClick={() => setGrid(false)}><List /></Button>
       </div>
     </div>
+    {folderBreadcrumbs("My Space", true, spaceFolderCountForBreadcrumb)}
     {spaceTagOptions.length > 0 && <div className="mb-5 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="My Space tags">
       <Button size="sm" variant={tag ? "outline" : "secondary"} className="shrink-0 rounded-full" aria-pressed={!tag} onClick={() => setTag("")}>All</Button>
       {spaceTagOptions.map((entry) => <Button key={entry} size="sm" variant={tag === entry ? "secondary" : "outline"} className="shrink-0 rounded-full" aria-pressed={tag === entry} onClick={() => setTag(tag === entry ? "" : entry)}>{entry}</Button>)}
@@ -2041,6 +2050,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         })}
       </div>
     </section>}
+    {spaceRootOnly ? (!ready ? <div className="py-16 text-center text-muted-foreground">Loading your space…</div> : !spaceFolders.length ? <div className="flex min-h-[30dvh] flex-col items-center justify-center gap-3 py-12 text-center"><LovableIcon name="books" className="size-10 opacity-60" /><h2 className="text-xl font-medium">Your My Space is empty</h2><p className="max-w-sm text-sm text-muted-foreground">Files you add or tag appear here inside folders. A file without a folder goes into General. Your full library stays in My Library.</p><div className="flex flex-wrap justify-center gap-2"><Button variant="outline" size="sm" onClick={() => { setSpacePickerSelected([]); setSpacePickerQuery(""); setSpacePickerOpen(true); }}><Plus />Add from My Library</Button><Button size="sm" onClick={() => filesInput.current?.click()}><Plus />Import new files</Button><Button variant="ghost" size="sm" onClick={() => { setParent(""); setNewFolder(true); }}><FolderPlus />New folder</Button></div></div> : null) : <>
     <div className="section-heading"><h2>{tag ? `Tagged ${tag}` : query.trim() ? "Search results" : folder === "all" ? "Files" : folder === "starred" ? "Starred files" : "Files in this folder"} ({spaceItems.length})</h2><span>in this location</span></div>
     {selectedSpaceItems.length > 0 && <div className="mb-4 flex flex-wrap items-center gap-3 bg-secondary p-3">
       <span className="text-xs font-semibold">{selectedSpaceItems.length} selected</span>
@@ -2056,6 +2066,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       {spaceVisible.map((item) => <div key={item.id} className="min-w-0">{renderEntry(item, grid, spaceItems)}{parseStudyTags(item.tags).length > 0 && <div aria-label={`Tags for ${item.name}`} className="mt-1 flex flex-wrap gap-1">{parseStudyTags(item.tags).map((itemTag) => <Button key={itemTag} variant="secondary" size="sm" className="h-6 px-2 text-[11px]" onClick={() => setTag(itemTag)}>{itemTag}</Button>)}</div>}</div>)}
     </div>}
     {spacePages > 1 && <div className="mt-4 flex items-center justify-end gap-3"><Button variant="outline" size="sm" disabled={spaceActivePage === 1} onClick={() => setPage(spaceActivePage - 1)}>Previous</Button><span className="text-xs">{spaceActivePage} / {spacePages}</span><Button variant="outline" size="sm" disabled={spaceActivePage === spacePages} onClick={() => setPage(spaceActivePage + 1)}>Next</Button></div>}
+    </>}
   </>;
   const channels = <>
     <PageHeading icon="people" title="Channels" subtitle="Your Telegram sources, all in one place."><Button variant="outline" size="sm" onClick={() => setAuthOpen(true)}><StudyGlyph name="telegram" />{connected ? "Manage connection" : "Connect Telegram"}</Button></PageHeading>
