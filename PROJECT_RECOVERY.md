@@ -91,6 +91,9 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 - “Telegram sign-in failed…” अपने-आप गलत password या rate limit का प्रमाण नहीं है। module/authentication/storage stages अलग map करें।
 - GramJS FloodWait में literal `FLOOD_WAIT` हमेशा नहीं होता। `telegramWaitSeconds()` numeric `.seconds` या **“A wait of N seconds is required”** जाँचता है। अनजान error से कोई भी संख्या उठाने वाला broad regex मत लगाएँ; वह sensitive input को wait time समझ सकता है।
 - वर्तमान UI wait को लगभग minute/hour में दिखाता है। rate limit मिलने पर बार-बार retry न करें; upload retry भी FloodWait मिलने पर रुकता है।
+- बिना Telegram code वाली GramJS failures (connection टूटना, खाली OTP, code न भेजा जाना, browser runtime fault) `telegramAuthReason()` में केवल fixed fragments से पहचानी जाती हैं और अपना अलग safe message पाती हैं; generic fallback सिर्फ़ सच में अनजान error के लिए है।
+- UI के तीनों sign-in catch `reportTelegramAuthError()` बुलाते हैं, जो console में `[telegram-auth] stage=… type=… code=… status=… reason=…` लिखता है। इस line में error message कभी न जोड़ें; केवल letter-only code, three-digit status और fixed reason tokens।
+- `restore()` सीधे `updates.GetState` बुलाता है, GramJS का `checkAuthorization()` नहीं: वह हर failure को false बना देता था, जिससे टूटा connection या rate limit भी “session revoked” दिखता था और user को बेवजह saved session भुलाने को कहा जाता था।
 - invalid API ID/Hash, expired OTP, गलत 2FA, revoked session, offline/HTTPS और storage failure के fixed safe messages बचाएँ। API ID और 32-character Hash उसी Telegram application से हों।
 
 ### E. Refresh/project move पर connection टूटना
@@ -137,6 +140,7 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 | Upload resume | completed message records बचते हैं; interrupted current file फिर शुरू होती है, partial byte resume नहीं |
 | Local folder | लगभग 40 GB को duplicate करके IndexedDB में नहीं भरना; handles/metadata ही persist |
 | Disk download | `showSaveFilePicker/createWritable` support आवश्यक; unsupported mobile/Firefox के लिए guarantee नहीं |
+| Large remote file (>100 MiB) | error नहीं, **Large file** box: Open in Telegram, disk picker हो तो Save to disk, न हो तो 100–200 MiB के लिए चेतावनी सहित explicit memory download (`largeMediaOptions`, `MEMORY_DOWNLOAD_LIMIT`); tab reserve करने से पहले तय होता है |
 
 - FileSystem/IndexedDB access केवल browser flow में रखें। session-selected File objects memory में; directory snapshot में File blobs नहीं। explicit offline media Cache अलग सीमित opt-in सुविधा है।
 - Catalog export metadata/collections/notes है; media backup नहीं। import से original file access या Telegram permission नहीं बनती।

@@ -16,7 +16,13 @@ const safeOperationMessages = new Set([
 export function safeTelegramOperationError(error: unknown): string {
   const detail = error instanceof Error ? error.message : "";
   if (safeOperationMessages.has(detail)) return detail;
-  if (detail.includes("AUTH_KEY_UNREGISTERED") || detail.includes("SESSION_REVOKED"))
+  if (
+    detail.includes("AUTH_KEY_UNREGISTERED") ||
+    detail.includes("AUTH_KEY_INVALID") ||
+    detail.includes("SESSION_REVOKED") ||
+    detail.includes("SESSION_EXPIRED") ||
+    detail.includes("USER_DEACTIVATED")
+  )
     return "Telegram no longer accepts this session. Disconnect and sign in again.";
   const wait = telegramWaitSeconds(error);
   if (wait !== null)
@@ -61,7 +67,81 @@ function waitText(seconds: number): string {
 function telegramErrorCode(error: unknown): string | null {
   if (!(error instanceof Error)) return null;
   const code = (error as { errorMessage?: unknown }).errorMessage;
-  return typeof code === "string" && /^[A-Z]+(_[A-Z]+){1,6}$/.test(code) ? code : null;
+  return typeof code === "string" && /^[A-Z]{3,}(_[A-Z]+){0,6}$/.test(code) ? code : null;
+}
+
+// GramJS raises these fixed sentences without a Telegram error code. Only the
+// constant fragments are matched; nothing from the message is ever shown.
+const connectionLostFragments = [
+  "Cannot send requests while disconnected",
+  "Not connected",
+  "WebSocket was closed",
+  "no data received",
+  "Request was unsuccessful",
+  "Cannot find the DC with the ID",
+];
+const codeNotSentFragments = ["Failed to retrieve phone code hash", "logged in right after"];
+
+export type TelegramAuthReason =
+  | "CONNECTION_LOST"
+  | "CODE_NOT_SENT"
+  | "CODE_EMPTY"
+  | "PASSWORD_EMPTY"
+  | "KEY_EXCHANGE_FAILED"
+  | "BROWSER_RUNTIME";
+
+// Classifies failures that carry no Telegram code, so the user sees the real
+// cause instead of the generic fallback.
+export function telegramAuthReason(error: unknown): TelegramAuthReason | null {
+  if (!(error instanceof Error)) return null;
+  const detail = error.message;
+  if (connectionLostFragments.some((fragment) => detail.includes(fragment)))
+    return "CONNECTION_LOST";
+  if (codeNotSentFragments.some((fragment) => detail.includes(fragment))) return "CODE_NOT_SENT";
+  if (detail === "Code is empty") return "CODE_EMPTY";
+  if (detail === "Password is empty") return "PASSWORD_EMPTY";
+  if (/^Step \d(\.\d)? answer was/.test(detail)) return "KEY_EXCHANGE_FAILED";
+  if (
+    error instanceof TypeError ||
+    error instanceof ReferenceError ||
+    error instanceof RangeError ||
+    error instanceof SyntaxError
+  )
+    return "BROWSER_RUNTIME";
+  return null;
+}
+
+// A diagnostic line built only from fixed tokens: the stage, the error class
+// name, Telegram's letter-only code, a three-digit status and our own reason.
+// It never contains the message, so no phone, API Hash, OTP or session leaks.
+export function telegramAuthDiagnostic(error: unknown, stage: TelegramAuthStage): string {
+  const parts = [`stage=${stage}`];
+  if (error instanceof Error) {
+    const type = error.constructor?.name ?? "";
+    if (/^[A-Za-z]{1,40}$/.test(type)) parts.push(`type=${type}`);
+    const code = telegramErrorCode(error);
+    if (code) parts.push(`code=${code}`);
+    const status = (error as { code?: unknown }).code;
+    if (typeof status === "number" && Number.isInteger(status) && status >= 100 && status <= 599)
+      parts.push(`status=${status}`);
+    if (telegramWaitSeconds(error) !== null) parts.push("reason=FLOOD_WAIT");
+    const internal = /^(TELEGRAM_[A-Z_]+|AUTH_USER_CANCEL|SECURE_BROWSER_REQUIRED|BROWSER_OFFLINE)$/.exec(
+      error.message,
+    );
+    if (internal?.[1]) parts.push(`reason=${internal[1]}`);
+    const reason = telegramAuthReason(error);
+    if (reason) parts.push(`reason=${reason}`);
+  } else parts.push("type=unknown");
+  return parts.join(" ");
+}
+
+// Shows the safe message and leaves a credential-free trace in the console.
+export function reportTelegramAuthError(
+  error: unknown,
+  stage: TelegramAuthStage = "authentication",
+): string {
+  console.warn(`[telegram-auth] ${telegramAuthDiagnostic(error, stage)}`);
+  return safeTelegramAuthError(error, stage);
 }
 export type TelegramAuthStage = "module" | "authentication" | "storage";
 
@@ -156,7 +236,10 @@ export function safeTelegramAuthError(
   if (
     detail.includes("session expired") ||
     detail.includes("AUTH_KEY_UNREGISTERED") ||
-    detail.includes("SESSION_REVOKED")
+    detail.includes("AUTH_KEY_INVALID") ||
+    detail.includes("SESSION_REVOKED") ||
+    detail.includes("SESSION_EXPIRED") ||
+    detail.includes("USER_DEACTIVATED")
   )
     return "Telegram no longer accepts this session. Forget the saved session and sign in again.";
   if (detail.includes("Could not unlock"))
@@ -169,7 +252,30 @@ export function safeTelegramAuthError(
     return "Could not load Telegram setup. Close and reopen this page, then try again.";
   if (stage === "storage")
     return "Could not save the encrypted login. Turn off Remember encrypted session and sign in again.";
+  if (detail.includes("UPDATE_APP_TO_LOGIN"))
+    return "Telegram requires a newer app version for this sign-in. This cannot be fixed by retrying.";
+  if (detail.includes("SEND_CODE_UNAVAILABLE"))
+    return "Telegram cannot send a verification code to this number right now. Wait a while, then try once.";
+  if (detail.includes("AUTH_KEY_DUPLICATED"))
+    return "Telegram closed this connection because it was used from two places. Close other tabs of this app, then sign in again.";
+  if (detail.includes("SRP_ID_INVALID") || detail.includes("SRP_PASSWORD_CHANGED"))
+    return "Telegram could not check the two-step verification password. Sign in again and enter it once more.";
   const code = telegramErrorCode(error);
   if (code) return `Telegram refused this sign-in (${code}). Do not retry repeatedly.`;
+  switch (telegramAuthReason(error)) {
+    case "CONNECTION_LOST":
+      return "The Telegram connection dropped during sign-in. Switch between Wi-Fi and mobile data or turn off any VPN or ad blocker, then sign in once more.";
+    case "CODE_NOT_SENT":
+      return "Telegram did not send a verification code. Wait a few minutes, then try once.";
+    case "CODE_EMPTY":
+      return "Enter the Telegram verification code.";
+    case "PASSWORD_EMPTY":
+      return "Enter your Telegram two-step verification password.";
+    case "KEY_EXCHANGE_FAILED":
+      return "Telegram could not set up a secure connection. Your network may be blocking Telegram; try another connection.";
+    case "BROWSER_RUNTIME":
+      return "This browser could not run Telegram sign-in. Update it or open the app in Chrome, then try again.";
+    default:
+  }
   return "Telegram sign-in failed. Check your connection and setup, then try again.";
 }

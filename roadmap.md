@@ -1,5 +1,10 @@
 # Study library
 
+## Snapshot restore (new Lovable project)
+
+- [x] Restore the repository snapshot from the uploaded ZIP without rebuilding: source, tests, configuration and `bun.lock` match the archive byte-for-byte; no Lovable Cloud or app backend enabled. Only compatibility fix: the five icon asset pointers were re-registered for this project because the old project's pointers do not resolve here (same image bytes). `bun run test --maxWorkers=2`: 92/92 pass; `/` renders on desktop and mobile with an empty catalog. This is not an authenticated Telegram check.
+- [ ] On this new origin, import the catalog export, reselect the local folder and sign in/unlock Telegram; blocked on the user's catalog file, device and account. The encrypted vault from the old origin does not transfer.
+
 ## Recovery documentation
 
 - [x] Add reusable LOVABLE_SYSTEM_PROMPT.md for import/update, prohibit automatic app-backend activation, link all reference documents and document branch/draft-dependent Git sync plus separate browser-data recovery. Application behavior is unchanged; remote GitHub sync must be checked in the connected branch.
@@ -23,8 +28,8 @@
 
 - [x] Add BENEFITS.md documenting system benefits, feature list, comparison matrix, honest limits, quick start and planned refinements; documentation only, application behavior unchanged.
 - [x] Add channel-wise categorization: sidebar channel counts, top channel/type/date filters, local-only selection, URL restoration and alias-aware sources. All 92 tests pass. Desktop/mobile browser checks with an imported 32-item synthetic catalog verify channel isolation, combined/custom dates, pagination/refresh, local-only selection, advanced/quick agreement and grid/list menus without Telegram requests or runtime errors. This does not verify a new authenticated Telegram scan/download; those existing account/published-origin checks remain blocked separately.
-- [ ] Replace the 100 MB remote preview error with a smart large-media choice offering Open in Telegram and explicit disk download; keep the memory guard and do not claim unlimited streaming.
-- [ ] Evaluate a mobile download fallback for small/medium remote files where the desktop disk picker is unavailable.
+- [x] Replace the 100 MB remote preview error with a Large file box (name, size, device note) offering Open in Telegram, Save to disk where the browser has a disk picker, and an explicit warned in-memory download for 100–200 MB where it does not. The 100 MB preview guard stays; no blank tab is reserved. Rules in `largeMediaOptions` are unit-tested; the real Telegram transfer needs the user's account.
+- [x] Mobile download fallback: without a disk picker, remote files up to 100 MB download through the bounded preview path and 100–200 MB through the explicit warned download; larger files point to Telegram.
 
 ## Existing workstation
 
@@ -39,7 +44,7 @@
 - [x] Clarify that the marked unlock passphrase is local encryption only; never repeat or reuse the value shared in chat.
 - [x] Assess the requested Lovable Secret form alternative: server secrets cannot supply browser-only MTProto login without changing the direct-client security architecture; do not expose them to the browser or treat storage as a connection fix.
 
-- [x] Open the safe Telegram setup form automatically after local restoration, without connecting or uploading; keep privacy details accessible and masked fields unchanged.
+- [x] Superseded on user request: the Telegram dialog no longer opens automatically on load. It opens only from Connect Telegram / Unlock Telegram or an action that needs a connection; privacy details and masked fields are unchanged. The dialog follows the visual viewport and keeps Connect/Unlock/Continue/Cancel in a sticky bar so they stay reachable above the phone keyboard. Integration test covers closed-on-load; real Android/iOS keyboard behaviour needs a device check.
 
 - [x] Recheck the client-side workstation requirements and harden operational Telegram errors and verification-code masking; verify local-only import and encrypted-session rules.
 
@@ -74,6 +79,10 @@
 
 - [x] Add tested secure-browser/offline sign-in guards and an emergency disconnect control; browser-wide activity detection is not available.
 - [ ] Verify emergency logout with a real Telegram session; blocked on the user’s login.
+
+- [x] Give code-less sign-in failures (dropped connection, empty or unsent code, browser fault) their own safe messages and log a credential-free `[telegram-auth]` trace. Polyfills, WSS connection and Telegram's reply were verified in the sandbox browser.
+- [x] Unlock asks Telegram directly instead of GramJS `checkAuthorization()`, so only a real revocation says the saved session is no longer accepted.
+- [ ] Confirm why the user's saved session fails to unlock; blocked on the user retrying Unlock and reading the new message.
 
 ## Deliberate limits
 

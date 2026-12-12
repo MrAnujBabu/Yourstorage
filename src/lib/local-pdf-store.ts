@@ -220,6 +220,11 @@ export async function readCatalogFile(file: File): Promise<StudyCatalog> {
   return catalogSchema.parse(JSON.parse(await file.text()));
 }
 
+/** True where the browser can stream a download straight to a user-chosen file. */
+export function canSaveMediaToDisk(): boolean {
+  return typeof window !== "undefined" && "showSaveFilePicker" in window;
+}
+
 export async function saveMediaToDisk(
   name: string,
   chunks: AsyncIterable<Uint8Array>,
