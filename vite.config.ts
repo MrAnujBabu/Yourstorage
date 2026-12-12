@@ -14,7 +14,10 @@ export default defineConfig({
   vite: {
     plugins: [
       nodePolyfills({
-        include: ["buffer", "util", "os", "path", "events", "stream", "assert", "process"],
+        include: ["buffer", "util", "os", "path", "events", "stream", "assert", "process", "crypto"],
+        // The published build ignores the `crypto` alias below and ships an empty
+        // module, which breaks Telegram sign-in; route it to GramJS's browser crypto.
+        overrides: { crypto: "telegram/crypto/crypto.js" },
         protocolImports: false,
         globals: { Buffer: false, global: false, process: false },
       }),

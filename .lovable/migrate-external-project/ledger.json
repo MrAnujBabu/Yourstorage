@@ -4,7 +4,7 @@
     "source": "Lovable TanStack Start code archive (project-revival-main.zip)",
     "outcome": "migrate",
     "status": "verified",
-    "next_action": "none; build OK, 111/111 tests pass, home page renders on desktop and phone sizes; two half-finished edits in the archive (duplicate if line, missing Eye import in study-hub.tsx) were repaired"
+    "next_action": "none; re-imported 2026-12-12 into this project; build OK, 132/132 tests pass, home renders"
   },
   {
     "capability": "schema",
@@ -39,7 +39,7 @@
     "source": "5 icon PNGs referenced by src/assets/*.asset.json pointers owned by another project; bytes not in archive",
     "outcome": "migrate",
     "status": "verified",
-    "next_action": "none; 5 icons recovered from the source project and re-registered as assets of this project"
+    "next_action": "none; 20 icons re-registered as assets of this project and load"
   },
   {
     "capability": "external providers",

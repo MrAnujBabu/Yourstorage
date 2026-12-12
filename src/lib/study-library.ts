@@ -48,6 +48,7 @@ export const itemSchema = z.object({
   notes: z.string().default(""),
   status: z.enum(["not-started", "in-progress", "completed"]).default("not-started"),
   starred: z.boolean().default(false),
+  inMySpace: z.boolean().optional(),
   localId: z.string().optional(),
   remote: remoteSchema.optional(),
 });
@@ -143,6 +144,67 @@ export const emptyCatalog = (): StudyCatalog => ({
   channels: [],
 });
 
+export function parseStudyTags(value: string): string[] {
+  const seen = new Set<string>();
+  return value.split(/[;,]/).map((tag) => tag.trim()).filter((tag) => {
+    const key = tag.toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export function studyFolderTrail(catalog: StudyCatalog, id: string): StudyFolder[] {
+  const byId = new Map(catalog.folders.map((folder) => [folder.id, folder]));
+  const trail: StudyFolder[] = [];
+  const visited = new Set<string>();
+  let folder = byId.get(id);
+  while (folder && !visited.has(folder.id)) {
+    visited.add(folder.id);
+    trail.unshift(folder);
+    folder = folder.parentId ? byId.get(folder.parentId) : undefined;
+  }
+  return trail;
+}
+
+export function studyFolderPath(catalog: StudyCatalog, id: string): string {
+  return studyFolderTrail(catalog, id).map((folder) => folder.name).join(" / ") || "Unfiled";
+}
+
+export function moveStudyFolder(catalog: StudyCatalog, id: string, parentId: string): StudyCatalog {
+  const folder = catalog.folders.find((entry) => entry.id === id);
+  if (!folder) throw new Error("This folder is no longer available.");
+  if (parentId && !catalog.folders.some((entry) => entry.id === parentId))
+    throw new Error("Choose an available parent folder.");
+  if (parentId && studyFolderTrail(catalog, parentId).some((entry) => entry.id === id))
+    throw new Error("A folder can't be moved inside itself or one of its subfolders.");
+  if (catalog.folders.some((entry) => entry.id !== id && entry.parentId === parentId && entry.name.toLowerCase() === folder.name.toLowerCase()))
+    throw new Error("A folder with that name already exists here.");
+  return {
+    ...catalog,
+    folders: catalog.folders.map((entry) => entry.id === id ? { ...entry, parentId } : entry),
+  };
+}
+
+export function renameStudyFolder(catalog: StudyCatalog, id: string, input: string): StudyCatalog {
+  const folder = catalog.folders.find((entry) => entry.id === id);
+  if (!folder) throw new Error("This folder is no longer available.");
+  const name = input.trim();
+  if (!name || name.length > 80) throw new Error("Enter a folder name of 1–80 characters.");
+  if (catalog.folders.some((entry) => entry.id !== id && entry.parentId === folder.parentId && entry.name.toLowerCase() === name.toLowerCase()))
+    throw new Error("A folder with that name already exists here.");
+  return { ...catalog, folders: catalog.folders.map((entry) => entry.id === id ? { ...entry, name } : entry) };
+}
+
+export function localItemsInFolder(items: StudyItem[], catalog: StudyCatalog, folder: string): StudyItem[] {
+  const folderId = catalog.folders.some((entry) => entry.id === folder) ? folder : "";
+  return items.map((item) => ({ ...item, folderId }));
+}
+
+export function itemsInMySpace(items: StudyItem[]): StudyItem[] {
+  return items.filter((item) => item.inMySpace === true);
+}
+
 export function mediaKind(name: string, mime = ""): MediaKind | null {
   if (/\.pdf$/i.test(name) || mime === "application/pdf") return "pdf";
   if (/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(name) || mime.startsWith("image/")) return "image";
@@ -173,11 +235,13 @@ export function filterStudyItems(
     maxMB: string;
     after: string;
     before: string;
+    tag?: string;
     source?: string;
     channels?: StudyChannel[];
   },
 ): StudyItem[] {
   const query = filters.query.toLowerCase().trim();
+  const tag = filters.tag?.trim().toLowerCase() ?? "";
   const min = filters.minMB ? Number(filters.minMB) * 1024 ** 2 : 0;
   const max = filters.maxMB ? Number(filters.maxMB) * 1024 ** 2 : Infinity;
   let bounds;
@@ -185,6 +249,7 @@ export function filterStudyItems(
   const result = items.filter(
     (item) =>
       (!query || `${item.name} ${item.caption} ${item.tags}`.toLowerCase().includes(query)) &&
+      (!tag || parseStudyTags(item.tags).some((entry) => entry.toLowerCase() === tag)) &&
       (filters.kind === "all" || item.kind === filters.kind) &&
       (filters.folder === "all" ||
         (filters.folder === "starred" ? item.starred : item.folderId === filters.folder)) &&
@@ -236,6 +301,7 @@ export function mergeItems(current: StudyItem[], incoming: StudyItem[]): StudyIt
             notes: old.notes,
             status: old.status,
             starred: old.starred,
+            inMySpace: old.inMySpace || item.inMySpace,
           }
         : item,
     );

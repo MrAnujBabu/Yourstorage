@@ -3,6 +3,9 @@ import {
   canUpload,
   catalogSchema,
   filterStudyItems,
+  itemsInMySpace,
+  itemSchema,
+  mergeItems,
   mediaKind,
   normalizeChannel,
   filterChannels,
@@ -37,6 +40,19 @@ const filters = {
   before: "",
 };
 describe("study library rules", () => {
+  it("keeps My Space opt-in while leaving every item available in My Library", () => {
+    const existing = item("existing", "pdf");
+    const added = { ...item("added", "pdf"), inMySpace: true };
+    expect(itemSchema.parse(existing).inMySpace).toBeUndefined();
+    expect(itemsInMySpace([existing, added])).toEqual([added]);
+    expect([existing, added]).toHaveLength(2);
+  });
+  it("preserves explicit My Space membership when merging catalog records", () => {
+    const added = { ...item("added", "pdf"), inMySpace: true };
+    expect(catalogSchema.parse({ version: 1, items: [item("legacy", "pdf")], folders: [] }).items[0]?.inMySpace).toBeUndefined();
+    expect(itemsInMySpace(mergeItems([added], [item("added", "pdf")]))).toEqual([added]);
+    expect(itemsInMySpace(mergeItems([item("existing", "pdf")], [added]))).toEqual([added]);
+  });
   it("opens the exact public PDF message in Telegram", () => {
     expect(telegramMessageLink({ channel: "@tarun_sir_vedantu", messageId: 123, protected: false }))
       .toBe("https://t.me/tarun_sir_vedantu/123");
@@ -113,6 +129,13 @@ describe("study library rules", () => {
       }),
     ).toHaveLength(1);
     expect(filterStudyItems([item("a", "image")], { ...filters, minMB: "6" })).toHaveLength(0);
+  });
+  it("filters exact tag values without matching partial tag names", () => {
+    const tagged = [
+      { ...item("cycle", "pdf"), tags: "Cell cycle, Revision" },
+      { ...item("cellular", "pdf"), tags: "Cellular" },
+    ];
+    expect(filterStudyItems(tagged, { ...filters, tag: "cell cycle" }).map((entry) => entry.id)).toEqual(["cycle"]);
   });
   it("reorders selected material without changing folder or source metadata", () => {
     const items = [item("a", "pdf", "Botany"), item("b", "video", "Botany")];

@@ -10,6 +10,9 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { StudyHub } from "@/components/study-hub";
+import { studySearchSchema } from "@/lib/study-search";
+
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -74,22 +77,23 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  validateSearch: studySearchSchema,
   head: () => ({
     // Each content route sets its own head(). Never add og:image or twitter:image here:
     // every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PDF Receiver" },
+      { title: "Studywithanuj" },
       {
         name: "description",
-        content: "Private, read-only access to large PDF folders on your laptop.",
+        content: "Your personal library of local study files and Telegram media.",
       },
-      { name: "author", content: "PDF Receiver" },
-      { property: "og:title", content: "PDF Receiver" },
+      { name: "author", content: "Studywithanuj" },
+      { property: "og:title", content: "Studywithanuj" },
       {
         property: "og:description",
-        content: "Private, read-only access to large PDF folders on your laptop.",
+        content: "Your personal library of local study files and Telegram media.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -99,7 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
@@ -128,7 +132,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <StudyHub><Outlet /></StudyHub>
     </QueryClientProvider>
   );
 }

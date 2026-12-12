@@ -289,6 +289,26 @@ const OFFLINE_CACHE = "study-media-explicit-v1";
 function offlineUrl(id: string): string {
   return `${location.origin}/__study_offline/${encodeURIComponent(id)}`;
 }
+/** List metadata without loading every saved media Blob at startup. */
+export async function listOfflineMediaIds(): Promise<string[]> {
+  if (typeof caches === "undefined") return [];
+  const cache = await caches.open(OFFLINE_CACHE);
+  const prefix = `${location.origin}/__study_offline/`;
+  return (await cache.keys()).flatMap((request) => {
+    if (!request.url.startsWith(prefix)) return [];
+    try { return [decodeURIComponent(request.url.slice(prefix.length))]; }
+    catch { return []; }
+  });
+}
+
+export async function clearOfflineMedia(): Promise<void> {
+  if (typeof caches !== "undefined") await caches.delete(OFFLINE_CACHE);
+}
+
+export async function browserStorageUsage(): Promise<{ usage: number; quota: number }> {
+  const estimate = await navigator.storage?.estimate?.();
+  return { usage: estimate?.usage ?? 0, quota: estimate?.quota ?? 0 };
+}
 export async function getOfflineMedia(id: string): Promise<Blob | null> {
   if (typeof caches === "undefined") return null;
   const cache = await caches.open(OFFLINE_CACHE);
