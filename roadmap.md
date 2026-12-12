@@ -1,5 +1,10 @@
 # Study library
 
+## Snapshot restore (new Lovable project)
+
+- [x] Restore the repository snapshot from the uploaded ZIP without rebuilding: source, tests, configuration and `bun.lock` match the archive byte-for-byte; no Lovable Cloud or app backend enabled. Only compatibility fix: the five icon asset pointers were re-registered for this project because the old project's pointers do not resolve here (same image bytes). `bun run test --maxWorkers=2`: 92/92 pass; `/` renders on desktop and mobile with an empty catalog. This is not an authenticated Telegram check.
+- [ ] On this new origin, import the catalog export, reselect the local folder and sign in/unlock Telegram; blocked on the user's catalog file, device and account. The encrypted vault from the old origin does not transfer.
+
 ## Recovery documentation
 
 - [x] Add reusable LOVABLE_SYSTEM_PROMPT.md for import/update, prohibit automatic app-backend activation, link all reference documents and document branch/draft-dependent Git sync plus separate browser-data recovery. Application behavior is unchanged; remote GitHub sync must be checked in the connected branch.
