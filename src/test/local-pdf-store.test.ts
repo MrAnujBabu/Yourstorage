@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createSessionPdfLibrary, scanDirectory } from "@/lib/local-pdf-store";
+import {
+  createSessionPdfLibrary,
+  requestMediaSaveHandle,
+  saveMediaToDisk,
+  scanDirectory,
+} from "@/lib/local-pdf-store";
 
 describe("local PDF selection", () => {
   it("indexes a 40 GB folder without reading or uploading its contents", async () => {
@@ -102,5 +107,48 @@ describe("local PDF selection", () => {
     expect(result[0]?.rootName).toBe("Physics");
     expect(result[0]?.size).toBe(7);
     expect(textHandle.getFile).not.toHaveBeenCalled();
+  });
+
+  it("opens the device save picker immediately when requested from a user action", async () => {
+    const handle = { createWritable: vi.fn() } as unknown as FileSystemFileHandle;
+    const picker = vi.fn().mockResolvedValue(handle);
+    const previous = Object.getOwnPropertyDescriptor(window, "showSaveFilePicker");
+    Object.defineProperty(window, "showSaveFilePicker", {
+      configurable: true,
+      value: picker,
+    });
+    try {
+      const request = requestMediaSaveHandle("chapter.pdf");
+      expect(picker).toHaveBeenCalledWith({ suggestedName: "chapter.pdf" });
+      await expect(request).resolves.toBe(handle);
+    } finally {
+      if (previous) Object.defineProperty(window, "showSaveFilePicker", previous);
+      else Reflect.deleteProperty(window, "showSaveFilePicker");
+    }
+  });
+
+  it("streams ready chunks to the selected file without copying them", async () => {
+    const first = new Uint8Array([1, 2]);
+    const second = new Uint8Array([3]);
+    const writable = {
+      write: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      abort: vi.fn().mockResolvedValue(undefined),
+    };
+    const handle = {
+      createWritable: vi.fn().mockResolvedValue(writable),
+      getFile: vi.fn().mockResolvedValue(new File([new Uint8Array([1, 2, 3])], "chapter.pdf")),
+    } as unknown as FileSystemFileHandle;
+    async function* chunks() {
+      yield first;
+      yield second;
+    }
+
+    await saveMediaToDisk("chapter.pdf", chunks(), handle);
+
+    expect(writable.write).toHaveBeenNthCalledWith(1, first);
+    expect(writable.write).toHaveBeenNthCalledWith(2, second);
+    expect(writable.close).toHaveBeenCalledOnce();
+    expect(handle.getFile).toHaveBeenCalledOnce();
   });
 });

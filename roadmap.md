@@ -1,8 +1,18 @@
 # Study library
 
+## Mobile download and performance reliability (verified in sandbox)
+
+- [x] Add a three-dot Preview action for supported Telegram PDFs/images/videos; open in the in-app reader without device saving and respect existing bounded-memory limits. Covered by the mocked `telegram-refresh` Preview tests (111/111); real-account check still pending.
+- [x] For Telegram PDF/image memory downloads over 100 MiB, keep the app visible during transfer and show explicit Save/Open actions only after completion; the regression test confirms no tab opens until the user taps Open.
+- [x] Start device save pickers from the original tap, before asynchronous reads; on browsers without a picker, retain the bounded result and require an explicit Save tap. Do not claim saved until the user action runs.
+- [x] Auto-open Telegram PDFs/images up to 100 MiB in a tab reserved during the tap; keep larger in-memory downloads in the app until completion, then offer Save/Open. Open downloaded videos in the in-app reader; oversized disk saves stay bounded.
+- [x] Remove redundant copies while normalizing Telegram chunks and writing to disk. GramJS caps `requestSize` at 512 KiB; keep that ceiling and existing preview/memory limits.
+- [x] Add regression coverage for picker timing, streaming writes, arbitrary chunk offsets, Telegram PDF/video opening, and the 116 MiB no-blank-tab flow. `bunx vitest run --maxWorkers=2`: 109/109 passed. Earlier Playwright checks at 432×752 and 1280×900 saved byte-identical synthetic PDFs and opened new PDF tabs; Telegram-specific flows use a mocked adapter.
+- [ ] Verify a real Telegram download and native Android/Firefox save/open behavior; blocked because the user's signed-in Telegram session, physical phone and published origin are not available in this sandbox.
+
 ## Snapshot restore (new Lovable project)
 
-- [x] Restore the repository snapshot from the uploaded ZIP without rebuilding: source, tests, configuration and `bun.lock` match the archive byte-for-byte; no Lovable Cloud or app backend enabled. Only compatibility fix: the five icon asset pointers were re-registered for this project because the old project's pointers do not resolve here (same image bytes). `bun run test --maxWorkers=2`: 92/92 pass; `/` renders on desktop and mobile with an empty catalog. This is not an authenticated Telegram check.
+- [x] Restore the repository snapshot from the uploaded ZIP (project-revival-main.zip) without rebuilding: source, tests, configuration and dependency versions match the archive; no Lovable Cloud or app backend enabled. Compatibility fixes only: (1) the five icon asset pointers were re-registered for this project because the old project's pointers do not resolve here (same image bytes); (2) `study-hub.tsx` in the archive held a half-applied Preview edit that stopped it compiling — a duplicated `if (!download && …)` line was removed, keeping the `!inAppPreview` version, and the missing `Eye` icon import was added. `bun run test`: 111/111 pass; `/` renders on desktop and mobile with an empty catalog and loaded icons. This is not an authenticated Telegram check.
 - [ ] On this new origin, import the catalog export, reselect the local folder and sign in/unlock Telegram; blocked on the user's catalog file, device and account. The encrypted vault from the old origin does not transfer.
 
 ## Recovery documentation
@@ -30,6 +40,7 @@
 - [x] Add channel-wise categorization: sidebar channel counts, top channel/type/date filters, local-only selection, URL restoration and alias-aware sources. All 92 tests pass. Desktop/mobile browser checks with an imported 32-item synthetic catalog verify channel isolation, combined/custom dates, pagination/refresh, local-only selection, advanced/quick agreement and grid/list menus without Telegram requests or runtime errors. This does not verify a new authenticated Telegram scan/download; those existing account/published-origin checks remain blocked separately.
 - [x] Replace the 100 MB remote preview error with a Large file box (name, size, device note) offering Open in Telegram, Save to disk where the browser has a disk picker, and an explicit warned in-memory download for 100–200 MB where it does not. The 100 MB preview guard stays; no blank tab is reserved. Rules in `largeMediaOptions` are unit-tested; the real Telegram transfer needs the user's account.
 - [x] Mobile download fallback: without a disk picker, remote files up to 100 MB download through the bounded preview path and 100–200 MB through the explicit warned download; larger files point to Telegram.
+- [x] Add a PDF-only **Download PDF for Lovable** action that downloads the actual file locally and tells the user to attach it manually in Lovable Chat. Catalog JSON remains metadata-only; no automatic send, AI Gateway, or backend was added.
 
 ## Existing workstation
 

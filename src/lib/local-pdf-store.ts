@@ -225,20 +225,25 @@ export function canSaveMediaToDisk(): boolean {
   return typeof window !== "undefined" && "showSaveFilePicker" in window;
 }
 
-export async function saveMediaToDisk(
-  name: string,
-  chunks: AsyncIterable<Uint8Array>,
-): Promise<File> {
+export function requestMediaSaveHandle(name: string): Promise<FileSystemFileHandle> {
   type SavePicker = (options: { suggestedName: string }) => Promise<FileSystemFileHandle>;
   const picker = (window as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
   if (!picker)
-    throw new Error("Large downloads need Chrome or Edge on desktop with file-saving support.");
-  const handle = await picker.call(window, { suggestedName: name });
-  const writable = await handle.createWritable();
+    throw new Error("This browser cannot choose a save location. Use the save button after the download finishes.");
+  return picker.call(window, { suggestedName: name });
+}
+
+export async function saveMediaToDisk(
+  name: string,
+  chunks: AsyncIterable<Uint8Array<ArrayBuffer>>,
+  handle?: FileSystemFileHandle,
+): Promise<File> {
+  const target = handle ?? (await requestMediaSaveHandle(name));
+  const writable = await target.createWritable();
   try {
-    for await (const chunk of chunks) await writable.write(new Uint8Array(chunk));
+    for await (const chunk of chunks) await writable.write(chunk);
     await writable.close();
-    return await handle.getFile();
+    return await target.getFile();
   } catch (error) {
     await writable.abort();
     throw error;
