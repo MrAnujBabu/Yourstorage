@@ -77,11 +77,14 @@ export function largeMediaOptions(
     memoryDownload: large && !canSaveToDisk && item.size <= MEMORY_DOWNLOAD_LIMIT,
   };
 }
-export interface StudyFolder {
-  id: string;
-  name: string;
-  parentId: string;
-}
+export const folderSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1),
+  parentId: z.string(),
+  /** Set on folders the user created inside My Space. */
+  inMySpace: z.boolean().optional(),
+});
+export type StudyFolder = z.infer<typeof folderSchema>;
 export const channelSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -133,7 +136,7 @@ export function resolveChannelSource(input: string, channels: StudyChannel[]): s
 export const catalogSchema = z.object({
   version: z.literal(1),
   items: z.array(itemSchema),
-  folders: z.array(z.object({ id: z.string(), name: z.string().min(1), parentId: z.string() })),
+  folders: z.array(folderSchema),
   channels: z.array(channelSchema).default([]),
 });
 export type StudyCatalog = z.infer<typeof catalogSchema>;
@@ -201,8 +204,83 @@ export function localItemsInFolder(items: StudyItem[], catalog: StudyCatalog, fo
   return items.map((item) => ({ ...item, folderId }));
 }
 
+// My Space holds only what the user put there: files they added, and files they
+// tagged. Removing a file is remembered (false), so a tag alone never brings it back.
+export function isInMySpace(item: Pick<StudyItem, "inMySpace" | "tags">): boolean {
+  if (item.inMySpace !== undefined) return item.inMySpace;
+  return parseStudyTags(item.tags).length > 0;
+}
+
 export function itemsInMySpace(items: StudyItem[]): StudyItem[] {
-  return items.filter((item) => item.inMySpace === true);
+  return items.filter(isInMySpace);
+}
+
+/** New tags from the user count as adding the file again after an earlier removal. */
+export function retagStudyItem(item: StudyItem, tags: string): StudyItem {
+  const before = parseStudyTags(item.tags).join("\n").toLowerCase();
+  const after = parseStudyTags(tags);
+  const readd = item.inMySpace === false && after.length > 0 && after.join("\n").toLowerCase() !== before;
+  return { ...item, tags, inMySpace: readd ? undefined : item.inMySpace };
+}
+
+/** Folders shown in My Space: created there, or holding a My Space file, plus their parents. */
+export function mySpaceFolderIds(catalog: StudyCatalog): Set<string> {
+  const direct = new Set<string>();
+  for (const folder of catalog.folders) if (folder.inMySpace === true) direct.add(folder.id);
+  for (const item of catalog.items) if (item.folderId && isInMySpace(item)) direct.add(item.folderId);
+  const ids = new Set<string>();
+  for (const id of direct) for (const folder of studyFolderTrail(catalog, id)) ids.add(folder.id);
+  return ids;
+}
+
+/** Adds selected files to My Space, keeping their folders and putting unfiled ones in General. */
+export function addItemsToMySpace(
+  catalog: StudyCatalog,
+  itemIds: string[],
+  newGeneralFolderId: string,
+): StudyCatalog {
+  const selectedIds = new Set(itemIds);
+  const selectedItems = catalog.items.filter((item) => selectedIds.has(item.id));
+  if (!selectedItems.length) return catalog;
+
+  const spaceFolders = mySpaceFolderIds(catalog);
+  const existingGeneral = catalog.folders.find(
+    (folder) => folder.name.trim().toLowerCase() === "general" && spaceFolders.has(folder.id),
+  );
+  const needsGeneral = selectedItems.some((item) => !item.folderId);
+  const generalId = existingGeneral?.id ?? (needsGeneral ? newGeneralFolderId : "");
+  const createGeneral = needsGeneral && !existingGeneral;
+  if (createGeneral && catalog.folders.some((folder) => folder.id === newGeneralFolderId))
+    throw new Error("This folder is no longer available.");
+
+  return {
+    ...catalog,
+    folders: createGeneral
+      ? [...catalog.folders, { id: generalId, name: "General", parentId: "", inMySpace: true }]
+      : catalog.folders,
+    items: catalog.items.map((item) =>
+      selectedIds.has(item.id)
+        ? { ...item, inMySpace: true, folderId: item.folderId || generalId }
+        : item,
+    ),
+  };
+}
+
+/**
+ * Adds an imported or restored catalog to the current one. Files already here keep
+ * their folder, tags, notes, status and My Space choice; nothing is removed.
+ */
+export function mergeCatalogs(current: StudyCatalog, incoming: StudyCatalog): StudyCatalog {
+  return {
+    version: 1,
+    channels: [
+      ...new Map([...current.channels, ...incoming.channels].map((entry) => [entry.id, entry])).values(),
+    ],
+    items: mergeItems(current.items, incoming.items),
+    folders: [
+      ...new Map([...current.folders, ...incoming.folders].map((entry) => [entry.id, entry])).values(),
+    ],
+  };
 }
 
 export function mediaKind(name: string, mime = ""): MediaKind | null {
@@ -301,7 +379,7 @@ export function mergeItems(current: StudyItem[], incoming: StudyItem[]): StudyIt
             notes: old.notes,
             status: old.status,
             starred: old.starred,
-            inMySpace: old.inMySpace || item.inMySpace,
+            inMySpace: old.inMySpace ?? item.inMySpace,
           }
         : item,
     );

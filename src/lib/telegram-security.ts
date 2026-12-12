@@ -10,6 +10,9 @@ const safeOperationMessages = new Set([
   "Upload stopped. Completed files are retained; the current file will restart on retry.",
   "This channel restricts saving or forwarding. The app cannot bypass that restriction.",
   "Telegram did not confirm the forwarded copy.",
+  "No backup of your library was found in your Telegram Saved Messages.",
+  "This backup is larger than the 10 MB limit.",
+  "Telegram did not confirm the backup.",
   "Telegram could not complete this action. Check your connection and channel permissions, then try again.",
 ]);
 
@@ -39,6 +42,31 @@ export async function safeTelegramRequest<T>(request: () => Promise<T>): Promise
     // Do not attach the original exception as a cause or log it.
     throw new Error(safeTelegramOperationError(error));
   }
+}
+
+// Telegram's fixed codes for a login it will not accept again. A dropped network,
+// a timeout or a rate limit is never treated as a rejection, so a saved login is
+// forgotten only when signing in again is truly required.
+const sessionRejectedCodes = [
+  "AUTH_KEY_UNREGISTERED",
+  "AUTH_KEY_INVALID",
+  "SESSION_REVOKED",
+  "SESSION_EXPIRED",
+  "USER_DEACTIVATED",
+];
+export function telegramSessionRejected(error: unknown): boolean {
+  const detail = error instanceof Error ? error.message : "";
+  return (
+    sessionRejectedCodes.some((code) => detail.includes(code)) ||
+    detail === "Telegram no longer accepts this session. Disconnect and sign in again." ||
+    detail === "Telegram no longer accepts this session. Forget the saved session and sign in again."
+  );
+}
+
+/** Pause before the next automatic reconnect attempt: 3, 10, 30, then every 60 seconds. */
+export function telegramReconnectDelay(failures: number): number {
+  const steps = [3_000, 10_000, 30_000, 60_000];
+  return steps[Math.min(Math.max(0, Math.floor(failures)), steps.length - 1)] ?? 60_000;
 }
 
 export function requireSecureTelegramBrowser(secure: boolean, online: boolean): void {

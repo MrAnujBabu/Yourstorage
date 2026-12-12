@@ -2,7 +2,19 @@ import { TelegramClient, Api } from "telegram";
 import { StringSession } from "telegram/sessions";
 import bigInt from "big-integer";
 import { Buffer } from "buffer";
-import { encryptSession, type SessionVault } from "@/lib/session-vault";
+import {
+  encryptSession,
+  sealSession,
+  type DeviceVault,
+  type SessionVault,
+} from "@/lib/session-vault";
+import {
+  BACKUP_MAX_BYTES,
+  BACKUP_TAG,
+  backupsToPrune,
+  isBackupFileName,
+  type BackupRef,
+} from "@/lib/workspace-backup";
 import {
   safeTelegramRequest,
   safeTelegramOperationError,
@@ -75,6 +87,20 @@ export class TelegramBridge {
   }
   async forward(item: StudyItem, destination: string): Promise<StudyItem["remote"]> {
     return safeTelegramRequest(() => this.forwardRaw(item, destination));
+  }
+  /** Uploads one small catalog document to the user's own Saved Messages. */
+  async saveBackup(file: File, caption: string): Promise<number> {
+    return safeTelegramRequest(() => this.saveBackupRaw(file, caption));
+  }
+  async listBackups(): Promise<BackupRef[]> {
+    return safeTelegramRequest(() => this.listBackupsRaw());
+  }
+  async readBackup(messageId: number): Promise<string> {
+    return safeTelegramRequest(() => this.readBackupRaw(messageId));
+  }
+  /** Removes only this app's own older backup documents; returns how many were removed. */
+  async pruneBackups(): Promise<number> {
+    return safeTelegramRequest(() => this.pruneBackupsRaw());
   }
 
   constructor(
@@ -162,6 +188,11 @@ export class TelegramBridge {
       { apiId: this.apiId, apiHash: this.apiHash, session: this.session() },
       passphrase,
     );
+  }
+  /** Seals the active login for "Stay connected on this device". */
+  async deviceSession(key: CryptoKey): Promise<DeviceVault> {
+    if (this.cancelled || !this.client.connected) throw new Error("TELEGRAM_CONNECTION_FAILED");
+    return sealSession({ apiId: this.apiId, apiHash: this.apiHash, session: this.session() }, key);
   }
   async restore(): Promise<void> {
     await this.connectForAuth();
@@ -387,6 +418,64 @@ export class TelegramBridge {
       attributes: [new Api.DocumentAttributeFilename({ fileName: file.name })],
     });
     return { channel: destination, messageId: result.id, protected: Boolean(result.noforwards) };
+  }
+
+  private async saveBackupRaw(file: File, caption: string): Promise<number> {
+    if (!isBackupFileName(file.name) || !file.size || file.size > BACKUP_MAX_BYTES)
+      throw new Error("This backup is larger than the 10 MB limit.");
+    const remote = await this.uploadRaw(file, "me", caption, {
+      wait: async () => undefined,
+      progress: () => undefined,
+    });
+    if (!remote) throw new Error("Telegram did not confirm the backup.");
+    return remote.messageId;
+  }
+
+  // Only documents in Saved Messages that carry both the backup tag and the app's
+  // own file name are ever treated as backups, for reading and for removal alike.
+  private async listBackupsRaw(): Promise<BackupRef[]> {
+    const found = new Map<number, BackupRef>();
+    const collect = (messages: Api.Message[]) => {
+      for (const message of messages) {
+        const name: unknown = message.file?.name;
+        if (!message.document || !isBackupFileName(name)) continue;
+        if (!(message.message || "").includes(BACKUP_TAG)) continue;
+        found.set(message.id, {
+          messageId: message.id,
+          date: message.date * 1000,
+          name,
+          size: Number(message.file?.size ?? 0),
+        });
+      }
+    };
+    collect(await this.client.getMessages("me", { search: BACKUP_TAG, limit: 30 }));
+    if (!found.size)
+      collect(
+        await this.client.getMessages("me", {
+          limit: 100,
+          filter: new Api.InputMessagesFilterDocument(),
+        }),
+      );
+    return [...found.values()].sort((a, b) => b.date - a.date || b.messageId - a.messageId);
+  }
+
+  private async readBackupRaw(messageId: number): Promise<string> {
+    const messages = await this.client.getMessages("me", { ids: [messageId] });
+    const message = messages[0];
+    if (!message?.document || !isBackupFileName(message.file?.name))
+      throw new Error("No backup of your library was found in your Telegram Saved Messages.");
+    if (Number(message.file?.size ?? 0) > BACKUP_MAX_BYTES)
+      throw new Error("This backup is larger than the 10 MB limit.");
+    const buffer = await this.client.downloadMedia(message, {});
+    if (!buffer || typeof buffer === "string")
+      throw new Error("Telegram did not return the media bytes.");
+    return new TextDecoder().decode(new Uint8Array(buffer));
+  }
+
+  private async pruneBackupsRaw(): Promise<number> {
+    const ids = backupsToPrune(await this.listBackupsRaw());
+    if (ids.length) await this.client.deleteMessages("me", ids, { revoke: true });
+    return ids.length;
   }
 
   private async forwardRaw(item: StudyItem, destination: string): Promise<StudyItem["remote"]> {

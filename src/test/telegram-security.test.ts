@@ -6,6 +6,7 @@ import {
   safeTelegramOperationError,
   safeTelegramRequest,
   requireSecureTelegramBrowser,
+  telegramSessionRejected,
   withTelegramConnectionDeadline,
 } from "@/lib/telegram-security";
 
@@ -176,6 +177,10 @@ describe("Telegram credential privacy", () => {
     expect(safeTelegramAuthError(new Error("SESSION_REVOKED synthetic-session"))).toBe(
       "Telegram no longer accepts this session. Forget the saved session and sign in again.",
     );
+  });
+  it("recognizes only the fixed safe message for a Telegram-rejected saved login", () => {
+    expect(telegramSessionRejected(new Error("Telegram no longer accepts this session. Disconnect and sign in again."))).toBe(true);
+    expect(telegramSessionRejected(new Error("Telegram could not complete this action. Check your connection and channel permissions, then try again."))).toBe(false);
   });
   it("removes phone numbers and credentials from errors outside sign-in", async () => {
     const raw = new Error(

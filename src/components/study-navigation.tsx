@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { LovableIcon } from "@/components/lovable-icon";
+import { StudyGlyph } from "@/components/study-glyph";
 
 const pages = [
   { to: "/", label: "My Library", icon: "books" },
@@ -17,6 +18,7 @@ export function StudyNavigation({ mobile = false }: { mobile?: boolean }) {
           activeOptions={{ exact: true }}
           activeProps={{ className: "is-active", "aria-current": "page" }}>
           <LovableIcon name={page.icon} className={mobile ? "size-5" : "size-[18px]"} />
+          {!mobile && <StudyGlyph name="right" className="nav-arrow" />}
           <span>{page.label}</span>
         </Link>
       ))}

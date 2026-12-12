@@ -3,12 +3,8 @@ import { useNavigate, useSearch, useLocation } from "@tanstack/react-router";
 import {
   ArrowDown,
   List,
-  MoreHorizontal,
   BookOpen,
   Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Download,
   Eye,
   Folder,
@@ -20,12 +16,9 @@ import {
   Play,
   Plus,
   Search,
-  Send,
-  ShieldCheck,
   Star,
   Trash2,
   Upload,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useKeyboardFrame } from "@/hooks/use-keyboard-frame";
@@ -38,6 +31,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { StudyNavigation } from "@/components/study-navigation";
+import { StudyGlyph } from "@/components/study-glyph";
 import { StudyWorkspaceContext } from "@/components/study-workspace-context";
 import { MediaMemoryCache } from "@/lib/media-memory-cache";
 import { PdfReceiver } from "@/components/pdf-receiver";
@@ -57,6 +51,11 @@ import {
   saveStudyCatalog,
   loadTelegramVault,
   saveTelegramVault,
+  loadDeviceSession,
+  saveDeviceSession,
+  loadBackupState,
+  saveBackupState,
+  requestPersistentStorage,
   getOfflineMedia,
   listOfflineMediaIds,
   clearOfflineMedia,
@@ -91,6 +90,11 @@ import {
   renameStudyFolder,
   localItemsInFolder,
   itemsInMySpace,
+  addItemsToMySpace,
+  isInMySpace,
+  mySpaceFolderIds,
+  retagStudyItem,
+  mergeCatalogs,
   scanChannelPages,
   telegramMessageLink,
   type StudyCatalog,
@@ -103,8 +107,21 @@ import {
   type TelegramAuthStage,
 } from "@/lib/telegram-security";
 import { LovableIcon } from "@/components/lovable-icon";
-import { decryptSession, type SessionVault } from "@/lib/session-vault";
+import { createDeviceKey, decryptSession, openSession, type DeviceSession, type SessionVault } from "@/lib/session-vault";
 import type { TelegramBridge, TelegramDestination } from "@/lib/telegram-bridge";
+import {
+  autoBackupWait,
+  backupCaption,
+  backupFileName,
+  catalogFingerprint,
+  emptyBackupState,
+  isCatalogEmpty,
+  parseBackup,
+  serializeBackup,
+  type BackupRef,
+  type BackupState,
+} from "@/lib/workspace-backup";
+import { telegramReconnectDelay, telegramSessionRejected } from "@/lib/telegram-security";
 
 const field =
   "w-full min-w-0 rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
@@ -133,7 +150,7 @@ function PageHeading({ icon, title, subtitle, children }: { icon: Parameters<typ
   return <div className="workspace-page-heading"><div className="min-w-0"><div className="mb-3 flex items-center gap-2 text-xs text-muted-foreground"><LovableIcon name={icon} />Workspace / {title}</div><h1 className="text-3xl font-semibold">{title}</h1><p className="mt-2 text-sm text-muted-foreground">{subtitle}</p></div><div className="flex flex-wrap gap-2">{children}</div></div>;
 }
 function FilterControl({ label, icon, children }: { label: string; icon: Parameters<typeof LovableIcon>[0]["name"]; children: ReactNode }) {
-  return <Popover><PopoverTrigger asChild><Button variant="outline" size="sm" className="filter-chip"><LovableIcon name={icon} />{label}<ChevronDown className="size-3 opacity-50" /></Button></PopoverTrigger><PopoverContent align="start" className="w-64 space-y-3">{children}</PopoverContent></Popover>;
+  return <Popover><PopoverTrigger asChild><Button variant="outline" size="sm" className="filter-chip"><LovableIcon name={icon} />{label}<StudyGlyph name="down" className="size-3 opacity-50" /></Button></PopoverTrigger><PopoverContent align="start" className="w-64 space-y-3">{children}</PopoverContent></Popover>;
 }
 
 export function StudyHub({ children }: { children?: ReactNode }) {
@@ -186,6 +203,93 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   function exportCatalog() {
     downloadBlob(new Blob([JSON.stringify(current.current, null, 2)], { type: "application/json" }), "study-catalog.json");
   }
+  async function offerAvailableBackups(client: TelegramBridge, forceOpen = false) {
+    try {
+      const backups = await client.listBackups();
+      setAvailableBackups(backups.slice(0, 3));
+      if (backups.length && (forceOpen || isCatalogEmpty(current.current))) setRestoreDialogOpen(true);
+      else if (forceOpen) setNotice("No Studywithanuj catalog backup was found in Telegram Saved Messages.");
+    } catch {
+      // A backup lookup is optional; the connected Telegram session remains usable.
+    }
+  }
+  async function forgetStoredLogins() {
+    setVault(null);
+    setDeviceSession(null);
+    const results = await Promise.allSettled([saveTelegramVault(null), saveDeviceSession(null)]);
+    if (results.some((result) => result.status === "rejected"))
+      setError("Could not remove every saved login. Clear this website’s browser storage if needed.");
+  }
+  async function createLibraryBackup(automatic = false) {
+    const client = bridge.current;
+    const catalogNow = current.current;
+    if (!client || !connected || isCatalogEmpty(catalogNow)) return;
+    setBackupBusy(true);
+    if (!automatic) setBusy("Backing up your library to Telegram Saved Messages…");
+    try {
+      const now = Date.now();
+      const payload = serializeBackup(catalogNow, now);
+      const file = new File([payload], backupFileName(new Date(now)), {
+        type: "application/json",
+      });
+      await client.saveBackup(file, backupCaption(catalogNow, new Date(now)));
+      const nextState: BackupState = {
+        ...backupState,
+        lastAt: now,
+        lastFingerprint: catalogFingerprint(catalogNow),
+        lastItems: catalogNow.items.length,
+      };
+      setBackupState(nextState);
+      await saveBackupState(nextState);
+      let cleanupFailed = false;
+      try {
+        await client.pruneBackups();
+      } catch {
+        cleanupFailed = true;
+      }
+      setNotice(
+        automatic
+          ? "Automatic library backup saved to Telegram Saved Messages."
+          : "Library backup saved to Telegram Saved Messages.",
+      );
+      if (cleanupFailed) setError("Backup saved, but older app backups could not be cleaned up.");
+      void client.listBackups().then((backups) => setAvailableBackups(backups.slice(0, 3))).catch(() => undefined);
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBackupBusy(false);
+      if (!automatic) setBusy("");
+    }
+  }
+  async function restoreLibraryBackup(ref: BackupRef) {
+    const client = bridge.current;
+    if (!client || !connected) {
+      setError("Reconnect Telegram to restore this library backup.");
+      return;
+    }
+    setBackupBusy(true);
+    setError("");
+    try {
+      const backup = parseBackup(await client.readBackup(ref.messageId));
+      const restored = mergeCatalogs(current.current, backup.catalog);
+      update(restored);
+      setRestoreDialogOpen(false);
+      setNotice(
+        `Restored ${backup.catalog.items.length} catalog entries. Original files and Telegram posts were not changed.`,
+      );
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBackupBusy(false);
+    }
+  }
+  function setAutomaticBackup(enabled: boolean) {
+    const nextState = { ...backupState, auto: enabled };
+    setBackupState(nextState);
+    void saveBackupState(nextState).catch(() =>
+      setError("Could not save your automatic backup setting in this browser."),
+    );
+  }
   const [syncAfter, setSyncAfter] = useState("");
   const [syncBefore, setSyncBefore] = useState("");
   const [syncKind, setSyncKind] = useState("all");
@@ -219,8 +323,22 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   const [largeItem, setLargeItem] = useState<StudyItem | null>(null);
   const authFrame = useKeyboardFrame(authOpen);
   const [vault, setVault] = useState<SessionVault | null>(null);
+  const [deviceSession, setDeviceSession] = useState<DeviceSession | null>(null);
   const [remember, setRemember] = useState(false);
+  const [stayConnected, setStayConnected] = useState(true);
+  const [passphraseSaveOpen, setPassphraseSaveOpen] = useState(false);
   const [passphrase, setPassphrase] = useState("");
+  const [reconnectStatus, setReconnectStatus] = useState<"idle" | "reconnecting" | "waiting" | "failed">("idle");
+  const [reconnectNonce, setReconnectNonce] = useState(0);
+  const [backupState, setBackupState] = useState<BackupState>(emptyBackupState);
+  const [backupReady, setBackupReady] = useState(false);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [availableBackups, setAvailableBackups] = useState<BackupRef[]>([]);
+  const [restoreDialogOpen, setRestoreDialogOpen] = useState(false);
+  const [sidebarHidden, setSidebarHidden] = useState(false);
+  const backupChangeAt = useRef(Date.now());
+  const priorBackupFingerprint = useRef("");
+  const reconnectTimer = useRef<number | null>(null);
   const authAttempt = useRef(0);
   const [offlineIds, setOfflineIds] = useState<string[]>([]);
   const [apiId, setApiId] = useState("");
@@ -293,19 +411,17 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   function toggleMySpace(id: string) {
     const item = current.current.items.find((entry) => entry.id === id);
     if (!item) return;
-    const adding = item.inMySpace !== true;
-    patchItem(id, { inMySpace: adding });
+    const adding = !isInMySpace(item);
+    if (adding) update(addItemsToMySpace(current.current, [id], crypto.randomUUID()));
+    else patchItem(id, { inMySpace: false });
     setSelected((ids) => ids.filter((entryId) => entryId !== id));
     setNotice(adding ? "Added to My Space." : "Removed from My Space. It remains in My Library.");
   }
   function addSelectedToSpace() {
     const ids = new Set(spacePickerSelected);
-    const count = current.current.items.filter((item) => ids.has(item.id) && item.inMySpace !== true).length;
+    const count = current.current.items.filter((item) => ids.has(item.id) && !isInMySpace(item)).length;
     if (!count) return;
-    update({
-      ...current.current,
-      items: current.current.items.map((item) => ids.has(item.id) ? { ...item, inMySpace: true } : item),
-    });
+    update(addItemsToMySpace(current.current, [...ids], crypto.randomUUID()));
     setSpacePickerSelected([]);
     setSpacePickerQuery("");
     setSpacePickerOpen(false);
@@ -323,12 +439,20 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   useEffect(() => {
     folderInput.current?.setAttribute("webkitdirectory", "");
     let active = true;
-    Promise.all([loadStudyCatalog(), loadLibrary(), loadTelegramVault()])
-      .then(([saved, local, storedVault]) => {
+    Promise.all([
+      loadStudyCatalog(),
+      loadLibrary(),
+      loadTelegramVault(),
+      loadDeviceSession(),
+      loadBackupState(),
+    ])
+      .then(([saved, local, storedVault, storedDeviceSession, storedBackupState]) => {
         if (!active) return;
         setLocalFiles(local.files);
         setLocalFolders(local.folders);
         setVault(storedVault);
+        setDeviceSession(storedDeviceSession);
+        setBackupState(storedBackupState);
         update({ ...saved, items: mergeItems(saved.items, local.files.map(fromLocal)) });
         void listOfflineMediaIds().then((ids) => { if (active) setOfflineIds(ids); }).catch(() => undefined);
         void browserStorageUsage().then((value) => { if (active) setStorage(value); }).catch(() => undefined);
@@ -341,6 +465,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         if (active) {
           // The Telegram dialog opens only from a deliberate user action, never on load.
           setReady(true);
+          setBackupReady(true);
         }
       });
     return () => {
@@ -354,8 +479,118 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     };
   }, []);
   useEffect(() => {
+    if (!ready || !deviceSession || connected) {
+      setReconnectStatus("idle");
+      return;
+    }
+    let active = true;
+    let failures = 0;
+    const clearTimer = () => {
+      if (reconnectTimer.current !== null) {
+        window.clearTimeout(reconnectTimer.current);
+        reconnectTimer.current = null;
+      }
+    };
+    const reconnect = async () => {
+      clearTimer();
+      if (!active || connected || !deviceSession) return;
+      if (!navigator.onLine) {
+        setReconnectStatus("waiting");
+        return;
+      }
+      setReconnectStatus("reconnecting");
+      let client: TelegramBridge | null = null;
+      try {
+        requireSecureTelegramBrowser(window.isSecureContext, navigator.onLine);
+        const credentials = await openSession(deviceSession.vault, deviceSession.key);
+        const { prepareTelegramBrowser } = await import("@/lib/browser-runtime");
+        prepareTelegramBrowser();
+        const { TelegramBridge } = await import("@/lib/telegram-bridge");
+        client = new TelegramBridge(credentials.apiId, credentials.apiHash, credentials.session);
+        bridge.current = client;
+        await client.restore();
+        if (!active) {
+          await client.disconnect().catch(() => undefined);
+          return;
+        }
+        setConnected(true);
+        setReconnectStatus("idle");
+        void requestPersistentStorage();
+        setNotice("Telegram reconnected on this device.");
+        void client.destinations().then(setDestinations).catch(() => undefined);
+        if (isCatalogEmpty(current.current)) void offerAvailableBackups(client);
+      } catch (err) {
+        await client?.disconnect().catch(() => undefined);
+        if (bridge.current === client) bridge.current = null;
+        if (!active) return;
+        if (telegramSessionRejected(err)) {
+          await saveDeviceSession(null).catch(() => undefined);
+          setDeviceSession(null);
+          setReconnectStatus("failed");
+          setError("Telegram no longer accepts the saved login. Sign in again to stay connected.");
+          return;
+        }
+        const detail = err instanceof Error ? err.message : "";
+        if (detail.includes("limiting") || detail === "DEVICE_LOGIN_UNREADABLE") {
+          setReconnectStatus("failed");
+          setError(
+            detail.includes("limiting")
+              ? detail
+              : "This browser could not open the saved login. Keep it saved and try again, or sign in again.",
+          );
+          return;
+        }
+        failures += 1;
+        setReconnectStatus("waiting");
+        reconnectTimer.current = window.setTimeout(
+          () => void reconnect(),
+          telegramReconnectDelay(failures - 1),
+        );
+      }
+    };
+    const onOnline = () => void reconnect();
+    const onOffline = () => {
+      clearTimer();
+      if (active) setReconnectStatus("waiting");
+    };
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    void reconnect();
+    return () => {
+      active = false;
+      clearTimer();
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, [ready, deviceSession, connected, reconnectNonce]);
+  useEffect(() => {
     if (ready) void saveStudyCatalog(catalog).catch((err) => setError(message(err)));
   }, [catalog, ready]);
+  useEffect(() => {
+    const fingerprint = catalogFingerprint(catalog);
+    if (fingerprint !== priorBackupFingerprint.current) {
+      priorBackupFingerprint.current = fingerprint;
+      backupChangeAt.current = Date.now();
+    }
+  }, [catalog]);
+  const backupFingerprint = useMemo(() => catalogFingerprint(catalog), [catalog]);
+  useEffect(() => {
+    if (!backupReady) return;
+    const wait = autoBackupWait({
+      auto: backupState.auto,
+      connected,
+      busy: Boolean(busy) || uploading || backupBusy,
+      empty: isCatalogEmpty(catalog),
+      fingerprint: backupFingerprint,
+      lastFingerprint: backupState.lastFingerprint,
+      lastAt: backupState.lastAt,
+      changedAt: backupChangeAt.current,
+      now: Date.now(),
+    });
+    if (wait === null) return;
+    const timer = window.setTimeout(() => void createLibraryBackup(true), wait);
+    return () => window.clearTimeout(timer);
+  }, [backupReady, backupState, connected, busy, uploading, backupBusy, backupFingerprint, catalog]);
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(""), 4000);
@@ -381,7 +616,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   );
   const spacePickerCandidates = useMemo(() => {
     const needle = spacePickerQuery.trim().toLowerCase();
-    return catalog.items.filter((item) => item.inMySpace !== true &&
+    return catalog.items.filter((item) => !isInMySpace(item) &&
       (!needle || `${item.name} ${item.caption} ${item.tags} ${item.remote?.channel ?? ""}`.toLowerCase().includes(needle)));
   }, [catalog.items, spacePickerQuery]);
   const filtered = useMemo(
@@ -396,17 +631,21 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     const items = filterStudyItems(spaceCatalogItems, {
       query, tag, kind, folder, sort, minMB, maxMB, after, before, source: "all", channels: catalog.channels,
     });
-    return folder === "all" ? items.filter((item) => !item.folderId) : items;
+    // A tag or a search reaches every My Space file at once, whatever folder it is in.
+    return folder === "all" && !tag && !query.trim() ? items.filter((item) => !item.folderId) : items;
   }, [spaceCatalogItems, catalog.channels, query, tag, kind, folder, sort, minMB, maxMB, after, before]);
+  // My Space lists only folders created there or holding one of its files.
+  const spaceFolderIds = useMemo(() => mySpaceFolderIds(catalog), [catalog]);
   const spaceFolders = useMemo(() => {
-    if (folder === "starred") return [];
+    if (folder === "starred" || tag) return [];
+    const mine = catalog.folders.filter((entry) => spaceFolderIds.has(entry.id));
     if (query.trim()) {
       const needle = query.trim().toLowerCase();
-      return catalog.folders.filter((entry) => studyFolderPath(catalog, entry.id).toLowerCase().includes(needle));
+      return mine.filter((entry) => studyFolderPath(catalog, entry.id).toLowerCase().includes(needle));
     }
     const parentId = catalog.folders.some((entry) => entry.id === folder) ? folder : "";
-    return catalog.folders.filter((entry) => entry.parentId === parentId);
-  }, [catalog, folder, query]);
+    return mine.filter((entry) => entry.parentId === parentId);
+  }, [catalog, folder, query, tag, spaceFolderIds]);
   const spacePages = Math.max(1, Math.ceil(spaceItems.length / 25));
   const spaceActivePage = Math.min(page, spacePages);
   const spaceVisible = spaceItems.slice((spaceActivePage - 1) * 25, spaceActivePage * 25);
@@ -425,11 +664,14 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     const nextFolders = [...localFolders, ...folders];
     setLocalFiles(nextFiles);
     setLocalFolders(nextFolders);
-    update({
+    const nextCatalog = {
       ...current.current,
       items: mergeItems(current.current.items, localItemsInFolder(records.map(fromLocal), current.current, folder)
         .map((item) => currentPage === "/space" ? { ...item, inMySpace: true } : item)),
-    });
+    };
+    update(currentPage === "/space"
+      ? addItemsToMySpace(nextCatalog, records.map((record) => `local:${record.id}`), crypto.randomUUID())
+      : nextCatalog);
     await saveLibrary(nextFolders, nextFiles);
     setNotice(`${records.length} local items added. No file bytes were uploaded.`);
   }
@@ -474,6 +716,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   async function login() {
     const attempt = ++authAttempt.current;
     let stage: TelegramAuthStage = "authentication";
+    let deviceLoginSaved = false;
     setError("");
     setAuthStep("connecting");
     try {
@@ -514,11 +757,42 @@ export function StudyHub({ children }: { children?: ReactNode }) {
           return;
         }
         await saveTelegramVault(encrypted);
+        await saveDeviceSession(null);
         if (attempt !== authAttempt.current) {
           await client.disconnect();
           return;
         }
         setVault(encrypted);
+        setDeviceSession(null);
+      } else if (stayConnected) {
+        stage = "storage";
+        try {
+          const key = await createDeviceKey();
+          const sealed: DeviceSession = { key, vault: await client.deviceSession(key) };
+          if (attempt !== authAttempt.current) {
+            await client.disconnect();
+            return;
+          }
+          await saveDeviceSession(sealed);
+          deviceLoginSaved = true;
+          setDeviceSession(sealed);
+          if (attempt !== authAttempt.current) {
+            await saveDeviceSession(null).catch(() => undefined);
+            setDeviceSession(null);
+            await client.disconnect();
+            return;
+          }
+          await saveTelegramVault(null);
+          setVault(null);
+          void requestPersistentStorage();
+        } catch (storageError) {
+          setError(reportTelegramAuthError(storageError, "storage"));
+        }
+      } else {
+        await saveDeviceSession(null);
+        await saveTelegramVault(null);
+        setDeviceSession(null);
+        setVault(null);
       }
       setPassphrase("");
       setConnected(true);
@@ -529,8 +803,10 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       setAnswer("");
       setNotice(
         remember
-          ? "Telegram connected. Unlock your encrypted session after a reload."
-          : "Telegram connected. Open Telegram connected → Save login for refresh to avoid another OTP after reload.",
+          ? "Telegram connected. Enter your passphrase after a reload."
+          : stayConnected && deviceLoginSaved
+            ? "Telegram connected. This device will reconnect automatically after refresh."
+            : "Telegram connected. This login will not be kept after refresh.",
       );
       try {
         setDestinations(await client.destinations());
@@ -539,6 +815,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
           "Connected. Saved Messages is available; refresh destinations to list your channels.",
         );
       }
+      if (isCatalogEmpty(current.current)) void offerAvailableBackups(client);
     } catch (err) {
       if (attempt !== authAttempt.current) return;
       setError(reportTelegramAuthError(err, stage));
@@ -564,6 +841,8 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       requireSecureTelegramBrowser(window.isSecureContext, navigator.onLine);
       const encrypted = await client.encryptedSession(passphrase);
       if (attempt !== authAttempt.current) return;
+      await saveDeviceSession(null);
+      setDeviceSession(null);
       await saveTelegramVault(encrypted);
       // Storage has completed even if the dialog was closed during the write.
       if (bridge.current === client) setVault(encrypted);
@@ -571,6 +850,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       setNotice(
         "Login saved encrypted. After refresh, enter only your local unlock passphrase; no API details or OTP unless Telegram revokes the session.",
       );
+      setPassphraseSaveOpen(false);
       setAuthOpen(false);
     } catch (err) {
       if (attempt === authAttempt.current) setError(reportTelegramAuthError(err, "storage"));
@@ -579,6 +859,34 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         setPassphrase("");
         setAuthStep("idle");
       }
+    }
+  }
+  async function saveConnectedDeviceLogin() {
+    const client = bridge.current;
+    if (!connected || !client) return;
+    const attempt = ++authAttempt.current;
+    setAuthStep("connecting");
+    setError("");
+    try {
+      const key = await createDeviceKey();
+      const sealed: DeviceSession = { key, vault: await client.deviceSession(key) };
+      if (attempt !== authAttempt.current) return;
+      await saveDeviceSession(sealed);
+      if (attempt !== authAttempt.current) {
+        await saveDeviceSession(null).catch(() => undefined);
+        return;
+      }
+      setDeviceSession(sealed);
+      await saveTelegramVault(null);
+      setVault(null);
+      void requestPersistentStorage();
+      setPassphraseSaveOpen(false);
+      setNotice("This device will reconnect to Telegram automatically after refresh.");
+      setAuthOpen(false);
+    } catch (err) {
+      if (attempt === authAttempt.current) setError(reportTelegramAuthError(err, "storage"));
+    } finally {
+      if (attempt === authAttempt.current) setAuthStep("idle");
     }
   }
   async function unlock() {
@@ -614,9 +922,14 @@ export function StudyHub({ children }: { children?: ReactNode }) {
           "Session unlocked. Saved Messages is available; refresh destinations to list channels.",
         );
       }
+      if (isCatalogEmpty(current.current)) void offerAvailableBackups(client);
     } catch (err) {
       if (attempt !== authAttempt.current) return;
       setError(reportTelegramAuthError(err, stage));
+      if (telegramSessionRejected(err)) {
+        await saveTelegramVault(null).catch(() => undefined);
+        setVault(null);
+      }
       await bridge.current?.disconnect().catch(() => undefined);
       bridge.current = null;
       setConnected(false);
@@ -1049,7 +1362,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     const id = crypto.randomUUID();
     update({
       ...current.current,
-      folders: [...current.current.folders, { id, name, parentId: parent }],
+      folders: [...current.current.folders, { id, name, parentId: parent, ...(currentPage === "/space" ? { inMySpace: true } : {}) }],
     });
     setFolder(id);
     setNewFolder(false);
@@ -1099,7 +1412,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     return <nav aria-label="Folder breadcrumbs" className="mb-4 flex min-w-0 flex-wrap items-center gap-1 text-sm">
       <Button variant="ghost" size="sm" onClick={() => setFolder("all")}>{rootLabel}</Button>
       {trail.map((entry, index) => <span key={entry.id} className="inline-flex min-w-0 items-center gap-1">
-        <ChevronRight className="size-3 shrink-0 text-muted-foreground" />
+        <StudyGlyph name="right" className="size-3 shrink-0 text-muted-foreground" />
         {index === trail.length - 1
           ? <span aria-current="page" className="max-w-40 truncate px-2 py-1 font-medium">{entry.name}</span>
           : <Button variant="ghost" size="sm" className="max-w-40 truncate" onClick={() => setFolder(entry.id)}>{entry.name}</Button>}
@@ -1112,20 +1425,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     if (!file) return;
     try {
       const saved = await readCatalogFile(file);
-      update({
-        version: 1,
-        channels: [
-          ...new Map(
-            [...current.current.channels, ...saved.channels].map((entry) => [entry.id, entry]),
-          ).values(),
-        ],
-        items: mergeItems(current.current.items, saved.items),
-        folders: [
-          ...new Map(
-            [...current.current.folders, ...saved.folders].map((entry) => [entry.id, entry]),
-          ).values(),
-        ],
-      });
+      update(mergeCatalogs(current.current, saved));
       setNotice(
         "Catalog imported. Local file permissions and Telegram login must be restored separately.",
       );
@@ -1143,7 +1443,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   selected={selected.includes(item.id)}
                   offline={offlineIds.includes(item.id)}
                   disabled={Boolean(busy) || uploading}
-                  inMySpace={item.inMySpace === true}
+                  inMySpace={isInMySpace(item)}
                   draggable={sort === "custom" && !uploading}
                   canUp={sort === "custom" && orderedItems[0]?.id !== item.id}
                   canDown={sort === "custom" && orderedItems.at(-1)?.id !== item.id}
@@ -1213,8 +1513,16 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   const invalidQueue = queue.filter((item) => !canUpload(item.size)).length;
   const filterCount = [kind !== "all", sourceFilter !== "all", period !== "all", folder !== "all", Boolean(minMB || maxMB), Boolean(query), Boolean(tag)].filter(Boolean).length;
   const importActions = <><Button variant="outline" size="sm" onClick={() => void linkFolder()}><FolderInput />Link folder</Button><Button size="sm" onClick={() => filesInput.current?.click()}><Plus />Add files</Button></>;
-  const connectionLabel = connected ? "Telegram connected" : vault ? "Unlock Telegram" : "Connect Telegram";
-  const connectionControl = <Button variant={connected ? "secondary" : "outline"} size="sm" aria-label={connectionLabel} title={connectionLabel} className="connection-button" onClick={() => setAuthOpen(true)}><Send /><span className="hidden sm:inline">{connectionLabel}</span></Button>;
+  const connectionLabel = connected
+    ? "Telegram connected"
+    : reconnectStatus === "reconnecting"
+      ? "Reconnecting Telegram…"
+      : deviceSession
+        ? "Reconnect Telegram"
+        : vault
+          ? "Unlock Telegram"
+          : "Connect Telegram";
+  const connectionControl = <Button variant={connected ? "secondary" : "outline"} size="sm" aria-label={connectionLabel} title={connectionLabel} className="connection-button" disabled={reconnectStatus === "reconnecting"} onClick={() => { setAuthOpen(true); if (deviceSession && !connected) setReconnectNonce((nonce) => nonce + 1); }}><StudyGlyph name="share" /><span className="hidden sm:inline">{connectionLabel}</span></Button>;
   const filters = <div className="workspace-filters" aria-label="Quick library filters">
     <FilterControl icon="people" label={selectedChannel?.name ?? (sourceFilter === "local" ? "Local files" : "Source")}>
       <label className="text-xs font-medium">Channel<select aria-label="Quick channel filter" className={`${field} mt-2`} value={selectedChannel?.id ?? sourceFilter} onChange={(event) => { void navigate({ to: ".", search: (prev) => ({ ...prev, folder: "all", source: event.target.value, page: 1 }) }); }}><option value="all">All sources · {catalog.items.length}</option>{channelOptions.map((entry) => <option key={entry.id} value={entry.id}>{entry.name} · {entry.count}</option>)}<option value="local">Local files</option>{sourceFilter !== "all" && sourceFilter !== "local" && !selectedChannel && <option value={sourceFilter}>{sourceFilter}</option>}</select></label>
@@ -1224,12 +1532,12 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     <FilterControl icon="tray" label={folder === "all" ? "Folder" : title}><label className="text-xs font-medium">Folder<select aria-label="Library folder filter" className={`${field} mt-2`} value={folder} onChange={(event) => setFolder(event.target.value)}><option value="all">All folders</option><option value="starred">Starred</option><option value="">Unfiled</option>{catalog.folders.map((entry) => <option key={entry.id} value={entry.id}>{folderPath(entry.id)}</option>)}</select></label></FilterControl>
     <FilterControl icon="filter" label={tag || "Tag"}><label className="text-xs font-medium">Tag<select aria-label="Library tag filter" className={`${field} mt-2`} value={tag} onChange={(event) => setTag(event.target.value)}><option value="">All tags</option>{tagOptions.map((entry) => <option key={entry} value={entry}>{entry}</option>)}</select></label></FilterControl>
     <FilterControl icon="storage" label={minMB || maxMB ? "Size filtered" : "Size"}><label className="block text-xs">Min size (MB)<input aria-label="Quick min size" type="number" min="0" className={`${field} mt-1`} value={minMB} onChange={(event) => setMinMB(event.target.value)} /></label><label className="block text-xs">Max size (MB)<input aria-label="Quick max size" type="number" min="0" className={`${field} mt-1`} value={maxMB} onChange={(event) => setMaxMB(event.target.value)} /></label></FilterControl>
-    {filterCount > 0 && <Button variant="ghost" size="sm" onClick={resetFilters} aria-label="Clear library filters"><X />Clear {filterCount}</Button>}
+    {filterCount > 0 && <Button variant="ghost" size="sm" onClick={resetFilters} aria-label="Clear library filters"><StudyGlyph name="close" />Clear {filterCount}</Button>}
   </div>;
   const library = <>
     {folderBreadcrumbs("My Library")}
     <PageHeading icon="books" title={folder === "all" && sourceFilter === "all" ? "My Library" : title} subtitle={`${filtered.length} items · ${catalog.folders.length} folders · ${formatBytes(filtered.reduce((sum,item) => sum + item.size, 0))} indexed`}>
-      {catalog.folders.some((entry) => entry.id === folder) && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Folder options" title="Folder options"><MoreHorizontal /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => { setRenameFolder(folder); setRenameName(catalog.folders.find((entry) => entry.id === folder)?.name ?? ""); setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => startMovingFolder(folder)}>Move folder…</DropdownMenuItem><DropdownMenuItem onSelect={() => removeFolder(folder)}><Trash2 />Remove folder</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
+      {catalog.folders.some((entry) => entry.id === folder) && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Folder options" title="Folder options"><StudyGlyph name="dots" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => { setRenameFolder(folder); setRenameName(catalog.folders.find((entry) => entry.id === folder)?.name ?? ""); setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => startMovingFolder(folder)}>Move folder…</DropdownMenuItem><DropdownMenuItem onSelect={() => removeFolder(folder)}><Trash2 />Remove folder</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
       <Button variant="outline" size="sm" onClick={() => { setParent(catalog.folders.some((entry) => entry.id === folder) ? folder : ""); setNewFolder(true); }}><FolderPlus />New folder</Button>{importActions}
     </PageHeading>
           {catalog.folders.length > 0 && (
@@ -1289,7 +1597,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                 <Button variant="ghost" size="sm">
                   {kind === "all" ? "All files" : labels[kind as keyof typeof labels]}{" "}
                   <span className="text-muted-foreground">{filtered.length}</span>
-                  <ChevronDown />
+                  <StudyGlyph name="down" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
@@ -1375,7 +1683,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   aria-label="Clear search"
                   onClick={() => setQuery("")}
                 >
-                  <X />
+                  <StudyGlyph name="close" />
                 </Button>
               )}
             </div>
@@ -1537,18 +1845,15 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   </>;
   const space = <>
     {folderBreadcrumbs("My Space")}
-    <PageHeading icon="storage" title="My Space" subtitle={`${spaceCatalogItems.length} added items · ${catalog.folders.length} personal folders`}>
-      {catalog.folders.some((entry) => entry.id === folder) && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="My Space folder options" title="Folder options"><MoreHorizontal /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => { setRenameFolder(folder); setRenameName(catalog.folders.find((entry) => entry.id === folder)?.name ?? ""); setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => startMovingFolder(folder)}>Move folder…</DropdownMenuItem><DropdownMenuItem onSelect={() => removeFolder(folder)}><Trash2 />Remove folder</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
-      <Button variant="outline" size="sm" onClick={() => { setParent(catalog.folders.some((entry) => entry.id === folder) ? folder : ""); setNewFolder(true); }}><FolderPlus />New folder</Button>{importActions}<Button variant="outline" size="sm" onClick={() => { setSpacePickerSelected([]); setSpacePickerQuery(""); setSpacePickerOpen(true); }}><Plus />Add from My Library</Button>
+    <PageHeading icon="storage" title="My Space" subtitle={`${spaceCatalogItems.length} files · ${spaceFolderIds.size} folders`}>
+      {catalog.folders.some((entry) => entry.id === folder) && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="My Space folder options" title="Folder options"><StudyGlyph name="dots" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => { setRenameFolder(folder); setRenameName(catalog.folders.find((entry) => entry.id === folder)?.name ?? ""); setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => startMovingFolder(folder)}>Move folder…</DropdownMenuItem><DropdownMenuItem onSelect={() => removeFolder(folder)}><Trash2 />Remove folder</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
+      <Button variant="outline" size="sm" onClick={() => { setParent(catalog.folders.some((entry) => entry.id === folder) ? folder : ""); setNewFolder(true); }}><FolderPlus />New folder</Button><Button size="sm" onClick={() => filesInput.current?.click()}><Plus />Add files</Button><Button variant="outline" size="sm" onClick={() => { setSpacePickerSelected([]); setSpacePickerQuery(""); setSpacePickerOpen(true); }}><Plus />Add from My Library</Button>
     </PageHeading>
     <div className="mb-5 flex flex-wrap items-end gap-3 border-b border-border pb-4">
       <label className="relative min-w-48 max-w-2xl flex-1">
         <Search className="absolute top-3 left-3 size-4 text-muted-foreground" />
         <input aria-label="Search My Space" className={`${field} pl-9`} placeholder="Search folders and study items" value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
-      <FilterControl icon="filter" label={tag || "Tags"}>
-        <label className="text-xs font-medium">Filter by tag<select aria-label="My Space tag filter" className={`${field} mt-2`} value={tag} onChange={(event) => setTag(event.target.value)}><option value="">All tags</option>{spaceTagOptions.map((entry) => <option key={entry} value={entry}>{entry}</option>)}</select></label>
-      </FilterControl>
       <DropdownMenu>
         <DropdownMenuTrigger asChild><Button variant="outline" size="sm" aria-label="Sort My Space"><ArrowDown />{{ custom: "My order", name: "Name", newest: "Updated", largest: "Size" }[sort]}</Button></DropdownMenuTrigger>
         <DropdownMenuContent align="end">{[
@@ -1563,6 +1868,10 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         <Button variant={!grid ? "secondary" : "ghost"} size="icon" aria-label="My Space list view" aria-pressed={!grid} onClick={() => setGrid(false)}><List /></Button>
       </div>
     </div>
+    {spaceTagOptions.length > 0 && <div className="mb-5 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="My Space tags">
+      <Button size="sm" variant={tag ? "outline" : "secondary"} className="shrink-0 rounded-full" aria-pressed={!tag} onClick={() => setTag("")}>All</Button>
+      {spaceTagOptions.map((entry) => <Button key={entry} size="sm" variant={tag === entry ? "secondary" : "outline"} className="shrink-0 rounded-full" aria-pressed={tag === entry} onClick={() => setTag(tag === entry ? "" : entry)}>{entry}</Button>)}
+    </div>}
     {spaceFolders.length > 0 && <section className="mb-7">
       <div className="section-heading"><h2>Folders</h2><span>{spaceFolders.length} in this location</span></div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -1572,7 +1881,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         </Button>)}
       </div>
     </section>}
-    <div className="section-heading"><h2>{folder === "all" ? "Unfiled study items" : folder === "starred" ? "Starred items" : "Items in this folder"}</h2><span>{spaceItems.length} items</span></div>
+    <div className="section-heading"><h2>{tag ? `Tagged ${tag}` : query.trim() ? "Search results" : folder === "all" ? "Files" : folder === "starred" ? "Starred files" : "Files in this folder"}</h2><span>{spaceItems.length} items</span></div>
     {selectedSpaceItems.length > 0 && <div className="mb-4 flex flex-wrap items-center gap-3 bg-secondary p-3">
       <span className="text-xs font-semibold">{selectedSpaceItems.length} selected</span>
       <select aria-label="Move selected in My Space" className={`${field} max-w-52`} value="" onChange={(event) => moveItems(selectedSpaceItems, event.target.value)}>
@@ -1584,13 +1893,13 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       <label className="flex items-center gap-2"><input type="checkbox" aria-label="Select visible My Space items" checked={spaceVisible.length > 0 && spaceVisible.every((item) => selected.includes(item.id))} onChange={(event) => setSelected(event.target.checked ? [...new Set([...selected, ...spaceVisible.map((item) => item.id)])] : selected.filter((id) => !spaceVisible.some((item) => item.id === id)))} />{spaceItems.length} items</label>
       <span>Page {spaceActivePage} of {spacePages}</span>
     </div>
-    {!ready ? <div className="py-16 text-center text-muted-foreground">Loading your space…</div> : !spaceVisible.length ? <div className="flex min-h-[30dvh] flex-col items-center justify-center gap-3 py-12 text-center"><LovableIcon name="books" className="size-10 opacity-60" /><h2 className="text-xl font-medium">{spaceCatalogItems.length ? spaceItems.length ? "No matching study items" : "No files in this folder" : "Your My Space is empty"}</h2><p className="max-w-sm text-sm text-muted-foreground">{spaceCatalogItems.length ? "Try a different search or open another folder." : "Add only the files you want to keep here. Your full library stays in My Library."}</p><div className="flex flex-wrap justify-center gap-2"><Button variant="outline" size="sm" onClick={() => { setSpacePickerSelected([]); setSpacePickerQuery(""); setSpacePickerOpen(true); }}><Plus />Add from My Library</Button><Button size="sm" onClick={() => filesInput.current?.click()}><Plus />Import new files</Button><Button variant="ghost" size="sm" onClick={() => { setParent(catalog.folders.some((entry) => entry.id === folder) ? folder : ""); setNewFolder(true); }}><FolderPlus />New folder</Button></div></div> : <div className={grid ? "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 xl:grid-cols-4" : "min-w-0"}>
+    {!ready ? <div className="py-16 text-center text-muted-foreground">Loading your space…</div> : !spaceVisible.length ? <div className="flex min-h-[30dvh] flex-col items-center justify-center gap-3 py-12 text-center"><LovableIcon name="books" className="size-10 opacity-60" /><h2 className="text-xl font-medium">{spaceCatalogItems.length ? spaceItems.length ? "No matching study items" : "No files in this folder" : "Your My Space is empty"}</h2><p className="max-w-sm text-sm text-muted-foreground">{spaceCatalogItems.length ? "Try a different search or open another folder." : "Files you add or tag appear here. Your full library stays in My Library."}</p><div className="flex flex-wrap justify-center gap-2"><Button variant="outline" size="sm" onClick={() => { setSpacePickerSelected([]); setSpacePickerQuery(""); setSpacePickerOpen(true); }}><Plus />Add from My Library</Button><Button size="sm" onClick={() => filesInput.current?.click()}><Plus />Import new files</Button><Button variant="ghost" size="sm" onClick={() => { setParent(catalog.folders.some((entry) => entry.id === folder) ? folder : ""); setNewFolder(true); }}><FolderPlus />New folder</Button></div></div> : <div className={grid ? "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 xl:grid-cols-4" : "min-w-0"}>
       {spaceVisible.map((item) => <div key={item.id} className="min-w-0">{renderEntry(item, grid, spaceItems)}{parseStudyTags(item.tags).length > 0 && <div aria-label={`Tags for ${item.name}`} className="mt-1 flex flex-wrap gap-1">{parseStudyTags(item.tags).map((itemTag) => <Button key={itemTag} variant="secondary" size="sm" className="h-6 px-2 text-[11px]" onClick={() => setTag(itemTag)}>{itemTag}</Button>)}</div>}</div>)}
     </div>}
     {spacePages > 1 && <div className="mt-4 flex items-center justify-end gap-3"><Button variant="outline" size="sm" disabled={spaceActivePage === 1} onClick={() => setPage(spaceActivePage - 1)}>Previous</Button><span className="text-xs">{spaceActivePage} / {spacePages}</span><Button variant="outline" size="sm" disabled={spaceActivePage === spacePages} onClick={() => setPage(spaceActivePage + 1)}>Next</Button></div>}
   </>;
   const channels = <>
-    <PageHeading icon="people" title="Channels" subtitle="Your Telegram sources, all in one place."><Button variant="outline" size="sm" onClick={() => setAuthOpen(true)}><Send />{connected ? "Manage connection" : "Connect Telegram"}</Button></PageHeading>
+    <PageHeading icon="people" title="Channels" subtitle="Your Telegram sources, all in one place."><Button variant="outline" size="sm" onClick={() => setAuthOpen(true)}><StudyGlyph name="telegram" />{connected ? "Manage connection" : "Connect Telegram"}</Button></PageHeading>
     <div className="workspace-stats"><div><span>Added channels</span><strong>{catalog.channels.length}</strong></div><div><span>Indexed media</span><strong>{catalog.items.filter((item) => item.remote).length}</strong></div><div><span>Connection</span><strong className="text-base">{connected ? "Connected" : vault ? "Saved · locked" : "Not connected"}</strong></div></div>
     {channelOptions.length > 0 && <section className="mb-8"><div className="section-heading"><h2>My sources</h2><span>{channelOptions.length} sources</span></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{channelOptions.map((entry) => <article className="channel-tile" key={entry.id}><div className="channel-avatar"><LovableIcon name="people" className="size-6" /></div><div className="min-w-0"><h3 className="truncate text-sm font-semibold" title={entry.name}>{entry.name}</h3><p className="mt-1 text-xs text-muted-foreground">{entry.private ? "Private" : "Public"} · {entry.count} indexed files</p></div><div className="mt-3 flex gap-2"><Button variant="outline" size="sm" onClick={() => { setChannel(entry.id); setScanOffset(0); setScanDone(false); }}><Search />Select</Button><Button variant="ghost" size="sm" onClick={() => { void navigate({ to: "/", search: (prev) => ({ ...prev, source: entry.id, folder: "all", page: 1 }) }); }}>View files</Button></div></article>)}</div></section>}
             <section className="channel-workbench border-t border-border pt-6">
@@ -1734,7 +2043,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
               </fieldset>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <div className="relative min-w-0 flex-1">
-                  <Send className="absolute top-3 left-3 size-4 text-muted-foreground" />
+                  <StudyGlyph name="telegram" className="absolute top-3 left-3 size-4 text-muted-foreground" />
                   <input
                     aria-label="Telegram channel link"
                     className={`${field} pl-9`}
@@ -1812,7 +2121,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   </Button>
                 </div>
 
-      {!connected && <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Connect your Telegram account to choose a destination.</p><Button variant="outline" size="sm" onClick={() => setAuthOpen(true)}><Send />Connect Telegram</Button></div>}
+      {!connected && <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Connect your Telegram account to choose a destination.</p><Button variant="outline" size="sm" onClick={() => setAuthOpen(true)}><StudyGlyph name="telegram" />Connect Telegram</Button></div>}
     </section>
     <section aria-label="Upload queue"><div className="section-heading"><h2>Upload queue</h2><div className="flex gap-2"><Button size="sm" variant="ghost" onClick={() => setSelected(localQueue.map((item) => item.id))}>Select all</Button><Button size="sm" variant="ghost" onClick={() => setSelected([])}>Clear selection</Button></div></div>
       {invalidQueue > 0 && <p className="mb-3 text-sm text-destructive">{invalidQueue} empty or over-2-GB files will be skipped.</p>}
@@ -1827,7 +2136,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   remembered; an interrupted file restarts on retry.
                 </p>
               </div>
-              <Button
+      <Button
                 disabled={Boolean(busy) || uploading || !localFiles.length}
                 onClick={() => void uploadQueue()}
               >
@@ -1879,8 +2188,33 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   </>;
   const settings = <>
     <PageHeading icon="settings" title="Settings" subtitle="Your connections, storage and library backup." />
-    <section className="settings-section"><div className="settings-section-title"><LovableIcon name="key" className="size-5" /><h2>Telegram connection</h2></div><div className="settings-row"><div><h3>Your Telegram account</h3><p>{connected ? "Connected in this tab" : vault ? "Encrypted login saved · unlock to reconnect" : "Not connected"}</p></div><Button variant="outline" size="sm" onClick={() => setAuthOpen(true)}><Send />{connected ? "Manage connection" : vault ? "Unlock login" : "Connect account"}</Button></div><div className="settings-row"><div><h3>Encrypted login</h3><p>{vault ? "Saved in this browser. Your passphrase is required after refresh." : "Save your active login with a passphrase to reuse it after refresh."}</p></div><Button variant="ghost" size="sm" onClick={() => setAuthOpen(true)}><LovableIcon name="lock" />{vault ? "Manage" : "Save login"}</Button></div></section>
-    <section className="settings-section"><div className="settings-section-title"><LovableIcon name="database" className="size-5" /><h2>Library & backup</h2></div><div className="settings-row"><div><h3>Catalog backup</h3><p>{catalog.items.length} items · {catalog.folders.length} folders. File bytes and login details are not included.</p></div><div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => importInput.current?.click()}><Upload />Import</Button><Button variant="outline" size="sm" onClick={exportCatalog}><Download />Export</Button></div></div><div className="settings-row"><div><h3>Local folder access</h3><p>{localFolders.length} linked or selected folders. Permissions are specific to this browser.</p></div><Button variant="ghost" size="sm" onClick={() => setLegacy(true)}><FolderInput />Local PDFs</Button></div></section>
+    <section className="settings-section">
+      <div className="settings-section-title"><LovableIcon name="key" className="size-5" /><h2>Telegram connection</h2></div>
+      <div className="settings-row">
+        <div><h3>Your Telegram account</h3><p>{connected ? "Connected in this tab" : reconnectStatus === "reconnecting" ? "Reconnecting automatically…" : deviceSession ? "Saved on this device · reconnecting when the internet returns" : vault ? "Passphrase-protected login saved · unlock to reconnect" : "Not connected"}</p></div>
+        <Button variant="outline" size="sm" disabled={reconnectStatus === "reconnecting"} onClick={() => setAuthOpen(true)}><StudyGlyph name="telegram" />{connected ? "Manage connection" : deviceSession ? "Reconnect" : vault ? "Unlock login" : "Connect account"}</Button>
+      </div>
+      <div className="settings-row">
+        <div><h3>Login after refresh</h3><p>{deviceSession ? "This device reconnects automatically. The saved login works only in this browser profile and website." : vault ? "Saved in this browser; your passphrase is required after refresh." : "Stay connected on this device is the default when you sign in. A passphrase lock remains available."}</p></div>
+        {deviceSession ? <Button variant="ghost" size="sm" onClick={() => { void saveDeviceSession(null).then(() => { setDeviceSession(null); setNotice("This device’s saved Telegram login was removed."); }).catch(() => setError("Could not remove the saved login from this device.")); }}>Forget device login</Button> : <Button variant="ghost" size="sm" onClick={() => setAuthOpen(true)}><LovableIcon name="lock" />{vault ? "Manage passphrase" : "Save with passphrase"}</Button>}
+      </div>
+    </section>
+    <section className="settings-section">
+      <div className="settings-section-title"><LovableIcon name="database" className="size-5" /><h2>Library & backup</h2></div>
+      <div className="settings-row"><div><h3>Catalog backup</h3><p>{catalog.items.length} items · {catalog.folders.length} folders. Export and Telegram backups contain catalog details only—not file bytes, login details, or local folder permissions.</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => importInput.current?.click()}><Upload />Import</Button><Button variant="outline" size="sm" onClick={exportCatalog}><Download />Export</Button></div></div>
+      <div className="settings-row">
+        <div><h3>Telegram Saved Messages</h3><p>{backupState.lastAt ? `Last backup ${new Date(backupState.lastAt).toLocaleString()} · ${backupState.lastItems} items` : "No Telegram backup saved yet."} Backups contain folders, tags, notes, channels and My Space choices only.</p></div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" disabled={!connected || backupBusy || isCatalogEmpty(catalog)} onClick={() => void createLibraryBackup()}><StudyGlyph name="share" />{backupBusy ? "Backing up…" : "Back up now"}</Button>
+          <Button variant="ghost" size="sm" disabled={!connected || backupBusy} onClick={() => { if (bridge.current) void offerAvailableBackups(bridge.current, true); }}><StudyGlyph name="back" />{availableBackups.length ? "Choose backup" : "Find backups"}</Button>
+        </div>
+      </div>
+      <div className="settings-row">
+        <div><h3>Automatic catalog backup</h3><p>When enabled, changed catalog details are sent to Telegram Saved Messages after a quiet minute, at most every ten minutes. Uses internet data; file contents are never uploaded.</p></div>
+        <label className="flex shrink-0 items-center gap-2 text-sm"><input aria-label="Automatic catalog backup" type="checkbox" checked={backupState.auto === true} onChange={(event) => setAutomaticBackup(event.target.checked)} />On</label>
+      </div>
+      <div className="settings-row"><div><h3>Local folder access</h3><p>{localFolders.length} linked or selected folders. Permissions are specific to this browser.</p></div><Button variant="ghost" size="sm" onClick={() => setLegacy(true)}><FolderInput />Local PDFs</Button></div>
+    </section>
     <section className="settings-section"><div className="settings-section-title"><LovableIcon name="storage" className="size-5" /><h2>Storage & reading</h2></div><div className="settings-row"><div><h3>Website storage</h3><p>{formatBytes(storage.usage)} used{storage.quota ? ` · ${formatBytes(storage.quota)} available budget` : " · browser estimate unavailable"}</p></div><Button variant="ghost" size="icon" aria-label="Refresh storage usage" title="Refresh storage usage" onClick={() => { void browserStorageUsage().then(setStorage).catch(() => setError("Could not read browser storage usage.")); }}><LovableIcon name="history" /></Button></div><div className="settings-row"><div><h3>Offline copies</h3><p>{offlineIds.length} saved copies · 100 MB per item · 500 MB total budget.</p></div><Button variant="outline" size="sm" disabled={!offlineIds.length || Boolean(busy)} onClick={() => { if (!window.confirm("Remove all saved offline copies? Original files and your catalog stay unchanged.")) return; void clearOfflineMedia().then(() => { setOfflineIds([]); mediaMemory.current.clear(); setNotice("Offline copies removed. Original files are unchanged."); }).catch(() => setError("Could not clear offline copies.")); }}><Trash2 />Clear copies</Button></div><div className="settings-row"><div><h3>Temporary reading memory</h3><p>Recent bounded previews are reused in this tab. Nothing is downloaded automatically.</p></div><Button variant="ghost" size="sm" onClick={() => { mediaMemory.current.clear(); setNotice("Temporary preview memory cleared."); }}><Trash2 />Clear</Button></div></section>
     <div className="settings-safety"><LovableIcon name="shield" className="size-6" /><p>Your original files stay on your device. Telegram transfers use internet data. Keep an independent backup; browser data can be cleared.</p></div>
   </>;
@@ -1902,7 +2236,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
               });
             }}
           >
-            <ChevronLeft />
+            <StudyGlyph name="back" />
             Study library
           </Button>
         </div>
@@ -1911,10 +2245,14 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     );
   return (
     <StudyWorkspaceContext.Provider value={{ library, space, channels, upload, settings }}>
-    <div className="files-workspace min-h-screen bg-background text-foreground">
-      <header className="workspace-header"><div className="workspace-brand"><span className="workspace-brand-icon"><LovableIcon name="cube" className="size-6 !brightness-100" /></span><div><p className="font-semibold">Studywithanuj</p><span className="text-[11px] text-muted-foreground">Personal workspace</span></div></div><div className="flex items-center gap-2">{connectionControl}<DropdownMenu><DropdownMenuTrigger asChild><Button size="sm" className="px-4">New <ChevronDown className="size-3" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-56"><DropdownMenuItem onSelect={() => filesInput.current?.click()}><LovableIcon name="upload" />Add new files</DropdownMenuItem><DropdownMenuItem onSelect={() => { setParent(""); setNewFolder(true); }}><FolderPlus />Create new collection</DropdownMenuItem><DropdownMenuItem onSelect={() => void linkFolder()}><FolderInput />Link local folder</DropdownMenuItem><DropdownMenuItem onSelect={manageChannels}><LovableIcon name="people" />Import Telegram media</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div></header>
+      <div className={`files-workspace min-h-screen bg-background text-foreground ${sidebarHidden ? "workspace-sidebar-hidden" : ""}`}>
+      <header className="workspace-header">
+        <Button className="sidebar-toggle" variant="ghost" size="icon" aria-label={sidebarHidden ? "Show navigation sidebar" : "Hide navigation sidebar"} title={sidebarHidden ? "Show navigation sidebar" : "Hide navigation sidebar"} aria-expanded={!sidebarHidden} aria-controls="workspace-sidebar" onClick={() => setSidebarHidden((hidden) => !hidden)}>
+          <StudyGlyph name={sidebarHidden ? "right" : "left"} className="size-5" />
+        </Button>
+        <div className="workspace-brand"><span className="workspace-brand-icon"><LovableIcon name="cube" className="size-6 !brightness-100" /></span><div><p className="font-semibold">Studywithanuj</p><span className="text-[11px] text-muted-foreground">Personal workspace</span></div></div><div className="flex items-center gap-2">{connectionControl}<DropdownMenu><DropdownMenuTrigger asChild><Button size="sm" className="px-4">New <StudyGlyph name="down" className="size-3" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-56"><DropdownMenuItem onSelect={() => filesInput.current?.click()}><LovableIcon name="upload" />Add new files</DropdownMenuItem><DropdownMenuItem onSelect={() => { setParent(""); setNewFolder(true); }}><FolderPlus />Create new collection</DropdownMenuItem><DropdownMenuItem onSelect={() => void linkFolder()}><FolderInput />Link local folder</DropdownMenuItem><DropdownMenuItem onSelect={manageChannels}><LovableIcon name="people" />Import Telegram media</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div></header>
       <div className="workspace-body">
-        <aside className="workspace-sidebar"><StudyNavigation /><div className="mb-3 mt-8 flex items-center justify-between"><span className="text-[11px] font-medium uppercase text-muted-foreground">My folders</span><Button size="icon" variant="ghost" className="size-7" aria-label="Create folder" title="Create folder" onClick={() => { setParent(""); setNewFolder(true); }}><Plus className="size-4" /></Button></div>
+        <aside className="workspace-sidebar" id="workspace-sidebar"><StudyNavigation /><div className="mb-3 mt-8 flex items-center justify-between"><span className="text-[11px] font-medium uppercase text-muted-foreground">My folders</span><Button size="icon" variant="ghost" className="size-7" aria-label="Create folder" title="Create folder" onClick={() => { setParent(""); setNewFolder(true); }}><Plus className="size-4" /></Button></div>
           <nav className="flex flex-wrap gap-1 lg:flex-col">
             <Button
               variant={folder === "all" && sourceFilter === "all" ? "secondary" : "ghost"}
@@ -1947,15 +2285,15 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                     {entry.name}
                   </span>
                 </Button>
-                <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-7" aria-label={`Folder actions for ${entry.name}`} title="Folder actions"><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="start"><DropdownMenuItem onSelect={() => { setRenameFolder(entry.id); setRenameName(entry.name); setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => startMovingFolder(entry.id)}>Move folder…</DropdownMenuItem><DropdownMenuItem onSelect={() => { setParent(entry.id); setNewFolder(true); }}><FolderPlus />New subfolder</DropdownMenuItem><DropdownMenuItem onSelect={() => removeFolder(entry.id)}><Trash2 />Remove {entry.name}</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+                <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-7" aria-label={`Folder actions for ${entry.name}`} title="Folder actions"><StudyGlyph name="dots" className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="start"><DropdownMenuItem onSelect={() => { setRenameFolder(entry.id); setRenameName(entry.name); setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => startMovingFolder(entry.id)}>Move folder…</DropdownMenuItem><DropdownMenuItem onSelect={() => { setParent(entry.id); setNewFolder(true); }}><FolderPlus />New subfolder</DropdownMenuItem><DropdownMenuItem onSelect={() => removeFolder(entry.id)}><Trash2 />Remove {entry.name}</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
               </div>;
             })}
           </nav>
 <div className="mt-7 flex items-center justify-between"><h2 className="text-[11px] font-medium uppercase text-muted-foreground">Sources</h2><Button variant="ghost" size="icon" className="size-7" title="Manage channels" aria-label="Manage channels" onClick={manageChannels}><Plus className="size-4" /></Button></div>          <nav aria-label="Library channels" className="mt-2 flex max-h-80 flex-col gap-1 overflow-y-auto">
-            <Button variant={sourceFilter === "all" ? "secondary" : "ghost"} className="justify-start" aria-pressed={sourceFilter === "all"} onClick={() => { void navigate({ to: "/", search: (prev) => ({ ...prev, folder: "all", source: "all", page: 1 }) }); }}><Send />All sources<span className="ml-auto text-xs tabular-nums">{catalog.items.length}</span></Button>
+            <Button variant={sourceFilter === "all" ? "secondary" : "ghost"} className="justify-start" aria-pressed={sourceFilter === "all"} onClick={() => { void navigate({ to: "/", search: (prev) => ({ ...prev, folder: "all", source: "all", page: 1 }) }); }}><StudyGlyph name="telegram" />All sources<span className="ml-auto text-xs tabular-nums">{catalog.items.length}</span></Button>
             {channelOptions.map((entry) => (
               <Button key={entry.id} variant={channelMatchesSource(entry, sourceFilter) ? "secondary" : "ghost"} className="min-w-0 justify-start" title={entry.name} aria-label={`Show channel ${entry.name}`} aria-pressed={channelMatchesSource(entry, sourceFilter)} onClick={() => { void navigate({ to: "/", search: (prev) => ({ ...prev, folder: "all", source: entry.id, page: 1 }) }); }}>
-                <Send /><span className="min-w-0 flex-1 truncate text-left">{entry.name}</span><span className="text-xs tabular-nums">{entry.count}</span>
+                <StudyGlyph name="telegram" /><span className="min-w-0 flex-1 truncate text-left">{entry.name}</span><span className="text-xs tabular-nums">{entry.count}</span>
               </Button>
             ))}
             <Button variant={sourceFilter === "local" ? "secondary" : "ghost"} className="justify-start" aria-pressed={sourceFilter === "local"} onClick={() => { void navigate({ to: "/", search: (prev) => ({ ...prev, folder: "all", source: "local", page: 1 }) }); }}><Folder />Local files<span className="ml-auto text-xs tabular-nums">{catalog.items.filter((item) => !item.remote).length}</span></Button>
@@ -1973,7 +2311,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                 aria-label="Dismiss error"
                 onClick={() => setError("")}
               >
-                <X />
+                <StudyGlyph name="close" />
               </Button>
             </div>
           )}
@@ -1999,7 +2337,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                 aria-label="Dismiss notice"
                 onClick={() => setNotice("")}
               >
-                <X />
+                <StudyGlyph name="close" />
               </Button>
             </div>
           )}
@@ -2059,7 +2397,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                 aria-label="Dismiss download"
                 onClick={() => setPendingDownload(null)}
               >
-                <X />
+                <StudyGlyph name="close" />
               </Button>
             </div>
           )}
@@ -2180,7 +2518,16 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   aria-label="Tags / chapter"
                   className={`${field} mt-1`}
                   value={editing.tags}
-                  onChange={(event) => patchItem(editing.id, { tags: event.target.value })}
+                  onChange={(event) => {
+                    const retagged = retagStudyItem(editing, event.target.value);
+                    const next = {
+                      ...current.current,
+                      items: current.current.items.map((item) => item.id === editing.id ? retagged : item),
+                    };
+                    update(isInMySpace(retagged) && !retagged.folderId
+                      ? addItemsToMySpace(next, [editing.id], crypto.randomUUID())
+                      : next);
+                  }}
                 />
               </label>
               <label className="block text-sm">
@@ -2213,7 +2560,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   disabled={Boolean(busy) || editing.remote.protected}
                   onClick={() => void forward(editing)}
                 >
-                  <Send />
+                  <StudyGlyph name="share" />
                   Save copy to my Telegram
                 </Button>
               )}
@@ -2274,7 +2621,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                           rel="noopener noreferrer"
                           onClick={() => setLargeItem(null)}
                         >
-                          <Send />
+                          <StudyGlyph name="telegram" />
                           Open in Telegram
                         </a>
                       </Button>
@@ -2366,7 +2713,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
               </p>
             </div>
           </details>
-          {(connected || vault) && (
+          {(connected || vault || deviceSession) && (
             <Button
               variant="destructive"
               onClick={() => {
@@ -2378,13 +2725,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                 bridge.current = null;
                 setConnected(false);
                 setDestinations([]);
-                void saveTelegramVault(null)
-                  .then(() => setVault(null))
-                  .catch(() =>
-                    setError(
-                      "Could not remove the saved session. Clear this website’s browser storage.",
-                    ),
-                  );
+                void forgetStoredLogins();
                 if (client)
                   void client.logout().catch(() => {
                     void client.disconnect().catch(() => undefined);
@@ -2397,7 +2738,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                 );
               }}
             >
-              <ShieldCheck />
+              <StudyGlyph name="shield" />
               Emergency disconnect
             </Button>
           )}
@@ -2407,12 +2748,19 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                 Connected. Your account must have access to each source and permission to write to
                 the destination.
               </p>
-              {vault ? (
+              {deviceSession && (
+                <p className="text-sm">
+                  This device will reconnect automatically after refresh. Prefer a passphrase? Save
+                  the login with one below instead.
+                </p>
+              )}
+              {vault && !deviceSession && (
                 <p className="text-sm">
                   Login saved encrypted. After refresh, unlock with your local passphrase instead of
                   signing in again.
                 </p>
-              ) : (
+              )}
+              {(!deviceSession && !vault) || passphraseSaveOpen ? (
                 <form
                   className="space-y-3"
                   onSubmit={(event) => {
@@ -2435,7 +2783,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                     />
                   </label>
                   <Button type="submit" disabled={authStep === "connecting"}>
-                    <ShieldCheck />
+                    <StudyGlyph name="shield" />
                     {authStep === "connecting"
                       ? "Saving encrypted login…"
                       : "Save login for refresh"}
@@ -2450,6 +2798,19 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                     never saved; refresh requires unlocking, not a new OTP. Keep it private.
                   </p>
                 </form>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {deviceSession && (
+                    <Button variant="outline" size="sm" onClick={() => setPassphraseSaveOpen(true)}>
+                      Use passphrase instead
+                    </Button>
+                  )}
+                  {vault && !deviceSession && (
+                    <Button variant="outline" size="sm" disabled={authStep === "connecting"} onClick={() => void saveConnectedDeviceLogin()}>
+                      Stay connected on this device
+                    </Button>
+                  )}
+                </div>
               )}
               <Button
                 variant="outline"
@@ -2465,8 +2826,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                       setAuthOpen(false);
                       setBusy("");
                       setDestinations([]);
-                      setVault(null);
-                      void saveTelegramVault(null).catch((err) => setError(message(err)));
+                      void forgetStoredLogins();
                     });
                 }}
               >
@@ -2484,10 +2844,13 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   setAnswer("");
                   setAuthStep("connecting");
                 } else if (vault) void unlock();
-                else void login();
+                else if (deviceSession) {
+                  setAuthOpen(false);
+                  setReconnectNonce((nonce) => nonce + 1);
+                } else void login();
               }}
             >
-              {authStep === "idle" && !vault && (
+              {authStep === "idle" && !vault && !deviceSession && (
                 <>
                   <label className="block text-sm">
                     API ID
@@ -2534,14 +2897,21 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   >
                     Get your API ID and Hash from Telegram
                   </a>
-                  <label className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={remember}
-                      onChange={(event) => setRemember(event.target.checked)}
-                    />
-                    Remember encrypted session on this browser
-                  </label>
+                  <fieldset className="space-y-2">
+                    <legend className="mb-1 text-sm font-medium">After refresh</legend>
+                    <label className="flex items-start gap-2 text-sm">
+                      <input type="radio" name="telegram-save-choice" aria-label="Stay connected on this device" checked={stayConnected} onChange={() => { setStayConnected(true); setRemember(false); }} />
+                      <span>Stay connected on this device (recommended)</span>
+                    </label>
+                    <label className="flex items-start gap-2 text-sm">
+                      <input type="radio" name="telegram-save-choice" aria-label="Use a passphrase after refresh" checked={remember} onChange={() => { setRemember(true); setStayConnected(false); }} />
+                      <span>Use a passphrase instead; ask me to unlock after refresh</span>
+                    </label>
+                    <label className="flex items-start gap-2 text-sm">
+                      <input type="radio" name="telegram-save-choice" aria-label="Do not keep this login" checked={!remember && !stayConnected} onChange={() => { setRemember(false); setStayConnected(false); }} />
+                      <span>Don’t keep this login</span>
+                    </label>
+                  </fieldset>
                   {remember && (
                     <label className="block text-sm">
                       Local unlock passphrase (not your Telegram password)
@@ -2582,14 +2952,19 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                     type="button"
                     variant="ghost"
                     onClick={() => {
-                      void saveTelegramVault(null)
-                        .then(() => setVault(null))
-                        .catch((err) => setError(message(err)));
+                      void forgetStoredLogins();
                     }}
                   >
                     Forget saved session
                   </Button>
                 </>
+              )}
+              {authStep === "idle" && deviceSession && (
+                <div className="space-y-3">
+                  <p className="text-sm">Your login is saved on this browser profile. The app will reconnect automatically when Telegram and the internet are available.</p>
+                  <Button type="button" variant="outline" onClick={() => { setAuthOpen(false); setReconnectNonce((nonce) => nonce + 1); }}>Retry reconnect now</Button>
+                  <Button type="button" variant="ghost" onClick={() => void forgetStoredLogins()}>Forget saved login and sign in again</Button>
+                </div>
               )}
               {(authStep === "code" || authStep === "password") && (
                 <label className="block text-sm">
@@ -2622,17 +2997,20 @@ export function StudyHub({ children }: { children?: ReactNode }) {
               )}
               <p className="text-xs leading-5 text-muted-foreground">
                 Use only material you are authorized to access. Protected content and channel
-                restrictions are not bypassed. Saved sessions require your unlock passphrase after
-                reload. Browser data deletion removes saved sessions. Telegram can expire or revoke
+                restrictions are not bypassed. Device-saved sessions reconnect automatically on this
+                browser; passphrase-saved sessions ask for their local passphrase after reload.
+                Browser data deletion removes saved sessions. Telegram can expire or revoke
                 a session; lifetime connection is not guaranteed.
               </p>
               <div className="sticky -bottom-6 -mx-6 -mb-6 flex flex-wrap gap-2 border-t border-border bg-background px-6 py-3">
                 <Button type="submit" disabled={authStep === "connecting"}>
-                  <Send />
+                  <StudyGlyph name="telegram" />
                   {authStep === "idle"
                     ? vault
                       ? "Unlock"
-                      : "Connect"
+                      : deviceSession
+                        ? "Reconnect"
+                        : "Connect"
                     : authStep === "connecting"
                       ? "Connecting…"
                       : "Continue"}
@@ -2645,6 +3023,35 @@ export function StudyHub({ children }: { children?: ReactNode }) {
               </div>
             </form>
           )}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={restoreDialogOpen} onOpenChange={setRestoreDialogOpen}>
+        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-auto">
+          <DialogTitle>Restore a library backup</DialogTitle>
+          <DialogDescription>
+            This restores catalog details from Telegram Saved Messages. It does not contain file
+            bytes, restore local folder permissions, or change original Telegram posts.
+          </DialogDescription>
+          {availableBackups.length ? (
+            <div className="space-y-2">
+              {availableBackups.map((ref) => (
+                <Button
+                  key={ref.messageId}
+                  type="button"
+                  variant="outline"
+                  className="h-auto w-full justify-between whitespace-normal py-3 text-left"
+                  disabled={backupBusy}
+                  onClick={() => void restoreLibraryBackup(ref)}
+                >
+                  <span className="min-w-0"><span className="block font-medium">{new Date(ref.date).toLocaleString()}</span><span className="block text-xs text-muted-foreground">{ref.name}</span></span>
+                  <StudyGlyph name="back" />
+                </Button>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">No Studywithanuj catalog backups were found.</p>
+          )}
+          <p className="text-xs leading-5 text-muted-foreground">Local files stay on their original device. Choose the folder again if this is a new browser or project address.</p>
         </DialogContent>
       </Dialog>
       {activeItem && viewer && (

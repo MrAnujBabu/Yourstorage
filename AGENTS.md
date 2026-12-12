@@ -54,6 +54,8 @@ use the editor.
 - Allow an active Telegram client to save an encrypted login without reauthentication; refresh restores it only after user-held passphrase unlock, never by persisting an unlock key.
 
 - Keep StudyFileEntry menus and StudyHub actions; persist explicit My Space membership in the existing catalog, avoiding a duplicate library.
+- My Space shows only `isInMySpace` items (added, or tagged and not removed) and `mySpaceFolderIds` folders; user rule.
+- Root `beforeLoad` sends `/index` to `/` (`isHomeAlias`); it was a 404.
 - Generate external Telegram message URLs through `telegramMessageLink` in `study-library.ts`; opening and copying must target the same validated message without downloading file bytes.
 
 - Store added Telegram channel metadata in the validated catalog; resolve private sources only from account-discovered channels, never auto-join invites or bypass access restrictions.

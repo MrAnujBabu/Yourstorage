@@ -193,3 +193,9 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 - केवल माँगे गए बदलाव करें। Zotero/Obsidian migration, custom backend, website scraper, नया compact PDF viewer या automatic upload इस recovery का हिस्सा नहीं।
 - Technical architecture rules `AGENTS.md` में रखें; यह guide उनका विस्तार है। pending और live-verification blockers `roadmap.md` में रहें।
 - prompt को guarantee न बनाएँ: exact source recovery के लिए repository snapshot और actual tests आवश्यक हैं। वास्तविक login सफल होने तक “100% connected/verified” न लिखें।
+
+## 9. December 2026 update: /index, My Space rule, pending stay-connected work
+
+- `/index` और `/index.html` अब root `beforeLoad` में `isHomeAlias` से My Library (`/`) पर redirect होते हैं; पहले यहाँ "Page not found" आता था।
+- My Space की सदस्यता `isInMySpace` तय करता है: उपयोगकर्ता द्वारा जोड़ा गया item, या tag किया गया item जिसे हटाया नहीं गया। हटाना (`inMySpace: false`) याद रहता है; नए tags उसे फिर जोड़ते हैं। My Space केवल `mySpaceFolderIds` वाले folders दिखाता है (वहीं बने, या जिनमें उसका item है, और उनके parents)। Tag chips एक tap में सभी tagged files दिखाते हैं।
+- **अधूरा, UI से जुड़ा नहीं:** "Stay connected on this device" के लिए `session-vault.ts` (`createDeviceKey`/`sealSession`/`openSession`), `local-pdf-store.ts` (`loadDeviceSession`/`saveDeviceSession`) और Saved Messages backup के लिए `workspace-backup.ts` तथा `TelegramBridge.saveBackup/listBackups/readBackup/pruneBackups` मौजूद हैं, पर StudyHub इन्हें अभी नहीं बुलाता। Refresh पर अब भी passphrase unlock ही चलता है। Bridge की backup methods वास्तविक account पर जाँची नहीं गई हैं। अगला काम `roadmap.md` में दर्ज है।

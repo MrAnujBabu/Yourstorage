@@ -13,6 +13,7 @@ import {
   reorderItem,
   telegramMessageLink,
   largeMediaOptions,
+  addItemsToMySpace,
   type StudyItem,
 } from "@/lib/study-library";
 
@@ -41,7 +42,7 @@ const filters = {
 };
 describe("study library rules", () => {
   it("keeps My Space opt-in while leaving every item available in My Library", () => {
-    const existing = item("existing", "pdf");
+    const existing = { ...item("existing", "pdf"), tags: "" };
     const added = { ...item("added", "pdf"), inMySpace: true };
     expect(itemSchema.parse(existing).inMySpace).toBeUndefined();
     expect(itemsInMySpace([existing, added])).toEqual([added]);
@@ -51,7 +52,32 @@ describe("study library rules", () => {
     const added = { ...item("added", "pdf"), inMySpace: true };
     expect(catalogSchema.parse({ version: 1, items: [item("legacy", "pdf")], folders: [] }).items[0]?.inMySpace).toBeUndefined();
     expect(itemsInMySpace(mergeItems([added], [item("added", "pdf")]))).toEqual([added]);
-    expect(itemsInMySpace(mergeItems([item("existing", "pdf")], [added]))).toEqual([added]);
+    expect(itemsInMySpace(mergeItems([{ ...item("existing", "pdf"), tags: "" }], [added]))).toEqual([added]);
+  });
+  it("puts newly added unfiled My Space files in an automatically created General folder", () => {
+    const catalog = { version: 1 as const, folders: [], items: [{ ...item("added", "pdf"), tags: "" }], channels: [] };
+    const added = addItemsToMySpace(catalog, ["added"], "general-space");
+    expect(added.folders).toEqual([
+      { id: "general-space", name: "General", parentId: "", inMySpace: true },
+    ]);
+    expect(added.items[0]).toMatchObject({ inMySpace: true, folderId: "general-space" });
+  });
+  it("reuses the existing My Space General folder and preserves folders already assigned", () => {
+    const catalog = {
+      version: 1 as const,
+      folders: [
+        { id: "general", name: "General", parentId: "", inMySpace: true },
+        { id: "biology", name: "Biology", parentId: "" },
+      ],
+      items: [
+        { ...item("unfiled", "pdf"), tags: "", folderId: "" },
+        { ...item("organized", "pdf", "biology"), tags: "", folderId: "biology" },
+      ],
+      channels: [],
+    };
+    const added = addItemsToMySpace(catalog, ["unfiled", "organized"], "unused-id");
+    expect(added.folders).toHaveLength(2);
+    expect(added.items.map((entry) => entry.folderId)).toEqual(["general", "biology"]);
   });
   it("opens the exact public PDF message in Telegram", () => {
     expect(telegramMessageLink({ channel: "@tarun_sir_vedantu", messageId: 123, protected: false }))

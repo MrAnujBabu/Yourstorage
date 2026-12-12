@@ -65,3 +65,66 @@ export async function decryptSession(
     );
   }
 }
+
+// "Stay connected on this device": the login is sealed with a key the browser keeps
+// but never lets scripts export, so the stored copy is useless outside this browser
+// profile and this website address.
+export const deviceVaultSchema = z.object({
+  version: z.literal(1),
+  iv: z.array(z.number()),
+  ciphertext: z.array(z.number()),
+});
+export type DeviceVault = z.infer<typeof deviceVaultSchema>;
+export interface DeviceSession {
+  key: CryptoKey;
+  vault: DeviceVault;
+}
+
+export function createDeviceKey(): Promise<CryptoKey> {
+  return crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, [
+    "encrypt",
+    "decrypt",
+  ]);
+}
+
+/** Only a secret AES-GCM key that cannot be exported is accepted for a saved login. */
+export function isDeviceKey(value: unknown): value is CryptoKey {
+  if (!value || typeof value !== "object") return false;
+  const key = value as Partial<CryptoKey>;
+  return (
+    key.type === "secret" &&
+    key.extractable === false &&
+    key.algorithm?.name === "AES-GCM" &&
+    Array.isArray(key.usages) &&
+    key.usages.includes("decrypt")
+  );
+}
+
+export async function sealSession(
+  credentials: TelegramCredentials,
+  key: CryptoKey,
+): Promise<DeviceVault> {
+  if (!isDeviceKey(key)) throw new Error("This browser cannot keep the login on this device.");
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const bytes = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    new TextEncoder().encode(JSON.stringify(credentialsSchema.parse(credentials))),
+  );
+  return { version: 1, iv: [...iv], ciphertext: [...new Uint8Array(bytes)] };
+}
+
+export async function openSession(vault: DeviceVault, key: CryptoKey): Promise<TelegramCredentials> {
+  try {
+    const safe = deviceVaultSchema.parse(vault);
+    if (!isDeviceKey(key)) throw new Error("unusable key");
+    const bytes = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: new Uint8Array(safe.iv) },
+      key,
+      new Uint8Array(safe.ciphertext),
+    );
+    return credentialsSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
+  } catch {
+    throw new Error("DEVICE_LOGIN_UNREADABLE");
+  }
+}

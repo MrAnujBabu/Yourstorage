@@ -1,6 +1,13 @@
 import { isPdfName, type PdfFolder, type PdfRecord } from "@/lib/pdf-utils";
 import { catalogSchema, emptyCatalog, mediaKind, type StudyCatalog } from "@/lib/study-library";
-import { vaultSchema, type SessionVault } from "@/lib/session-vault";
+import {
+  deviceVaultSchema,
+  isDeviceKey,
+  vaultSchema,
+  type DeviceSession,
+  type SessionVault,
+} from "@/lib/session-vault";
+import { backupStateSchema, emptyBackupState, type BackupState } from "@/lib/workspace-backup";
 
 const DATABASE_NAME = "pdf-receiver-local";
 const STORE_NAME = "library";
@@ -282,6 +289,81 @@ export async function saveTelegramVault(vault: SessionVault | null): Promise<voi
     });
   } finally {
     database.close();
+  }
+}
+
+async function readRecord(id: string, failure: string): Promise<Record<string, unknown> | undefined> {
+  const database = await openDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const request = database.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(id);
+      request.onsuccess = () => resolve(request.result as Record<string, unknown> | undefined);
+      request.onerror = () => reject(new Error(failure));
+    });
+  } finally {
+    database.close();
+  }
+}
+async function writeRecord(
+  id: string,
+  value: Record<string, unknown> | null,
+  failure: string,
+): Promise<void> {
+  const database = await openDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readwrite");
+      const store = transaction.objectStore(STORE_NAME);
+      if (value) store.put({ ...value, id });
+      else store.delete(id);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(new Error(failure));
+      transaction.onabort = transaction.onerror;
+    });
+  } finally {
+    database.close();
+  }
+}
+
+// "Stay connected on this device": the sealed login and its non-exportable key live
+// together in this website's storage, so a refresh can reconnect without asking again.
+// The key cannot be read by scripts or copied to another browser or address.
+export async function loadDeviceSession(): Promise<DeviceSession | null> {
+  const record = await readRecord("telegram-device-session", "Could not read the saved Telegram login.");
+  const vault = deviceVaultSchema.safeParse(record?.["vault"]);
+  const key = record?.["key"];
+  return vault.success && isDeviceKey(key) ? { key, vault: vault.data } : null;
+}
+export async function saveDeviceSession(session: DeviceSession | null): Promise<void> {
+  if (session && !isDeviceKey(session.key))
+    throw new Error("This browser cannot keep the login on this device.");
+  await writeRecord(
+    "telegram-device-session",
+    session ? { key: session.key, vault: deviceVaultSchema.parse(session.vault) } : null,
+    "Could not save the Telegram login on this device.",
+  );
+}
+
+/** Backup preferences and the last backup time; kept outside the catalog they describe. */
+export async function loadBackupState(): Promise<BackupState> {
+  const record = await readRecord("workspace-backup", "Could not read backup settings.");
+  const parsed = backupStateSchema.safeParse(record?.["state"]);
+  return parsed.success ? parsed.data : emptyBackupState();
+}
+export async function saveBackupState(state: BackupState): Promise<void> {
+  await writeRecord(
+    "workspace-backup",
+    { state: backupStateSchema.parse(state) },
+    "Could not save backup settings.",
+  );
+}
+
+/** Asks the browser not to clear this website's saved library and login on its own. */
+export async function requestPersistentStorage(): Promise<boolean> {
+  try {
+    return (await navigator.storage?.persist?.()) ?? false;
+  } catch {
+    return false;
   }
 }
 

@@ -1,8 +1,10 @@
 import { webcrypto } from "node:crypto";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { encryptSession, decryptSession, type SessionVault } from "@/lib/session-vault";
+import { createDeviceKey, encryptSession, decryptSession, sealSession, type DeviceSession, type SessionVault } from "@/lib/session-vault";
 import type { StudyItem } from "@/lib/study-library";
+import { useStudyWorkspace } from "@/components/study-workspace-context";
+import { serializeBackup, type BackupRef, type BackupState } from "@/lib/workspace-backup";
 
 // These tests isolate login storage; navigation is exercised separately in the browser.
 vi.mock("@tanstack/react-router", async (original) => ({
@@ -14,10 +16,18 @@ vi.mock("@tanstack/react-router", async (original) => ({
 
 const state = vi.hoisted(() => ({
   vault: null as SessionVault | null,
+  deviceSession: null as DeviceSession | null,
+  backupState: { auto: null, lastAt: 0, lastFingerprint: "", lastItems: 0 } as BackupState,
   login: vi.fn(),
   restore: vi.fn(),
   disconnect: vi.fn(),
   save: vi.fn(),
+  saveDevice: vi.fn(),
+  saveBackupState: vi.fn(),
+  saveBackup: vi.fn(),
+  listBackups: vi.fn(),
+  readBackup: vi.fn(),
+  pruneBackups: vi.fn(),
   items: [] as StudyItem[],
   preview: vi.fn(),
   downloadChunks: vi.fn(),
@@ -32,6 +42,17 @@ vi.mock("@/lib/local-pdf-store", async (original) => ({
     await state.save(vault);
     state.vault = vault;
   },
+  loadDeviceSession: async () => state.deviceSession,
+  saveDeviceSession: async (deviceSession: DeviceSession | null) => {
+    await state.saveDevice(deviceSession);
+    state.deviceSession = deviceSession;
+  },
+  loadBackupState: async () => state.backupState,
+  saveBackupState: async (backupState: BackupState) => {
+    await state.saveBackupState(backupState);
+    state.backupState = backupState;
+  },
+  requestPersistentStorage: async () => true,
   saveStudyCatalog: async () => undefined,
 }));
 vi.mock("@/lib/browser-runtime", () => ({ prepareTelegramBrowser() {} }));
@@ -45,6 +66,10 @@ vi.mock("@/lib/telegram-bridge", () => ({
     login = state.login;
     restore = state.restore;
     disconnect = state.disconnect;
+    saveBackup = state.saveBackup;
+    listBackups = state.listBackups;
+    readBackup = state.readBackup;
+    pruneBackups = state.pruneBackups;
     preview = state.preview;
     downloadChunks = state.downloadChunks;
     async destinations() {
@@ -54,6 +79,12 @@ vi.mock("@/lib/telegram-bridge", () => ({
       return encryptSession(
         { apiId: this.apiId, apiHash: this.apiHash, session: this.session },
         passphrase,
+      );
+    }
+    async deviceSession(key: CryptoKey) {
+      return sealSession(
+        { apiId: this.apiId, apiHash: this.apiHash, session: this.session },
+        key,
       );
     }
   },
@@ -70,13 +101,21 @@ vi.mock("@/components/pdf-receiver", () => ({ PdfReceiver: () => null }));
 vi.mock("@/components/study-navigation", () => ({ StudyNavigation: () => null }));
 import { StudyHub } from "@/components/study-hub";
 
+function SettingsView() {
+  return <>{useStudyWorkspace().settings}</>;
+}
+
 async function openDialog(name: "Connect Telegram" | "Unlock Telegram") {
   fireEvent.click(await screen.findByRole("button", { name }));
   return screen.findByRole("dialog");
 }
 
-async function signIn() {
-  render(<StudyHub />);
+async function signIn(
+  showSettings = false,
+  reopenConnection = true,
+  waitForConnectedButton = true,
+) {
+  render(showSettings ? <StudyHub><SettingsView /></StudyHub> : <StudyHub />);
   const dialog = await openDialog("Connect Telegram");
   fireEvent.change(within(dialog).getByLabelText("Telegram API ID"), {
     target: { value: "12345" },
@@ -87,14 +126,21 @@ async function signIn() {
   fireEvent.change(within(dialog).getByLabelText("Telegram phone number"), {
     target: { value: "+15555550123" },
   });
+  fireEvent.click(within(dialog).getByLabelText("Do not keep this login"));
   fireEvent.click(within(dialog).getByRole("button", { name: "Connect" }));
-  await screen.findByRole("button", { name: "Telegram connected" });
-  fireEvent.click(screen.getByRole("button", { name: "Telegram connected" }));
+  if (waitForConnectedButton) {
+    await screen.findByRole("button", { name: "Telegram connected" });
+    if (reopenConnection) fireEvent.click(screen.getByRole("button", { name: "Telegram connected" }));
+  } else {
+    await waitFor(() => expect(state.listBackups).toHaveBeenCalledOnce());
+  }
 }
 
 describe("Telegram login across refresh", () => {
   beforeEach(() => {
     state.vault = null;
+    state.deviceSession = null;
+    state.backupState = { auto: null, lastAt: 0, lastFingerprint: "", lastItems: 0 };
     vi.clearAllMocks();
     state.downloadChunks.mockReset();
     vi.stubGlobal("crypto", webcrypto);
@@ -103,6 +149,12 @@ describe("Telegram login across refresh", () => {
     state.restore.mockResolvedValue(undefined);
     state.disconnect.mockResolvedValue(undefined);
     state.save.mockResolvedValue(undefined);
+    state.saveDevice.mockResolvedValue(undefined);
+    state.saveBackupState.mockResolvedValue(undefined);
+    state.saveBackup.mockResolvedValue(42);
+    state.listBackups.mockResolvedValue([]);
+    state.readBackup.mockResolvedValue("");
+    state.pruneBackups.mockResolvedValue(0);
     state.items = [];
     state.preview.mockResolvedValue(new Blob(["%PDF-1.7"]));
   });
@@ -122,6 +174,127 @@ describe("Telegram login across refresh", () => {
     expect(state.restore).not.toHaveBeenCalled();
     fireEvent.click(button);
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("reconnects a sealed device login on refresh without opening the sign-in dialog", async () => {
+    const key = await createDeviceKey();
+    state.deviceSession = {
+      key,
+      vault: await sealSession(
+        { apiId: 12345, apiHash: "a".repeat(32), session: "test-device-session" },
+        key,
+      ),
+    };
+    render(<StudyHub />);
+
+    expect(await screen.findByRole("button", { name: "Telegram connected" })).toBeInTheDocument();
+    expect(state.restore).toHaveBeenCalledOnce();
+    expect(state.login).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("keeps the device login through a temporary reconnect failure", async () => {
+    const key = await createDeviceKey();
+    state.deviceSession = {
+      key,
+      vault: await sealSession(
+        { apiId: 12345, apiHash: "a".repeat(32), session: "test-device-session" },
+        key,
+      ),
+    };
+    state.restore.mockRejectedValue(new Error("temporary network interruption"));
+    render(<StudyHub />);
+
+    expect(await screen.findByRole("button", { name: "Reconnect Telegram" })).toBeInTheDocument();
+    expect(state.deviceSession).not.toBeNull();
+    expect(state.saveDevice).not.toHaveBeenCalled();
+  });
+
+  it("forgets the device login only when Telegram returns its fixed rejection", async () => {
+    const key = await createDeviceKey();
+    state.deviceSession = {
+      key,
+      vault: await sealSession(
+        { apiId: 12345, apiHash: "a".repeat(32), session: "test-device-session" },
+        key,
+      ),
+    };
+    state.restore.mockRejectedValue(
+      new Error("Telegram no longer accepts this session. Disconnect and sign in again."),
+    );
+    render(<StudyHub />);
+
+    await waitFor(() => expect(state.saveDevice).toHaveBeenCalledWith(null));
+    expect(state.deviceSession).toBeNull();
+  });
+
+  it("uses the device-saved login by default when signing in", async () => {
+    render(<StudyHub />);
+    const dialog = await openDialog("Connect Telegram");
+    expect(within(dialog).getByLabelText("Stay connected on this device")).toBeChecked();
+    fireEvent.change(within(dialog).getByLabelText("Telegram API ID"), { target: { value: "12345" } });
+    fireEvent.change(within(dialog).getByLabelText("Telegram API Hash"), { target: { value: "a".repeat(32) } });
+    fireEvent.change(within(dialog).getByLabelText("Telegram phone number"), { target: { value: "+15555550123" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Connect" }));
+
+    await screen.findByRole("button", { name: "Telegram connected" });
+    expect(state.deviceSession).not.toBeNull();
+    expect(state.vault).toBeNull();
+    expect(state.saveDevice).toHaveBeenCalledOnce();
+  });
+
+  it("backs up only catalog metadata after an explicit tap, with automatic backup off by default", async () => {
+    state.items = [{
+      id: "tg:study:1", name: "chapter.pdf", kind: "pdf", size: 12, date: 1,
+      caption: "chapter notes", folderId: "", tags: "Revision", notes: "study note",
+      status: "not-started", starred: false,
+    }];
+    await signIn(true, false);
+
+    const automatic = screen.getByRole("checkbox", { name: "Automatic catalog backup" });
+    expect(automatic).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Back up now" }));
+    await waitFor(() => expect(state.saveBackup).toHaveBeenCalledOnce());
+
+    const call = state.saveBackup.mock.calls[0];
+    if (!call) throw new Error("Catalog backup was not sent.");
+    const backupFile = call[0] as File;
+    expect(backupFile.name).toMatch(/^studywithanuj-backup-\d{8}-\d{6}\.json$/);
+    expect(backupFile.type).toBe("application/json");
+    expect(backupFile.size).toBeGreaterThan(0);
+    expect(call[1]).toContain("#studywithanuj_backup");
+    expect(state.pruneBackups).toHaveBeenCalledOnce();
+    state.saveBackupState.mockClear();
+    fireEvent.click(automatic);
+    await waitFor(() => expect(state.backupState.auto).toBe(true));
+    expect(state.saveBackupState).toHaveBeenCalledOnce();
+  });
+
+  it("offers and restores the newest matching catalog backup when the library is empty", async () => {
+    const ref: BackupRef = {
+      messageId: 77,
+      date: Date.UTC(2026, 11, 12),
+      name: "studywithanuj-backup-20261212-120000.json",
+      size: 120,
+    };
+    const backupCatalog = {
+      version: 1 as const,
+      folders: [],
+      items: [{
+        id: "tg:study:restored", name: "restored.pdf", kind: "pdf" as const, size: 42, date: 2,
+        caption: "", folderId: "", tags: "", notes: "", status: "not-started" as const,
+        starred: false, inMySpace: true,
+      }],
+      channels: [],
+    };
+    state.listBackups.mockResolvedValue([ref]);
+    state.readBackup.mockResolvedValue(serializeBackup(backupCatalog, ref.date));
+    await signIn(true, false, false);
+
+    fireEvent.click(await screen.findByRole("button", { name: /studywithanuj-backup-20261212/ }));
+
+    expect(await screen.findByText(/Restored 1 catalog entries/)).toBeInTheDocument();
+    expect(state.readBackup).toHaveBeenCalledWith(ref.messageId);
   });
 
   it("opens a Telegram PDF as soon as its bounded download finishes", async () => {

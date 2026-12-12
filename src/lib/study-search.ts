@@ -16,3 +16,8 @@ export const studySearchSchema = z.object({
   maxMB: z.string().default("").catch(""),
   view: z.string().default("grid").catch("grid"),
 });
+
+/** "/index" is what the editor's page list and old links open; it is My Library, not a missing page. */
+export function isHomeAlias(pathname: string): boolean {
+  return /^\/index(\.html?)?\/?$/i.test(pathname);
+}

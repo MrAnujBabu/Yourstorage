@@ -6,12 +6,13 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  redirect,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import { StudyHub } from "@/components/study-hub";
-import { studySearchSchema } from "@/lib/study-search";
+import { isHomeAlias, studySearchSchema } from "@/lib/study-search";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -78,6 +79,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   validateSearch: studySearchSchema,
+  beforeLoad: ({ location }) => {
+    // "/index" must open My Library instead of the Page not found screen.
+    if (isHomeAlias(location.pathname)) throw redirect({ to: "/", search: true, replace: true });
+  },
   head: () => ({
     // Each content route sets its own head(). Never add og:image or twitter:image here:
     // every page without its own would inherit the root's preview image.
