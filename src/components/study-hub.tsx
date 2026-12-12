@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronLeft,
   Download,
+  Eye,
   Folder,
   FolderInput,
   FolderPlus,
@@ -46,6 +47,7 @@ import {
   saveLibrary,
   saveMediaToDisk,
   canSaveMediaToDisk,
+  requestMediaSaveHandle,
   saveStudyCatalog,
   loadTelegramVault,
   saveTelegramVault,
@@ -152,6 +154,14 @@ export function StudyHub() {
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [pendingDownload, setPendingDownload] = useState<{
+    blob: Blob;
+    filename: string;
+    forLovableChat: boolean;
+    item: StudyItem;
+    opened: boolean;
+    saved: boolean;
+  } | null>(null);
   const [busy, setBusy] = useState("");
   const filesInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
@@ -570,9 +580,14 @@ export function StudyHub() {
       scanControl.current = null;
     }
   }
-  async function downloadToMemory(item: StudyItem) {
+  async function downloadToMemory(
+    item: StudyItem,
+    forLovableChat = false,
+    previewInApp = false,
+  ) {
     setLargeItem(null);
     setNotice("");
+    setPendingDownload(null);
     if (!connected || !bridge.current) {
       setError("Connect Telegram to download this file.");
       return;
@@ -593,26 +608,49 @@ export function StudyHub() {
         // Telegram's real size can exceed the catalog's; never buffer past the limit.
         if (received > MEMORY_DOWNLOAD_LIMIT)
           throw new Error("This file is too large for this browser. Open it in Telegram instead.");
-        parts.push(new Uint8Array(chunk));
+        parts.push(chunk);
       }
-      downloadBlob(new Blob(parts), item.name);
-      setNotice("Download started. A local copy takes disk space and can be opened offline.");
+      const blob = new Blob(parts);
+      let opened = false;
+      if (previewInApp || (item.remote && item.kind === "video")) {
+        setViewer({ id: item.id, blob });
+        opened = true;
+      }
+      if (!previewInApp)
+        setPendingDownload({ blob, filename: item.name, forLovableChat, item, opened, saved: false });
     } catch (err) {
       setError(message(err));
     } finally {
       setBusy("");
     }
   }
-  async function openItem(item: StudyItem, download = false) {
+  async function openItem(
+    item: StudyItem,
+    download = false,
+    forLovableChat = false,
+    inAppPreview = false,
+  ) {
     setError("");
     setNotice("");
     const diskPicker = canSaveMediaToDisk();
+    const useDiskPicker = diskPicker && download && (!item.remote || item.size > PREVIEW_LIMIT);
     const tooLarge = Boolean(item.remote) && item.size > PREVIEW_LIMIT;
     // Decide before reserving a tab, so a large remote file never opens a blank one.
     if (tooLarge && !item.localId && (!download || !diskPicker)) {
       setLargeItem(item);
       return;
     }
+    let saveHandlePromise: Promise<FileSystemFileHandle> | null = null;
+    if (useDiskPicker) {
+      try {
+        // Start the native picker in the original tap, before any async storage/network reads.
+        saveHandlePromise = requestMediaSaveHandle(item.name);
+      } catch (err) {
+        setError(message(err));
+        return;
+      }
+    }
+    if (download) setPendingDownload(null);
     let lastPercent = -1;
     const openingProgress = (fraction: number) => {
       const percent = Math.round(fraction * 100);
@@ -621,9 +659,22 @@ export function StudyHub() {
       setBusy(`${download ? "Downloading" : "Opening"} ${item.name}: ${percent}%`);
     };
     let mediaTab: ReturnType<typeof reserveMediaTab> | null = null;
+    if (
+      download &&
+      item.remote &&
+      !useDiskPicker &&
+      (item.kind === "pdf" || item.kind === "image")
+    ) {
+      try {
+        mediaTab = reserveMediaTab();
+      } catch {
+        // The download can still finish; a fresh Open file tap will be offered afterward.
+      }
+    }
     setBusy(`${download ? "Downloading" : "Opening"} ${item.name}`);
     try {
-      if (!download && (item.kind === "pdf" || item.kind === "image")) {
+      const saveHandle = saveHandlePromise ? await saveHandlePromise : null;
+      if (!download && !inAppPreview && (item.kind === "pdf" || item.kind === "image")) {
         mediaTab = reserveMediaTab();
       }
       let blob: Blob | null = await getOfflineMedia(item.id);
@@ -649,14 +700,40 @@ export function StudyHub() {
           setLargeItem(item);
           return;
         }
-        if (download && diskPicker) {
-          blob = await saveMediaToDisk(
+        if (download && saveHandle) {
+          const savedFile = await saveMediaToDisk(
             item.name,
             bridge.current.downloadChunks(item, openingProgress),
+            saveHandle,
           );
-          setNotice(
-            "Saved to your chosen folder. Keep this file for offline access and reselect it after reload.",
-          );
+          let opened = false;
+          if (mediaTab && (item.kind === "pdf" || item.kind === "image")) {
+            try {
+              mediaTab.show(savedFile, item.kind, item.name);
+              opened = true;
+            } catch {
+              mediaTab.close();
+              mediaTab = null;
+            }
+          } else if (item.kind === "video") {
+            setViewer({ id: item.id, blob: savedFile });
+            opened = true;
+          }
+          if (item.remote) {
+            setPendingDownload({
+              blob: savedFile,
+              filename: item.name,
+              forLovableChat,
+              item,
+              opened,
+              saved: true,
+            });
+          }
+          if (!item.remote) {
+            setNotice(forLovableChat
+              ? "PDF saved. Attach it in Lovable Chat using Attach files."
+              : "Saved to your chosen folder. Keep this file for offline access and reselect it after reload.");
+          }
           return;
         } else {
           blob = await bridge.current.preview(item, openingProgress);
@@ -664,8 +741,52 @@ export function StudyHub() {
       }
       if (!blob) throw new Error("Reselect the local file, or connect its Telegram source.");
       if (download) {
-        downloadBlob(blob, item.name);
-        setNotice("Download started. A local copy takes disk space and can be opened offline.");
+        if (saveHandle) {
+          const savedFile = await saveMediaToDisk(item.name, blob.stream(), saveHandle);
+          let opened = false;
+          if (item.remote && mediaTab && (item.kind === "pdf" || item.kind === "image")) {
+            try {
+              mediaTab.show(savedFile, item.kind, item.name);
+              opened = true;
+            } catch {
+              mediaTab.close();
+              mediaTab = null;
+            }
+          } else if (item.remote && item.kind === "video") {
+            setViewer({ id: item.id, blob: savedFile });
+            opened = true;
+          }
+          if (item.remote) {
+            setPendingDownload({
+              blob: savedFile,
+              filename: item.name,
+              forLovableChat,
+              item,
+              opened,
+              saved: true,
+            });
+          }
+          if (!item.remote) {
+            setNotice(forLovableChat
+              ? "PDF saved. Attach it in Lovable Chat using Attach files."
+              : "Saved to your chosen folder. Keep this file for offline access.");
+          }
+        } else {
+          let opened = false;
+          if (mediaTab && item.remote && (item.kind === "pdf" || item.kind === "image")) {
+            try {
+              mediaTab.show(blob, item.kind, item.name);
+              opened = true;
+            } catch {
+              mediaTab.close();
+              mediaTab = null;
+            }
+          } else if (item.remote && item.kind === "video") {
+            setViewer({ id: item.id, blob });
+            opened = true;
+          }
+          setPendingDownload({ blob, filename: item.name, forLovableChat, item, opened, saved: false });
+        }
       } else if (mediaTab && (item.kind === "pdf" || item.kind === "image")) {
         mediaTab.show(blob, item.kind, item.name);
         setNotice("Opened in a new tab.");
@@ -675,6 +796,21 @@ export function StudyHub() {
       if (!(err instanceof DOMException && err.name === "AbortError")) setError(message(err));
     } finally {
       setBusy("");
+    }
+  }
+  function openReadyDownload() {
+    const pending = pendingDownload;
+    if (!pending) return;
+    try {
+      if (pending.item.kind === "pdf" || pending.item.kind === "image") {
+        const tab = reserveMediaTab();
+        tab.show(pending.blob, pending.item.kind, pending.filename);
+      } else if (pending.item.kind === "video") {
+        setViewer({ id: pending.item.id, blob: pending.blob });
+      }
+      setPendingDownload({ ...pending, opened: true });
+    } catch (err) {
+      setError(message(err));
     }
   }
   async function uploadQueue() {
@@ -1422,6 +1558,66 @@ export function StudyHub() {
               </Button>
             </div>
           )}
+          {pendingDownload && (
+            <div
+              role="region"
+              aria-label="Download ready"
+              className="fixed right-4 bottom-24 left-4 z-40 flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-background p-3 text-sm shadow-sm sm:bottom-6 sm:left-auto sm:max-w-lg"
+            >
+              <span className="min-w-0 flex-1">
+                {pendingDownload.saved
+                  ? pendingDownload.forLovableChat
+                    ? pendingDownload.opened
+                      ? "PDF saved and opened. Attach it in Lovable Chat."
+                      : "PDF saved. Attach it in Lovable Chat. Tap Open file to view it."
+                    : pendingDownload.opened
+                      ? "File opened and saved to your device."
+                      : "File saved. Tap Open file to view it."
+                  : pendingDownload.forLovableChat
+                    ? pendingDownload.opened
+                      ? "PDF opened. Tap Save, then attach it in Lovable Chat."
+                      : "PDF ready. Tap Save, then attach it in Lovable Chat."
+                    : pendingDownload.item.remote && pendingDownload.opened
+                      ? "File opened. Tap Save to keep a copy on your device."
+                      : "File ready. Tap Save to download it."}
+              </span>
+              {!pendingDownload.saved && (
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    try {
+                      downloadBlob(pendingDownload.blob, pendingDownload.filename);
+                      setPendingDownload(null);
+                      setNotice(pendingDownload.forLovableChat
+                        ? "Download started. Check browser downloads, then attach it in Lovable Chat using Attach files."
+                        : "Download started. Check your browser downloads.");
+                    } catch (err) {
+                      setError(message(err));
+                    }
+                  }}
+                >
+                  <Download />
+                  {pendingDownload.forLovableChat ? "Save PDF" : "Save file"}
+                </Button>
+              )}
+              {!pendingDownload.opened &&
+                pendingDownload.item.remote &&
+                (pendingDownload.item.kind === "pdf" || pendingDownload.item.kind === "image") && (
+                  <Button size="sm" onClick={openReadyDownload}>
+                    <BookOpen />
+                    Open file
+                  </Button>
+                )}
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Dismiss download"
+                onClick={() => setPendingDownload(null)}
+              >
+                <X />
+              </Button>
+            </div>
+          )}
           {busy && (
             <p role="status" className="mb-4 flex items-center gap-2 text-sm">
               <LoaderCircle className="size-4 animate-spin" />
@@ -1672,7 +1868,9 @@ export function StudyHub() {
                     )
                   }
                   onOpen={() => void openItem(item)}
+                  onPreview={() => void openItem(item, false, false, true)}
                   onDownload={() => void openItem(item, true)}
+                  onPrepareForLovable={() => void openItem(item, true, true)}
                   onOrganize={() => setEditItem(item.id)}
                   onStar={() => patchItem(item.id, { starred: !item.starred })}
                   onMove={(direction) =>
@@ -1992,8 +2190,10 @@ export function StudyHub() {
                   </DialogDescription>
                   <p className="text-sm">
                     {options.saveToDisk
-                      ? `Files over ${formatBytes(PREVIEW_LIMIT)} are not loaded into browser memory. Save it straight to disk, or open it in Telegram.`
-                      : `Mobile browser memory limit protected: files over ${formatBytes(PREVIEW_LIMIT)} are not loaded here, so the tab cannot crash.`}
+                      ? `Files over ${formatBytes(PREVIEW_LIMIT)} cannot be previewed in the app here. Save directly to disk, or open in Telegram.`
+                      : options.memoryDownload
+                        ? `This file is over the usual preview limit. Preview or download uses temporary browser memory.`
+                        : `This file exceeds the safe in-memory limit. Open it in Telegram instead.`}
                   </p>
                   <div className="grid gap-2">
                     {options.telegramLink && (
@@ -2014,24 +2214,39 @@ export function StudyHub() {
                         variant={options.telegramLink ? "outline" : "default"}
                         onClick={() => {
                           setLargeItem(null);
-                          void openItem(largeItem, true);
+                          void openItem(largeItem, true, largeItem.kind === "pdf");
                         }}
                       >
                         <Download />
-                        Save to disk
+                        {largeItem.kind === "pdf" ? "Download PDF for Lovable" : "Save to disk"}
                       </Button>
                     )}
                     {options.memoryDownload && (
-                      <Button variant="outline" onClick={() => void downloadToMemory(largeItem)}>
-                        <Download />
-                        Download anyway
-                      </Button>
+                      <>
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            setLargeItem(null);
+                            void downloadToMemory(largeItem, false, true);
+                          }}
+                        >
+                          <Eye />
+                          Preview in app
+                        </Button>
+                        <Button
+                          variant="outline"
+                          onClick={() => void downloadToMemory(largeItem, largeItem.kind === "pdf")}
+                        >
+                          <Download />
+                          {largeItem.kind === "pdf" ? "Download PDF for Lovable" : "Download anyway"}
+                        </Button>
+                      </>
                     )}
                   </div>
                   {options.memoryDownload && (
                     <p className="text-xs leading-5 text-muted-foreground">
-                      Download anyway keeps the whole file in memory until it is saved. Close other
-                      tabs first; on a low-memory phone the page may reload.
+                      Preview and Download load the whole file into memory; Preview does not save a
+                      device copy. Close other tabs first; on a low-memory phone the page may reload.
                     </p>
                   )}
                   {!options.telegramLink && !options.saveToDisk && !options.memoryDownload && (

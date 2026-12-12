@@ -122,10 +122,14 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 - Telegram newest-to-oldest scan में start से पुराना मिलने पर history रोकें। **90% savings या निश्चित 10× speed guarantee नहीं**; परिणाम channel/network पर निर्भर है।
 - Source/filter बदलते ही pagination offset/done reset। `scanChannelPages()` से हर पूरी page अगले request से पहले persist करें; repeated offset reject करें। Stop पूरी saved pages बचाता है, अधूरी page का वादा नहीं।
 - Added private sources केवल account-discovered accessible channels से resolve करें। invite auto-join या saving/forwarding restrictions bypass नहीं। website ingestion इस feature में नहीं है।
-- PDF/image click में async bytes पढ़ने **से पहले** `reserveMediaTab()` चलाएँ। popup blocked हो तो समझने योग्य error दें; fetch failure पर reserved tab close करें।
+- सामान्य PDF/image Open file click में async bytes पढ़ने **से पहले** `reserveMediaTab()` चलाएँ। popup blocked हो तो समझने योग्य error दें; fetch failure पर reserved tab close करें।
 - सही PDF/image MIME के Blob URL पर tab navigate करें। `opener=null`; tab close होने पर URL revoke। native PDF rendering हर mobile browser में समान नहीं—कहीं download हो सकता है।
+- तीन-बिंदु menu का **Preview** supported Telegram PDF/image/video को `StudyViewer` में temporary browser memory से दिखाता है; device पर automatic save नहीं। सामान्य सीमा 100 MiB है; disk picker न होने वाले mobile browser पर ही स्पष्ट warning के बाद 100–200 MiB memory preview दें।
+- 100 MiB तक Telegram PDF/image download के bounded-memory path में tap के समय tab reserve करें और bytes पूरी होते ही उसी tab में खोलें। इससे बड़ी in-memory download के समय app खुला रखें; पूरी होने के बाद ready panel में स्पष्ट Save और Open file taps दें। Video को पूरा आने पर StudyViewer में खोलें। बड़े direct-to-disk downloads bounded रहें और blank tab न खोलें।
 - “Opened in a new tab.” compact success notice **4 सेकंड** में हटे; progress bounded और percentage-deduplicated रहे।
 - **Open in Telegram** अलग explicit action है; default PDF/image open Telegram redirect नहीं। Public links `https://t.me/<username>/<message_id>`, private IDs `https://t.me/c/<id_without_-100>/<message_id>`; validated helper opening/copy दोनों में साझा है।
+- Browser बिना file-save picker के async transfer पूरा होने के बाद synthetic download click रोक सकता है। ऐसे में app पूरी हुई bounded file को अस्थायी रूप से रखता है और स्पष्ट **Save PDF / Save file** button दिखाता है; उसी user tap से browser download शुरू होता है। Desktop picker को पहली tap में async read से पहले खोलें और “saved” तभी कहें जब writable close हो जाए।
+- PDF menu का **Download PDF for Lovable** असली PDF को device पर save करता है; उसे Lovable Chat के **Attach files** से उपयोगकर्ता manually जोड़ता है। ऐप फ़ाइल को Chat में खुद नहीं भेजता या account से connect नहीं करता। Catalog JSON में metadata है, PDF bytes नहीं।
 - Video के visible header में fullscreen control; native video fullscreen जहाँ संभव, अन्यथा full-viewport fallback। notes collapsible; Timestamp notes खोलता है। browser codec support और native fullscreen capability की guarantee नहीं।
 - Remote preview पहले bounded media bytes download करके Blob बनाता है; यह unlimited instant CDN streaming नहीं है। बड़े video के लिए explicit disk download रखें।
 
@@ -134,12 +138,12 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 | नियम | वास्तविक मान/अर्थ |
 |---|---|
 | Upload target | `2 * 1024 ** 3` bytes = **2 GiB**, UI में 2 GB; non-empty file; provider acceptance की guarantee नहीं |
-| Remote in-memory preview | अधिकतम **100 MiB** प्रति item; actual Telegram size भी जाँचें |
+| Remote in-memory preview | सामान्य preview अधिकतम **100 MiB**; no-picker mobile पर स्पष्ट warning के साथ explicit Preview/Download अधिकतम **200 MiB**; actual Telegram size भी जाँचें |
 | Offline copy | अधिकतम **100 MiB** प्रति item, कुल **500 MiB**, स्पष्ट user action |
-| Transfer slices | **512 KiB** upload Blob slices और document download chunks |
+| Transfer slices | **512 KiB** upload Blob slices; GramJS document-download request की अधिकतम सीमा भी **512 KiB** है. Keep transfers sliced and avoid redundant copies; increasing this value does not increase Telegram throughput. |
 | Upload resume | completed message records बचते हैं; interrupted current file फिर शुरू होती है, partial byte resume नहीं |
 | Local folder | लगभग 40 GB को duplicate करके IndexedDB में नहीं भरना; handles/metadata ही persist |
-| Disk download | `showSaveFilePicker/createWritable` support आवश्यक; unsupported mobile/Firefox के लिए guarantee नहीं |
+| Disk download | `showSaveFilePicker/createWritable` को मूल tap से शुरू करें; unsupported mobile/Firefox पर completed bounded file के लिए explicit Save tap दें. Browser destination/behavior की guarantee नहीं |
 | Large remote file (>100 MiB) | error नहीं, **Large file** box: Open in Telegram, disk picker हो तो Save to disk, न हो तो 100–200 MiB के लिए चेतावनी सहित explicit memory download (`largeMediaOptions`, `MEMORY_DOWNLOAD_LIMIT`); tab reserve करने से पहले तय होता है |
 
 - FileSystem/IndexedDB access केवल browser flow में रखें। session-selected File objects memory में; directory snapshot में File blobs नहीं। explicit offline media Cache अलग सीमित opt-in सुविधा है।
@@ -153,6 +157,7 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 `roadmap.md` में दर्ज पुराने checks को historical evidence मानें, हर नए import/publish का fresh proof नहीं।
 
 - पिछले snapshot में **86 tests pass** दर्ज हैं; local mobile/desktop video और **116 MB synthetic local PDF** opening checks हुए थे। यह वास्तविक heavy Telegram download की जाँच नहीं है।
+- Current regression coverage verifies a mocked 116 MiB Telegram PDF stays in the app until transfer completion, then offers Save/Open; the tab opens only after the user taps Open. Preview tests verify supported files open inside the app without a device save, including the warned 116 MiB memory path. These are not real Telegram or Android/Firefox transfer checks.
 - पहले live checks में Telegram connection, public search, **1,714 media items / 17 pages** का full scan और Saved Messages में एक dummy PDF confirmation दर्ज है। ये हर channel/device/session पर success की guarantee नहीं हैं।
 - native PDF plugin headless browser में visibly verify नहीं हुआ था; वास्तविक phone/browser display अलग check है।
 - वास्तविक filtered Telegram scan, heavy download/forward, encrypted account restore, server emergency logout, **40 GB transfer** और **published origin** पर पूरा flow अभी सभी end-to-end verified नहीं है।
@@ -162,7 +167,7 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 
 1. GitHub commit/lockfile/assets पहचानें; credentials रहित source restore करें। route `/` खुले; root Outlet और route-specific head metadata बचें।
 2. `bun run test --maxWorkers=2` चलाएँ। विशेष रूप से `telegram-security`, `telegram-auth-connection`, `telegram-refresh`, `session-vault`, `channel-sync`, `channel-scan`, `local-pdf-store`, `open-media-tab`, `study-viewer` tests बचें। असफल tests ठीक किए बिना पूर्ण verification न कहें।
-3. Desktop/mobile browser में folder/file import, grid/list/menu, collections/notes और export/import read-back करें। PDF/image नया tab, popup failure, video playback/fullscreen/notes और toast dismissal जाँचें।
+3. Desktop/mobile browser में folder/file import, grid/list/menu, collections/notes और export/import read-back करें। Menu Preview का in-app open और device पर बिना save, PDF/image नया tab, download के बाद auto-open और blocked-popup fallback, mobile का अलग Save tap, video playback/fullscreen/notes और toast dismissal जाँचें।
 4. blocked-network connect, 30-second recovery, Cancel, wrong-passphrase और repeated reload जाँचें; output में कोई private field न आए।
 5. उपयोगकर्ता सुरक्षित form में login करे। actual account से channel खोजें, छोटा selected-date scan चलाएँ, UI में तारीख/type/keyword और Stop/resume का परिणाम read-back करें।
 6. अपने authorized destination में छोटा upload करें; Telegram-confirmed message वापस UI से पढ़ें। वास्तविक remote preview, बड़ी direct-to-disk download, restore और logout जाँचें; dummy/demo-only result को real-account verification न कहें।

@@ -1,0 +1,100 @@
+[
+  {
+    "capability": "code",
+    "source": "Lovable TanStack Start code archive (project-revival-main.zip)",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "none; build OK, 111/111 tests pass, home page renders on desktop and phone sizes; two half-finished edits in the archive (duplicate if line, missing Eye import in study-hub.tsx) were repaired"
+  },
+  {
+    "capability": "schema",
+    "source": "none (browser IndexedDB only, src/lib/local-pdf-store.ts)",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "none; no server database in source"
+  },
+  {
+    "capability": "records",
+    "source": "none server-side; catalog lives in each browser's IndexedDB",
+    "outcome": "not_applicable",
+    "status": "pending_user",
+    "next_action": "user re-imports their catalog export and reselects folders on the new address"
+  },
+  {
+    "capability": "auth identities",
+    "source": "none (no app accounts; Telegram login is per-browser with user-entered API ID/Hash)",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "authorization",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "5 icon PNGs referenced by src/assets/*.asset.json pointers owned by another project; bytes not in archive",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "none; 5 icons recovered from the source project and re-registered as assets of this project"
+  },
+  {
+    "capability": "external providers",
+    "source": "Telegram MTProto via gramjs in the browser (src/lib/telegram-bridge.ts)",
+    "outcome": "preserve",
+    "status": "pending_user",
+    "next_action": "Telegram code preserved and its tests pass; live sign-in, channel scan, upload and download need the user's own Telegram account on the new address"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "callbacks",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "webhooks",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "schedules",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "secrets",
+    "source": "none (no env vars; Telegram credentials typed by the user in the browser)",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "cutover",
+    "source": "new address means empty browser storage",
+    "outcome": "user action",
+    "status": "pending_user",
+    "next_action": "import catalog export, reselect local folder, sign in to Telegram again"
+  },
+  {
+    "capability": "verification",
+    "source": "source test suite (src/test) + browser check",
+    "outcome": "run",
+    "status": "partial",
+    "next_action": "live Telegram flows and real local-folder linking remain for the user to try"
+  }
+]

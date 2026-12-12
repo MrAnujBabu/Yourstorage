@@ -2,6 +2,7 @@ import { webcrypto } from "node:crypto";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { encryptSession, decryptSession, type SessionVault } from "@/lib/session-vault";
+import type { StudyItem } from "@/lib/study-library";
 
 // These tests isolate login storage; navigation is exercised separately in the browser.
 vi.mock("@tanstack/react-router", async (original) => ({
@@ -16,11 +17,15 @@ const state = vi.hoisted(() => ({
   restore: vi.fn(),
   disconnect: vi.fn(),
   save: vi.fn(),
+  items: [] as StudyItem[],
+  preview: vi.fn(),
+  downloadChunks: vi.fn(),
 }));
 vi.mock("@/lib/local-pdf-store", async (original) => ({
   ...(await original<typeof import("@/lib/local-pdf-store")>()),
-  loadStudyCatalog: async () => ({ version: 1, folders: [], items: [], channels: [] }),
+  loadStudyCatalog: async () => ({ version: 1, folders: [], items: state.items, channels: [] }),
   loadLibrary: async () => ({ files: [], folders: [] }),
+  getOfflineMedia: async () => null,
   loadTelegramVault: async () => state.vault,
   saveTelegramVault: async (vault: SessionVault | null) => {
     await state.save(vault);
@@ -39,6 +44,8 @@ vi.mock("@/lib/telegram-bridge", () => ({
     login = state.login;
     restore = state.restore;
     disconnect = state.disconnect;
+    preview = state.preview;
+    downloadChunks = state.downloadChunks;
     async destinations() {
       return [{ id: "me", name: "Saved Messages" }];
     }
@@ -50,7 +57,13 @@ vi.mock("@/lib/telegram-bridge", () => ({
     }
   },
 }));
-vi.mock("@/components/study-viewer", () => ({ StudyViewer: () => null }));
+vi.mock("@/components/study-viewer", () => ({
+  StudyViewer: ({ item }: { item: StudyItem }) => (
+    <div data-testid={item.kind === "video" ? "telegram-downloaded-video" : "telegram-preview-viewer"}>
+      {item.name}
+    </div>
+  ),
+}));
 vi.mock("@/components/pdf-receiver", () => ({ PdfReceiver: () => null }));
 import { StudyHub } from "@/components/study-hub";
 
@@ -80,12 +93,15 @@ describe("Telegram login across refresh", () => {
   beforeEach(() => {
     state.vault = null;
     vi.clearAllMocks();
+    state.downloadChunks.mockReset();
     vi.stubGlobal("crypto", webcrypto);
     vi.stubGlobal("isSecureContext", true);
     state.login.mockResolvedValue(undefined);
     state.restore.mockResolvedValue(undefined);
     state.disconnect.mockResolvedValue(undefined);
     state.save.mockResolvedValue(undefined);
+    state.items = [];
+    state.preview.mockResolvedValue(new Blob(["%PDF-1.7"]));
   });
   afterEach(() => {
     cleanup();
@@ -103,6 +119,252 @@ describe("Telegram login across refresh", () => {
     expect(state.restore).not.toHaveBeenCalled();
     fireEvent.click(button);
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("opens a Telegram PDF as soon as its bounded download finishes", async () => {
+    state.items = [
+      {
+        id: "tg:study:7",
+        name: "chapter.pdf",
+        kind: "pdf",
+        size: 6,
+        date: Date.UTC(2026, 11, 12),
+        caption: "",
+        folderId: "",
+        tags: "",
+        notes: "",
+        status: "not-started",
+        starred: false,
+        remote: { channel: "biology", messageId: 7, protected: false },
+      },
+    ];
+    let finishPreview: (blob: Blob) => void = () => {
+      throw new Error("Telegram preview did not start.");
+    };
+    state.preview.mockImplementation(
+      () => new Promise<Blob>((resolve) => {
+        finishPreview = resolve;
+      }),
+    );
+    const tab = {
+      opener: window,
+      document: { title: "", body: { textContent: "" } },
+      location: { replace: vi.fn() },
+      closed: false,
+      close: vi.fn(),
+    };
+    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    vi.stubGlobal("URL", {
+      createObjectURL: vi.fn(() => "blob:telegram-pdf"),
+      revokeObjectURL: vi.fn(),
+    });
+    await signIn();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+    const actions = await screen.findByRole("button", { name: "File actions for chapter.pdf" });
+    fireEvent.keyDown(actions, { key: "Enter", code: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Download" }));
+    await waitFor(() => expect(state.preview).toHaveBeenCalledOnce());
+    expect(window.open).toHaveBeenCalledWith("about:blank", "_blank");
+    expect(tab.location.replace).not.toHaveBeenCalled();
+
+    finishPreview(new Blob(["%PDF-1.7"]));
+
+    await waitFor(() => expect(tab.location.replace).toHaveBeenCalledWith("blob:telegram-pdf"));
+    expect(screen.getByRole("region", { name: "Download ready" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save file" })).toBeInTheDocument();
+    tab.closed = true;
+  });
+
+  it("previews a Telegram PDF in the app without opening a tab or saving to the device", async () => {
+    state.items = [
+      {
+        id: "tg:study:10",
+        name: "preview-chapter.pdf",
+        kind: "pdf",
+        size: 6,
+        date: Date.UTC(2026, 11, 12),
+        caption: "",
+        folderId: "",
+        tags: "",
+        notes: "",
+        status: "not-started",
+        starred: false,
+        remote: { channel: "biology", messageId: 10, protected: false },
+      },
+    ];
+    state.preview.mockResolvedValue(new Blob(["%PDF-1.7"]));
+    const openTab = vi.spyOn(window, "open");
+
+    await signIn();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    const actions = await screen.findByRole("button", {
+      name: "File actions for preview-chapter.pdf",
+    });
+    fireEvent.keyDown(actions, { key: "Enter", code: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Preview" }));
+
+    expect(await screen.findByTestId("telegram-preview-viewer")).toHaveTextContent(
+      "preview-chapter.pdf",
+    );
+    expect(state.preview).toHaveBeenCalledOnce();
+    expect(openTab).not.toHaveBeenCalled();
+    expect(screen.queryByRole("region", { name: "Download ready" })).not.toBeInTheDocument();
+  });
+
+  it("keeps a large Telegram PDF in the app until download completes, then offers Save and Open", async () => {
+    state.items = [
+      {
+        id: "tg:study:9",
+        name: "large-chapter.pdf",
+        kind: "pdf",
+        size: 116 * 1024 ** 2,
+        date: Date.UTC(2026, 11, 12),
+        caption: "",
+        folderId: "",
+        tags: "",
+        notes: "",
+        status: "not-started",
+        starred: false,
+        remote: { channel: "biology", messageId: 9, protected: false },
+      },
+    ];
+    let finishDownload: () => void = () => {
+      throw new Error("Large Telegram download did not start.");
+    };
+    state.downloadChunks.mockImplementation(async function* (
+      _item: StudyItem,
+      onProgress?: (fraction: number) => void,
+    ) {
+      onProgress?.(0.5);
+      await new Promise<void>((resolve) => {
+        finishDownload = resolve;
+      });
+      onProgress?.(1);
+      yield new Uint8Array([37, 80, 68, 70]);
+    });
+    const tab = {
+      opener: window,
+      document: { title: "", body: { textContent: "" } },
+      location: { replace: vi.fn() },
+      closed: false,
+      close: vi.fn(),
+    };
+    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    vi.stubGlobal("URL", {
+      createObjectURL: vi.fn(() => "blob:large-telegram-pdf"),
+      revokeObjectURL: vi.fn(),
+    });
+
+    await signIn();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    const actions = await screen.findByRole("button", {
+      name: "File actions for large-chapter.pdf",
+    });
+    fireEvent.keyDown(actions, { key: "Enter", code: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Download" }));
+    const largeFileDialog = await screen.findByRole("dialog");
+    fireEvent.click(
+      within(largeFileDialog).getByRole("button", { name: "Download PDF for Lovable" }),
+    );
+
+    await waitFor(() => expect(state.downloadChunks).toHaveBeenCalledOnce());
+    expect(window.open).not.toHaveBeenCalled();
+    finishDownload();
+
+    const ready = await screen.findByRole("region", { name: "Download ready" });
+    expect(within(ready).getByRole("button", { name: "Save PDF" })).toBeInTheDocument();
+    const openButton = within(ready).getByRole("button", { name: "Open file" });
+    expect(openButton).toBeInTheDocument();
+    expect(window.open).not.toHaveBeenCalled();
+
+    fireEvent.click(openButton);
+    await waitFor(() =>
+      expect(tab.location.replace).toHaveBeenCalledWith("blob:large-telegram-pdf"),
+    );
+    expect(window.open).toHaveBeenCalledOnce();
+  });
+
+  it("previews a 116 MiB Telegram PDF in app memory without saving a device copy", async () => {
+    state.items = [
+      {
+        id: "tg:study:11",
+        name: "large-preview.pdf",
+        kind: "pdf",
+        size: 116 * 1024 ** 2,
+        date: Date.UTC(2026, 11, 12),
+        caption: "",
+        folderId: "",
+        tags: "",
+        notes: "",
+        status: "not-started",
+        starred: false,
+        remote: { channel: "biology", messageId: 11, protected: false },
+      },
+    ];
+    let finishPreview: () => void = () => {
+      throw new Error("Large preview download did not start.");
+    };
+    state.downloadChunks.mockImplementation(async function* (
+      _item: StudyItem,
+      onProgress?: (fraction: number) => void,
+    ) {
+      onProgress?.(0.5);
+      await new Promise<void>((resolve) => {
+        finishPreview = resolve;
+      });
+      onProgress?.(1);
+      yield new Uint8Array([37, 80, 68, 70]);
+    });
+    const openTab = vi.spyOn(window, "open");
+
+    await signIn();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    const actions = await screen.findByRole("button", {
+      name: "File actions for large-preview.pdf",
+    });
+    fireEvent.keyDown(actions, { key: "Enter", code: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Preview" }));
+    const largeFileDialog = await screen.findByRole("dialog");
+    expect(largeFileDialog).toHaveTextContent("Preview and Download load the whole file into memory");
+    fireEvent.click(within(largeFileDialog).getByRole("button", { name: "Preview in app" }));
+
+    await waitFor(() => expect(state.downloadChunks).toHaveBeenCalledOnce());
+    expect(openTab).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("telegram-preview-viewer")).not.toBeInTheDocument();
+    finishPreview();
+
+    expect(await screen.findByTestId("telegram-preview-viewer")).toHaveTextContent(
+      "large-preview.pdf",
+    );
+    expect(openTab).not.toHaveBeenCalled();
+    expect(screen.queryByRole("region", { name: "Download ready" })).not.toBeInTheDocument();
+  });
+
+  it("opens a Telegram video in the reader when its bounded download finishes", async () => {
+    state.items = [
+      {
+        id: "tg:study:8",
+        name: "lecture.mp4",
+        kind: "video",
+        size: 12,
+        date: Date.UTC(2026, 11, 12),
+        caption: "",
+        folderId: "",
+        tags: "",
+        notes: "",
+        status: "not-started",
+        starred: false,
+        remote: { channel: "biology", messageId: 8, protected: false },
+      },
+    ];
+    await signIn();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    const actions = await screen.findByRole("button", { name: "File actions for lecture.mp4" });
+    fireEvent.keyDown(actions, { key: "Enter", code: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Download" }));
+
+    expect(await screen.findByTestId("telegram-downloaded-video")).toHaveTextContent("lecture.mp4");
   });
 
   it("saves an existing login encrypted and restores after refresh without a second sign-in", async () => {

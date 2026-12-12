@@ -3,6 +3,7 @@ import {
   ArrowUp,
   Bookmark,
   Download,
+  Eye,
   ExternalLink,
   FileText,
   Image,
@@ -37,7 +38,9 @@ export function StudyFileEntry({
   canDown,
   onSelect,
   onOpen,
+  onPreview,
   onDownload,
+  onPrepareForLovable,
   onOrganize,
   onStar,
   onMove,
@@ -55,7 +58,9 @@ export function StudyFileEntry({
   canDown: boolean;
   onSelect: () => void;
   onOpen: () => void;
+  onPreview: () => void;
   onDownload: () => void;
+  onPrepareForLovable: () => void;
   onOrganize: () => void;
   onStar: () => void;
   onMove: (direction: -1 | 1) => void;
@@ -162,6 +167,12 @@ export function StudyFileEntry({
                 <FileText />
                 {item.kind === "video" ? "Watch video" : "Open file"}
               </DropdownMenuItem>
+              {item.remote && item.kind !== "document" && (
+                <DropdownMenuItem onSelect={onPreview} disabled={disabled} className="gap-3 py-2.5">
+                  <Eye />
+                  Preview
+                </DropdownMenuItem>
+              )}
               {telegramLink && (
                 <DropdownMenuItem asChild className="gap-3 py-2.5">
                   <a href={telegramLink} target="_blank" rel="noopener noreferrer">
@@ -178,6 +189,16 @@ export function StudyFileEntry({
                 <Bookmark />
                 {item.starred ? "Remove bookmark" : "Bookmark"}
               </DropdownMenuItem>
+              {item.kind === "pdf" && (
+                <DropdownMenuItem
+                  onSelect={onPrepareForLovable}
+                  disabled={disabled}
+                  className="gap-3 py-2.5"
+                >
+                  <Download />
+                  Download PDF for Lovable
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onSelect={onDownload} disabled={disabled} className="gap-3 py-2.5">
                 <Download />
                 Download

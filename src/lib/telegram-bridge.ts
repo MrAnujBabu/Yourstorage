@@ -58,7 +58,7 @@ export class TelegramBridge {
   async *downloadChunks(
     item: StudyItem,
     progress: (fraction: number) => void,
-  ): AsyncGenerator<Uint8Array> {
+  ): AsyncGenerator<Uint8Array<ArrayBuffer>> {
     try {
       yield* this.downloadChunksRaw(item, progress);
     } catch (error) {
@@ -303,7 +303,7 @@ export class TelegramBridge {
   private async *downloadChunksRaw(
     item: StudyItem,
     progress: (fraction: number) => void,
-  ): AsyncGenerator<Uint8Array> {
+  ): AsyncGenerator<Uint8Array<ArrayBuffer>> {
     const { message, entity } = await this.message(item);
     const document = message.document;
     if (!document) {

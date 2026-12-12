@@ -15,7 +15,7 @@ TanStack Start/Router, shared shell, route metadata, existing design और uplo
 
 Local folder linking/indexing से केवल handles और metadata persist हों; 40 GB File blobs को IndexedDB में duplicate या silently upload मत करो। Collections और virtual moves से originals या Telegram posts edit/delete न हों। Telegram upload/download अलग स्पष्ट user actions रहें; इंटरनेट लगता है।
 
-Telegram adapter browser action से dynamically load हो; पहले prepareTelegramBrowser चलाओ। SSR import में GramJS runtime initialization नहीं। Direct sliced transfers और bounded previews बचाओ; proxy server, bot fallback या provider restrictions का bypass मत जोड़ो।
+Telegram adapter browser action से dynamically load हो; पहले prepareTelegramBrowser चलाओ। SSR import में GramJS runtime initialization नहीं। Direct sliced transfers और bounded previews बचाओ; GramJS की 512 KiB request सीमा न बढ़ाओ, duplicate chunk copies हटाओ, और save picker को मूल tap में async काम से पहले बुलाओ। Picker न हो तो पूरा bounded file रखकर स्पष्ट Save tap दिखाओ। 100 MiB तक Telegram PDF/image download में tap पर tab reserve करके पूरी फ़ाइल आने पर खोलो; इससे बड़ी in-memory download के समय app खुला रखो और पूरा होने पर स्पष्ट Save/Open actions दो। Video को पूरा आने पर StudyViewer में खोलो। Oversize disk saves bounded और स्पष्ट रहें; proxy server, bot fallback या provider restrictions का bypass मत जोड़ो।
 
 PROJECT_RECOVERY.md के सभी Telegram regression fixes बचाओ: connect() false तथा connected state की जाँच, 30-second handshake/network-inactivity bounds, OTP/2FA typing पर timer pause, Cancel और late-client cleanup, safe stage-specific errors, FloodWait seconds parsing और retry रोकना। केवल Promise.race से abandoned client जीवित मत छोड़ो।
 
@@ -25,7 +25,7 @@ Channel sync में date/type/filename-caption keyword filters merging से
 
 Channel-wise sidebar और ऊपर quick channel/type/date filters बचाओ। ये केवल indexed catalog छाँटते हैं, Telegram requests नहीं करते। ज्ञात ID/username aliases एक source, पुराने sources और Local files उपलब्ध रहें। URL filter/search/sort/page state, refresh/Back और inclusive 7/30-day तथा current-month ranges बचाओ। Scan filters अलग रखें; originals कभी न बदलें।
 
-PDF/images पुराने compact viewer के बजाय reserveMediaTab से खोलो: tab click के समय async read से पहले reserve, सही MIME Blob URL, opener isolation, failure cleanup और URL revocation। Native PDF display browser-dependent है। Open in Telegram अलग explicit action रहे; opening/copy दोनों telegramMessageLink का वही validated URL लें। Video header fullscreen, fallback, collapsible timestamp notes और चार-second notices बचाओ।
+PDF/images के सामान्य Open file action में reserveMediaTab से async read से पहले tab reserve करो। Three-dot menu का Preview supported Telegram PDF/image/video को StudyViewer में temporary memory से दिखाए; device पर automatic save नहीं। 100 MiB सामान्य limit रखें और केवल mobile पर no-disk-picker स्थिति में 100–200 MiB तक explicit warning वाला memory Preview दें। Native PDF display browser-dependent है। Open in Telegram अलग explicit action रहे; opening/copy दोनों telegramMessageLink का वही validated URL लें। Video header fullscreen, fallback, collapsible timestamp notes और चार-second notices बचाओ।
 
 मौजूदा limits बचाओ: 2 GiB upload target, 512 KiB transfer slices, 100 MiB remote preview/offline item, 500 MiB offline total और 10 MiB catalog import। बड़े remote media के लिए supported desktop browser में explicit direct-to-disk download; unlimited streaming का दावा नहीं। Interrupted current upload फिर शुरू होता है, completed-message records बचते हैं।
 
@@ -67,4 +67,4 @@ Attached repository snapshot को restore करो, नया सिस्ट
 
 ## Release / recovery acceptance
 
-`PROJECT_RECOVERY.md` की पूरी checklist authoritative है। कम-से-कम source/lockfile/assets, tests, local import/export read-back, direct media opening, video fullscreen, auth timeout/cancel, encrypted refresh restore, filtered scan और authorized transfer जाँचें। Published HTTPS origin पर फिर परीक्षण करें। पहले दर्ज 86 passing tests और 1,714-item scan historical evidence हैं, हर नई release का fresh proof नहीं। Biology merge/pin, real 40 GB transfer और बाकी blocked काम पूर्ण घोषित न करें।
+`PROJECT_RECOVERY.md` की पूरी checklist authoritative है। कम-से-कम source/lockfile/assets, tests, local import/export read-back, direct media opening, download-completion opening, mobile का अलग Save tap, video fullscreen, auth timeout/cancel, encrypted refresh restore, filtered scan और authorized transfer जाँचें। Published HTTPS origin पर फिर परीक्षण करें। पहले दर्ज 86 passing tests और 1,714-item scan historical evidence हैं, हर नई release का fresh proof नहीं। Biology merge/pin, real 40 GB transfer और बाकी blocked काम पूर्ण घोषित न करें।

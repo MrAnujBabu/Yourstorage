@@ -6,7 +6,8 @@ export function downloadBlob(blob: Blob, filename: string): void {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  // Large mobile downloads can take longer to start consuming their Blob URL.
+  window.setTimeout(() => URL.revokeObjectURL(url), blob.size > 100 * 1024 ** 2 ? 5 * 60_000 : 30_000);
 }
 
 export async function deliverFile(blob: Blob, filename: string): Promise<void> {
