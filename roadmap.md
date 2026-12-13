@@ -34,8 +34,13 @@
 - [ ] Add a "Downloaded" filter (My Library and My Space) that counts as an active filter and resets with the others.
 - [ ] Speed up PDF opening without raising memory/offline limits: reuse ready copies, avoid whole-list re-renders on progress, skip redundant device writes.
 - [ ] Senior architect + design audit of the open/offline/filter surface; apply low-risk fixes, record the rest.
-- [ ] Test the Default PDF reader setting text and behaviour ("Saved for this app: Drive PDF Viewer…"), including restart persistence and compatible-app-only listing, in a simulated Android shell; real phone remains unverified.
+- [x] Test the Default PDF reader setting text and behaviour ("Saved for this app: Drive PDF Viewer…"), including restart persistence and compatible-app-only listing, in a simulated Android shell; real phone remains unverified.
 - [ ] Re-run tests/lint/build, push to the safe GitHub branch and rebuild the APK so the phone checklist (written for APK 10, now APK 11+) can be run on the new build.
 - [x] Connect GitHub API afresh after the second workspace move; access to MrAnujBabu/Yourstorage and branch lovable-studywithanuj-restore (head 91000e8) verified. Not linked to the app.
 - [ ] Save the work to MrAnujBabu/Yourstorage (branch lovable-studywithanuj-restore) as soon as tests pass, as the user asked mid-run; push again when the remaining polish is done.
 - [ ] Urgent commit requested: commit the passing state now and push it to the safe GitHub branch before further polish.
+
+# Instant re-open and tests (APK 12 follow-up)
+- [x] Downloaded PDFs open from the app's saved copy before any network step, even before the saved list loads; the phone's existing complete copy is reused instead of rewritten.
+- [x] Tests for green dot, Downloaded filter, instant re-open and the Drive PDF Viewer setting text/restart/compatible-only/no system default change: 327/327 pass, lint clean.
+- [ ] Rebuild the APK from this commit and check on a real phone.

@@ -5,7 +5,7 @@ import { PREVIEW_LIMIT, type StudyItem } from "@/lib/study-library";
 
 afterEach(cleanup);
 
-function renderEntry(overrides: Partial<StudyItem> = {}) {
+function renderEntry(overrides: Partial<StudyItem> = {}, offline = false, grid = true) {
   const item: StudyItem = {
     id: "pdf-1",
     name: "Plant respiration.pdf",
@@ -25,10 +25,10 @@ function renderEntry(overrides: Partial<StudyItem> = {}) {
   return render(
     <StudyFileEntry
       item={item}
-      grid
+      grid={grid}
       selected={false}
       disabled={false}
-      offline={false}
+      offline={offline}
       draggable={false}
       canUp={false}
       canDown={false}
@@ -71,5 +71,20 @@ describe("Telegram PDF shortcuts in file cards", () => {
     cleanup();
     renderEntry({ kind: "video" });
     expect(screen.queryByRole("link", { name: /Open .* in Telegram/ })).not.toBeInTheDocument();
+  });
+});
+describe("Downloaded green dot", () => {
+  it("labels saved items as Downloaded in grid and list, and not otherwise", () => {
+    const grid = renderEntry({}, true);
+    expect(grid.container.querySelector(".downloaded-dot")).toBeInTheDocument();
+    expect(screen.getByText("Downloaded ·")).toBeInTheDocument();
+    cleanup();
+    const list = renderEntry({}, true, false);
+    expect(list.container.querySelector(".downloaded-badge .downloaded-dot")).toBeInTheDocument();
+    expect(screen.getByText("Downloaded")).toBeInTheDocument();
+    cleanup();
+    const plain = renderEntry({}, false);
+    expect(plain.container.querySelector(".downloaded-dot")).toBeNull();
+    expect(screen.queryByText(/Downloaded/)).toBeNull();
   });
 });

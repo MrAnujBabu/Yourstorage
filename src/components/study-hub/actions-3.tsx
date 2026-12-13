@@ -152,7 +152,11 @@ export async function openItem(ctx: Context,
       let fromTelegram = false;
       const record = ctx.localFiles.find((file) => file.id === item.localId);
       // A session-picked File can be gone after reload; saved offline bytes take priority.
-      if (!blob && ctx.offlineSet.has(item.id)) blob = await getOfflineMedia(item.id);
+      // Saved bytes open with no network: check the app's offline store even before its id list loads.
+      if (!blob && (ctx.offlineSet.has(item.id) || item.remote)) {
+        blob = await getOfflineMedia(item.id).catch(() => null);
+        if (blob && !ctx.offlineSet.has(item.id)) ctx.setOfflineIds((ids) => ids.includes(item.id) ? ids : [...ids, item.id]);
+      }
       if (!blob && record) {
         try {
           blob = await getPdfFile(
