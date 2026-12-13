@@ -31,7 +31,7 @@ export function StudyDateFilter({ period, after, before, onPeriod, onBounds }: {
   return <>
     <label className="block text-xs font-medium">Date range
       <select aria-label="Quick date range" className={field} value={period} onChange={(event) => onPeriod(event.target.value)}>
-        <option value="all">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="custom">Custom dates</option>
+        <option value="all">All time</option><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="custom">Custom dates</option>
       </select>
     </label>
     <label className="block text-xs font-medium">Select dates

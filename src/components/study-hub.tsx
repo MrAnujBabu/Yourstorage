@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from "react";
 import { useNavigate, useSearch, useLocation } from "@tanstack/react-router";
 import {
   ArrowDown,
+  ListFilter,
   Home,
   List,
   BookOpen,
@@ -34,6 +35,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { StudyNavigation } from "@/components/study-navigation";
 import { StudyGlyph } from "@/components/study-glyph";
 import { StudyQuickFilters } from "@/components/study-quick-filters";
+import { StudySpaceHeading } from "@/components/study-space-heading";
 import { StudyDateFilter } from "@/components/study-date-filter";
 import { quickLibraryFilterCount } from "@/lib/study-search";
 import { StudyWorkspaceContext } from "@/components/study-workspace-context";
@@ -44,6 +46,7 @@ import { StudyViewer } from "@/components/study-viewer";
 import {
   createSessionPdfLibrary,
   getPdfFile,
+  getAvailableLocalFile,
   foldersNeedingAccess,
   regrantFolderAccess,
   loadLibrary,
@@ -189,9 +192,8 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   const tag = search.tag ?? "";
   const sort = ["custom", "name", "newest", "largest"].includes(search.sort) ? search.sort : "custom";
   const sourceFilter = search.source;
-  const period = ["all", "7", "30", "month", "custom"].includes(search.range) ? search.range : "all";
+  const period = ["all", "today", "7", "30", "month", "custom"].includes(search.range) ? search.range : "all";
   const { after, before } = catalogDateRange(period, search.after, search.before);
-  const page = Math.max(1, search.page);
   function setKind(value: string) { void navigate({ to: ".", search: (prev) => ({ ...prev, kind: value, page: 1 }) }); }
   function setQuery(value: string) { void navigate({ to: ".", replace: true, search: (prev) => ({ ...prev, q: value, page: 1 }) }); }
   function setTag(value: string) { void navigate({ to: ".", search: (prev) => ({ ...prev, tag: value, page: 1 }) }); }
@@ -202,7 +204,6 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   function setDateBounds(start: string, end: string) {
     void navigate({ to: ".", search: (prev) => ({ ...prev, range: start || end ? "custom" : "all", after: start, before: end, page: 1 }) });
   }
-  function setPage(value: number) { void navigate({ to: ".", search: (prev) => ({ ...prev, page: value }) }); }
   function resetFilters() {
     void navigate({ to: ".", search: (prev) => ({ ...prev, source: "all", kind: "all", folder: "all", minMB: "", maxMB: "", range: "all", after: "", before: "", q: "", tag: "", page: 1 }) });
   }
@@ -821,9 +822,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       filterStudyItems(catalog.items, { query, tag, kind, folder, sort, minMB, maxMB, after, before, source: sourceFilter, channels: catalog.channels }),
     [catalog.items, catalog.channels, query, tag, kind, folder, sort, minMB, maxMB, after, before, sourceFilter],
   );
-  const pages = Math.max(1, Math.ceil(filtered.length / 25));
-  const activePage = Math.min(page, pages);
-  const visible = filtered.slice((activePage - 1) * 25, activePage * 25);
+  const visible = filtered;
   const spaceItems = useMemo(() => {
     const items = filterStudyItems(spaceCatalogItems, {
       query, tag, kind, folder, sort, minMB, maxMB, after, before, source: "all", channels: catalog.channels,
@@ -867,9 +866,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   const spaceFolderCountForBreadcrumb = !tag && !query.trim() && folder !== "starred"
     ? spaceCurrentFolderCount
     : undefined;
-  const spacePages = Math.max(1, Math.ceil(spaceItems.length / 25));
-  const spaceActivePage = Math.min(page, spacePages);
-  const spaceVisible = spaceItems.slice((spaceActivePage - 1) * 25, spaceActivePage * 25);
+  const spaceVisible = spaceItems;
   const selectedSpaceItems = selected.filter((id) => spaceItems.some((item) => item.id === id));
   const title =
     folder === "all"
@@ -1752,12 +1749,26 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     }
   }
 
+  const readThumbnail = useCallback(async (item: StudyItem): Promise<Blob | null> => {
+    const cached = mediaMemory.current.get(item.id);
+    if (cached) return cached;
+    if (offlineIds.includes(item.id)) {
+      const saved = await getOfflineMedia(item.id);
+      if (saved) return saved;
+    }
+    const record = localFiles.find((file) => file.id === item.localId);
+    // Never request folder permission or download remote bytes for a thumbnail.
+    if (!record) return null;
+    return getAvailableLocalFile(record);
+  }, [localFiles, offlineIds]);
+
   function renderEntry(item: StudyItem, asGrid = grid, orderedItems: StudyItem[] = filtered) {
     return (
                 <StudyFileEntry
                   key={item.id}
                   item={item}
                   grid={asGrid}
+                  readThumbnail={readThumbnail}
                   selected={selected.includes(item.id)}
                   offline={offlineIds.includes(item.id)}
                   disabled={Boolean(busy) || uploading}
@@ -1870,13 +1881,13 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       <label className="text-xs font-medium">Channel<select aria-label="Quick channel filter" className={`${field} mt-2`} value={selectedChannel?.id ?? sourceFilter} onChange={(event) => { void navigate({ to: ".", search: (prev) => ({ ...prev, folder: "all", source: event.target.value, page: 1 }) }); }}><option value="all">All sources · {catalog.items.length}</option>{channelOptions.map((entry) => <option key={entry.id} value={entry.id}>{entry.name} · {entry.count}</option>)}<option value="local">Local files</option>{sourceFilter !== "all" && sourceFilter !== "local" && !selectedChannel && <option value={sourceFilter}>{sourceFilter}</option>}</select></label>
     </FilterControl>
     <FilterControl icon="file" label={kind === "all" ? "Type" : labels[kind as keyof typeof labels]}><label className="text-xs font-medium">Media type<select aria-label="Quick media filter" className={`${field} mt-2`} value={kind} onChange={(event) => setKind(event.target.value)}><option value="all">All media</option>{Object.entries(labels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label></FilterControl>
-    <FilterControl calendar icon="history" label={period === "all" ? "Date" : period === "custom" ? after && after === before ? `On ${after}` : "Custom dates" : period === "month" ? "This month" : `Last ${period} days`}>
+    <FilterControl calendar icon="history" label={period === "all" ? "Date" : period === "custom" ? after && after === before ? `On ${after}` : "Custom dates" : period === "today" ? "Today" : period === "month" ? "This month" : `Last ${period} days`}>
       <StudyDateFilter period={period} after={after} before={before} onBounds={setDateBounds} onPeriod={(value) => { void navigate({ to: ".", search: (prev) => ({ ...prev, range: value, after, before, page: 1 }) }); }} />
     </FilterControl>
     <FilterControl icon="tray" label={folder === "all" ? "Folder" : title}><label className="text-xs font-medium">Folder<select aria-label="Library folder filter" className={`${field} mt-2`} value={folder} onChange={(event) => setFolder(event.target.value)}><option value="all">All folders</option><option value="starred">Starred</option><option value="">Unfiled</option>{catalog.folders.map((entry) => <option key={entry.id} value={entry.id}>{folderPath(entry.id)}</option>)}</select></label></FilterControl>
     <FilterControl icon="filter" label={tag || "Tag"}><label className="text-xs font-medium">Tag<select aria-label="Library tag filter" className={`${field} mt-2`} value={tag} onChange={(event) => setTag(event.target.value)}><option value="">All tags</option>{tagOptions.map((entry) => <option key={entry} value={entry}>{entry}</option>)}</select></label></FilterControl>
     <FilterControl icon="storage" label={minMB || maxMB ? "Size filtered" : "Size"}><label className="block text-xs">Min size (MB)<input aria-label="Quick min size" type="number" min="0" className={`${field} mt-1`} value={minMB} onChange={(event) => setMinMB(event.target.value)} /></label><label className="block text-xs">Max size (MB)<input aria-label="Quick max size" type="number" min="0" className={`${field} mt-1`} value={maxMB} onChange={(event) => setMaxMB(event.target.value)} /></label></FilterControl>
-    {filterCount > 0 && <Button variant="ghost" size="sm" onClick={resetFilters} aria-label="Clear library filters"><StudyGlyph name="close" />Clear {filterCount}</Button>}
+    {filterCount > 0 && <Button variant="ghost" size="icon" className="relative size-11 shrink-0 text-filter-action" onClick={resetFilters} aria-label="Clear library filters" title={`Clear ${filterCount} active filters`}><ListFilter className="size-6" /><span aria-hidden="true" className="absolute right-2 top-2 size-2.5 rounded-full bg-filter-indicator ring-2 ring-background" /></Button>}
   </div>;
   const library = <>
     {folderBreadcrumbs("My Library")}
@@ -1886,6 +1897,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     </PageHeading>
     <StudyQuickFilters activeCount={quickLibraryFilterCount({ source: sourceFilter, kind, range: period, folder, tag, minMB, maxMB })}>{filters}</StudyQuickFilters>
           {catalog.folders.length > 0 && (
+            <StudyQuickFilters activeCount={0} label="Collection" sectionLabel="Library collection controls" regionLabel="Library collection folders" panelId="library-collection-panel" storageKey="study-library-collection-expanded">
             <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
               {catalog.folders
                 .filter(
@@ -1934,6 +1946,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   </Button>
                 ))}
             </div>
+            </StudyQuickFilters>
           )}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <DropdownMenu>
@@ -2121,9 +2134,6 @@ export function StudyHub({ children }: { children?: ReactNode }) {
               />
               {filtered.length} results
             </label>
-            <span>
-              Page {activePage} of {pages}
-            </span>
           </div>
           {!ready ? (
             <div className="py-16 text-center text-muted-foreground">Loading library…</div>
@@ -2167,35 +2177,15 @@ export function StudyHub({ children }: { children?: ReactNode }) {
               {visible.map((item) => renderEntry(item))}
             </div>
           )}
-          {pages > 1 && (
-            <div className="mt-4 flex items-center justify-end gap-3">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={activePage === 1}
-                onClick={() => setPage(activePage - 1)}
-              >
-                Previous
-              </Button>
-              <span className="text-xs">
-                {activePage} / {pages}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={activePage === pages}
-                onClick={() => setPage(activePage + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          )}
+
   </>;
   const space = <>
+    <StudySpaceHeading>
     <PageHeading icon="storage" title="My Space" subtitle={`${spaceCatalogItems.length} files · ${spaceFolderIds.size} folders`}>
       {catalog.folders.some((entry) => entry.id === folder) && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="My Space folder options" title="Folder options"><StudyGlyph name="dots" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => { setRenameFolder(folder); setRenameName(catalog.folders.find((entry) => entry.id === folder)?.name ?? ""); setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => startMovingFolder(folder)}>Move folder…</DropdownMenuItem><DropdownMenuItem onSelect={() => removeFolder(folder)}><Trash2 />Remove folder</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
       <Button variant="outline" size="sm" onClick={() => { setParent(spaceParentId); setNewFolder(true); }}><FolderPlus />New folder</Button><Button size="sm" onClick={() => filesInput.current?.click()}><Plus />Add files</Button><Button variant="outline" size="sm" onClick={() => { setSpacePickerSelected([]); setSpacePickerQuery(""); setSpacePickerOpen(true); }}><Plus />Add from My Library</Button>
     </PageHeading>
+    </StudySpaceHeading>
     <StudyQuickFilters activeCount={(query ? 1 : 0) + (sort !== "custom" ? 1 : 0)} panelId="my-space-filter-panel" label="Search & filters" sectionLabel="My Space search controls" regionLabel="My Space search and sort" storageKey="study-space-filters-expanded">
     <div className="mb-1 flex flex-wrap items-end gap-3 border-b border-border pb-4">
       <div className="relative min-w-48 max-w-2xl flex-1">
@@ -2254,12 +2244,10 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     </div>}
     <div className="mb-3 flex items-center justify-between border-b border-border pb-3 text-xs text-muted-foreground">
       <label className="flex items-center gap-2"><input type="checkbox" aria-label="Select visible My Space items" checked={spaceVisible.length > 0 && spaceVisible.every((item) => selected.includes(item.id))} onChange={(event) => setSelected(event.target.checked ? [...new Set([...selected, ...spaceVisible.map((item) => item.id)])] : selected.filter((id) => !spaceVisible.some((item) => item.id === id)))} />{spaceItems.length} items</label>
-      <span>Page {spaceActivePage} of {spacePages}</span>
     </div>
     {!ready ? <div className="py-16 text-center text-muted-foreground">Loading your space…</div> : !spaceVisible.length ? <div className="flex min-h-[30dvh] flex-col items-center justify-center gap-3 py-12 text-center"><LovableIcon name="books" className="size-10 opacity-60" /><h2 className="text-xl font-medium">{spaceCatalogItems.length ? spaceItems.length ? "No matching study items" : "No files in this folder" : "Your My Space is empty"}</h2><p className="max-w-sm text-sm text-muted-foreground">{spaceCatalogItems.length ? "Try a different search or open another folder." : "Files you add or tag appear here. Your full library stays in My Library."}</p><div className="flex flex-wrap justify-center gap-2"><Button variant="outline" size="sm" onClick={() => { setSpacePickerSelected([]); setSpacePickerQuery(""); setSpacePickerOpen(true); }}><Plus />Add from My Library</Button><Button size="sm" onClick={() => filesInput.current?.click()}><Plus />Import new files</Button><Button variant="ghost" size="sm" onClick={() => { setParent(catalog.folders.some((entry) => entry.id === folder) ? folder : ""); setNewFolder(true); }}><FolderPlus />New folder</Button></div></div> : <div className={grid ? "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 xl:grid-cols-4" : "min-w-0"}>
       {spaceVisible.map((item) => <div key={item.id} className="min-w-0">{renderEntry(item, grid, spaceItems)}{parseStudyTags(item.tags).length > 0 && <div aria-label={`Tags for ${item.name}`} className="mt-1 flex flex-wrap gap-1">{parseStudyTags(item.tags).map((itemTag) => <Button key={itemTag} variant="secondary" size="sm" className="h-6 px-2 text-[11px]" onClick={() => setTag(itemTag)}>{itemTag}</Button>)}</div>}</div>)}
     </div>}
-    {spacePages > 1 && <div className="mt-4 flex items-center justify-end gap-3"><Button variant="outline" size="sm" disabled={spaceActivePage === 1} onClick={() => setPage(spaceActivePage - 1)}>Previous</Button><span className="text-xs">{spaceActivePage} / {spacePages}</span><Button variant="outline" size="sm" disabled={spaceActivePage === spacePages} onClick={() => setPage(spaceActivePage + 1)}>Next</Button></div>}
     </>}
   </>;
   const channels = <>
@@ -2746,7 +2734,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
           {notice && (
             <div
               role="status"
-              className="fixed right-4 bottom-24 left-4 z-40 flex items-center gap-2 rounded-md border border-border bg-background p-2 text-sm shadow-sm sm:bottom-6 sm:left-auto sm:max-w-sm"
+              className="fixed right-4 top-[calc(env(safe-area-inset-top)_+_1rem)] left-4 z-50 flex items-center gap-2 rounded-md border border-border bg-background p-2 text-sm shadow-sm sm:left-auto sm:max-w-sm"
             >
               <Check className="mt-0.5 size-4 shrink-0 text-primary" />
               <span className="flex-1">{notice}</span>
@@ -2864,11 +2852,11 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       </Dialog>
       <Dialog open={Boolean(renameFolder)} onOpenChange={(open) => { if (!open) setRenameFolder(""); }}><DialogContent><DialogTitle>Rename folder</DialogTitle><DialogDescription>Only the name in your library changes.</DialogDescription><form className="space-y-4" onSubmit={(event) => { event.preventDefault(); try { update(renameStudyFolder(current.current, renameFolder, renameName)); setRenameFolder(""); } catch (err) { setRenameError(message(err)); } }}><input aria-label="New folder name" className={field} value={renameName} onChange={(event) => setRenameName(event.target.value)} maxLength={80} required />{renameError && <p role="alert" className="text-sm text-destructive">{renameError}</p>}<Button type="submit">Save name</Button></form></DialogContent></Dialog>
       <Dialog open={Boolean(moveFolder || moveItemIds.length)} onOpenChange={(open) => { if (!open) { setMoveFolder(""); setMoveItemIds([]); setMoveFolderError(""); } }}>
-        <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-hidden">
-          <DialogTitle>{moveFolder ? `Move “${movingFolderEntry?.name ?? "folder"}” to…` : movingItemEntries.length === 1 ? `Move “${movingItemEntries[0]?.name ?? "file"}” to…` : `Move ${movingItemEntries.length} files to…`}</DialogTitle>
+        <DialogContent className="max-h-[85dvh] w-[calc(100%_-_2rem)] min-w-0 grid-cols-[minmax(0,1fr)] overflow-y-auto">
+          <DialogTitle className="min-w-0 pr-6 leading-snug [overflow-wrap:anywhere]">{moveFolder ? `Move “${movingFolderEntry?.name ?? "folder"}” to…` : movingItemEntries.length === 1 ? `Move “${movingItemEntries[0]?.name ?? "file"}” to…` : `Move ${movingItemEntries.length} files to…`}</DialogTitle>
           <DialogDescription>Choose where it should appear. Original files and Telegram posts stay unchanged.</DialogDescription>
-          <form className="flex min-h-0 flex-col gap-3" onSubmit={saveFolderMove}>
-            <div className="max-h-[45dvh] space-y-1 overflow-y-auto rounded-md border border-border p-1" role="group" aria-label="Move destination folders">
+          <form className="flex min-h-0 min-w-0 flex-col gap-3" onSubmit={saveFolderMove}>
+            <div className="min-w-0 max-h-[45dvh] space-y-1 overflow-y-auto rounded-md border border-border p-1" role="group" aria-label="Move destination folders">
               <Button type="button" variant={moveParent === "" ? "secondary" : "ghost"} aria-pressed={moveParent === ""} className="w-full justify-start gap-3" onClick={() => setMoveParent("")}>
                 <Home className="size-4 text-primary" />Top level ({currentPage === "/space" ? "My Space" : "My Library"})
               </Button>

@@ -9,3 +9,7 @@
 - Copy native reader files sequentially in bounded chunks through Capacitor Filesystem, verify final length and reject concurrent hand-offs; never use a local HTTP writer or whole-file base64 conversion, to limit transient memory.
 - Convert canonical catalog message URLs to Telegram schemes only in telegram-app-link.ts; TelegramMessageAnchor prevents Android WebView navigation with no browser fallback, while website/copy links remain HTTPS.
 - Normal native PDF opens use Android's default-aware resolver; explicit Open with forces the chooser without overwriting Android defaults, so the user controls reader selection.
+
+- Keep Today bounds in catalogDateRange using the local calendar day and existing exclusive next-day filtering, so UTC boundaries cannot exclude local-day files.
+
+- Use getAvailableLocalFile for passive thumbnails, never permission-requesting getPdfFile, so visible cards cannot trigger folder-access dialogs.

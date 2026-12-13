@@ -60,6 +60,12 @@ describe("channel-wise library categorization", () => {
     expect(bounds).toEqual({ after: "2026-12-05", before: "2026-12-11" });
     expect(filterStudyItems([item("start", "biology_notes", "pdf", "2026-12-05T00:00:00"), item("old", "biology_notes", "pdf", "2026-12-04T23:59:59")], { ...filters, ...bounds }).map((entry) => entry.id)).toEqual(["start"]);
   });
+  it("Today includes only the current local day, including midnight but not tomorrow", () => {
+    const bounds = catalogDateRange("today", "old", "old", new Date("2026-12-13T12:00:00"));
+    expect(bounds).toEqual({ after: "2026-12-13", before: "2026-12-13" });
+    const rows = [item("yesterday", "biology_notes", "pdf", "2026-12-12T23:59:59"), item("midnight", "biology_notes", "pdf", "2026-12-13T00:00:00"), item("late", "biology_notes", "pdf", "2026-12-13T23:59:59"), item("tomorrow", "biology_notes", "pdf", "2026-12-14T00:00:00")];
+    expect(filterStudyItems(rows, { ...filters, ...bounds }).map((entry) => entry.id).sort()).toEqual(["late", "midnight"]);
+  });
   it("uses 30 inclusive days and the current local calendar month", () => {
     const now = new Date("2026-12-11T12:00:00");
     expect(catalogDateRange("30", "", "", now)).toEqual({ after: "2026-11-12", before: "2026-12-11" });
