@@ -1,1 +1,25 @@
-ZXhwb3J0IGZ1bmN0aW9uIGRvd25sb2FkQmxvYihibG9iOiBCbG9iLCBmaWxlbmFtZTogc3RyaW5nKTogdm9pZCB7CiAgY29uc3QgdXJsID0gVVJMLmNyZWF0ZU9iamVjdFVSTChibG9iKTsKICBjb25zdCBhbmNob3IgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCJhIik7CiAgYW5jaG9yLmhyZWYgPSB1cmw7CiAgYW5jaG9yLmRvd25sb2FkID0gZmlsZW5hbWU7CiAgZG9jdW1lbnQuYm9keS5hcHBlbmRDaGlsZChhbmNob3IpOwogIGFuY2hvci5jbGljaygpOwogIGFuY2hvci5yZW1vdmUoKTsKICAvLyBMYXJnZSBtb2JpbGUgZG93bmxvYWRzIGNhbiB0YWtlIGxvbmdlciB0byBzdGFydCBjb25zdW1pbmcgdGhlaXIgQmxvYiBVUkwuCiAgd2luZG93LnNldFRpbWVvdXQoKCkgPT4gVVJMLnJldm9rZU9iamVjdFVSTCh1cmwpLCBibG9iLnNpemUgPiAxMDAgKiAxMDI0ICoqIDIgPyA1ICogNjBfMDAwIDogMzBfMDAwKTsKfQoKZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGRlbGl2ZXJGaWxlKGJsb2I6IEJsb2IsIGZpbGVuYW1lOiBzdHJpbmcpOiBQcm9taXNlPHZvaWQ+IHsKICBjb25zdCBmaWxlID0gbmV3IEZpbGUoW2Jsb2JdLCBmaWxlbmFtZSwgeyB0eXBlOiBibG9iLnR5cGUgfSk7CiAgY29uc3QgdG91Y2ggPSBtYXRjaE1lZGlhKCIocG9pbnRlcjogY29hcnNlKSIpLm1hdGNoZXM7CiAgaWYgKHRvdWNoICYmIG5hdmlnYXRvci5jYW5TaGFyZT8uKHsgZmlsZXM6IFtmaWxlXSB9KSkgewogICAgdHJ5IHsKICAgICAgYXdhaXQgbmF2aWdhdG9yLnNoYXJlKHsgZmlsZXM6IFtmaWxlXSwgdGl0bGU6IGZpbGVuYW1lIH0pOwogICAgICByZXR1cm47CiAgICB9IGNhdGNoIChlcnJvcikgewogICAgICBpZiAoKGVycm9yIGFzIERPTUV4Y2VwdGlvbikubmFtZSA9PT0gIkFib3J0RXJyb3IiKSByZXR1cm47CiAgICB9CiAgfQogIGRvd25sb2FkQmxvYihibG9iLCBmaWxlbmFtZSk7Cn0K
+export function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  // Large mobile downloads can take longer to start consuming their Blob URL.
+  window.setTimeout(() => URL.revokeObjectURL(url), blob.size > 100 * 1024 ** 2 ? 5 * 60_000 : 30_000);
+}
+
+export async function deliverFile(blob: Blob, filename: string): Promise<void> {
+  const file = new File([blob], filename, { type: blob.type });
+  const touch = matchMedia("(pointer: coarse)").matches;
+  if (touch && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: filename });
+      return;
+    } catch (error) {
+      if ((error as DOMException).name === "AbortError") return;
+    }
+  }
+  downloadBlob(blob, filename);
+}

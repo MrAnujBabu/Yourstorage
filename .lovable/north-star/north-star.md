@@ -1,1 +1,9 @@
-PCEtLSBMb3ZhYmxlIHdyb3RlIHRoaXMgZmlsZTsgaXQgaXMgbm90IHBhcnQgb2YgeW91ciB0YXNrLiBLZWVwIGl0LCBhbmQgYXNrIHRoZSB1c2VyIGJlZm9yZSBkZWxldGluZyBvciByZXZlcnRpbmcgaXQuIC0tPgoKIyDgpK7gpL7gpLDgpY3gpJfgpKbgpLDgpY3gpLbgpJUg4KSk4KS+4KSw4KS+CgrgpLXgpL/gpKbgpY3gpK/gpL7gpLDgpY3gpKXgpYAg4KSF4KSq4KSo4KWAIOCkuOCkvuCksOClgCDgpKrgpKLgpLzgpL7gpIgg4KSV4KWAIOCkuOCkvuCkruCkl+CljeCksOClgCDgpLjgpYcg4KS44KSa4KSu4KWB4KSaIOCkquCkouCkvOCkvuCkiCDgpJXgpLDgpYfgpIIsIOCkmuCkvuCkueClhyDgpLXgpLkg4KSV4KS54KWA4KSCIOCkreClgCDgpLDgpJbgpYAg4KS54KWL4KWkCgojIyDgpK7gpL7gpKrgpKbgpILgpKEKCuCkueCksCDgpKbgpL/gpKggdmlld2VyIOCkruClh+CkgiDgpJbgpYvgpLLgpYAg4KSX4KSIIHN0dWR5IGZpbGVzCg==
+<!-- Lovable wrote this file; it is not part of your task. Keep it, and ask the user before deleting or reverting it. -->
+
+# मार्गदर्शक तारा
+
+विद्यार्थी अपनी सारी पढ़ाई की सामग्री से सचमुच पढ़ाई करें, चाहे वह कहीं भी रखी हो।
+
+## मापदंड
+
+हर दिन viewer में खोली गई study files

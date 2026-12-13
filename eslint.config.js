@@ -1,1 +1,40 @@
-aW1wb3J0IGpzIGZyb20gIkBlc2xpbnQvanMiOwppbXBvcnQgZXNsaW50UGx1Z2luUHJldHRpZXIgZnJvbSAiZXNsaW50LXBsdWdpbi1wcmV0dGllci9yZWNvbW1lbmRlZCI7CmltcG9ydCBnbG9iYWxzIGZyb20gImdsb2JhbHMiOwppbXBvcnQgcmVhY3RIb29rcyBmcm9tICJlc2xpbnQtcGx1Z2luLXJlYWN0LWhvb2tzIjsKaW1wb3J0IHJlYWN0UmVmcmVzaCBmcm9tICJlc2xpbnQtcGx1Z2luLXJlYWN0LXJlZnJlc2giOwppbXBvcnQgdHNlc2xpbnQgZnJvbSAidHlwZXNjcmlwdC1lc2xpbnQiOwoKZXhwb3J0IGRlZmF1bHQgdHNlc2xpbnQuY29uZmlnKAogIHsgaWdub3JlczogWyJkaXN0IiwgIi5vdXRwdXQiLCAiLnZpbnhpIiwgIi5vai1jYWNoZSJdIH0sCiAgewogICAgZXh0ZW5kczogW2pzLmNvbmZpZ3MucmVjb21tZW5kZWQsIC4uLnRzZXNsaW50LmNvbmZpZ3MucmVjb21tZW5kZWRdLAogICAgZmlsZXM6IFsiKiovKi57dHMsdHN4fSJdLAogICAgbGFuZ3VhZ2VPcHRpb25zOiB7CiAgICAgIGVjbWFWZXJzaW9uOiAyMDIwLAogICAgICBnbG9iYWxzOiBnbG9iYWxzLmJyb3dzZXIsCiAgICB9LAogICAgcGx1Z2luczogewogICAgICAicmVhY3QtaG9va3MiOiByZWFjdEhvb2tzLAogICAgICAicmVhY3QtcmVmcmVzaCI6IHJlYWN0UmVmcmVzaCwKICAgIH0sCiAgICBydWxlczogewogICAgICAuLi5yZWFjdEhvb2tzLmNvbmZpZ3MucmVjb21tZW5kZWQucnVsZXMsCiAgICAgICJuby1yZXN0cmljdGVkLWltcG9ydHMiOiBbCiAgICAgICAgImVycm9yIiwKICAgICAgICB7CiAgICAgICAgICBwYXRoczogWwogICAgICAgICAgICB7CiAgICAgICAgICAgICAgbmFtZTogInNlcnZlci1vbmx5IiwKICAgICAgICAgICAgICBtZXNzYWdlOgogICAgICAgICAgICAgICAgIlRhblN0YWNrIFN0YXJ0IGRvZXMgbm90IHVzZSB0aGUgTmV4dC5qcyBgc2VydmVyLW9ubHlgIHBhY2thZ2UuIFJlbmFtZSB0aGUgbW9kdWxlIHRvIGAqLnNlcnZlci50c2Agb3IgbWFyayBpdCB3aXRoIGBAdGFuc3RhY2svcmVhY3Qtc3RhcnQvc2VydmVyLW9ubHlgLiIsCiAgICAgICAgICAgIH0sCiAgICAgICAgICBdLAogICAgICAgIH0sCiAgICAgIF0sCiAgICAgICJyZWFjdC1yZWZyZXNoL29ubHktZXhwb3J0LWNvbXBvbmVudHMiOiBbIndhcm4iLCB7IGFsbG93Q29uc3RhbnRFeHBvcnQ6IHRydWUgfV0sCiAgICAgICJAdHlwZXNjcmlwdC1lc2xpbnQvbm8tdW51c2VkLXZhcnMiOiAib2ZmIiwKICAgIH0sCiAgfSwKICBlc2xpbnRQbHVnaW5QcmV0dGllciwKKTsK
+import js from "@eslint/js";
+import eslintPluginPrettier from "eslint-plugin-prettier/recommended";
+import globals from "globals";
+import reactHooks from "eslint-plugin-react-hooks";
+import reactRefresh from "eslint-plugin-react-refresh";
+import tseslint from "typescript-eslint";
+
+export default tseslint.config(
+  { ignores: ["dist", ".output", ".vinxi", ".oj-cache"] },
+  {
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    files: ["**/*.{ts,tsx}"],
+    languageOptions: {
+      ecmaVersion: 2020,
+      globals: globals.browser,
+    },
+    plugins: {
+      "react-hooks": reactHooks,
+      "react-refresh": reactRefresh,
+    },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "server-only",
+              message:
+                "TanStack Start does not use the Next.js `server-only` package. Rename the module to `*.server.ts` or mark it with `@tanstack/react-start/server-only`.",
+            },
+          ],
+        },
+      ],
+      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+      "@typescript-eslint/no-unused-vars": "off",
+    },
+  },
+  eslintPluginPrettier,
+);

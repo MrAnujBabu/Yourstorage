@@ -1,1 +1,15 @@
-ewogICJuYW1lIjogIlN0dWR5d2l0aGFudWoiLAogICJzaG9ydF9uYW1lIjogIlN0dWR5d2l0aGFudWoiLAogICJkZXNjcmlwdGlvbiI6ICJMb2NhbC1maXJzdCBzdHVkeSBsaWJyYXJ5IGZvciBQREZzIGFuZCBUZWxlZ3JhbSBtZWRpYS4iLAogICJpZCI6ICIvIiwKICAic3RhcnRfdXJsIjogIi8iLAogICJzY29wZSI6ICIvIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjZmZmZmZmIiwKICAidGhlbWVfY29sb3IiOiAiIzExMTExMSIsCiAgImljb25zIjogWwogICAgeyAic3JjIjogIi9pY29uLTE5Mi5wbmciLCAic2l6ZXMiOiAiMTkyeDE5MiIsICJ0eXBlIjogImltYWdlL3BuZyIsICJwdXJwb3NlIjogImFueSIgfSwKICAgIHsgInNyYyI6ICIvaWNvbi01MTIucG5nIiwgInNpemVzIjogIjUxMng1MTIiLCAidHlwZSI6ICJpbWFnZS9wbmciLCAicHVycG9zZSI6ICJhbnkgbWFza2FibGUiIH0KICBdCn0K
+{
+  "name": "Studywithanuj",
+  "short_name": "Studywithanuj",
+  "description": "Local-first study library for PDFs and Telegram media.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

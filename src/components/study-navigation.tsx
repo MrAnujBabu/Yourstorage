@@ -1,1 +1,27 @@
-aW1wb3J0IHsgTGluayB9IGZyb20gIkB0YW5zdGFjay9yZWFjdC1yb3V0ZXIiOwppbXBvcnQgeyBMb3ZhYmxlSWNvbiB9IGZyb20gIkAvY29tcG9uZW50cy9sb3ZhYmxlLWljb24iOwppbXBvcnQgeyBTdHVkeUdseXBoIH0gZnJvbSAiQC9jb21wb25lbnRzL3N0dWR5LWdseXBoIjsKCmNvbnN0IHBhZ2VzID0gWwogIHsgdG86ICIvIiwgbGFiZWw6ICJNeSBMaWJyYXJ5IiwgaWNvbjogImJvb2tzIiB9LAogIHsgdG86ICIvc3BhY2UiLCBsYWJlbDogIk15IFNwYWNlIiwgaWNvbjogInN0b3JhZ2UiIH0sCiAgeyB0bzogIi9jaGFubmVscyIsIGxhYmVsOiAiQ2hhbm5lbHMiLCBpY29uOiAicGVvcGxlIiB9LAogIHsgdG86ICIvdXBsb2FkIiwgbGFiZWw6ICJVcGxvYWQiLCBpY29uOiAidXBsb2FkIiB9LAogIHsgdG86ICIvc2V0dGluZ3MiLCBsYWJlbDogIlNldHRpbmdzIiwgaWNvbjogInNldHRpbmdzIiB9LApdIGFzIGNvbnN0OwoKZXhwb3J0IGZ1bmN0aW9uIFN0dWR5TmF2aWdhdGlvbih7IG1vYmlsZSA9IGZhbHNlIH06IHsgbW9iaWxlPzogYm9vbGVhbiB9KSB7CiAgcmV0dXJuICgKICAgIDxuYXYgYXJpYS1sYWJlbD17bW9iaWxlID8gIk1vYmlsZSB3b3Jrc3BhY2UiIDogIldvcmtzcGFjZSJ9IGNsYXNzTmFtZT17bW9iaWxlID8gIndvcmtzcGFjZS1tb2JpbGUtbmF2IiA6ICJ3b3Jrc3BhY2UtbmF2In0+CiAgICAgIHtwYWdlcy5tYXAoKHBhZ2UpID0+ICgKICAgICAgICA8TGluayBrZXk9e3BhZ2UudG99IHRvPXtwYWdlLnRvfSBzZWFyY2g9eyhwcmV2aW91cykgPT4gcHJldmlvdXN9CiAgICAgICAgICBhY3RpdmVPcHRpb25zPXt7IGV4YWN0OiB0cnVlIH19CiAgICAgICAgICBhY3RpdmVQcm9wcz17eyBjbGFzc05hbWU6ICJpcy1hY3RpdmUiLCAiYXJpYS1jdXJyZW50IjogInBhZ2UiIH19PgogICAgICAgICAgPExvdmFibGVJY29uIG5hbWU9e3BhZ2UuaWNvbn0gY2xhc3NOYW1lPXttb2JpbGUgPyAic2l6ZS01IiA6ICJzaXplLVsxOHB4XSJ9IC8+CiAgICAgICAgICB7IW1vYmlsZSAmJiA8U3R1ZHlHbHlwaCBuYW1lPSJyaWdodCIgY2xhc3NOYW1lPSJuYXYtYXJyb3ciIC8+fQogICAgICAgICAgPHNwYW4+e3BhZ2UubGFiZWx9PC9zcGFuPgogICAgICAgIDwvTGluaz4KICAgICAgKSl9CiAgICA8L25hdj4KICApOwp9
+import { Link } from "@tanstack/react-router";
+import { LovableIcon } from "@/components/lovable-icon";
+import { StudyGlyph } from "@/components/study-glyph";
+
+const pages = [
+  { to: "/", label: "My Library", icon: "books" },
+  { to: "/space", label: "My Space", icon: "storage" },
+  { to: "/channels", label: "Channels", icon: "people" },
+  { to: "/upload", label: "Upload", icon: "upload" },
+  { to: "/settings", label: "Settings", icon: "settings" },
+] as const;
+
+export function StudyNavigation({ mobile = false }: { mobile?: boolean }) {
+  return (
+    <nav aria-label={mobile ? "Mobile workspace" : "Workspace"} className={mobile ? "workspace-mobile-nav" : "workspace-nav"}>
+      {pages.map((page) => (
+        <Link key={page.to} to={page.to} search={(previous) => previous}
+          activeOptions={{ exact: true }}
+          activeProps={{ className: "is-active", "aria-current": "page" }}>
+          <LovableIcon name={page.icon} className={mobile ? "size-5" : "size-[18px]"} />
+          {!mobile && <StudyGlyph name="right" className="nav-arrow" />}
+          <span>{page.label}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}

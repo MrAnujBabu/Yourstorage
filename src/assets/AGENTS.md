@@ -1,1 +1,1 @@
-LSBBZnRlciBhIG5ldy1wcm9qZWN0IGltcG9ydCwgcmUtcmVnaXN0ZXIgdGhlc2UgcG9pbnRlcnMgd2l0aCB0aGUgc2FtZSBieXRlczsgdGhleSBhcmUgcHJvamVjdC1zY29wZWQgYW5kIDQwNCBlbHNld2hlcmUuCg==
+- After a new-project import, re-register these pointers with the same bytes; they are project-scoped and 404 elsewhere.

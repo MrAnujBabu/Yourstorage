@@ -1,1 +1,58 @@
-aW1wb3J0IHsgY2xlYW51cCwgZmlyZUV2ZW50LCByZW5kZXIsIHNjcmVlbiB9IGZyb20gIkB0ZXN0aW5nLWxpYnJhcnkvcmVhY3QiOwppbXBvcnQgeyBhZnRlckVhY2gsIGJlZm9yZUVhY2gsIGRlc2NyaWJlLCBleHBlY3QsIGl0LCB2aSB9IGZyb20gInZpdGVzdCI7CmltcG9ydCB7IFN0dWR5UXVpY2tGaWx0ZXJzIH0gZnJvbSAiQC9jb21wb25lbnRzL3N0dWR5LXF1aWNrLWZpbHRlcnMiOwppbXBvcnQgeyBxdWlja0xpYnJhcnlGaWx0ZXJDb3VudCwgc3R1ZHlTZWFyY2hEZWZhdWx0cyB9IGZyb20gIkAvbGliL3N0dWR5LXNlYXJjaCI7CmltcG9ydCB7IGxvYWRMaWJyYXJ5RmlsdGVyc0V4cGFuZGVkLCBzYXZlTGlicmFyeUZpbHRlcnNFeHBhbmRlZCB9IGZyb20gIkAvbGliL2xvY2FsLXBkZi1zdG9yZSI7CgpiZWZvcmVFYWNoKCgpID0+IHdpbmRvdy5sb2NhbFN0b3JhZ2UuY2xlYXIoKSk7CmFmdGVyRWFjaCgoKSA9PiB7IGNsZWFudXAoKTsgdmkucmVzdG9yZUFsbE1vY2tzKCk7IH0pOwoKZGVzY3JpYmUoIk15IExpYnJhcnkgZmlsdGVyIHByZWZlcmVuY2UiLCAoKSA9PiB7CiAgaXQoImRlZmF1bHRzIHRvIGV4cGFuZGVkIHdpdGhvdXQgYSBzYXZlZCBwcmVmZXJlbmNlIiwgKCkgPT4gewogICAgZXhwZWN0KGxvYWRMaWJyYXJ5RmlsdGVyc0V4cGFuZGVkKCkpLnRvQmUodHJ1ZSk7CiAgfSk7CiAgaXQoInJlbWVtYmVycyBib3RoIGNvbGxhcHNlZCBhbmQgZXhwYW5kZWQgY2hvaWNlcyIsICgpID0+IHsKICAgIHNhdmVMaWJyYXJ5RmlsdGVyc0V4cGFuZGVkKGZhbHNlKTsKICAgIGV4cGVjdChsb2FkTGlicmFyeUZpbHRlcnNFeHBhbmRlZCgpKS50b0JlKGZhbHNlKTsKICAgIHNhdmVMaWJyYXJ5RmlsdGVyc0V4cGFuZGVkKHRydWUpOwogICAgZXhwZWN0KGxvYWRMaWJyYXJ5RmlsdGVyc0V4cGFuZGVkKCkpLnRvQmUodHJ1ZSk7CiAgfSk7CiAgaXQoImtlZXBzIHdvcmtpbmcgd2hlbiBicm93c2VyIHN0b3JhZ2UgaXMgYmxvY2tlZCIsICgpID0+IHsKICAgIHZpLnNweU9uKFN0b3JhZ2UucHJvdG90eXBlLCAiZ2V0SXRlbSIpLm1vY2tJbXBsZW1lbnRhdGlvbigoKSA9PiB7IHRocm93IG5ldyBFcnJvcigiYmxvY2tlZCIpOyB9KTsKICAgIHZpLnNweU9uKFN0b3JhZ2UucHJvdG90eXBlLCAic2V0SXRlbSIpLm1vY2tJbXBsZW1lbnRhdGlvbigoKSA9PiB7IHRocm93IG5ldyBFcnJvcigiYmxvY2tlZCIpOyB9KTsKICAgIGV4cGVjdChsb2FkTGlicmFyeUZpbHRlcnNFeHBhbmRlZCgpKS50b0JlKHRydWUpOwogICAgZXhwZWN0KCgpID0+IHNhdmVMaWJyYXJ5RmlsdGVyc0V4cGFuZGVkKGZhbHNlKSkubm90LnRvVGhyb3coKTsKICAgIHJlbmRlcig8U3R1ZHlRdWlja0ZpbHRlcnMgYWN0aXZlQ291bnQ9ezB9PjxpbnB1dCBhcmlhLWxhYmVsPSJUZXN0IGZpbHRlciIgLz48L1N0dWR5UXVpY2tGaWx0ZXJzPik7CiAgICBmaXJlRXZlbnQuY2xpY2soc2NyZWVuLmdldEJ5Um9sZSgiYnV0dG9uIiwgeyBuYW1lOiAiRmlsdGVycyIgfSkpOwogICAgZXhwZWN0KHNjcmVlbi5nZXRCeVJvbGUoImJ1dHRvbiIsIHsgbmFtZTogIkZpbHRlcnMiIH0pKS50b0hhdmVBdHRyaWJ1dGUoImFyaWEtZXhwYW5kZWQiLCAiZmFsc2UiKTsKICB9KTsKICBpdCgicmVzdG9yZXMgY29sbGFwc2VkIHN0YXRlIGFmdGVyIHJlbW91bnQgd2l0aG91dCBjbGVhcmluZyBmaWx0ZXIgdmFsdWVzIiwgKCkgPT4gewogICAgY29uc3QgeyB1bm1vdW50IH0gPSByZW5kZXIoPFN0dWR5UXVpY2tGaWx0ZXJzIGFjdGl2ZUNvdW50PXsyfT48aW5wdXQgYXJpYS1sYWJlbD0iVGVzdCBmaWx0ZXIiIGRlZmF1bHRWYWx1ZT0icGRmIiAvPjwvU3R1ZHlRdWlja0ZpbHRlcnM+KTsKICAgIGZpcmVFdmVudC5jbGljayhzY3JlZW4uZ2V0QnlSb2xlKCJidXR0b24iLCB7IG5hbWU6ICJGaWx0ZXJzIiB9KSk7CiAgICBleHBlY3Qoc2NyZWVuLmdldEJ5Um9sZSgiYnV0dG9uIiwgeyBuYW1lOiAiRmlsdGVycyAoMikiIH0pKS50b0hhdmVBdHRyaWJ1dGUoImFyaWEtZXhwYW5kZWQiLCAiZmFsc2UiKTsKICAgIGV4cGVjdChzY3JlZW4uZ2V0QnlMYWJlbFRleHQoIlRlc3QgZmlsdGVyIikpLnRvSGF2ZVZhbHVlKCJwZGYiKTsKICAgIHVubW91bnQoKTsKICAgIHJlbmRlcig8U3R1ZHlRdWlja0ZpbHRlcnMgYWN0aXZlQ291bnQ9ezJ9PjxpbnB1dCBhcmlhLWxhYmVsPSJUZXN0IGZpbHRlciIgZGVmYXVsdFZhbHVlPSJwZGYiIC8+PC9TdHVkeVF1aWNrRmlsdGVycz4pOwogICAgZXhwZWN0KHNjcmVlbi5nZXRCeVJvbGUoImJ1dHRvbiIsIHsgbmFtZTogIkZpbHRlcnMgKDIpIiB9KSkudG9IYXZlQXR0cmlidXRlKCJhcmlhLWV4cGFuZGVkIiwgImZhbHNlIik7CiAgICBmaXJlRXZlbnQuY2xpY2soc2NyZWVuLmdldEJ5Um9sZSgiYnV0dG9uIiwgeyBuYW1lOiAiRmlsdGVycyAoMikiIH0pKTsKICAgIGV4cGVjdChzY3JlZW4uZ2V0QnlSb2xlKCJidXR0b24iLCB7IG5hbWU6ICJGaWx0ZXJzIiB9KSkudG9IYXZlQXR0cmlidXRlKCJhcmlhLWV4cGFuZGVkIiwgInRydWUiKTsKICAgIGV4cGVjdChzY3JlZW4uZ2V0QnlMYWJlbFRleHQoIlRlc3QgZmlsdGVyIikpLnRvSGF2ZVZhbHVlKCJwZGYiKTsKICAgIGV4cGVjdChsb2FkTGlicmFyeUZpbHRlcnNFeHBhbmRlZCgpKS50b0JlKHRydWUpOwogIH0pOwp9KTsKCmRlc2NyaWJlKCJTaXggcXVpY2stZmlsdGVyIGdyb3VwIGNvdW50IiwgKCkgPT4gewogIGl0KCJjb3VudHMgbm8gZGVmYXVsdHMiLCAoKSA9PiB7IGV4cGVjdChxdWlja0xpYnJhcnlGaWx0ZXJDb3VudChzdHVkeVNlYXJjaERlZmF1bHRzKSkudG9CZSgwKTsgfSk7CiAgaXQuZWFjaChbCiAgICB7IHNvdXJjZTogImxvY2FsIiB9LCB7IGtpbmQ6ICJwZGYiIH0sIHsgcmFuZ2U6ICI3IiB9LAogICAgeyBmb2xkZXI6ICJiaW9sb2d5IiB9LCB7IGZvbGRlcjogIiIgfSwgeyB0YWc6ICJSZXZpc2lvbiIgfSwKICAgIHsgbWluTUI6ICIxMCIsIG1heE1COiAiNTAiIH0sCiAgXSkoImNvdW50cyBlYWNoIGFjdGl2ZSBncm91cCBvbmNlOiAlaiIsIChmaWx0ZXIpID0+IHsKICAgIGV4cGVjdChxdWlja0xpYnJhcnlGaWx0ZXJDb3VudCh7IC4uLnN0dWR5U2VhcmNoRGVmYXVsdHMsIC4uLmZpbHRlciB9KSkudG9CZSgxKTsKICB9KTsKICBpdCgiY291bnRzIHNpeCBncm91cHMgYW5kIGV4Y2x1ZGVzIHNlYXJjaCwgc29ydCwgdmlldyBhbmQgcGFnaW5hdGlvbiIsICgpID0+IHsKICAgIGNvbnN0IGZpbHRlcnMgPSB7IC4uLnN0dWR5U2VhcmNoRGVmYXVsdHMsIHE6ICJub3RlcyIsIHNvcnQ6ICJsYXJnZXN0IiwgdmlldzogImxpc3QiLCBwYWdlOiAzIH07CiAgICBleHBlY3QocXVpY2tMaWJyYXJ5RmlsdGVyQ291bnQoZmlsdGVycykpLnRvQmUoMCk7CiAgICBleHBlY3QocXVpY2tMaWJyYXJ5RmlsdGVyQ291bnQoeyAuLi5maWx0ZXJzLCBzb3VyY2U6ICJsb2NhbCIsIGtpbmQ6ICJwZGYiLCByYW5nZTogIjMwIiwgZm9sZGVyOiAiYmlvbG9neSIsIHRhZzogIlJldmlzaW9uIiwgbWluTUI6ICIxMCIsIG1heE1COiAiNTAiIH0pKS50b0JlKDYpOwogIH0pOwp9KTs=
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { StudyQuickFilters } from "@/components/study-quick-filters";
+import { quickLibraryFilterCount, studySearchDefaults } from "@/lib/study-search";
+import { loadLibraryFiltersExpanded, saveLibraryFiltersExpanded } from "@/lib/local-pdf-store";
+
+beforeEach(() => window.localStorage.clear());
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+describe("My Library filter preference", () => {
+  it("defaults to expanded without a saved preference", () => {
+    expect(loadLibraryFiltersExpanded()).toBe(true);
+  });
+  it("remembers both collapsed and expanded choices", () => {
+    saveLibraryFiltersExpanded(false);
+    expect(loadLibraryFiltersExpanded()).toBe(false);
+    saveLibraryFiltersExpanded(true);
+    expect(loadLibraryFiltersExpanded()).toBe(true);
+  });
+  it("keeps working when browser storage is blocked", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+    expect(loadLibraryFiltersExpanded()).toBe(true);
+    expect(() => saveLibraryFiltersExpanded(false)).not.toThrow();
+    render(<StudyQuickFilters activeCount={0}><input aria-label="Test filter" /></StudyQuickFilters>);
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    expect(screen.getByRole("button", { name: "Filters" })).toHaveAttribute("aria-expanded", "false");
+  });
+  it("restores collapsed state after remount without clearing filter values", () => {
+    const { unmount } = render(<StudyQuickFilters activeCount={2}><input aria-label="Test filter" defaultValue="pdf" /></StudyQuickFilters>);
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    expect(screen.getByRole("button", { name: "Filters (2)" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByLabelText("Test filter")).toHaveValue("pdf");
+    unmount();
+    render(<StudyQuickFilters activeCount={2}><input aria-label="Test filter" defaultValue="pdf" /></StudyQuickFilters>);
+    expect(screen.getByRole("button", { name: "Filters (2)" })).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(screen.getByRole("button", { name: "Filters (2)" }));
+    expect(screen.getByRole("button", { name: "Filters" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByLabelText("Test filter")).toHaveValue("pdf");
+    expect(loadLibraryFiltersExpanded()).toBe(true);
+  });
+});
+
+describe("Six quick-filter group count", () => {
+  it("counts no defaults", () => { expect(quickLibraryFilterCount(studySearchDefaults)).toBe(0); });
+  it.each([
+    { source: "local" }, { kind: "pdf" }, { range: "7" },
+    { folder: "biology" }, { folder: "" }, { tag: "Revision" },
+    { minMB: "10", maxMB: "50" },
+  ])("counts each active group once: %j", (filter) => {
+    expect(quickLibraryFilterCount({ ...studySearchDefaults, ...filter })).toBe(1);
+  });
+  it("counts six groups and excludes search, sort, view and pagination", () => {
+    const filters = { ...studySearchDefaults, q: "notes", sort: "largest", view: "list", page: 3 };
+    expect(quickLibraryFilterCount(filters)).toBe(0);
+    expect(quickLibraryFilterCount({ ...filters, source: "local", kind: "pdf", range: "30", folder: "biology", tag: "Revision", minMB: "10", maxMB: "50" })).toBe(6);
+  });
+});

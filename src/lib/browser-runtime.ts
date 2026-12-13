@@ -1,1 +1,8 @@
-aW1wb3J0IHsgQnVmZmVyIH0gZnJvbSAiYnVmZmVyIjsKaW1wb3J0IGJyb3dzZXJQcm9jZXNzIGZyb20gInByb2Nlc3MiOwoKLy8gQ2FsbGVkIGJlZm9yZSBpbXBvcnRpbmcgR3JhbUpTLiBOZXZlciBydW4gdGhpcyBkdXJpbmcgU1NSIG9yIG1vZHVsZSBldmFsdWF0aW9uLgpleHBvcnQgZnVuY3Rpb24gcHJlcGFyZVRlbGVncmFtQnJvd3NlcigpOiB2b2lkIHsKICBpZiAodHlwZW9mIHdpbmRvdyA9PT0gInVuZGVmaW5lZCIpIHRocm93IG5ldyBFcnJvcigiVGVsZWdyYW0gY29ubmVjdGlvbnMgcmVxdWlyZSBhIGJyb3dzZXIuIik7CiAgT2JqZWN0LmFzc2lnbihnbG9iYWxUaGlzLCB7IEJ1ZmZlciwgcHJvY2VzczogYnJvd3NlclByb2Nlc3MsIGdsb2JhbDogZ2xvYmFsVGhpcyB9KTsKfQo=
+import { Buffer } from "buffer";
+import browserProcess from "process";
+
+// Called before importing GramJS. Never run this during SSR or module evaluation.
+export function prepareTelegramBrowser(): void {
+  if (typeof window === "undefined") throw new Error("Telegram connections require a browser.");
+  Object.assign(globalThis, { Buffer, process: browserProcess, global: globalThis });
+}

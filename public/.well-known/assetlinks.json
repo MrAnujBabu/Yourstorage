@@ -1,1 +1,8 @@
-W3sKICAgICAgInJlbGF0aW9uIjogWyJkZWxlZ2F0ZV9wZXJtaXNzaW9uL2NvbW1vbi5oYW5kbGVfYWxsX3VybHMiXSwKICAgICAgInRhcmdldCI6IHsKICAgICAgICAibmFtZXNwYWNlIjogImFuZHJvaWRfYXBwIiwKICAgICAgICAicGFja2FnZV9uYW1lIjogImFwcC5sb3ZhYmxlLnlvdXJzdG9yYW5nZS50d2EiLAogICAgICAgICJzaGEyNTZfY2VydF9maW5nZXJwcmludHMiOiBbIkZBOjNGOjUxOkQ2OjUxOkFEOjQ4Ojg0OjY5OkQzOkZGOjMwOjcxOjMzOjhBOjE0OkVDOjkzOjE5OkMyOjA1OkQxOjVBOjkzOjREOkRDOjgyOjlGOkM3OjU2OjU1OkUyIl0KICAgICAgfQogICAgfV0K
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.lovable.yourstorange.twa",
+        "sha256_cert_fingerprints": ["FA:3F:51:D6:51:AD:48:84:69:D3:FF:30:71:33:8A:14:EC:93:19:C2:05:D1:5A:93:4D:DC:82:9F:C7:56:55:E2"]
+      }
+    }]

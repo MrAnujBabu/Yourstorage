@@ -1,1 +1,168 @@
-aW1wb3J0IHsgZGVzY3JpYmUsIGV4cGVjdCwgaXQsIHZpIH0gZnJvbSAidml0ZXN0IjsKCmltcG9ydCB7CiAgY3JlYXRlU2Vzc2lvblBkZkxpYnJhcnksCiAgcmVxdWVzdE1lZGlhU2F2ZUhhbmRsZSwKICBzYXZlTWVkaWFUb0Rpc2ssCiAgc2NhbkRpcmVjdG9yeSwKICBzdXBwb3J0c0RpcmVjdG9yeVBpY2tlciwKfSBmcm9tICJAL2xpYi9sb2NhbC1wZGYtc3RvcmUiOwoKZGVzY3JpYmUoImxvY2FsIFBERiBzZWxlY3Rpb24iLCAoKSA9PiB7CiAgaXQoImF2b2lkcyBzaG93RGlyZWN0b3J5UGlja2VyIGluc2lkZSBhbiBlbWJlZGRlZCBwcmV2aWV3IGV2ZW4gd2hlbiB0aGUgQVBJIGV4aXN0cyIsICgpID0+IHsKICAgIGNvbnN0IHByZXZpb3VzUGlja2VyID0gT2JqZWN0LmdldE93blByb3BlcnR5RGVzY3JpcHRvcih3aW5kb3csICJzaG93RGlyZWN0b3J5UGlja2VyIik7CiAgICBjb25zdCBwcmV2aW91c1RvcCA9IE9iamVjdC5nZXRPd25Qcm9wZXJ0eURlc2NyaXB0b3Iod2luZG93LCAidG9wIik7CiAgICBPYmplY3QuZGVmaW5lUHJvcGVydHkod2luZG93LCAic2hvd0RpcmVjdG9yeVBpY2tlciIsIHsgY29uZmlndXJhYmxlOiB0cnVlLCB2YWx1ZTogdmkuZm4oKSB9KTsKICAgIE9iamVjdC5kZWZpbmVQcm9wZXJ0eSh3aW5kb3csICJ0b3AiLCB7IGNvbmZpZ3VyYWJsZTogdHJ1ZSwgdmFsdWU6IHt9IH0pOwogICAgdHJ5IHsKICAgICAgZXhwZWN0KHN1cHBvcnRzRGlyZWN0b3J5UGlja2VyKCkpLnRvQmUoZmFsc2UpOwogICAgfSBmaW5hbGx5IHsKICAgICAgaWYgKHByZXZpb3VzUGlja2VyKSBPYmplY3QuZGVmaW5lUHJvcGVydHkod2luZG93LCAic2hvd0RpcmVjdG9yeVBpY2tlciIsIHByZXZpb3VzUGlja2VyKTsKICAgICAgZWxzZSBSZWZsZWN0LmRlbGV0ZVByb3BlcnR5KHdpbmRvdywgInNob3dEaXJlY3RvcnlQaWNrZXIiKTsKICAgICAgaWYgKHByZXZpb3VzVG9wKSBPYmplY3QuZGVmaW5lUHJvcGVydHkod2luZG93LCAidG9wIiwgcHJldmlvdXNUb3ApOwogICAgfQogIH0pOwogIGl0KCJpbmRleGVzIGEgNDAgR0IgZm9sZGVyIHdpdGhvdXQgcmVhZGluZyBvciB1cGxvYWRpbmcgaXRzIGNvbnRlbnRzIiwgYXN5bmMgKCkgPT4gewogICAgY29uc3QgcmVhZEJ5dGVzID0gdmkuZm4oKCkgPT4gewogICAgICB0aHJvdyBuZXcgRXJyb3IoIk11c3Qgbm90IHJlYWQgZmlsZSBieXRlcyBkdXJpbmcgaW1wb3J0Iik7CiAgICB9KTsKICAgIGNvbnN0IHVwbG9hZCA9IHZpLmZuKCk7CiAgICB2aS5zdHViR2xvYmFsKCJmZXRjaCIsIHVwbG9hZCk7CiAgICB0cnkgewogICAgICBjb25zdCBkaXJlY3RvcnkgPSB7CiAgICAgICAga2luZDogImRpcmVjdG9yeSIsCiAgICAgICAgbmFtZTogIlN0dWR5IiwKICAgICAgICB2YWx1ZXM6IGFzeW5jIGZ1bmN0aW9uKiAoKSB7CiAgICAgICAgICBmb3IgKGxldCBpbmRleCA9IDA7IGluZGV4IDwgMjA7IGluZGV4KyspIHsKICAgICAgICAgICAgeWllbGQgewogICAgICAgICAgICAgIGtpbmQ6ICJmaWxlIiwKICAgICAgICAgICAgICBuYW1lOiBgQ2hhcHRlci0ke2luZGV4fS5wZGZgLAogICAgICAgICAgICAgIGdldEZpbGU6IGFzeW5jICgpID0+ICh7CiAgICAgICAgICAgICAgICBzaXplOiAyICogMTAyNCAqKiAzLAogICAgICAgICAgICAgICAgbGFzdE1vZGlmaWVkOiA0NTYsCiAgICAgICAgICAgICAgICBhcnJheUJ1ZmZlcjogcmVhZEJ5dGVzLAogICAgICAgICAgICAgIH0pLAogICAgICAgICAgICB9OwogICAgICAgICAgfQogICAgICAgIH0sCiAgICAgIH0gYXMgdW5rbm93biBhcyBGaWxlU3lzdGVtRGlyZWN0b3J5SGFuZGxlOwogICAgICBjb25zdCByZWNvcmRzID0gYXdhaXQgc2NhbkRpcmVjdG9yeShkaXJlY3RvcnksICJzdHVkeS1yb290Iik7CiAgICAgIGV4cGVjdChyZWNvcmRzLnJlZHVjZSgodG90YWwsIHJlY29yZCkgPT4gdG90YWwgKyByZWNvcmQuc2l6ZSwgMCkpLnRvQmUoNDAgKiAxMDI0ICoqIDMpOwogICAgICBleHBlY3QocmVjb3JkcykudG9IYXZlTGVuZ3RoKDIwKTsKICAgICAgZXhwZWN0KHJlY29yZHNbMF0/LnJlbGF0aXZlUGF0aCkudG9CZSgiQ2hhcHRlci0wLnBkZiIpOwogICAgICBleHBlY3QocmVhZEJ5dGVzKS5ub3QudG9IYXZlQmVlbkNhbGxlZCgpOwogICAgICBleHBlY3QodXBsb2FkKS5ub3QudG9IYXZlQmVlbkNhbGxlZCgpOwogICAgfSBmaW5hbGx5IHsKICAgICAgdmkudW5zdHViQWxsR2xvYmFscygpOwogICAgfQogIH0pOwogIGl0KCJpbmNsdWRlcyBsb2NhbCBQREZzLCBpbWFnZXMgYW5kIHZpZGVvcyBvbmx5IHdoZW4gbXVsdGltZWRpYSBpcyBleHBsaWNpdGx5IGVuYWJsZWQiLCAoKSA9PiB7CiAgICBjb25zdCBmaWxlcyA9IFsKICAgICAgbmV3IEZpbGUoWyJwZGYiXSwgIm5vdGVzLnBkZiIpLAogICAgICBuZXcgRmlsZShbImltYWdlIl0sICJkaWFncmFtLnBuZyIpLAogICAgICBuZXcgRmlsZShbInZpZGVvIl0sICJsZWN0dXJlLm1wNCIpLAogICAgICBuZXcgRmlsZShbImlnbm9yZSJdLCAiYXJjaGl2ZS56aXAiKSwKICAgIF07CiAgICBleHBlY3QoY3JlYXRlU2Vzc2lvblBkZkxpYnJhcnkoZmlsZXMsIHRydWUpLmZpbGVzLm1hcCgoaXRlbSkgPT4gaXRlbS5uYW1lKSkudG9FcXVhbChbCiAgICAgICJub3Rlcy5wZGYiLAogICAgICAiZGlhZ3JhbS5wbmciLAogICAgICAibGVjdHVyZS5tcDQiLAogICAgXSk7CiAgICBleHBlY3QoY3JlYXRlU2Vzc2lvblBkZkxpYnJhcnkoZmlsZXMpLmZpbGVzLm1hcCgoaXRlbSkgPT4gaXRlbS5uYW1lKSkudG9FcXVhbChbIm5vdGVzLnBkZiJdKTsKICB9KTsKICBpdCgia2VlcHMgc2VsZWN0ZWQgUERGcyBhcyBkaXNrLWJhY2tlZCBGaWxlIG9iamVjdHMgYW5kIGlnbm9yZXMgb3RoZXIgZm9ybWF0cyIsICgpID0+IHsKICAgIGNvbnN0IHBkZkZpbGUgPSBuZXcgRmlsZShbInBkZiJdLCAibm90ZXMucGRmIiwgewogICAgICB0eXBlOiAiYXBwbGljYXRpb24vcGRmIiwKICAgICAgbGFzdE1vZGlmaWVkOiAxMjMsCiAgICB9KTsKICAgIGNvbnN0IHRleHRGaWxlID0gbmV3IEZpbGUoWyJpZ25vcmUiXSwgIm5vdGVzLnR4dCIsIHsgdHlwZTogInRleHQvcGxhaW4iIH0pOwoKICAgIGNvbnN0IHJlc3VsdCA9IGNyZWF0ZVNlc3Npb25QZGZMaWJyYXJ5KFtwZGZGaWxlLCB0ZXh0RmlsZV0pOwoKICAgIGV4cGVjdChyZXN1bHQuZmlsZXMpLnRvSGF2ZUxlbmd0aCgxKTsKICAgIGV4cGVjdChyZXN1bHQuZmlsZXNbMF0/LmZpbGUpLnRvQmUocGRmRmlsZSk7CiAgICBleHBlY3QocmVzdWx0LmZpbGVzWzBdPy5zaXplKS50b0JlKDMpOwogICAgZXhwZWN0KHJlc3VsdC5mb2xkZXJzWzBdPy5zb3VyY2UpLnRvQmUoInNlc3Npb24iKTsKICB9KTsKCiAgaXQoInNjYW5zIG5lc3RlZCBQREYgbWV0YWRhdGEgd2l0aG91dCByZWFkaW5nIG5vbi1QREYgZmlsZXMiLCBhc3luYyAoKSA9PiB7CiAgICBjb25zdCBwZGZIYW5kbGUgPSB7CiAgICAgIGtpbmQ6ICJmaWxlIiwKICAgICAgbmFtZTogImNoYXB0ZXIucGRmIiwKICAgICAgZ2V0RmlsZTogdmkKICAgICAgICAuZm4oKQogICAgICAgIC5tb2NrUmVzb2x2ZWRWYWx1ZShuZXcgRmlsZShbImNoYXB0ZXIiXSwgImNoYXB0ZXIucGRmIiwgeyBsYXN0TW9kaWZpZWQ6IDQ1NiB9KSksCiAgICB9OwogICAgY29uc3QgdGV4dEhhbmRsZSA9IHsKICAgICAga2luZDogImZpbGUiLAogICAgICBuYW1lOiAiYW5zd2Vycy50eHQiLAogICAgICBnZXRGaWxlOiB2aS5mbigpLAogICAgfTsKICAgIGNvbnN0IG5lc3RlZERpcmVjdG9yeSA9IHsKICAgICAga2luZDogImRpcmVjdG9yeSIsCiAgICAgIG5hbWU6ICJVbml0IDEiLAogICAgICB2YWx1ZXM6IGFzeW5jIGZ1bmN0aW9uKiAoKSB7CiAgICAgICAgeWllbGQgcGRmSGFuZGxlOwogICAgICAgIHlpZWxkIHRleHRIYW5kbGU7CiAgICAgIH0sCiAgICB9OwogICAgY29uc3Qgcm9vdERpcmVjdG9yeSA9IHsKICAgICAga2luZDogImRpcmVjdG9yeSIsCiAgICAgIG5hbWU6ICJQaHlzaWNzIiwKICAgICAgdmFsdWVzOiBhc3luYyBmdW5jdGlvbiogKCkgewogICAgICAgIHlpZWxkIG5lc3RlZERpcmVjdG9yeTsKICAgICAgfSwKICAgIH0gYXMgdW5rbm93biBhcyBGaWxlU3lzdGVtRGlyZWN0b3J5SGFuZGxlOwoKICAgIGNvbnN0IHJlc3VsdCA9IGF3YWl0IHNjYW5EaXJlY3Rvcnkocm9vdERpcmVjdG9yeSwgInBoeXNpY3Mtcm9vdCIpOwoKICAgIGV4cGVjdChyZXN1bHQpLnRvSGF2ZUxlbmd0aCgxKTsKICAgIGV4cGVjdChyZXN1bHRbMF0/LnJlbGF0aXZlUGF0aCkudG9CZSgiVW5pdCAxL2NoYXB0ZXIucGRmIik7CiAgICBleHBlY3QocmVzdWx0WzBdPy5yb290TmFtZSkudG9CZSgiUGh5c2ljcyIpOwogICAgZXhwZWN0KHJlc3VsdFswXT8uc2l6ZSkudG9CZSg3KTsKICAgIGV4cGVjdCh0ZXh0SGFuZGxlLmdldEZpbGUpLm5vdC50b0hhdmVCZWVuQ2FsbGVkKCk7CiAgfSk7CgogIGl0KCJvcGVucyB0aGUgZGV2aWNlIHNhdmUgcGlja2VyIGltbWVkaWF0ZWx5IHdoZW4gcmVxdWVzdGVkIGZyb20gYSB1c2VyIGFjdGlvbiIsIGFzeW5jICgpID0+IHsKICAgIGNvbnN0IGhhbmRsZSA9IHsgY3JlYXRlV3JpdGFibGU6IHZpLmZuKCkgfSBhcyB1bmtub3duIGFzIEZpbGVTeXN0ZW1GaWxlSGFuZGxlOwogICAgY29uc3QgcGlja2VyID0gdmkuZm4oKS5tb2NrUmVzb2x2ZWRWYWx1ZShoYW5kbGUpOwogICAgY29uc3QgcHJldmlvdXMgPSBPYmplY3QuZ2V0T3duUHJvcGVydHlEZXNjcmlwdG9yKHdpbmRvdywgInNob3dTYXZlRmlsZVBpY2tlciIpOwogICAgT2JqZWN0LmRlZmluZVByb3BlcnR5KHdpbmRvdywgInNob3dTYXZlRmlsZVBpY2tlciIsIHsKICAgICAgY29uZmlndXJhYmxlOiB0cnVlLAogICAgICB2YWx1ZTogcGlja2VyLAogICAgfSk7CiAgICB0cnkgewogICAgICBjb25zdCByZXF1ZXN0ID0gcmVxdWVzdE1lZGlhU2F2ZUhhbmRsZSgiY2hhcHRlci5wZGYiKTsKICAgICAgZXhwZWN0KHBpY2tlcikudG9IYXZlQmVlbkNhbGxlZFdpdGgoeyBzdWdnZXN0ZWROYW1lOiAiY2hhcHRlci5wZGYiIH0pOwogICAgICBhd2FpdCBleHBlY3QocmVxdWVzdCkucmVzb2x2ZXMudG9CZShoYW5kbGUpOwogICAgfSBmaW5hbGx5IHsKICAgICAgaWYgKHByZXZpb3VzKSBPYmplY3QuZGVmaW5lUHJvcGVydHkod2luZG93LCAic2hvd1NhdmVGaWxlUGlja2VyIiwgcHJldmlvdXMpOwogICAgICBlbHNlIFJlZmxlY3QuZGVsZXRlUHJvcGVydHkod2luZG93LCAic2hvd1NhdmVGaWxlUGlja2VyIik7CiAgICB9CiAgfSk7CgogIGl0KCJzdHJlYW1zIHJlYWR5IGNodW5rcyB0byB0aGUgc2VsZWN0ZWQgZmlsZSB3aXRob3V0IGNvcHlpbmcgdGhlbSIsIGFzeW5jICgpID0+IHsKICAgIGNvbnN0IGZpcnN0ID0gbmV3IFVpbnQ4QXJyYXkoWzEsIDJdKTsKICAgIGNvbnN0IHNlY29uZCA9IG5ldyBVaW50OEFycmF5KFszXSk7CiAgICBjb25zdCB3cml0YWJsZSA9IHsKICAgICAgd3JpdGU6IHZpLmZuKCkubW9ja1Jlc29sdmVkVmFsdWUodW5kZWZpbmVkKSwKICAgICAgY2xvc2U6IHZpLmZuKCkubW9ja1Jlc29sdmVkVmFsdWUodW5kZWZpbmVkKSwKICAgICAgYWJvcnQ6IHZpLmZuKCkubW9ja1Jlc29sdmVkVmFsdWUodW5kZWZpbmVkKSwKICAgIH07CiAgICBjb25zdCBoYW5kbGUgPSB7CiAgICAgIGNyZWF0ZVdyaXRhYmxlOiB2aS5mbigpLm1vY2tSZXNvbHZlZFZhbHVlKHdyaXRhYmxlKSwKICAgICAgZ2V0RmlsZTogdmkuZm4oKS5tb2NrUmVzb2x2ZWRWYWx1ZShuZXcgRmlsZShbbmV3IFVpbnQ4QXJyYXkoWzEsIDIsIDNdKV0sICJjaGFwdGVyLnBkZiIpKSwKICAgIH0gYXMgdW5rbm93biBhcyBGaWxlU3lzdGVtRmlsZUhhbmRsZTsKICAgIGFzeW5jIGZ1bmN0aW9uKiBjaHVua3MoKSB7CiAgICAgIHlpZWxkIGZpcnN0OwogICAgICB5aWVsZCBzZWNvbmQ7CiAgICB9CgogICAgYXdhaXQgc2F2ZU1lZGlhVG9EaXNrKCJjaGFwdGVyLnBkZiIsIGNodW5rcygpLCBoYW5kbGUpOwoKICAgIGV4cGVjdCh3cml0YWJsZS53cml0ZSkudG9IYXZlQmVlbk50aENhbGxlZFdpdGgoMSwgZmlyc3QpOwogICAgZXhwZWN0KHdyaXRhYmxlLndyaXRlKS50b0hhdmVCZWVuTnRoQ2FsbGVkV2l0aCgyLCBzZWNvbmQpOwogICAgZXhwZWN0KHdyaXRhYmxlLmNsb3NlKS50b0hhdmVCZWVuQ2FsbGVkT25jZSgpOwogICAgZXhwZWN0KGhhbmRsZS5nZXRGaWxlKS50b0hhdmVCZWVuQ2FsbGVkT25jZSgpOwogIH0pOwp9KTsK
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  createSessionPdfLibrary,
+  requestMediaSaveHandle,
+  saveMediaToDisk,
+  scanDirectory,
+  supportsDirectoryPicker,
+} from "@/lib/local-pdf-store";
+
+describe("local PDF selection", () => {
+  it("avoids showDirectoryPicker inside an embedded preview even when the API exists", () => {
+    const previousPicker = Object.getOwnPropertyDescriptor(window, "showDirectoryPicker");
+    const previousTop = Object.getOwnPropertyDescriptor(window, "top");
+    Object.defineProperty(window, "showDirectoryPicker", { configurable: true, value: vi.fn() });
+    Object.defineProperty(window, "top", { configurable: true, value: {} });
+    try {
+      expect(supportsDirectoryPicker()).toBe(false);
+    } finally {
+      if (previousPicker) Object.defineProperty(window, "showDirectoryPicker", previousPicker);
+      else Reflect.deleteProperty(window, "showDirectoryPicker");
+      if (previousTop) Object.defineProperty(window, "top", previousTop);
+    }
+  });
+  it("indexes a 40 GB folder without reading or uploading its contents", async () => {
+    const readBytes = vi.fn(() => {
+      throw new Error("Must not read file bytes during import");
+    });
+    const upload = vi.fn();
+    vi.stubGlobal("fetch", upload);
+    try {
+      const directory = {
+        kind: "directory",
+        name: "Study",
+        values: async function* () {
+          for (let index = 0; index < 20; index++) {
+            yield {
+              kind: "file",
+              name: `Chapter-${index}.pdf`,
+              getFile: async () => ({
+                size: 2 * 1024 ** 3,
+                lastModified: 456,
+                arrayBuffer: readBytes,
+              }),
+            };
+          }
+        },
+      } as unknown as FileSystemDirectoryHandle;
+      const records = await scanDirectory(directory, "study-root");
+      expect(records.reduce((total, record) => total + record.size, 0)).toBe(40 * 1024 ** 3);
+      expect(records).toHaveLength(20);
+      expect(records[0]?.relativePath).toBe("Chapter-0.pdf");
+      expect(readBytes).not.toHaveBeenCalled();
+      expect(upload).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it("includes local PDFs, images and videos only when multimedia is explicitly enabled", () => {
+    const files = [
+      new File(["pdf"], "notes.pdf"),
+      new File(["image"], "diagram.png"),
+      new File(["video"], "lecture.mp4"),
+      new File(["ignore"], "archive.zip"),
+    ];
+    expect(createSessionPdfLibrary(files, true).files.map((item) => item.name)).toEqual([
+      "notes.pdf",
+      "diagram.png",
+      "lecture.mp4",
+    ]);
+    expect(createSessionPdfLibrary(files).files.map((item) => item.name)).toEqual(["notes.pdf"]);
+  });
+  it("keeps selected PDFs as disk-backed File objects and ignores other formats", () => {
+    const pdfFile = new File(["pdf"], "notes.pdf", {
+      type: "application/pdf",
+      lastModified: 123,
+    });
+    const textFile = new File(["ignore"], "notes.txt", { type: "text/plain" });
+
+    const result = createSessionPdfLibrary([pdfFile, textFile]);
+
+    expect(result.files).toHaveLength(1);
+    expect(result.files[0]?.file).toBe(pdfFile);
+    expect(result.files[0]?.size).toBe(3);
+    expect(result.folders[0]?.source).toBe("session");
+  });
+
+  it("scans nested PDF metadata without reading non-PDF files", async () => {
+    const pdfHandle = {
+      kind: "file",
+      name: "chapter.pdf",
+      getFile: vi
+        .fn()
+        .mockResolvedValue(new File(["chapter"], "chapter.pdf", { lastModified: 456 })),
+    };
+    const textHandle = {
+      kind: "file",
+      name: "answers.txt",
+      getFile: vi.fn(),
+    };
+    const nestedDirectory = {
+      kind: "directory",
+      name: "Unit 1",
+      values: async function* () {
+        yield pdfHandle;
+        yield textHandle;
+      },
+    };
+    const rootDirectory = {
+      kind: "directory",
+      name: "Physics",
+      values: async function* () {
+        yield nestedDirectory;
+      },
+    } as unknown as FileSystemDirectoryHandle;
+
+    const result = await scanDirectory(rootDirectory, "physics-root");
+
+    expect(result).toHaveLength(1);
+    expect(result[0]?.relativePath).toBe("Unit 1/chapter.pdf");
+    expect(result[0]?.rootName).toBe("Physics");
+    expect(result[0]?.size).toBe(7);
+    expect(textHandle.getFile).not.toHaveBeenCalled();
+  });
+
+  it("opens the device save picker immediately when requested from a user action", async () => {
+    const handle = { createWritable: vi.fn() } as unknown as FileSystemFileHandle;
+    const picker = vi.fn().mockResolvedValue(handle);
+    const previous = Object.getOwnPropertyDescriptor(window, "showSaveFilePicker");
+    Object.defineProperty(window, "showSaveFilePicker", {
+      configurable: true,
+      value: picker,
+    });
+    try {
+      const request = requestMediaSaveHandle("chapter.pdf");
+      expect(picker).toHaveBeenCalledWith({ suggestedName: "chapter.pdf" });
+      await expect(request).resolves.toBe(handle);
+    } finally {
+      if (previous) Object.defineProperty(window, "showSaveFilePicker", previous);
+      else Reflect.deleteProperty(window, "showSaveFilePicker");
+    }
+  });
+
+  it("streams ready chunks to the selected file without copying them", async () => {
+    const first = new Uint8Array([1, 2]);
+    const second = new Uint8Array([3]);
+    const writable = {
+      write: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      abort: vi.fn().mockResolvedValue(undefined),
+    };
+    const handle = {
+      createWritable: vi.fn().mockResolvedValue(writable),
+      getFile: vi.fn().mockResolvedValue(new File([new Uint8Array([1, 2, 3])], "chapter.pdf")),
+    } as unknown as FileSystemFileHandle;
+    async function* chunks() {
+      yield first;
+      yield second;
+    }
+
+    await saveMediaToDisk("chapter.pdf", chunks(), handle);
+
+    expect(writable.write).toHaveBeenNthCalledWith(1, first);
+    expect(writable.write).toHaveBeenNthCalledWith(2, second);
+    expect(writable.close).toHaveBeenCalledOnce();
+    expect(handle.getFile).toHaveBeenCalledOnce();
+  });
+});

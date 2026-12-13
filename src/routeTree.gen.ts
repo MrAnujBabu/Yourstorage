@@ -1,1 +1,141 @@
-LyogZXNsaW50LWRpc2FibGUgKi8KCi8vIEB0cy1ub2NoZWNrCgovLyBub2luc3BlY3Rpb24gSlNVbnVzZWRHbG9iYWxTeW1ib2xzCgovLyBUaGlzIGZpbGUgd2FzIGF1dG9tYXRpY2FsbHkgZ2VuZXJhdGVkIGJ5IFRhblN0YWNrIFJvdXRlci4KLy8gWW91IHNob3VsZCBOT1QgbWFrZSBhbnkgY2hhbmdlcyBpbiB0aGlzIGZpbGUgYXMgaXQgd2lsbCBiZSBvdmVyd3JpdHRlbi4KLy8gQWRkaXRpb25hbGx5LCB5b3Ugc2hvdWxkIGFsc28gZXhjbHVkZSB0aGlzIGZpbGUgZnJvbSB5b3VyIGxpbnRlciBhbmQvb3IgZm9ybWF0dGVyIHRvIHByZXZlbnQgaXQgZnJvbSBiZWluZyBjaGVja2VkIG9yIG1vZGlmaWVkLgoKaW1wb3J0IHsgUm91dGUgYXMgcm9vdFJvdXRlSW1wb3J0IH0gZnJvbSAnLi9yb3V0ZXMvX19yb290JwppbXBvcnQgeyBSb3V0ZSBhcyBJbmRleFJvdXRlSW1wb3J0IH0gZnJvbSAnLi9yb3V0ZXMvaW5kZXgnCmltcG9ydCB7IFJvdXRlIGFzIENoYW5uZWxzUm91dGVJbXBvcnQgfSBmcm9tICcuL3JvdXRlcy9jaGFubmVscycKaW1wb3J0IHsgUm91dGUgYXMgU2V0dGluZ3NSb3V0ZUltcG9ydCB9IGZyb20gJy4vcm91dGVzL3NldHRpbmdzJwppbXBvcnQgeyBSb3V0ZSBhcyBTcGFjZVJvdXRlSW1wb3J0IH0gZnJvbSAnLi9yb3V0ZXMvc3BhY2UnCmltcG9ydCB7IFJvdXRlIGFzIFVwbG9hZFJvdXRlSW1wb3J0IH0gZnJvbSAnLi9yb3V0ZXMvdXBsb2FkJwoKY29uc3QgSW5kZXhSb3V0ZSA9IEluZGV4Um91dGVJbXBvcnQudXBkYXRlKHsKICBpZDogJy8nLAogIHBhdGg6ICcvJywKICBnZXRQYXJlbnRSb3V0ZTogKCkgPT4gcm9vdFJvdXRlSW1wb3J0LAp9IGFzIGFueSkKY29uc3QgQ2hhbm5lbHNSb3V0ZSA9IENoYW5uZWxzUm91dGVJbXBvcnQudXBkYXRlKHsKICBpZDogJy9jaGFubmVscycsCiAgcGF0aDogJy9jaGFubmVscycsCiAgZ2V0UGFyZW50Um91dGU6ICgpID0+IHJvb3RSb3V0ZUltcG9ydCwKfSBhcyBhbnkpCmNvbnN0IFNldHRpbmdzUm91dGUgPSBTZXR0aW5nc1JvdXRlSW1wb3J0LnVwZGF0ZSh7CiAgaWQ6ICcvc2V0dGluZ3MnLAogIHBhdGg6ICcvc2V0dGluZ3MnLAogIGdldFBhcmVudFJvdXRlOiAoKSA9PiByb290Um91dGVJbXBvcnQsCn0gYXMgYW55KQpjb25zdCBTcGFjZVJvdXRlID0gU3BhY2VSb3V0ZUltcG9ydC51cGRhdGUoewogIGlkOiAnL3NwYWNlJywKICBwYXRoOiAnL3NwYWNlJywKICBnZXRQYXJlbnRSb3V0ZTogKCkgPT4gcm9vdFJvdXRlSW1wb3J0LAp9IGFzIGFueSkKY29uc3QgVXBsb2FkUm91dGUgPSBVcGxvYWRSb3V0ZUltcG9ydC51cGRhdGUoewogIGlkOiAnL3VwbG9hZCcsCiAgcGF0aDogJy91cGxvYWQnLAogIGdldFBhcmVudFJvdXRlOiAoKSA9PiByb290Um91dGVJbXBvcnQsCn0gYXMgYW55KQoKZXhwb3J0IGludGVyZmFjZSBGaWxlUm91dGVzQnlGdWxsUGF0aCB7CiAgJy8nOiB0eXBlb2YgSW5kZXhSb3V0ZQogICcvY2hhbm5lbHMnOiB0eXBlb2YgQ2hhbm5lbHNSb3V0ZQogICcvc2V0dGluZ3MnOiB0eXBlb2YgU2V0dGluZ3NSb3V0ZQogICcvc3BhY2UnOiB0eXBlb2YgU3BhY2VSb3V0ZQogICcvdXBsb2FkJzogdHlwZW9mIFVwbG9hZFJvdXRlCn0KZXhwb3J0IGludGVyZmFjZSBGaWxlUm91dGVzQnlUbyB7CiAgJy8nOiB0eXBlb2YgSW5kZXhSb3V0ZQogICcvY2hhbm5lbHMnOiB0eXBlb2YgQ2hhbm5lbHNSb3V0ZQogICcvc2V0dGluZ3MnOiB0eXBlb2YgU2V0dGluZ3NSb3V0ZQogICcvc3BhY2UnOiB0eXBlb2YgU3BhY2VSb3V0ZQogICcvdXBsb2FkJzogdHlwZW9mIFVwbG9hZFJvdXRlCn0KZXhwb3J0IGludGVyZmFjZSBGaWxlUm91dGVzQnlJZCB7CiAgX19yb290X186IHR5cGVvZiByb290Um91dGVJbXBvcnQKICAnLyc6IHR5cGVvZiBJbmRleFJvdXRlCiAgJy9jaGFubmVscyc6IHR5cGVvZiBDaGFubmVsc1JvdXRlCiAgJy9zZXR0aW5ncyc6IHR5cGVvZiBTZXR0aW5nc1JvdXRlCiAgJy9zcGFjZSc6IHR5cGVvZiBTcGFjZVJvdXRlCiAgJy91cGxvYWQnOiB0eXBlb2YgVXBsb2FkUm91dGUKfQpleHBvcnQgaW50ZXJmYWNlIEZpbGVSb3V0ZVR5cGVzIHsKICBmaWxlUm91dGVzQnlGdWxsUGF0aDogRmlsZVJvdXRlc0J5RnVsbFBhdGgKICBmdWxsUGF0aHM6ICcvJyB8ICcvY2hhbm5lbHMnIHwgJy9zZXR0aW5ncycgfCAnL3NwYWNlJyB8ICcvdXBsb2FkJwogIGZpbGVSb3V0ZXNCeVRvOiBGaWxlUm91dGVzQnlUbwogIHRvOiAnLycgfCAnL2NoYW5uZWxzJyB8ICcvc2V0dGluZ3MnIHwgJy9zcGFjZScgfCAnL3VwbG9hZCcKICBpZDogJ19fcm9vdF9fJyB8ICcvJyB8ICcvY2hhbm5lbHMnIHwgJy9zZXR0aW5ncycgfCAnL3NwYWNlJyB8ICcvdXBsb2FkJwogIGZpbGVSb3V0ZXNCeUlkOiBGaWxlUm91dGVzQnlJZAp9CmV4cG9ydCBpbnRlcmZhY2UgUm9vdFJvdXRlQ2hpbGRyZW4gewogIEluZGV4Um91dGU6IHR5cGVvZiBJbmRleFJvdXRlCiAgQ2hhbm5lbHNSb3V0ZTogdHlwZW9mIENoYW5uZWxzUm91dGUKICBTZXR0aW5nc1JvdXRlOiB0eXBlb2YgU2V0dGluZ3NSb3V0ZQogIFNwYWNlUm91dGU6IHR5cGVvZiBTcGFjZVJvdXRlCiAgVXBsb2FkUm91dGU6IHR5cGVvZiBVcGxvYWRSb3V0ZQp9CgpkZWNsYXJlIG1vZHVsZSAnQHRhbnN0YWNrL3JlYWN0LXJvdXRlcicgewogIGludGVyZmFjZSBGaWxlUm91dGVzQnlQYXRoIHsKICAgICcvJzogewogICAgICBpZDogJy8nCiAgICAgIHBhdGg6ICcvJwogICAgICBmdWxsUGF0aDogJy8nCiAgICAgIHByZUxvYWRlclJvdXRlOiB0eXBlb2YgSW5kZXhSb3V0ZUltcG9ydAogICAgICBwYXJlbnRSb3V0ZTogdHlwZW9mIHJvb3RSb3V0ZUltcG9ydAogICAgfQogICAgJy9jaGFubmVscyc6IHsKICAgICAgaWQ6ICcvY2hhbm5lbHMnCiAgICAgIHBhdGg6ICcvY2hhbm5lbHMnCiAgICAgIGZ1bGxQYXRoOiAnL2NoYW5uZWxzJwogICAgICBwcmVMb2FkZXJSb3V0ZTogdHlwZW9mIENoYW5uZWxzUm91dGVJbXBvcnQKICAgICAgcGFyZW50Um91dGU6IHR5cGVvZiByb290Um91dGVJbXBvcnQKICAgIH0KICAgICcvc2V0dGluZ3MnOiB7CiAgICAgIGlkOiAnL3NldHRpbmdzJwogICAgICBwYXRoOiAnL3NldHRpbmdzJwogICAgICBmdWxsUGF0aDogJy9zZXR0aW5ncycKICAgICAgcHJlTG9hZGVyUm91dGU6IHR5cGVvZiBTZXR0aW5nc1JvdXRlSW1wb3J0CiAgICAgIHBhcmVudFJvdXRlOiB0eXBlb2Ygcm9vdFJvdXRlSW1wb3J0CiAgICB9CiAgICAnL3NwYWNlJzogewogICAgICBpZDogJy9zcGFjZScKICAgICAgcGF0aDogJy9zcGFjZScKICAgICAgZnVsbFBhdGg6ICcvc3BhY2UnCiAgICAgIHByZUxvYWRlclJvdXRlOiB0eXBlb2YgU3BhY2VSb3V0ZUltcG9ydAogICAgICBwYXJlbnRSb3V0ZTogdHlwZW9mIHJvb3RSb3V0ZUltcG9ydAogICAgfQogICAgJy91cGxvYWQnOiB7CiAgICAgIGlkOiAnL3VwbG9hZCcKICAgICAgcGF0aDogJy91cGxvYWQnCiAgICAgIGZ1bGxQYXRoOiAnL3VwbG9hZCcKICAgICAgcHJlTG9hZGVyUm91dGU6IHR5cGVvZiBVcGxvYWRSb3V0ZUltcG9ydAogICAgICBwYXJlbnRSb3V0ZTogdHlwZW9mIHJvb3RSb3V0ZUltcG9ydAogICAgfQogIH0KfQoKY29uc3Qgcm9vdFJvdXRlQ2hpbGRyZW46IFJvb3RSb3V0ZUNoaWxkcmVuID0gewogIEluZGV4Um91dGU6IEluZGV4Um91dGUsCiAgQ2hhbm5lbHNSb3V0ZTogQ2hhbm5lbHNSb3V0ZSwKICBTZXR0aW5nc1JvdXRlOiBTZXR0aW5nc1JvdXRlLAogIFNwYWNlUm91dGU6IFNwYWNlUm91dGUsCiAgVXBsb2FkUm91dGU6IFVwbG9hZFJvdXRlLAp9CmV4cG9ydCBjb25zdCByb3V0ZVRyZWUgPSByb290Um91dGVJbXBvcnQKICAuX2FkZEZpbGVDaGlsZHJlbihyb290Um91dGVDaGlsZHJlbikKICAuX2FkZEZpbGVUeXBlczxGaWxlUm91dGVUeXBlcz4oKQoKaW1wb3J0IHR5cGUgeyBnZXRSb3V0ZXIgfSBmcm9tICcuL3JvdXRlci50c3gnCmltcG9ydCB0eXBlIHsgc3RhcnRJbnN0YW5jZSB9IGZyb20gJy4vc3RhcnQudHMnCmRlY2xhcmUgbW9kdWxlICdAdGFuc3RhY2svcmVhY3Qtc3RhcnQnIHsKICBpbnRlcmZhY2UgUmVnaXN0ZXIgewogICAgc3NyOiB0cnVlCiAgICByb3V0ZXI6IEF3YWl0ZWQ8UmV0dXJuVHlwZTx0eXBlb2YgZ2V0Um91dGVyPj4KICAgIGNvbmZpZzogQXdhaXRlZDxSZXR1cm5UeXBlPHR5cGVvZiBzdGFydEluc3RhbmNlLmdldE9wdGlvbnM+PgogIH0KfQo=
+/* eslint-disable */
+
+// @ts-nocheck
+
+// noinspection JSUnusedGlobalSymbols
+
+// This file was automatically generated by TanStack Router.
+// You should NOT make any changes in this file as it will be overwritten.
+// Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
+
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as ChannelsRouteImport } from './routes/channels'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SpaceRouteImport } from './routes/space'
+import { Route as UploadRouteImport } from './routes/upload'
+
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChannelsRoute = ChannelsRouteImport.update({
+  id: '/channels',
+  path: '/channels',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SpaceRoute = SpaceRouteImport.update({
+  id: '/space',
+  path: '/space',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UploadRoute = UploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+
+export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
+  '/channels': typeof ChannelsRoute
+  '/settings': typeof SettingsRoute
+  '/space': typeof SpaceRoute
+  '/upload': typeof UploadRoute
+}
+export interface FileRoutesByTo {
+  '/': typeof IndexRoute
+  '/channels': typeof ChannelsRoute
+  '/settings': typeof SettingsRoute
+  '/space': typeof SpaceRoute
+  '/upload': typeof UploadRoute
+}
+export interface FileRoutesById {
+  __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/channels': typeof ChannelsRoute
+  '/settings': typeof SettingsRoute
+  '/space': typeof SpaceRoute
+  '/upload': typeof UploadRoute
+}
+export interface FileRouteTypes {
+  fileRoutesByFullPath: FileRoutesByFullPath
+  fullPaths: '/' | '/channels' | '/settings' | '/space' | '/upload'
+  fileRoutesByTo: FileRoutesByTo
+  to: '/' | '/channels' | '/settings' | '/space' | '/upload'
+  id: '__root__' | '/' | '/channels' | '/settings' | '/space' | '/upload'
+  fileRoutesById: FileRoutesById
+}
+export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
+  ChannelsRoute: typeof ChannelsRoute
+  SettingsRoute: typeof SettingsRoute
+  SpaceRoute: typeof SpaceRoute
+  UploadRoute: typeof UploadRoute
+}
+
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/channels': {
+      id: '/channels'
+      path: '/channels'
+      fullPath: '/channels'
+      preLoaderRoute: typeof ChannelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/space': {
+      id: '/space'
+      path: '/space'
+      fullPath: '/space'
+      preLoaderRoute: typeof SpaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upload': {
+      id: '/upload'
+      path: '/upload'
+      fullPath: '/upload'
+      preLoaderRoute: typeof UploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+  }
+}
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  ChannelsRoute: ChannelsRoute,
+  SettingsRoute: SettingsRoute,
+  SpaceRoute: SpaceRoute,
+  UploadRoute: UploadRoute,
+}
+export const routeTree = rootRouteImport
+  ._addFileChildren(rootRouteChildren)
+  ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

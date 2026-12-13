@@ -1,1 +1,75 @@
-aW1wb3J0IHsgY2xlYW51cCwgcmVuZGVyLCBzY3JlZW4gfSBmcm9tICJAdGVzdGluZy1saWJyYXJ5L3JlYWN0IjsKaW1wb3J0IHsgYWZ0ZXJFYWNoLCBkZXNjcmliZSwgZXhwZWN0LCBpdCwgdmkgfSBmcm9tICJ2aXRlc3QiOwppbXBvcnQgeyBTdHVkeUZpbGVFbnRyeSB9IGZyb20gIkAvY29tcG9uZW50cy9zdHVkeS1maWxlLWVudHJ5IjsKaW1wb3J0IHsgUFJFVklFV19MSU1JVCwgdHlwZSBTdHVkeUl0ZW0gfSBmcm9tICJAL2xpYi9zdHVkeS1saWJyYXJ5IjsKCmFmdGVyRWFjaChjbGVhbnVwKTsKCmZ1bmN0aW9uIHJlbmRlckVudHJ5KG92ZXJyaWRlczogUGFydGlhbDxTdHVkeUl0ZW0+ID0ge30pIHsKICBjb25zdCBpdGVtOiBTdHVkeUl0ZW0gPSB7CiAgICBpZDogInBkZi0xIiwKICAgIG5hbWU6ICJQbGFudCByZXNwaXJhdGlvbi5wZGYiLAogICAga2luZDogInBkZiIsCiAgICBzaXplOiBQUkVWSUVXX0xJTUlULAogICAgZGF0ZTogRGF0ZS5VVEMoMjAyNiwgMTEsIDEyKSwKICAgIGNhcHRpb246ICIiLAogICAgZm9sZGVySWQ6ICIiLAogICAgdGFnczogIiIsCiAgICBub3RlczogIiIsCiAgICBzdGF0dXM6ICJub3Qtc3RhcnRlZCIsCiAgICBzdGFycmVkOiBmYWxzZSwKICAgIHJlbW90ZTogeyBjaGFubmVsOiAiYmlvbG9neV9ub3RlcyIsIG1lc3NhZ2VJZDogNDIsIHByb3RlY3RlZDogZmFsc2UgfSwKICAgIC4uLm92ZXJyaWRlcywKICB9OwoKICByZXR1cm4gcmVuZGVyKAogICAgPFN0dWR5RmlsZUVudHJ5CiAgICAgIGl0ZW09e2l0ZW19CiAgICAgIGdyaWQKICAgICAgc2VsZWN0ZWQ9e2ZhbHNlfQogICAgICBkaXNhYmxlZD17ZmFsc2V9CiAgICAgIG9mZmxpbmU9e2ZhbHNlfQogICAgICBkcmFnZ2FibGU9e2ZhbHNlfQogICAgICBjYW5VcD17ZmFsc2V9CiAgICAgIGNhbkRvd249e2ZhbHNlfQogICAgICBvblNlbGVjdD17dmkuZm4oKX0KICAgICAgb25PcGVuPXt2aS5mbigpfQogICAgICBvblByZXZpZXc9e3ZpLmZuKCl9CiAgICAgIG9uRG93bmxvYWQ9e3ZpLmZuKCl9CiAgICAgIG9uUHJlcGFyZUZvckxvdmFibGU9e3ZpLmZuKCl9CiAgICAgIG9uT3JnYW5pemU9e3ZpLmZuKCl9CiAgICAgIG9uVG9nZ2xlTXlTcGFjZT17dmkuZm4oKX0KICAgICAgaW5NeVNwYWNlPXtmYWxzZX0KICAgICAgb25TdGFyPXt2aS5mbigpfQogICAgICBvbk1vdmU9e3ZpLmZuKCl9CiAgICAgIG9uUmVtb3ZlPXt2aS5mbigpfQogICAgICBvbkNvcHk9e3ZpLmZuKCl9CiAgICAgIG9uRHJvcD17dmkuZm4oKX0KICAgIC8+LAogICk7Cn0KCmRlc2NyaWJlKCJUZWxlZ3JhbSBQREYgc2hvcnRjdXRzIGluIGZpbGUgY2FyZHMiLCAoKSA9PiB7CiAgaXQoInNob3dzIHRoZSBzdXBwbGllZCBvdXRsaW5lIGljb24gdGhyb3VnaCAxMDAgTWlCIHdpdGggYSBkaXJlY3QgVGVsZWdyYW0gbGluayIsICgpID0+IHsKICAgIHJlbmRlckVudHJ5KCk7CiAgICBjb25zdCBzaG9ydGN1dCA9IHNjcmVlbi5nZXRCeVJvbGUoImxpbmsiLCB7IG5hbWU6ICJPcGVuIFBsYW50IHJlc3BpcmF0aW9uLnBkZiBpbiBUZWxlZ3JhbSIgfSk7CiAgICBleHBlY3Qoc2hvcnRjdXQpLnRvSGF2ZUF0dHJpYnV0ZSgiaHJlZiIsICJodHRwczovL3QubWUvYmlvbG9neV9ub3Rlcy80MiIpOwogICAgZXhwZWN0KHNob3J0Y3V0KS50b0hhdmVBdHRyaWJ1dGUoInRhcmdldCIsICJfYmxhbmsiKTsKICAgIGV4cGVjdChzaG9ydGN1dC5xdWVyeVNlbGVjdG9yKCdbZGF0YS10ZWxlZ3JhbS1wZGYtaWNvbj0ib3V0bGluZSJdJykpLnRvQmVJblRoZURvY3VtZW50KCk7CiAgfSk7CgogIGl0KCJzaG93cyB0aGUgc3VwcGxpZWQgZmlsbGVkIGljb24gYWJvdmUgMTAwIE1pQiIsICgpID0+IHsKICAgIHJlbmRlckVudHJ5KHsgc2l6ZTogUFJFVklFV19MSU1JVCArIDEgfSk7CiAgICBjb25zdCBzaG9ydGN1dCA9IHNjcmVlbi5nZXRCeVJvbGUoImxpbmsiLCB7IG5hbWU6ICJPcGVuIFBsYW50IHJlc3BpcmF0aW9uLnBkZiBpbiBUZWxlZ3JhbSIgfSk7CiAgICBleHBlY3Qoc2hvcnRjdXQpLnRvSGF2ZUF0dHJpYnV0ZSgiaHJlZiIsICJodHRwczovL3QubWUvYmlvbG9neV9ub3Rlcy80MiIpOwogICAgZXhwZWN0KHNob3J0Y3V0LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLXRlbGVncmFtLXBkZi1pY29uPSJmaWxsZWQiXScpKS50b0JlSW5UaGVEb2N1bWVudCgpOwogIH0pOwoKICBpdCgib21pdHMgdGhlIFRlbGVncmFtIGljb24gZm9yIGxvY2FsIFBERnMgYW5kIG5vbi1QREYgZmlsZXMiLCAoKSA9PiB7CiAgICByZW5kZXJFbnRyeSh7IHJlbW90ZTogdW5kZWZpbmVkIH0pOwogICAgZXhwZWN0KHNjcmVlbi5xdWVyeUJ5Um9sZSgibGluayIsIHsgbmFtZTogL09wZW4gLiogaW4gVGVsZWdyYW0vIH0pKS5ub3QudG9CZUluVGhlRG9jdW1lbnQoKTsKICAgIGNsZWFudXAoKTsKICAgIHJlbmRlckVudHJ5KHsga2luZDogInZpZGVvIiB9KTsKICAgIGV4cGVjdChzY3JlZW4ucXVlcnlCeVJvbGUoImxpbmsiLCB7IG5hbWU6IC9PcGVuIC4qIGluIFRlbGVncmFtLyB9KSkubm90LnRvQmVJblRoZURvY3VtZW50KCk7CiAgfSk7Cn0pOw==
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { StudyFileEntry } from "@/components/study-file-entry";
+import { PREVIEW_LIMIT, type StudyItem } from "@/lib/study-library";
+
+afterEach(cleanup);
+
+function renderEntry(overrides: Partial<StudyItem> = {}) {
+  const item: StudyItem = {
+    id: "pdf-1",
+    name: "Plant respiration.pdf",
+    kind: "pdf",
+    size: PREVIEW_LIMIT,
+    date: Date.UTC(2026, 11, 12),
+    caption: "",
+    folderId: "",
+    tags: "",
+    notes: "",
+    status: "not-started",
+    starred: false,
+    remote: { channel: "biology_notes", messageId: 42, protected: false },
+    ...overrides,
+  };
+
+  return render(
+    <StudyFileEntry
+      item={item}
+      grid
+      selected={false}
+      disabled={false}
+      offline={false}
+      draggable={false}
+      canUp={false}
+      canDown={false}
+      onSelect={vi.fn()}
+      onOpen={vi.fn()}
+      onPreview={vi.fn()}
+      onDownload={vi.fn()}
+      onPrepareForLovable={vi.fn()}
+      onOrganize={vi.fn()}
+      onToggleMySpace={vi.fn()}
+      inMySpace={false}
+      onStar={vi.fn()}
+      onMove={vi.fn()}
+      onRemove={vi.fn()}
+      onCopy={vi.fn()}
+      onDrop={vi.fn()}
+    />,
+  );
+}
+
+describe("Telegram PDF shortcuts in file cards", () => {
+  it("shows the supplied outline icon through 100 MiB with a direct Telegram link", () => {
+    renderEntry();
+    const shortcut = screen.getByRole("link", { name: "Open Plant respiration.pdf in Telegram" });
+    expect(shortcut).toHaveAttribute("href", "https://t.me/biology_notes/42");
+    expect(shortcut).toHaveAttribute("target", "_blank");
+    expect(shortcut.querySelector('[data-telegram-pdf-icon="outline"]')).toBeInTheDocument();
+  });
+
+  it("shows the supplied filled icon above 100 MiB", () => {
+    renderEntry({ size: PREVIEW_LIMIT + 1 });
+    const shortcut = screen.getByRole("link", { name: "Open Plant respiration.pdf in Telegram" });
+    expect(shortcut).toHaveAttribute("href", "https://t.me/biology_notes/42");
+    expect(shortcut.querySelector('[data-telegram-pdf-icon="filled"]')).toBeInTheDocument();
+  });
+
+  it("omits the Telegram icon for local PDFs and non-PDF files", () => {
+    renderEntry({ remote: undefined });
+    expect(screen.queryByRole("link", { name: /Open .* in Telegram/ })).not.toBeInTheDocument();
+    cleanup();
+    renderEntry({ kind: "video" });
+    expect(screen.queryByRole("link", { name: /Open .* in Telegram/ })).not.toBeInTheDocument();
+  });
+});

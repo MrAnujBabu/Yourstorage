@@ -1,1 +1,29 @@
-aW1wb3J0IHsgY2xlYW51cCwgZmlyZUV2ZW50LCByZW5kZXIsIHNjcmVlbiB9IGZyb20gIkB0ZXN0aW5nLWxpYnJhcnkvcmVhY3QiOwppbXBvcnQgeyBhZnRlckVhY2gsIGRlc2NyaWJlLCBleHBlY3QsIGl0LCB2aSB9IGZyb20gInZpdGVzdCI7CmltcG9ydCB7IFN0dWR5RGF0ZUZpbHRlciB9IGZyb20gIkAvY29tcG9uZW50cy9zdHVkeS1kYXRlLWZpbHRlciI7CgphZnRlckVhY2goY2xlYW51cCk7CgpkZXNjcmliZSgiQ2FsZW5kYXIgZGF0ZSBzZWxlY3Rpb24iLCAoKSA9PiB7CiAgaXQoInNlbGVjdHMgYSBzcGVjaWZpYyBjYWxlbmRhciBkYXkgYXMgZXF1YWwgbG9jYWwgZGF0ZSBib3VuZHMiLCAoKSA9PiB7CiAgICBjb25zdCBvbkJvdW5kcyA9IHZpLmZuKCk7CiAgICByZW5kZXIoPFN0dWR5RGF0ZUZpbHRlciBwZXJpb2Q9ImN1c3RvbSIgYWZ0ZXI9IjIwMjYtMTItMTIiIGJlZm9yZT0iMjAyNi0xMi0xMiIgb25Cb3VuZHM9e29uQm91bmRzfSBvblBlcmlvZD17dmkuZm4oKX0gLz4pOwogICAgZmlyZUV2ZW50LmNsaWNrKHNjcmVlbi5nZXRCeVJvbGUoImJ1dHRvbiIsIHsgbmFtZTogL1N1bmRheSwgRGVjZW1iZXIgMTN0aCwgMjAyNi8gfSkpOwogICAgZXhwZWN0KG9uQm91bmRzKS50b0hhdmVCZWVuTGFzdENhbGxlZFdpdGgoIjIwMjYtMTItMTMiLCAiMjAyNi0xMi0xMyIpOwogIH0pOwoKICBpdCgiZXh0ZW5kcyBhIHJhbmdlIGZyb20gRGVjZW1iZXIgMiB0aHJvdWdoIERlY2VtYmVyIDEzIiwgKCkgPT4gewogICAgY29uc3Qgb25Cb3VuZHMgPSB2aS5mbigpOwogICAgcmVuZGVyKDxTdHVkeURhdGVGaWx0ZXIgcGVyaW9kPSJjdXN0b20iIGFmdGVyPSIyMDI2LTEyLTAyIiBiZWZvcmU9IiIgb25Cb3VuZHM9e29uQm91bmRzfSBvblBlcmlvZD17dmkuZm4oKX0gLz4pOwogICAgZmlyZUV2ZW50LmNsaWNrKHNjcmVlbi5nZXRCeVJvbGUoImJ1dHRvbiIsIHsgbmFtZTogL1N1bmRheSwgRGVjZW1iZXIgMTN0aCwgMjAyNi8gfSkpOwogICAgZXhwZWN0KG9uQm91bmRzKS50b0hhdmVCZWVuTGFzdENhbGxlZFdpdGgoIjIwMjYtMTItMDIiLCAiMjAyNi0xMi0xMyIpOwogIH0pOwoKICBpdCgiY2FuIGVkaXQgdGhlIHJhbmdlIGVuZCBldmVuIHdoZW4gYm90aCBkYXRlcyBpbml0aWFsbHkgbWF0Y2giLCAoKSA9PiB7CiAgICBjb25zdCBvbkJvdW5kcyA9IHZpLmZuKCk7CiAgICByZW5kZXIoPFN0dWR5RGF0ZUZpbHRlciBwZXJpb2Q9ImN1c3RvbSIgYWZ0ZXI9IjIwMjYtMTItMDIiIGJlZm9yZT0iMjAyNi0xMi0wMiIgb25Cb3VuZHM9e29uQm91bmRzfSBvblBlcmlvZD17dmkuZm4oKX0gLz4pOwogICAgZmlyZUV2ZW50LmNoYW5nZShzY3JlZW4uZ2V0QnlMYWJlbFRleHQoIkRhdGUgc2VsZWN0aW9uIG1vZGUiKSwgeyB0YXJnZXQ6IHsgdmFsdWU6ICJyYW5nZSIgfSB9KTsKICAgIGZpcmVFdmVudC5jaGFuZ2Uoc2NyZWVuLmdldEJ5TGFiZWxUZXh0KCJRdWljayB0byBkYXRlIiksIHsgdGFyZ2V0OiB7IHZhbHVlOiAiMjAyNi0xMi0xMyIgfSB9KTsKICAgIGV4cGVjdChvbkJvdW5kcykudG9IYXZlQmVlbkxhc3RDYWxsZWRXaXRoKCIyMDI2LTEyLTAyIiwgIjIwMjYtMTItMTMiKTsKICB9KTsKfSk7
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { StudyDateFilter } from "@/components/study-date-filter";
+
+afterEach(cleanup);
+
+describe("Calendar date selection", () => {
+  it("selects a specific calendar day as equal local date bounds", () => {
+    const onBounds = vi.fn();
+    render(<StudyDateFilter period="custom" after="2026-12-12" before="2026-12-12" onBounds={onBounds} onPeriod={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /Sunday, December 13th, 2026/ }));
+    expect(onBounds).toHaveBeenLastCalledWith("2026-12-13", "2026-12-13");
+  });
+
+  it("extends a range from December 2 through December 13", () => {
+    const onBounds = vi.fn();
+    render(<StudyDateFilter period="custom" after="2026-12-02" before="" onBounds={onBounds} onPeriod={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /Sunday, December 13th, 2026/ }));
+    expect(onBounds).toHaveBeenLastCalledWith("2026-12-02", "2026-12-13");
+  });
+
+  it("can edit the range end even when both dates initially match", () => {
+    const onBounds = vi.fn();
+    render(<StudyDateFilter period="custom" after="2026-12-02" before="2026-12-02" onBounds={onBounds} onPeriod={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Date selection mode"), { target: { value: "range" } });
+    fireEvent.change(screen.getByLabelText("Quick to date"), { target: { value: "2026-12-13" } });
+    expect(onBounds).toHaveBeenLastCalledWith("2026-12-02", "2026-12-13");
+  });
+});

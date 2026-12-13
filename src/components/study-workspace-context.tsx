@@ -1,1 +1,17 @@
-aW1wb3J0IHsgY3JlYXRlQ29udGV4dCwgdXNlQ29udGV4dCwgdHlwZSBSZWFjdE5vZGUgfSBmcm9tICJyZWFjdCI7CgpleHBvcnQgaW50ZXJmYWNlIFN0dWR5V29ya3NwYWNlUGFnZXMgewogIGxpYnJhcnk6IFJlYWN0Tm9kZTsKICBzcGFjZTogUmVhY3ROb2RlOwogIGNoYW5uZWxzOiBSZWFjdE5vZGU7CiAgdXBsb2FkOiBSZWFjdE5vZGU7CiAgc2V0dGluZ3M6IFJlYWN0Tm9kZTsKfQoKZXhwb3J0IGNvbnN0IFN0dWR5V29ya3NwYWNlQ29udGV4dCA9IGNyZWF0ZUNvbnRleHQ8U3R1ZHlXb3Jrc3BhY2VQYWdlcyB8IG51bGw+KG51bGwpOwoKZXhwb3J0IGZ1bmN0aW9uIHVzZVN0dWR5V29ya3NwYWNlKCkgewogIGNvbnN0IHdvcmtzcGFjZSA9IHVzZUNvbnRleHQoU3R1ZHlXb3Jrc3BhY2VDb250ZXh0KTsKICBpZiAoIXdvcmtzcGFjZSkgdGhyb3cgbmV3IEVycm9yKCJTdHVkeSB3b3Jrc3BhY2UgaXMgdW5hdmFpbGFibGUuIik7CiAgcmV0dXJuIHdvcmtzcGFjZTsKfQ==
+import { createContext, useContext, type ReactNode } from "react";
+
+export interface StudyWorkspacePages {
+  library: ReactNode;
+  space: ReactNode;
+  channels: ReactNode;
+  upload: ReactNode;
+  settings: ReactNode;
+}
+
+export const StudyWorkspaceContext = createContext<StudyWorkspacePages | null>(null);
+
+export function useStudyWorkspace() {
+  const workspace = useContext(StudyWorkspaceContext);
+  if (!workspace) throw new Error("Study workspace is unavailable.");
+  return workspace;
+}

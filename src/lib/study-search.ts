@@ -1,1 +1,46 @@
-aW1wb3J0IHsgeiB9IGZyb20gInpvZCI7CgovLyBTaGFyZWQgYnkgYWxsIHdvcmtzcGFjZSBwYWdlcyBzbyBuYXZpZ2F0aW9uIG5ldmVyIGxvc2VzIGNhdGFsb2cgZmlsdGVycy4KZXhwb3J0IGNvbnN0IHN0dWR5U2VhcmNoU2NoZW1hID0gei5vYmplY3QoewogIHE6IHouc3RyaW5nKCkuZGVmYXVsdCgiIikuY2F0Y2goIiIpLAogIHRhZzogei5zdHJpbmcoKS5kZWZhdWx0KCIiKS5jYXRjaCgiIiksCiAgc29ydDogei5zdHJpbmcoKS5kZWZhdWx0KCJjdXN0b20iKS5jYXRjaCgiY3VzdG9tIiksCiAgcGFnZTogei5udW1iZXIoKS5pbnQoKS5kZWZhdWx0KDEpLmNhdGNoKDEpLAogIGtpbmQ6IHouc3RyaW5nKCkuZGVmYXVsdCgiYWxsIikuY2F0Y2goImFsbCIpLAogIHNvdXJjZTogei5zdHJpbmcoKS5kZWZhdWx0KCJhbGwiKS5jYXRjaCgiYWxsIiksCiAgcmFuZ2U6IHouc3RyaW5nKCkuZGVmYXVsdCgiYWxsIikuY2F0Y2goImFsbCIpLAogIGFmdGVyOiB6LnN0cmluZygpLmRlZmF1bHQoIiIpLmNhdGNoKCIiKSwKICBiZWZvcmU6IHouc3RyaW5nKCkuZGVmYXVsdCgiIikuY2F0Y2goIiIpLAogIGZvbGRlcjogei5zdHJpbmcoKS5kZWZhdWx0KCJhbGwiKS5jYXRjaCgiYWxsIiksCiAgbWluTUI6IHouc3RyaW5nKCkuZGVmYXVsdCgiIikuY2F0Y2goIiIpLAogIG1heE1COiB6LnN0cmluZygpLmRlZmF1bHQoIiIpLmNhdGNoKCIiKSwKICB2aWV3OiB6LnN0cmluZygpLmRlZmF1bHQoImdyaWQiKS5jYXRjaCgiZ3JpZCIpLAp9KTsKCi8qKiBEZWZhdWx0IGZpbHRlciB2YWx1ZXM7IHN0cmlwcGVkIGZyb20gVVJMcyBzbyBwYWdlcyBvcGVuIG9uIGEgY2xlYW4gYWRkcmVzcy4gKi8KZXhwb3J0IGNvbnN0IHN0dWR5U2VhcmNoRGVmYXVsdHMgPSBzdHVkeVNlYXJjaFNjaGVtYS5wYXJzZSh7fSk7CgovKiogQ291bnQgYWN0aXZlIGdyb3VwcyBpbiB0aGUgc2l4LWNvbnRyb2wgc3RyaXAsIG5vdCBzZWFyY2gsIHNvcnQgb3Igdmlldy4gKi8KZXhwb3J0IGZ1bmN0aW9uIHF1aWNrTGlicmFyeUZpbHRlckNvdW50KGZpbHRlcnM6IHsKICBzb3VyY2U6IHN0cmluZzsKICBraW5kOiBzdHJpbmc7CiAgcmFuZ2U6IHN0cmluZzsKICBmb2xkZXI6IHN0cmluZzsKICB0YWc6IHN0cmluZzsKICBtaW5NQjogc3RyaW5nOwogIG1heE1COiBzdHJpbmc7Cn0pOiBudW1iZXIgewogIHJldHVybiBbCiAgICBmaWx0ZXJzLnNvdXJjZSAhPT0gImFsbCIsCiAgICBmaWx0ZXJzLmtpbmQgIT09ICJhbGwiLAogICAgZmlsdGVycy5yYW5nZSAhPT0gImFsbCIsCiAgICBmaWx0ZXJzLmZvbGRlciAhPT0gImFsbCIsCiAgICBCb29sZWFuKGZpbHRlcnMudGFnKSwKICAgIEJvb2xlYW4oZmlsdGVycy5taW5NQiB8fCBmaWx0ZXJzLm1heE1CKSwKICBdLmZpbHRlcihCb29sZWFuKS5sZW5ndGg7Cn0KCi8qKiAiL2luZGV4IiBpcyB3aGF0IHRoZSBlZGl0b3IncyBwYWdlIGxpc3QgYW5kIG9sZCBsaW5rcyBvcGVuOyBpdCBpcyBNeSBMaWJyYXJ5LCBub3QgYSBtaXNzaW5nIHBhZ2UuICovCmV4cG9ydCBmdW5jdGlvbiBpc0hvbWVBbGlhcyhwYXRobmFtZTogc3RyaW5nKTogYm9vbGVhbiB7CiAgcmV0dXJuIC9eXC9pbmRleChcLmh0bWw/KT9cLz8kL2kudGVzdChwYXRobmFtZSk7Cn0K
+import { z } from "zod";
+
+// Shared by all workspace pages so navigation never loses catalog filters.
+export const studySearchSchema = z.object({
+  q: z.string().default("").catch(""),
+  tag: z.string().default("").catch(""),
+  sort: z.string().default("custom").catch("custom"),
+  page: z.number().int().default(1).catch(1),
+  kind: z.string().default("all").catch("all"),
+  source: z.string().default("all").catch("all"),
+  range: z.string().default("all").catch("all"),
+  after: z.string().default("").catch(""),
+  before: z.string().default("").catch(""),
+  folder: z.string().default("all").catch("all"),
+  minMB: z.string().default("").catch(""),
+  maxMB: z.string().default("").catch(""),
+  view: z.string().default("grid").catch("grid"),
+});
+
+/** Default filter values; stripped from URLs so pages open on a clean address. */
+export const studySearchDefaults = studySearchSchema.parse({});
+
+/** Count active groups in the six-control strip, not search, sort or view. */
+export function quickLibraryFilterCount(filters: {
+  source: string;
+  kind: string;
+  range: string;
+  folder: string;
+  tag: string;
+  minMB: string;
+  maxMB: string;
+}): number {
+  return [
+    filters.source !== "all",
+    filters.kind !== "all",
+    filters.range !== "all",
+    filters.folder !== "all",
+    Boolean(filters.tag),
+    Boolean(filters.minMB || filters.maxMB),
+  ].filter(Boolean).length;
+}
+
+/** "/index" is what the editor's page list and old links open; it is My Library, not a missing page. */
+export function isHomeAlias(pathname: string): boolean {
+  return /^\/index(\.html?)?\/?$/i.test(pathname);
+}

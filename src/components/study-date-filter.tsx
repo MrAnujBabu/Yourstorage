@@ -1,1 +1,53 @@
-aW1wb3J0IHsgdXNlU3RhdGUgfSBmcm9tICJyZWFjdCI7CmltcG9ydCB7IGZvcm1hdCwgaXNWYWxpZCwgcGFyc2VJU08gfSBmcm9tICJkYXRlLWZucyI7CmltcG9ydCB7IENhbGVuZGFyIH0gZnJvbSAiQC9jb21wb25lbnRzL3VpL2NhbGVuZGFyIjsKCmZ1bmN0aW9uIGNhbGVuZGFyRGF0ZSh2YWx1ZTogc3RyaW5nKSB7CiAgY29uc3QgZGF0ZSA9IHBhcnNlSVNPKHZhbHVlKTsKICByZXR1cm4gaXNWYWxpZChkYXRlKSA/IGRhdGUgOiB1bmRlZmluZWQ7Cn0KCmNvbnN0IGZpZWxkID0gIm10LTEgaC0xMCB3LWZ1bGwgbWluLXctMCByb3VuZGVkLW1kIGJvcmRlciBib3JkZXItaW5wdXQgYmctYmFja2dyb3VuZCBweC0yIHRleHQtc20iOwoKZXhwb3J0IGZ1bmN0aW9uIFN0dWR5RGF0ZUZpbHRlcih7IHBlcmlvZCwgYWZ0ZXIsIGJlZm9yZSwgb25QZXJpb2QsIG9uQm91bmRzIH06IHsKICBwZXJpb2Q6IHN0cmluZzsKICBhZnRlcjogc3RyaW5nOwogIGJlZm9yZTogc3RyaW5nOwogIG9uUGVyaW9kOiAodmFsdWU6IHN0cmluZykgPT4gdm9pZDsKICBvbkJvdW5kczogKGFmdGVyOiBzdHJpbmcsIGJlZm9yZTogc3RyaW5nKSA9PiB2b2lkOwp9KSB7CiAgY29uc3QgW21vZGUsIHNldE1vZGVdID0gdXNlU3RhdGU8InNpbmdsZSIgfCAicmFuZ2UiPihhZnRlciAmJiBhZnRlciA9PT0gYmVmb3JlID8gInNpbmdsZSIgOiAicmFuZ2UiKTsKICBjb25zdCBmcm9tID0gY2FsZW5kYXJEYXRlKGFmdGVyKTsKICBjb25zdCB0byA9IGNhbGVuZGFyRGF0ZShiZWZvcmUpOwogIGNvbnN0IHNpbmdsZSA9IHBlcmlvZCA9PT0gImN1c3RvbSIgJiYgYWZ0ZXIgPT09IGJlZm9yZSA/IGZyb20gOiB1bmRlZmluZWQ7CiAgY29uc3QgY2FsZW5kYXJQcm9wcyA9IHsKICAgIGNhcHRpb25MYXlvdXQ6ICJkcm9wZG93biIgYXMgY29uc3QsCiAgICBkZWZhdWx0TW9udGg6IGZyb20gPz8gbmV3IERhdGUoKSwKICAgIHdlZWtTdGFydHNPbjogMCBhcyBjb25zdCwKICAgIGNsYXNzTmFtZTogIm14LWF1dG8iLAogICAgZm9ybWF0dGVyczogeyBmb3JtYXRXZWVrZGF5TmFtZTogKGRhdGU6IERhdGUpID0+IGZvcm1hdChkYXRlLCAiRUVFIikgfSwKICB9OwoKICByZXR1cm4gPD4KICAgIDxsYWJlbCBjbGFzc05hbWU9ImJsb2NrIHRleHQteHMgZm9udC1tZWRpdW0iPkRhdGUgcmFuZ2UKICAgICAgPHNlbGVjdCBhcmlhLWxhYmVsPSJRdWljayBkYXRlIHJhbmdlIiBjbGFzc05hbWU9e2ZpZWxkfSB2YWx1ZT17cGVyaW9kfSBvbkNoYW5nZT17KGV2ZW50KSA9PiBvblBlcmlvZChldmVudC50YXJnZXQudmFsdWUpfT4KICAgICAgICA8b3B0aW9uIHZhbHVlPSJhbGwiPkFsbCB0aW1lPC9vcHRpb24+PG9wdGlvbiB2YWx1ZT0iNyI+TGFzdCA3IGRheXM8L29wdGlvbj48b3B0aW9uIHZhbHVlPSIzMCI+TGFzdCAzMCBkYXlzPC9vcHRpb24+PG9wdGlvbiB2YWx1ZT0ibW9udGgiPlRoaXMgbW9udGg8L29wdGlvbj48b3B0aW9uIHZhbHVlPSJjdXN0b20iPkN1c3RvbSBkYXRlczwvb3B0aW9uPgogICAgICA8L3NlbGVjdD4KICAgIDwvbGFiZWw+CiAgICA8bGFiZWwgY2xhc3NOYW1lPSJibG9jayB0ZXh0LXhzIGZvbnQtbWVkaXVtIj5TZWxlY3QgZGF0ZXMKICAgICAgPHNlbGVjdCBhcmlhLWxhYmVsPSJEYXRlIHNlbGVjdGlvbiBtb2RlIiBjbGFzc05hbWU9e2ZpZWxkfSB2YWx1ZT17bW9kZX0gb25DaGFuZ2U9eyhldmVudCkgPT4gc2V0TW9kZShldmVudC50YXJnZXQudmFsdWUgPT09ICJyYW5nZSIgPyAicmFuZ2UiIDogInNpbmdsZSIpfT4KICAgICAgICA8b3B0aW9uIHZhbHVlPSJzaW5nbGUiPlNwZWNpZmljIGRhdGU8L29wdGlvbj48b3B0aW9uIHZhbHVlPSJyYW5nZSI+RGF0ZSByYW5nZSDCtyBGcm9t4oCTVG88L29wdGlvbj4KICAgICAgPC9zZWxlY3Q+CiAgICA8L2xhYmVsPgogICAge21vZGUgPT09ICJzaW5nbGUiID8gPD4KICAgICAgPGxhYmVsIGNsYXNzTmFtZT0iYmxvY2sgdGV4dC14cyI+SnVtcCB0byBkYXRlPGlucHV0IGFyaWEtbGFiZWw9Ikp1bXAgdG8gZGF0ZSIgdHlwZT0iZGF0ZSIgY2xhc3NOYW1lPXtmaWVsZH0gdmFsdWU9e3NpbmdsZSA/IGFmdGVyIDogIiJ9IG9uQ2hhbmdlPXsoZXZlbnQpID0+IG9uQm91bmRzKGV2ZW50LnRhcmdldC52YWx1ZSwgZXZlbnQudGFyZ2V0LnZhbHVlKX0gLz48L2xhYmVsPgogICAgICA8Q2FsZW5kYXIgey4uLmNhbGVuZGFyUHJvcHN9IG1vZGU9InNpbmdsZSIgc2VsZWN0ZWQ9e3NpbmdsZX0gb25TZWxlY3Q9eyhkYXRlKSA9PiB7IGNvbnN0IHZhbHVlID0gZGF0ZSA/IGZvcm1hdChkYXRlLCAieXl5eS1NTS1kZCIpIDogIiI7IG9uQm91bmRzKHZhbHVlLCB2YWx1ZSk7IH19IC8+CiAgICA8Lz4gOiA8PgogICAgICA8ZGl2IGNsYXNzTmFtZT0iZ3JpZCBncmlkLWNvbHMtMiBnYXAtMiI+CiAgICAgICAgPGxhYmVsIGNsYXNzTmFtZT0ibWluLXctMCB0ZXh0LXhzIj5Gcm9tIGRhdGU8aW5wdXQgYXJpYS1sYWJlbD0iUXVpY2sgZnJvbSBkYXRlIiB0eXBlPSJkYXRlIiBjbGFzc05hbWU9e2ZpZWxkfSB2YWx1ZT17YWZ0ZXJ9IG1heD17YmVmb3JlIHx8IHVuZGVmaW5lZH0gb25DaGFuZ2U9eyhldmVudCkgPT4gb25Cb3VuZHMoZXZlbnQudGFyZ2V0LnZhbHVlLCBiZWZvcmUpfSAvPjwvbGFiZWw+CiAgICAgICAgPGxhYmVsIGNsYXNzTmFtZT0ibWluLXctMCB0ZXh0LXhzIj5UbyBkYXRlPGlucHV0IGFyaWEtbGFiZWw9IlF1aWNrIHRvIGRhdGUiIHR5cGU9ImRhdGUiIGNsYXNzTmFtZT17ZmllbGR9IHZhbHVlPXtiZWZvcmV9IG1pbj17YWZ0ZXIgfHwgdW5kZWZpbmVkfSBvbkNoYW5nZT17KGV2ZW50KSA9PiBvbkJvdW5kcyhhZnRlciwgZXZlbnQudGFyZ2V0LnZhbHVlKX0gLz48L2xhYmVsPgogICAgICA8L2Rpdj4KICAgICAgPENhbGVuZGFyIHsuLi5jYWxlbmRhclByb3BzfSBtb2RlPSJyYW5nZSIgc2VsZWN0ZWQ9e2Zyb20gPyB7IGZyb20sIHRvIH0gOiB1bmRlZmluZWR9IG9uU2VsZWN0PXsocmFuZ2UpID0+IG9uQm91bmRzKHJhbmdlPy5mcm9tID8gZm9ybWF0KHJhbmdlLmZyb20sICJ5eXl5LU1NLWRkIikgOiAiIiwgcmFuZ2U/LnRvID8gZm9ybWF0KHJhbmdlLnRvLCAieXl5eS1NTS1kZCIpIDogIiIpfSAvPgogICAgPC8+fQogIDwvPjsKfQ==
+import { useState } from "react";
+import { format, isValid, parseISO } from "date-fns";
+import { Calendar } from "@/components/ui/calendar";
+
+function calendarDate(value: string) {
+  const date = parseISO(value);
+  return isValid(date) ? date : undefined;
+}
+
+const field = "mt-1 h-10 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm";
+
+export function StudyDateFilter({ period, after, before, onPeriod, onBounds }: {
+  period: string;
+  after: string;
+  before: string;
+  onPeriod: (value: string) => void;
+  onBounds: (after: string, before: string) => void;
+}) {
+  const [mode, setMode] = useState<"single" | "range">(after && after === before ? "single" : "range");
+  const from = calendarDate(after);
+  const to = calendarDate(before);
+  const single = period === "custom" && after === before ? from : undefined;
+  const calendarProps = {
+    captionLayout: "dropdown" as const,
+    defaultMonth: from ?? new Date(),
+    weekStartsOn: 0 as const,
+    className: "mx-auto",
+    formatters: { formatWeekdayName: (date: Date) => format(date, "EEE") },
+  };
+
+  return <>
+    <label className="block text-xs font-medium">Date range
+      <select aria-label="Quick date range" className={field} value={period} onChange={(event) => onPeriod(event.target.value)}>
+        <option value="all">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="custom">Custom dates</option>
+      </select>
+    </label>
+    <label className="block text-xs font-medium">Select dates
+      <select aria-label="Date selection mode" className={field} value={mode} onChange={(event) => setMode(event.target.value === "range" ? "range" : "single")}>
+        <option value="single">Specific date</option><option value="range">Date range · From–To</option>
+      </select>
+    </label>
+    {mode === "single" ? <>
+      <label className="block text-xs">Jump to date<input aria-label="Jump to date" type="date" className={field} value={single ? after : ""} onChange={(event) => onBounds(event.target.value, event.target.value)} /></label>
+      <Calendar {...calendarProps} mode="single" selected={single} onSelect={(date) => { const value = date ? format(date, "yyyy-MM-dd") : ""; onBounds(value, value); }} />
+    </> : <>
+      <div className="grid grid-cols-2 gap-2">
+        <label className="min-w-0 text-xs">From date<input aria-label="Quick from date" type="date" className={field} value={after} max={before || undefined} onChange={(event) => onBounds(event.target.value, before)} /></label>
+        <label className="min-w-0 text-xs">To date<input aria-label="Quick to date" type="date" className={field} value={before} min={after || undefined} onChange={(event) => onBounds(after, event.target.value)} /></label>
+      </div>
+      <Calendar {...calendarProps} mode="range" selected={from ? { from, to } : undefined} onSelect={(range) => onBounds(range?.from ? format(range.from, "yyyy-MM-dd") : "", range?.to ? format(range.to, "yyyy-MM-dd") : "")} />
+    </>}
+  </>;
+}

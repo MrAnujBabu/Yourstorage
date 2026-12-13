@@ -1,1 +1,69 @@
-aW1wb3J0IHsgZGVzY3JpYmUsIGV4cGVjdCwgaXQgfSBmcm9tICJ2aXRlc3QiOwppbXBvcnQgeyBjYXRhbG9nQ2hhbm5lbHMsIGNhdGFsb2dEYXRlUmFuZ2UsIGZpbHRlclN0dWR5SXRlbXMsIHJlbW92ZUNhdGFsb2dDaGFubmVsLCBjYXRhbG9nU2NoZW1hLCB0eXBlIFN0dWR5Q2F0YWxvZywgdHlwZSBTdHVkeUl0ZW0gfSBmcm9tICJAL2xpYi9zdHVkeS1saWJyYXJ5IjsKCmNvbnN0IGl0ZW0gPSAoaWQ6IHN0cmluZywgc291cmNlPzogc3RyaW5nLCBraW5kOiBTdHVkeUl0ZW1bImtpbmQiXSA9ICJwZGYiLCBkYXRlID0gIjIwMjYtMTItMTFUMTI6MDA6MDAiKTogU3R1ZHlJdGVtID0+ICh7CiAgaWQsIG5hbWU6IGAke2lkfS5wZGZgLCBraW5kLCBzaXplOiAxMCwgZGF0ZTogbmV3IERhdGUoZGF0ZSkuZ2V0VGltZSgpLCBjYXB0aW9uOiAiIiwgZm9sZGVySWQ6ICIiLCB0YWdzOiAiIiwgbm90ZXM6ICIiLCBzdGF0dXM6ICJub3Qtc3RhcnRlZCIsIHN0YXJyZWQ6IGZhbHNlLAogIC4uLihzb3VyY2UgPyB7IHJlbW90ZTogeyBjaGFubmVsOiBzb3VyY2UsIG1lc3NhZ2VJZDogMSwgcHJvdGVjdGVkOiBmYWxzZSB9IH0gOiB7fSksCn0pOwpjb25zdCBjYXRhbG9nOiBTdHVkeUNhdGFsb2cgPSB7IHZlcnNpb246IDEsIGZvbGRlcnM6IFtdLCBjaGFubmVsczogWwogIHsgaWQ6ICItMTAwMTIzIiwgbmFtZTogIkJpb2xvZ3kiLCB1c2VybmFtZTogImJpb2xvZ3lfbm90ZXMiLCBwcml2YXRlOiBmYWxzZSwgb3duZWQ6IGZhbHNlIH0sCiAgeyBpZDogIi0xMDA0NTYiLCBuYW1lOiAiUGh5c2ljcyIsIHVzZXJuYW1lOiAiIiwgcHJpdmF0ZTogdHJ1ZSwgb3duZWQ6IGZhbHNlIH0sCiAgeyBpZDogIi0xMDA3ODkiLCBuYW1lOiAiVW5zY2FubmVkIiwgdXNlcm5hbWU6ICIiLCBwcml2YXRlOiB0cnVlLCBvd25lZDogZmFsc2UgfSwKXSwgaXRlbXM6IFtpdGVtKCJiaW8taWQiLCAiLTEwMDEyMyIpLCBpdGVtKCJiaW8tbmFtZSIsICJiaW9sb2d5X25vdGVzIiwgInZpZGVvIiksIGl0ZW0oInBoeXNpY3MiLCAiLTEwMDQ1NiIpLCBpdGVtKCJvbGRlci1zb3VyY2UiLCAib2xkX25vdGVzIiksIGl0ZW0oImxvY2FsIildIH07CmNvbnN0IGZpbHRlcnMgPSB7IHF1ZXJ5OiAiIiwga2luZDogImFsbCIsIGZvbGRlcjogImFsbCIsIHNvcnQ6ICJjdXN0b20iLCBtaW5NQjogIiIsIG1heE1COiAiIiwgYWZ0ZXI6ICIiLCBiZWZvcmU6ICIiLCBjaGFubmVsczogY2F0YWxvZy5jaGFubmVscyB9OwoKZGVzY3JpYmUoImNoYW5uZWwtd2lzZSBsaWJyYXJ5IGNhdGVnb3JpemF0aW9uIiwgKCkgPT4gewogIGl0KCJyZW1vdmVzIGEgY2hhbm5lbCBhbmQgaXRzIElEL3VzZXJuYW1lIGluZGV4ZWQgZW50cmllcyB3aXRob3V0IGNoYW5naW5nIG90aGVyIHNvdXJjZXMgb3Igb3JpZ2luYWxzIiwgKCkgPT4gewogICAgY29uc3Qgc291cmNlID0gY2F0YWxvZy5jaGFubmVsc1swXTsKICAgIGlmICghc291cmNlKSB0aHJvdyBuZXcgRXJyb3IoIk1pc3NpbmcgQmlvbG9neSBmaXh0dXJlIik7CiAgICBjb25zdCBuZXh0ID0gcmVtb3ZlQ2F0YWxvZ0NoYW5uZWwoY2F0YWxvZywgc291cmNlKTsKICAgIGV4cGVjdChuZXh0LmNoYW5uZWxzLm1hcCgoZW50cnkpID0+IGVudHJ5LmlkKSkudG9FcXVhbChbIi0xMDA0NTYiLCAiLTEwMDc4OSJdKTsKICAgIGV4cGVjdChuZXh0Lml0ZW1zLm1hcCgoZW50cnkpID0+IGVudHJ5LmlkKSkudG9FcXVhbChbInBoeXNpY3MiLCAib2xkZXItc291cmNlIiwgImxvY2FsIl0pOwogICAgZXhwZWN0KGNhdGFsb2cuaXRlbXMubWFwKChlbnRyeSkgPT4gZW50cnkuaWQpKS50b0VxdWFsKFsiYmlvLWlkIiwgImJpby1uYW1lIiwgInBoeXNpY3MiLCAib2xkZXItc291cmNlIiwgImxvY2FsIl0pOwogICAgZXhwZWN0KGNhdGFsb2dDaGFubmVscyhjYXRhbG9nU2NoZW1hLnBhcnNlKEpTT04ucGFyc2UoSlNPTi5zdHJpbmdpZnkobmV4dCkpKSkubWFwKChlbnRyeSkgPT4gZW50cnkuaWQpKS50b0VxdWFsKFsiLTEwMDQ1NiIsICItMTAwNzg5IiwgIm9sZF9ub3RlcyJdKTsKICB9KTsKICBpdCgicHJlc2VydmVzIGxvY2FsIGZpbGVzIGFuZCBmb2xkZXIvTXkgU3BhY2UgbWV0YWRhdGEgd2hlbiByZW1vdmluZyB0aGVpciBUZWxlZ3JhbSBzb3VyY2UiLCAoKSA9PiB7CiAgICBjb25zdCBzb3VyY2UgPSBjYXRhbG9nLmNoYW5uZWxzWzBdOwogICAgaWYgKCFzb3VyY2UpIHRocm93IG5ldyBFcnJvcigiTWlzc2luZyBCaW9sb2d5IGZpeHR1cmUiKTsKICAgIGNvbnN0IGxvY2FsID0geyAuLi5pdGVtKCJ1cGxvYWRlZCIsICJAQklPTE9HWV9OT1RFUyIpLCBsb2NhbElkOiAiZGV2aWNlLWZpbGUiLCBmb2xkZXJJZDogImdlbmVyYWwiLCBpbk15U3BhY2U6IHRydWUsIG5vdGVzOiAiS2VlcCBteSBub3RlcyIgfTsKICAgIGNvbnN0IG5leHQgPSByZW1vdmVDYXRhbG9nQ2hhbm5lbCh7IC4uLmNhdGFsb2csIGl0ZW1zOiBbLi4uY2F0YWxvZy5pdGVtcywgbG9jYWxdIH0sIHNvdXJjZSk7CiAgICBjb25zdCByZXRhaW5lZCA9IG5leHQuaXRlbXMuZmluZCgoZW50cnkpID0+IGVudHJ5LmlkID09PSAidXBsb2FkZWQiKTsKICAgIGV4cGVjdChyZXRhaW5lZCkudG9FcXVhbCh7IGlkOiAidXBsb2FkZWQiLCBuYW1lOiAidXBsb2FkZWQucGRmIiwga2luZDogInBkZiIsIHNpemU6IDEwLCBkYXRlOiBsb2NhbC5kYXRlLCBjYXB0aW9uOiAiIiwgZm9sZGVySWQ6ICJnZW5lcmFsIiwgdGFnczogIiIsIG5vdGVzOiAiS2VlcCBteSBub3RlcyIsIHN0YXR1czogIm5vdC1zdGFydGVkIiwgc3RhcnJlZDogZmFsc2UsIGluTXlTcGFjZTogdHJ1ZSwgbG9jYWxJZDogImRldmljZS1maWxlIiB9KTsKICAgIGV4cGVjdChuZXh0LmZvbGRlcnMpLnRvRXF1YWwoY2F0YWxvZy5mb2xkZXJzKTsKICAgIGV4cGVjdChjYXRhbG9nQ2hhbm5lbHMobmV4dCkuc29tZSgoZW50cnkpID0+IGVudHJ5LmlkID09PSBzb3VyY2UuaWQpKS50b0JlKGZhbHNlKTsKICB9KTsKICBpdCgicmVtb3ZlcyBpbmZlcnJlZCBhbmQgdW5zY2FubmVkIGNoYW5uZWxzIGZyb20gdGhlIHNhdmVkIGNhdGFsb2ciLCAoKSA9PiB7CiAgICBjb25zdCBpbmZlcnJlZCA9IGNhdGFsb2dDaGFubmVscyhjYXRhbG9nKS5maW5kKChlbnRyeSkgPT4gZW50cnkuaWQgPT09ICJvbGRfbm90ZXMiKTsKICAgIGNvbnN0IHVuc2Nhbm5lZCA9IGNhdGFsb2cuY2hhbm5lbHMuZmluZCgoZW50cnkpID0+IGVudHJ5LmlkID09PSAiLTEwMDc4OSIpOwogICAgaWYgKCFpbmZlcnJlZCB8fCAhdW5zY2FubmVkKSB0aHJvdyBuZXcgRXJyb3IoIk1pc3NpbmcgcmVtb3ZhbCBmaXh0dXJlcyIpOwogICAgY29uc3QgbmV4dCA9IHJlbW92ZUNhdGFsb2dDaGFubmVsKHJlbW92ZUNhdGFsb2dDaGFubmVsKGNhdGFsb2csIGluZmVycmVkKSwgdW5zY2FubmVkKTsKICAgIGV4cGVjdChjYXRhbG9nQ2hhbm5lbHMobmV4dCkubWFwKChlbnRyeSkgPT4gZW50cnkuaWQpKS50b0VxdWFsKFsiLTEwMDEyMyIsICItMTAwNDU2Il0pOwogICAgZXhwZWN0KG5leHQuaXRlbXMubWFwKChlbnRyeSkgPT4gZW50cnkuaWQpKS50b0VxdWFsKFsiYmlvLWlkIiwgImJpby1uYW1lIiwgInBoeXNpY3MiLCAibG9jYWwiXSk7CiAgfSk7CiAgaXQoImNvdW50cyBJRCBhbmQgdXNlcm5hbWUgcmVjb3JkcyBhcyBvbmUgY2hhbm5lbCBhbmQgcmV0YWlucyBvbGRlciBzb3VyY2VzIGFuZCB1bnNjYW5uZWQgY2hhbm5lbHMiLCAoKSA9PiB7CiAgICBleHBlY3QoY2F0YWxvZ0NoYW5uZWxzKGNhdGFsb2cpLm1hcCgoeyBpZCwgY291bnQgfSkgPT4gW2lkLCBjb3VudF0pKS50b0VxdWFsKFtbIi0xMDAxMjMiLCAyXSwgWyItMTAwNDU2IiwgMV0sIFsiLTEwMDc4OSIsIDBdLCBbIm9sZF9ub3RlcyIsIDFdXSk7CiAgfSk7CiAgaXQoInNob3dzIG9ubHkgdGhlIHNlbGVjdGVkIGNoYW5uZWwgd2l0aG91dCBjaGFuZ2luZyBvcmlnaW5hbHMiLCAoKSA9PiB7CiAgICBleHBlY3QoZmlsdGVyU3R1ZHlJdGVtcyhjYXRhbG9nLml0ZW1zLCB7IC4uLmZpbHRlcnMsIHNvdXJjZTogIi0xMDAxMjMiIH0pLm1hcCgoZW50cnkpID0+IGVudHJ5LmlkKSkudG9FcXVhbChbImJpby1pZCIsICJiaW8tbmFtZSJdKTsKICAgIGV4cGVjdChjYXRhbG9nLml0ZW1zKS50b0hhdmVMZW5ndGgoNSk7CiAgICBleHBlY3QoY2F0YWxvZy5pdGVtc1swXT8ucmVtb3RlPy5jaGFubmVsKS50b0JlKCItMTAwMTIzIik7CiAgfSk7CiAgaXQoImtlZXBzIGxvY2FsIGZpbGVzIHNlcGFyYXRlIGFuZCByZXN0b3JlcyBhbGwgc291cmNlcyIsICgpID0+IHsKICAgIGV4cGVjdChmaWx0ZXJTdHVkeUl0ZW1zKGNhdGFsb2cuaXRlbXMsIHsgLi4uZmlsdGVycywgc291cmNlOiAibG9jYWwiIH0pLm1hcCgoZW50cnkpID0+IGVudHJ5LmlkKSkudG9FcXVhbChbImxvY2FsIl0pOwogICAgZXhwZWN0KGZpbHRlclN0dWR5SXRlbXMoY2F0YWxvZy5pdGVtcywgeyAuLi5maWx0ZXJzLCBzb3VyY2U6ICJhbGwiIH0pKS50b0hhdmVMZW5ndGgoNSk7CiAgfSk7CiAgaXQoImNvbWJpbmVzIHRoZSBzZWxlY3RlZCBjaGFubmVsIHdpdGggbWVkaWEgdHlwZSBhbmQgY3VzdG9tIGNhbGVuZGFyIGRhdGVzIiwgKCkgPT4gewogICAgZXhwZWN0KGZpbHRlclN0dWR5SXRlbXMoY2F0YWxvZy5pdGVtcywgeyAuLi5maWx0ZXJzLCBzb3VyY2U6ICItMTAwMTIzIiwga2luZDogInZpZGVvIiwgYWZ0ZXI6ICIyMDI2LTEyLTExIiwgYmVmb3JlOiAiMjAyNi0xMi0xMSIgfSkubWFwKChlbnRyeSkgPT4gZW50cnkuaWQpKS50b0VxdWFsKFsiYmlvLW5hbWUiXSk7CiAgfSk7CiAgaXQoImluY2x1ZGVzIHRvZGF5IHBsdXMgdGhlIHByZXZpb3VzIHNpeCBkYXlzIGZvciBMYXN0IDcgZGF5cyIsICgpID0+IHsKICAgIGNvbnN0IGJvdW5kcyA9IGNhdGFsb2dEYXRlUmFuZ2UoIjciLCAiIiwgIiIsIG5ldyBEYXRlKCIyMDI2LTEyLTExVDEyOjAwOjAwIikpOwogICAgZXhwZWN0KGJvdW5kcykudG9FcXVhbCh7IGFmdGVyOiAiMjAyNi0xMi0wNSIsIGJlZm9yZTogIjIwMjYtMTItMTEiIH0pOwogICAgZXhwZWN0KGZpbHRlclN0dWR5SXRlbXMoW2l0ZW0oInN0YXJ0IiwgImJpb2xvZ3lfbm90ZXMiLCAicGRmIiwgIjIwMjYtMTItMDVUMDA6MDA6MDAiKSwgaXRlbSgib2xkIiwgImJpb2xvZ3lfbm90ZXMiLCAicGRmIiwgIjIwMjYtMTItMDRUMjM6NTk6NTkiKV0sIHsgLi4uZmlsdGVycywgLi4uYm91bmRzIH0pLm1hcCgoZW50cnkpID0+IGVudHJ5LmlkKSkudG9FcXVhbChbInN0YXJ0Il0pOwogIH0pOwogIGl0KCJ1c2VzIDMwIGluY2x1c2l2ZSBkYXlzIGFuZCB0aGUgY3VycmVudCBsb2NhbCBjYWxlbmRhciBtb250aCIsICgpID0+IHsKICAgIGNvbnN0IG5vdyA9IG5ldyBEYXRlKCIyMDI2LTEyLTExVDEyOjAwOjAwIik7CiAgICBleHBlY3QoY2F0YWxvZ0RhdGVSYW5nZSgiMzAiLCAiIiwgIiIsIG5vdykpLnRvRXF1YWwoeyBhZnRlcjogIjIwMjYtMTEtMTIiLCBiZWZvcmU6ICIyMDI2LTEyLTExIiB9KTsKICAgIGV4cGVjdChjYXRhbG9nRGF0ZVJhbmdlKCJtb250aCIsICIiLCAiIiwgbm93KSkudG9FcXVhbCh7IGFmdGVyOiAiMjAyNi0xMi0wMSIsIGJlZm9yZTogIjIwMjYtMTItMTEiIH0pOwogICAgZXhwZWN0KGNhdGFsb2dEYXRlUmFuZ2UoImFsbCIsICIyMDI2LTEyLTAxIiwgIjIwMjYtMTItMTEiLCBub3cpKS50b0VxdWFsKHsgYWZ0ZXI6ICIiLCBiZWZvcmU6ICIiIH0pOwogIH0pOwp9KTs=
+import { describe, expect, it } from "vitest";
+import { catalogChannels, catalogDateRange, filterStudyItems, removeCatalogChannel, catalogSchema, type StudyCatalog, type StudyItem } from "@/lib/study-library";
+
+const item = (id: string, source?: string, kind: StudyItem["kind"] = "pdf", date = "2026-12-11T12:00:00"): StudyItem => ({
+  id, name: `${id}.pdf`, kind, size: 10, date: new Date(date).getTime(), caption: "", folderId: "", tags: "", notes: "", status: "not-started", starred: false,
+  ...(source ? { remote: { channel: source, messageId: 1, protected: false } } : {}),
+});
+const catalog: StudyCatalog = { version: 1, folders: [], channels: [
+  { id: "-100123", name: "Biology", username: "biology_notes", private: false, owned: false },
+  { id: "-100456", name: "Physics", username: "", private: true, owned: false },
+  { id: "-100789", name: "Unscanned", username: "", private: true, owned: false },
+], items: [item("bio-id", "-100123"), item("bio-name", "biology_notes", "video"), item("physics", "-100456"), item("older-source", "old_notes"), item("local")] };
+const filters = { query: "", kind: "all", folder: "all", sort: "custom", minMB: "", maxMB: "", after: "", before: "", channels: catalog.channels };
+
+describe("channel-wise library categorization", () => {
+  it("removes a channel and its ID/username indexed entries without changing other sources or originals", () => {
+    const source = catalog.channels[0];
+    if (!source) throw new Error("Missing Biology fixture");
+    const next = removeCatalogChannel(catalog, source);
+    expect(next.channels.map((entry) => entry.id)).toEqual(["-100456", "-100789"]);
+    expect(next.items.map((entry) => entry.id)).toEqual(["physics", "older-source", "local"]);
+    expect(catalog.items.map((entry) => entry.id)).toEqual(["bio-id", "bio-name", "physics", "older-source", "local"]);
+    expect(catalogChannels(catalogSchema.parse(JSON.parse(JSON.stringify(next)))).map((entry) => entry.id)).toEqual(["-100456", "-100789", "old_notes"]);
+  });
+  it("preserves local files and folder/My Space metadata when removing their Telegram source", () => {
+    const source = catalog.channels[0];
+    if (!source) throw new Error("Missing Biology fixture");
+    const local = { ...item("uploaded", "@BIOLOGY_NOTES"), localId: "device-file", folderId: "general", inMySpace: true, notes: "Keep my notes" };
+    const next = removeCatalogChannel({ ...catalog, items: [...catalog.items, local] }, source);
+    const retained = next.items.find((entry) => entry.id === "uploaded");
+    expect(retained).toEqual({ id: "uploaded", name: "uploaded.pdf", kind: "pdf", size: 10, date: local.date, caption: "", folderId: "general", tags: "", notes: "Keep my notes", status: "not-started", starred: false, inMySpace: true, localId: "device-file" });
+    expect(next.folders).toEqual(catalog.folders);
+    expect(catalogChannels(next).some((entry) => entry.id === source.id)).toBe(false);
+  });
+  it("removes inferred and unscanned channels from the saved catalog", () => {
+    const inferred = catalogChannels(catalog).find((entry) => entry.id === "old_notes");
+    const unscanned = catalog.channels.find((entry) => entry.id === "-100789");
+    if (!inferred || !unscanned) throw new Error("Missing removal fixtures");
+    const next = removeCatalogChannel(removeCatalogChannel(catalog, inferred), unscanned);
+    expect(catalogChannels(next).map((entry) => entry.id)).toEqual(["-100123", "-100456"]);
+    expect(next.items.map((entry) => entry.id)).toEqual(["bio-id", "bio-name", "physics", "local"]);
+  });
+  it("counts ID and username records as one channel and retains older sources and unscanned channels", () => {
+    expect(catalogChannels(catalog).map(({ id, count }) => [id, count])).toEqual([["-100123", 2], ["-100456", 1], ["-100789", 0], ["old_notes", 1]]);
+  });
+  it("shows only the selected channel without changing originals", () => {
+    expect(filterStudyItems(catalog.items, { ...filters, source: "-100123" }).map((entry) => entry.id)).toEqual(["bio-id", "bio-name"]);
+    expect(catalog.items).toHaveLength(5);
+    expect(catalog.items[0]?.remote?.channel).toBe("-100123");
+  });
+  it("keeps local files separate and restores all sources", () => {
+    expect(filterStudyItems(catalog.items, { ...filters, source: "local" }).map((entry) => entry.id)).toEqual(["local"]);
+    expect(filterStudyItems(catalog.items, { ...filters, source: "all" })).toHaveLength(5);
+  });
+  it("combines the selected channel with media type and custom calendar dates", () => {
+    expect(filterStudyItems(catalog.items, { ...filters, source: "-100123", kind: "video", after: "2026-12-11", before: "2026-12-11" }).map((entry) => entry.id)).toEqual(["bio-name"]);
+  });
+  it("includes today plus the previous six days for Last 7 days", () => {
+    const bounds = catalogDateRange("7", "", "", new Date("2026-12-11T12:00:00"));
+    expect(bounds).toEqual({ after: "2026-12-05", before: "2026-12-11" });
+    expect(filterStudyItems([item("start", "biology_notes", "pdf", "2026-12-05T00:00:00"), item("old", "biology_notes", "pdf", "2026-12-04T23:59:59")], { ...filters, ...bounds }).map((entry) => entry.id)).toEqual(["start"]);
+  });
+  it("uses 30 inclusive days and the current local calendar month", () => {
+    const now = new Date("2026-12-11T12:00:00");
+    expect(catalogDateRange("30", "", "", now)).toEqual({ after: "2026-11-12", before: "2026-12-11" });
+    expect(catalogDateRange("month", "", "", now)).toEqual({ after: "2026-12-01", before: "2026-12-11" });
+    expect(catalogDateRange("all", "2026-12-01", "2026-12-11", now)).toEqual({ after: "", before: "" });
+  });
+});

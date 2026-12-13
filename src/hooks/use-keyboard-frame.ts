@@ -1,1 +1,34 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VTdGF0ZSB9IGZyb20gInJlYWN0IjsKCmV4cG9ydCB0eXBlIEtleWJvYXJkRnJhbWUgPSB7IHRvcDogbnVtYmVyOyBtYXhIZWlnaHQ6IG51bWJlciB9OwoKLyoqCiAqIEtlZXBzIGEgY2VudHJlZCBkaWFsb2cgaW5zaWRlIHRoZSBwYXJ0IG9mIHRoZSBzY3JlZW4gdGhlIG9uLXNjcmVlbiBrZXlib2FyZCBsZWF2ZXMgdmlzaWJsZS4KICogTW9iaWxlIGJyb3dzZXJzIHNocmluayBvbmx5IHRoZSB2aXN1YWwgdmlld3BvcnQsIHNvIGBkdmhgIGFuZCBgdG9wOiA1MCVgIHN0YXkgYmVoaW5kIHRoZSBrZXlib2FyZC4KICovCmV4cG9ydCBmdW5jdGlvbiB1c2VLZXlib2FyZEZyYW1lKGFjdGl2ZTogYm9vbGVhbik6IEtleWJvYXJkRnJhbWUgfCBudWxsIHsKICBjb25zdCBbZnJhbWUsIHNldEZyYW1lXSA9IHVzZVN0YXRlPEtleWJvYXJkRnJhbWUgfCBudWxsPihudWxsKTsKICB1c2VFZmZlY3QoKCkgPT4gewogICAgY29uc3Qgdmlld3BvcnQgPSB3aW5kb3cudmlzdWFsVmlld3BvcnQ7CiAgICBpZiAoIWFjdGl2ZSB8fCAhdmlld3BvcnQpIHsKICAgICAgc2V0RnJhbWUobnVsbCk7CiAgICAgIHJldHVybjsKICAgIH0KICAgIGNvbnN0IGZpdCA9ICgpID0+IHsKICAgICAgLy8gUGluY2gtem9vbSBhbHNvIHNocmlua3MgdGhlIHZpc3VhbCB2aWV3cG9ydDsgbGVhdmUgdGhlIGRpYWxvZyBhbG9uZSB0aGVuLgogICAgICBpZiAodmlld3BvcnQuc2NhbGUgPiAxLjAxKSByZXR1cm4gc2V0RnJhbWUobnVsbCk7CiAgICAgIHNldEZyYW1lKHsKICAgICAgICB0b3A6IHZpZXdwb3J0Lm9mZnNldFRvcCArIHZpZXdwb3J0LmhlaWdodCAvIDIsCiAgICAgICAgbWF4SGVpZ2h0OiBNYXRoLm1heCh2aWV3cG9ydC5oZWlnaHQgLSAxNiwgMTYwKSwKICAgICAgfSk7CiAgICB9OwogICAgZml0KCk7CiAgICB2aWV3cG9ydC5hZGRFdmVudExpc3RlbmVyKCJyZXNpemUiLCBmaXQpOwogICAgdmlld3BvcnQuYWRkRXZlbnRMaXN0ZW5lcigic2Nyb2xsIiwgZml0KTsKICAgIHJldHVybiAoKSA9PiB7CiAgICAgIHZpZXdwb3J0LnJlbW92ZUV2ZW50TGlzdGVuZXIoInJlc2l6ZSIsIGZpdCk7CiAgICAgIHZpZXdwb3J0LnJlbW92ZUV2ZW50TGlzdGVuZXIoInNjcm9sbCIsIGZpdCk7CiAgICB9OwogIH0sIFthY3RpdmVdKTsKICByZXR1cm4gZnJhbWU7Cn0K
+import { useEffect, useState } from "react";
+
+export type KeyboardFrame = { top: number; maxHeight: number };
+
+/**
+ * Keeps a centred dialog inside the part of the screen the on-screen keyboard leaves visible.
+ * Mobile browsers shrink only the visual viewport, so `dvh` and `top: 50%` stay behind the keyboard.
+ */
+export function useKeyboardFrame(active: boolean): KeyboardFrame | null {
+  const [frame, setFrame] = useState<KeyboardFrame | null>(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!active || !viewport) {
+      setFrame(null);
+      return;
+    }
+    const fit = () => {
+      // Pinch-zoom also shrinks the visual viewport; leave the dialog alone then.
+      if (viewport.scale > 1.01) return setFrame(null);
+      setFrame({
+        top: viewport.offsetTop + viewport.height / 2,
+        maxHeight: Math.max(viewport.height - 16, 160),
+      });
+    };
+    fit();
+    viewport.addEventListener("resize", fit);
+    viewport.addEventListener("scroll", fit);
+    return () => {
+      viewport.removeEventListener("resize", fit);
+      viewport.removeEventListener("scroll", fit);
+    };
+  }, [active]);
+  return frame;
+}

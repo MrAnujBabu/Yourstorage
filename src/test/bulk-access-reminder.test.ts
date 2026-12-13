@@ -1,1 +1,98 @@
-aW1wb3J0IHsgZGVzY3JpYmUsIGV4cGVjdCwgaXQsIHZpIH0gZnJvbSAidml0ZXN0IjsKaW1wb3J0IHsgZm9sZGVyc05lZWRpbmdBY2Nlc3MsIHJlZ3JhbnRGb2xkZXJBY2Nlc3MgfSBmcm9tICJAL2xpYi9sb2NhbC1wZGYtc3RvcmUiOwppbXBvcnQgdHlwZSB7IFBkZkZvbGRlciB9IGZyb20gIkAvbGliL3BkZi11dGlscyI7CmltcG9ydCB7IGVtcHR5Q2F0YWxvZywgZmlsZUxvb3NlTXlTcGFjZUl0ZW1zLCBpc0luTXlTcGFjZSwgaXRlbVNjaGVtYSwgdGFnU3R1ZHlJdGVtcyB9IGZyb20gIkAvbGliL3N0dWR5LWxpYnJhcnkiOwppbXBvcnQgewogIEJBQ0tVUF9SRU1JTkRFUl9NUywKICBiYWNrdXBSZW1pbmRlckR1ZSwKICBiYWNrdXBTdGF0ZVNjaGVtYSwKICBlbXB0eUJhY2t1cFN0YXRlLAp9IGZyb20gIkAvbGliL3dvcmtzcGFjZS1iYWNrdXAiOwoKZnVuY3Rpb24gZm9sZGVyKGlkOiBzdHJpbmcsIHN0YXRlOiBQZXJtaXNzaW9uU3RhdGUsIHJlcXVlc3Q6IFBlcm1pc3Npb25TdGF0ZSA9ICJncmFudGVkIik6IFBkZkZvbGRlciB7CiAgY29uc3QgaGFuZGxlID0gewogICAgcXVlcnlQZXJtaXNzaW9uOiB2aS5mbihhc3luYyAoKSA9PiBzdGF0ZSksCiAgICByZXF1ZXN0UGVybWlzc2lvbjogdmkuZm4oYXN5bmMgKCkgPT4gcmVxdWVzdCksCiAgfTsKICByZXR1cm4geyBpZCwgbmFtZTogaWQsIGFkZGVkQXQ6IDAsIHNvdXJjZTogImRpcmVjdG9yeSIsIGhhbmRsZTogaGFuZGxlIGFzIHVua25vd24gYXMgRmlsZVN5c3RlbURpcmVjdG9yeUhhbmRsZSB9Owp9CgpkZXNjcmliZSgiQnVsayB0YWdnaW5nIiwgKCkgPT4gewogIGNvbnN0IGl0ZW0gPSAoaWQ6IHN0cmluZywgdGFncyA9ICIiKSA9PiBpdGVtU2NoZW1hLnBhcnNlKHsgaWQsIG5hbWU6IGAke2lkfS5wZGZgLCBraW5kOiAicGRmIiwgc2l6ZTogMSwgZGF0ZTogMCwgdGFncyB9KTsKICBpdCgiYWRkcyBhIHRhZyB0byBldmVyeSBzZWxlY3RlZCBmaWxlIGFuZCBrZWVwcyB0aGUgdGFncyB0aGV5IGFscmVhZHkgaGFkIiwgKCkgPT4gewogICAgY29uc3QgY2F0YWxvZyA9IHsgLi4uZW1wdHlDYXRhbG9nKCksIGl0ZW1zOiBbaXRlbSgiYSIsICJwaHlzaWNzIiksIGl0ZW0oImIiKSwgaXRlbSgiYyIpXSB9OwogICAgY29uc3QgbmV4dCA9IHRhZ1N0dWR5SXRlbXMoY2F0YWxvZywgWyJhIiwgImIiXSwgIlJldmlzaW9uIik7CiAgICBleHBlY3QobmV4dC5pdGVtcy5tYXAoKGVudHJ5KSA9PiBlbnRyeS50YWdzKSkudG9FcXVhbChbInBoeXNpY3MsIFJldmlzaW9uIiwgIlJldmlzaW9uIiwgIiJdKTsKICB9KTsKICBpdCgiZG9lcyBub3QgcmVwZWF0IGEgdGFnIGEgZmlsZSBhbHJlYWR5IGhhcywgYW5kIGlnbm9yZXMgYW4gZW1wdHkgdGFnIiwgKCkgPT4gewogICAgY29uc3QgY2F0YWxvZyA9IHsgLi4uZW1wdHlDYXRhbG9nKCksIGl0ZW1zOiBbaXRlbSgiYSIsICJSZXZpc2lvbiIpXSB9OwogICAgZXhwZWN0KHRhZ1N0dWR5SXRlbXMoY2F0YWxvZywgWyJhIl0sICJyZXZpc2lvbiIpLml0ZW1zWzBdPy50YWdzKS50b0JlKCJSZXZpc2lvbiIpOwogICAgZXhwZWN0KHRhZ1N0dWR5SXRlbXMoY2F0YWxvZywgWyJhIl0sICIgICIpKS50b0JlKGNhdGFsb2cpOwogIH0pOwogIGl0KCJwdXRzIG5ld2x5IHRhZ2dlZCBmaWxlcyBpbiBNeSBTcGFjZSwgYXMgdGFnZ2luZyBvbmUgZmlsZSBkb2VzIiwgKCkgPT4gewogICAgY29uc3QgY2F0YWxvZyA9IHsgLi4uZW1wdHlDYXRhbG9nKCksIGl0ZW1zOiBbaXRlbSgiYSIpXSB9OwogICAgY29uc3QgdGFnZ2VkID0gdGFnU3R1ZHlJdGVtcyhjYXRhbG9nLCBbImEiXSwgImV4YW0iKS5pdGVtc1swXTsKICAgIGV4cGVjdCh0YWdnZWQgJiYgaXNJbk15U3BhY2UodGFnZ2VkKSkudG9CZSh0cnVlKTsKICB9KTsKfSk7CgpkZXNjcmliZSgiRm9sZGVyIGFjY2VzcyBhZnRlciBhIGJyb3dzZXIgcmVzdGFydCIsICgpID0+IHsKICBpdCgibGlzdHMgb25seSBmb2xkZXJzIHRoZSBicm93c2VyIHdpbGwgYXNrIGFib3V0IGFnYWluLCB3aXRob3V0IHByb21wdGluZyIsIGFzeW5jICgpID0+IHsKICAgIGNvbnN0IGZvbGRlcnMgPSBbZm9sZGVyKCJvayIsICJncmFudGVkIiksIGZvbGRlcigiYXNrIiwgInByb21wdCIpLCBmb2xkZXIoIm5vIiwgImRlbmllZCIpXTsKICAgIGV4cGVjdChhd2FpdCBmb2xkZXJzTmVlZGluZ0FjY2Vzcyhmb2xkZXJzKSkudG9FcXVhbChbImFzayJdKTsKICAgIGZvciAoY29uc3QgZW50cnkgb2YgZm9sZGVycykKICAgICAgZXhwZWN0KChlbnRyeS5oYW5kbGUgYXMgdW5rbm93biBhcyB7IHJlcXVlc3RQZXJtaXNzaW9uOiBSZXR1cm5UeXBlPHR5cGVvZiB2aS5mbj4gfSkucmVxdWVzdFBlcm1pc3Npb24pLm5vdC50b0hhdmVCZWVuQ2FsbGVkKCk7CiAgfSk7CiAgaXQoInNraXBzIHNlc3Npb24tb25seSBmb2xkZXJzIHRoYXQgaGF2ZSBubyBzYXZlZCBsaW5rIiwgYXN5bmMgKCkgPT4gewogICAgZXhwZWN0KGF3YWl0IGZvbGRlcnNOZWVkaW5nQWNjZXNzKFt7IGlkOiAicyIsIG5hbWU6ICJzIiwgYWRkZWRBdDogMCwgc291cmNlOiAic2Vzc2lvbiIgfV0pKS50b0VxdWFsKFtdKTsKICB9KTsKICBpdCgicmUtZ3JhbnRzIG9uIGEgdGFwIGFuZCByZXBvcnRzIGZvbGRlcnMgdGhlIHVzZXIgcmVmdXNlZCIsIGFzeW5jICgpID0+IHsKICAgIGV4cGVjdChhd2FpdCByZWdyYW50Rm9sZGVyQWNjZXNzKFtmb2xkZXIoInllcyIsICJwcm9tcHQiLCAiZ3JhbnRlZCIpLCBmb2xkZXIoInJlZnVzZWQiLCAicHJvbXB0IiwgImRlbmllZCIpXSkpLnRvRXF1YWwoWyJyZWZ1c2VkIl0pOwogIH0pOwp9KTsKCmRlc2NyaWJlKCJCYWNrdXAgcmVtaW5kZXIiLCAoKSA9PiB7CiAgY29uc3Qgbm93ID0gMV84MDBfMDAwXzAwMF8wMDA7CiAgY29uc3Qgc3RhdGUgPSB7IC4uLmVtcHR5QmFja3VwU3RhdGUoKSwgcmVtaW5kQXQ6IG5vdyAtIDEgfTsKICBpdCgic3RheXMgcXVpZXQgZm9yIGFuIGVtcHR5IGxpYnJhcnkgYW5kIGJlZm9yZSB0aGUgY2xvY2sgaGFzIHN0YXJ0ZWQiLCAoKSA9PiB7CiAgICBleHBlY3QoYmFja3VwUmVtaW5kZXJEdWUoeyBzdGF0ZSwgZW1wdHk6IHRydWUsIGZpbmdlcnByaW50OiAiZjEiLCBub3cgfSkpLnRvQmUoZmFsc2UpOwogICAgZXhwZWN0KGJhY2t1cFJlbWluZGVyRHVlKHsgc3RhdGU6IGVtcHR5QmFja3VwU3RhdGUoKSwgZW1wdHk6IGZhbHNlLCBmaW5nZXJwcmludDogImYxIiwgbm93IH0pKS50b0JlKGZhbHNlKTsKICB9KTsKICBpdCgiYXBwZWFycyBvbmx5IGFmdGVyIHNldmVuIGRheXMgYW5kIG9ubHkgd2hlbiB0aGVyZSBhcmUgY2hhbmdlcyBub3QgeWV0IGJhY2tlZCB1cCIsICgpID0+IHsKICAgIGNvbnN0IGZyZXNoID0geyAuLi5lbXB0eUJhY2t1cFN0YXRlKCksIHJlbWluZEF0OiBub3cgKyBCQUNLVVBfUkVNSU5ERVJfTVMgfTsKICAgIGV4cGVjdChCQUNLVVBfUkVNSU5ERVJfTVMpLnRvQmUoNyAqIDI0ICogNjAgKiA2MCAqIDEwMDApOwogICAgZXhwZWN0KGJhY2t1cFJlbWluZGVyRHVlKHsgc3RhdGU6IGZyZXNoLCBlbXB0eTogZmFsc2UsIGZpbmdlcnByaW50OiAiZjEiLCBub3c6IG5vdyArIEJBQ0tVUF9SRU1JTkRFUl9NUyAtIDEgfSkpLnRvQmUoZmFsc2UpOwogICAgZXhwZWN0KGJhY2t1cFJlbWluZGVyRHVlKHsgc3RhdGU6IGZyZXNoLCBlbXB0eTogZmFsc2UsIGZpbmdlcnByaW50OiAiZjEiLCBub3c6IG5vdyArIEJBQ0tVUF9SRU1JTkRFUl9NUyB9KSkudG9CZSh0cnVlKTsKICAgIGV4cGVjdChiYWNrdXBSZW1pbmRlckR1ZSh7IHN0YXRlOiB7IC4uLnN0YXRlLCBsYXN0RmluZ2VycHJpbnQ6ICJmMSIgfSwgZW1wdHk6IGZhbHNlLCBmaW5nZXJwcmludDogImYxIiwgbm93IH0pKS50b0JlKGZhbHNlKTsKICAgIGV4cGVjdChiYWNrdXBSZW1pbmRlckR1ZSh7IHN0YXRlOiB7IC4uLnN0YXRlLCBsYXN0RXhwb3J0RmluZ2VycHJpbnQ6ICJmMSIgfSwgZW1wdHk6IGZhbHNlLCBmaW5nZXJwcmludDogImYxIiwgbm93IH0pKS50b0JlKGZhbHNlKTsKICB9KTsKICBpdCgibmV2ZXIgdHVybnMgYXV0b21hdGljIGJhY2t1cCBvbiwgYW5kIHJlYWRzIHNldHRpbmdzIHNhdmVkIGJlZm9yZSB0aGUgcmVtaW5kZXIgZXhpc3RlZCIsICgpID0+IHsKICAgIGNvbnN0IG9sZCA9IGJhY2t1cFN0YXRlU2NoZW1hLnBhcnNlKHsgYXV0bzogbnVsbCwgbGFzdEF0OiA1LCBsYXN0RmluZ2VycHJpbnQ6ICJ4IiwgbGFzdEl0ZW1zOiAyIH0pOwogICAgZXhwZWN0KG9sZC5hdXRvKS50b0JlTnVsbCgpOwogICAgZXhwZWN0KG9sZC5yZW1pbmRBdCkudG9CZVVuZGVmaW5lZCgpOwogIH0pOwp9KTsKCmRlc2NyaWJlKCJNeSBTcGFjZSBmaWxlcyBsaXZlIGluc2lkZSBmb2xkZXJzIiwgKCkgPT4gewogIGNvbnN0IGl0ZW0gPSAoaWQ6IHN0cmluZywgZXh0cmE6IFJlY29yZDxzdHJpbmcsIHVua25vd24+ID0ge30pID0+IGl0ZW1TY2hlbWEucGFyc2UoeyBpZCwgbmFtZTogYCR7aWR9LnBkZmAsIGtpbmQ6ICJwZGYiLCBzaXplOiAxLCBkYXRlOiAwLCAuLi5leHRyYSB9KTsKICBpdCgiY3JlYXRlcyBHZW5lcmFsIGZvciBhIE15IFNwYWNlIGZpbGUgd2l0aG91dCBhIGZvbGRlciBhbmQgbGVhdmVzIGxpYnJhcnktb25seSBmaWxlcyBhbG9uZSIsICgpID0+IHsKICAgIGNvbnN0IGNhdGFsb2cgPSB7IC4uLmVtcHR5Q2F0YWxvZygpLCBpdGVtczogW2l0ZW0oIm1pbmUiLCB7IGluTXlTcGFjZTogdHJ1ZSB9KSwgaXRlbSgidGFnZ2VkIiwgeyB0YWdzOiAiZXhhbSIgfSksIGl0ZW0oImxpYnJhcnkiKV0gfTsKICAgIGNvbnN0IG5leHQgPSBmaWxlTG9vc2VNeVNwYWNlSXRlbXMoY2F0YWxvZywgImcxIik7CiAgICBleHBlY3QobmV4dC5mb2xkZXJzKS50b0VxdWFsKFt7IGlkOiAiZzEiLCBuYW1lOiAiR2VuZXJhbCIsIHBhcmVudElkOiAiIiwgaW5NeVNwYWNlOiB0cnVlIH1dKTsKICAgIGV4cGVjdChuZXh0Lml0ZW1zLm1hcCgoZW50cnkpID0+IGVudHJ5LmZvbGRlcklkKSkudG9FcXVhbChbImcxIiwgImcxIiwgIiJdKTsKICB9KTsKICBpdCgicmV1c2VzIGFuIGV4aXN0aW5nIEdlbmVyYWwgZm9sZGVyIGFuZCBrZWVwcyBmaWxlcyB0aGF0IGFscmVhZHkgaGF2ZSBhIGZvbGRlciIsICgpID0+IHsKICAgIGNvbnN0IGNhdGFsb2cgPSB7CiAgICAgIC4uLmVtcHR5Q2F0YWxvZygpLAogICAgICBmb2xkZXJzOiBbeyBpZDogImcwIiwgbmFtZTogIkdlbmVyYWwiLCBwYXJlbnRJZDogIiIsIGluTXlTcGFjZTogdHJ1ZSB9LCB7IGlkOiAiYmlvIiwgbmFtZTogIkJpb2xvZ3kiLCBwYXJlbnRJZDogIiIsIGluTXlTcGFjZTogdHJ1ZSB9XSwKICAgICAgaXRlbXM6IFtpdGVtKCJsb29zZSIsIHsgaW5NeVNwYWNlOiB0cnVlIH0pLCBpdGVtKCJmaWxlZCIsIHsgaW5NeVNwYWNlOiB0cnVlLCBmb2xkZXJJZDogImJpbyIgfSldLAogICAgfTsKICAgIGNvbnN0IG5leHQgPSBmaWxlTG9vc2VNeVNwYWNlSXRlbXMoY2F0YWxvZywgImcxIik7CiAgICBleHBlY3QobmV4dC5mb2xkZXJzKS50b0hhdmVMZW5ndGgoMik7CiAgICBleHBlY3QobmV4dC5pdGVtcy5tYXAoKGVudHJ5KSA9PiBlbnRyeS5mb2xkZXJJZCkpLnRvRXF1YWwoWyJnMCIsICJiaW8iXSk7CiAgfSk7CiAgaXQoImNoYW5nZXMgbm90aGluZyB3aGVuIGV2ZXJ5IE15IFNwYWNlIGZpbGUgaXMgYWxyZWFkeSBpbiBhIGZvbGRlciIsICgpID0+IHsKICAgIGNvbnN0IGNhdGFsb2cgPSB7IC4uLmVtcHR5Q2F0YWxvZygpLCBmb2xkZXJzOiBbeyBpZDogImJpbyIsIG5hbWU6ICJCaW9sb2d5IiwgcGFyZW50SWQ6ICIiLCBpbk15U3BhY2U6IHRydWUgfV0sIGl0ZW1zOiBbaXRlbSgiZmlsZWQiLCB7IGluTXlTcGFjZTogdHJ1ZSwgZm9sZGVySWQ6ICJiaW8iIH0pXSB9OwogICAgZXhwZWN0KGZpbGVMb29zZU15U3BhY2VJdGVtcyhjYXRhbG9nLCAiZzEiKSkudG9CZShjYXRhbG9nKTsKICB9KTsKfSk7Cg==
+import { describe, expect, it, vi } from "vitest";
+import { foldersNeedingAccess, regrantFolderAccess } from "@/lib/local-pdf-store";
+import type { PdfFolder } from "@/lib/pdf-utils";
+import { emptyCatalog, fileLooseMySpaceItems, isInMySpace, itemSchema, tagStudyItems } from "@/lib/study-library";
+import {
+  BACKUP_REMINDER_MS,
+  backupReminderDue,
+  backupStateSchema,
+  emptyBackupState,
+} from "@/lib/workspace-backup";
+
+function folder(id: string, state: PermissionState, request: PermissionState = "granted"): PdfFolder {
+  const handle = {
+    queryPermission: vi.fn(async () => state),
+    requestPermission: vi.fn(async () => request),
+  };
+  return { id, name: id, addedAt: 0, source: "directory", handle: handle as unknown as FileSystemDirectoryHandle };
+}
+
+describe("Bulk tagging", () => {
+  const item = (id: string, tags = "") => itemSchema.parse({ id, name: `${id}.pdf`, kind: "pdf", size: 1, date: 0, tags });
+  it("adds a tag to every selected file and keeps the tags they already had", () => {
+    const catalog = { ...emptyCatalog(), items: [item("a", "physics"), item("b"), item("c")] };
+    const next = tagStudyItems(catalog, ["a", "b"], "Revision");
+    expect(next.items.map((entry) => entry.tags)).toEqual(["physics, Revision", "Revision", ""]);
+  });
+  it("does not repeat a tag a file already has, and ignores an empty tag", () => {
+    const catalog = { ...emptyCatalog(), items: [item("a", "Revision")] };
+    expect(tagStudyItems(catalog, ["a"], "revision").items[0]?.tags).toBe("Revision");
+    expect(tagStudyItems(catalog, ["a"], "  ")).toBe(catalog);
+  });
+  it("puts newly tagged files in My Space, as tagging one file does", () => {
+    const catalog = { ...emptyCatalog(), items: [item("a")] };
+    const tagged = tagStudyItems(catalog, ["a"], "exam").items[0];
+    expect(tagged && isInMySpace(tagged)).toBe(true);
+  });
+});
+
+describe("Folder access after a browser restart", () => {
+  it("lists only folders the browser will ask about again, without prompting", async () => {
+    const folders = [folder("ok", "granted"), folder("ask", "prompt"), folder("no", "denied")];
+    expect(await foldersNeedingAccess(folders)).toEqual(["ask"]);
+    for (const entry of folders)
+      expect((entry.handle as unknown as { requestPermission: ReturnType<typeof vi.fn> }).requestPermission).not.toHaveBeenCalled();
+  });
+  it("skips session-only folders that have no saved link", async () => {
+    expect(await foldersNeedingAccess([{ id: "s", name: "s", addedAt: 0, source: "session" }])).toEqual([]);
+  });
+  it("re-grants on a tap and reports folders the user refused", async () => {
+    expect(await regrantFolderAccess([folder("yes", "prompt", "granted"), folder("refused", "prompt", "denied")])).toEqual(["refused"]);
+  });
+});
+
+describe("Backup reminder", () => {
+  const now = 1_800_000_000_000;
+  const state = { ...emptyBackupState(), remindAt: now - 1 };
+  it("stays quiet for an empty library and before the clock has started", () => {
+    expect(backupReminderDue({ state, empty: true, fingerprint: "f1", now })).toBe(false);
+    expect(backupReminderDue({ state: emptyBackupState(), empty: false, fingerprint: "f1", now })).toBe(false);
+  });
+  it("appears only after seven days and only when there are changes not yet backed up", () => {
+    const fresh = { ...emptyBackupState(), remindAt: now + BACKUP_REMINDER_MS };
+    expect(BACKUP_REMINDER_MS).toBe(7 * 24 * 60 * 60 * 1000);
+    expect(backupReminderDue({ state: fresh, empty: false, fingerprint: "f1", now: now + BACKUP_REMINDER_MS - 1 })).toBe(false);
+    expect(backupReminderDue({ state: fresh, empty: false, fingerprint: "f1", now: now + BACKUP_REMINDER_MS })).toBe(true);
+    expect(backupReminderDue({ state: { ...state, lastFingerprint: "f1" }, empty: false, fingerprint: "f1", now })).toBe(false);
+    expect(backupReminderDue({ state: { ...state, lastExportFingerprint: "f1" }, empty: false, fingerprint: "f1", now })).toBe(false);
+  });
+  it("never turns automatic backup on, and reads settings saved before the reminder existed", () => {
+    const old = backupStateSchema.parse({ auto: null, lastAt: 5, lastFingerprint: "x", lastItems: 2 });
+    expect(old.auto).toBeNull();
+    expect(old.remindAt).toBeUndefined();
+  });
+});
+
+describe("My Space files live inside folders", () => {
+  const item = (id: string, extra: Record<string, unknown> = {}) => itemSchema.parse({ id, name: `${id}.pdf`, kind: "pdf", size: 1, date: 0, ...extra });
+  it("creates General for a My Space file without a folder and leaves library-only files alone", () => {
+    const catalog = { ...emptyCatalog(), items: [item("mine", { inMySpace: true }), item("tagged", { tags: "exam" }), item("library")] };
+    const next = fileLooseMySpaceItems(catalog, "g1");
+    expect(next.folders).toEqual([{ id: "g1", name: "General", parentId: "", inMySpace: true }]);
+    expect(next.items.map((entry) => entry.folderId)).toEqual(["g1", "g1", ""]);
+  });
+  it("reuses an existing General folder and keeps files that already have a folder", () => {
+    const catalog = {
+      ...emptyCatalog(),
+      folders: [{ id: "g0", name: "General", parentId: "", inMySpace: true }, { id: "bio", name: "Biology", parentId: "", inMySpace: true }],
+      items: [item("loose", { inMySpace: true }), item("filed", { inMySpace: true, folderId: "bio" })],
+    };
+    const next = fileLooseMySpaceItems(catalog, "g1");
+    expect(next.folders).toHaveLength(2);
+    expect(next.items.map((entry) => entry.folderId)).toEqual(["g0", "bio"]);
+  });
+  it("changes nothing when every My Space file is already in a folder", () => {
+    const catalog = { ...emptyCatalog(), folders: [{ id: "bio", name: "Biology", parentId: "", inMySpace: true }], items: [item("filed", { inMySpace: true, folderId: "bio" })] };
+    expect(fileLooseMySpaceItems(catalog, "g1")).toBe(catalog);
+  });
+});

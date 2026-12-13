@@ -1,1 +1,1 @@
-LSBSb290IHNlYXJjaCBtaWRkbGV3YXJlIHN0cmlwcyBgc3R1ZHlTZWFyY2hEZWZhdWx0c2Agc28gZGVmYXVsdCBmaWx0ZXJzIG5ldmVyIGFwcGVhciBpbiBVUkxzIG9yIGNhdXNlIGFuIFNTUiByZWRpcmVjdC4K
+- Root search middleware strips `studySearchDefaults` so default filters never appear in URLs or cause an SSR redirect.

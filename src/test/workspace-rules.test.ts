@@ -1,1 +1,103 @@
-aW1wb3J0IHsgZGVzY3JpYmUsIGV4cGVjdCwgaXQsIHZpIH0gZnJvbSAidml0ZXN0IjsKaW1wb3J0IHsgTWVkaWFNZW1vcnlDYWNoZSB9IGZyb20gIkAvbGliL21lZGlhLW1lbW9yeS1jYWNoZSI7CmltcG9ydCB7IGVtcHR5Q2F0YWxvZywgbG9jYWxJdGVtc0luRm9sZGVyLCBtb3ZlU3R1ZHlGb2xkZXIsIHJlbmFtZVN0dWR5Rm9sZGVyLCBzdHVkeUZvbGRlclBhdGgsIHR5cGUgU3R1ZHlJdGVtIH0gZnJvbSAiQC9saWIvc3R1ZHktbGlicmFyeSI7CmltcG9ydCB7IGxpc3RPZmZsaW5lTWVkaWFJZHMgfSBmcm9tICJAL2xpYi9sb2NhbC1wZGYtc3RvcmUiOwppbXBvcnQgeyBzdHVkeVNlYXJjaFNjaGVtYSB9IGZyb20gIkAvbGliL3N0dWR5LXNlYXJjaCI7Cgpjb25zdCBpdGVtOiBTdHVkeUl0ZW0gPSB7CiAgaWQ6ICJsb2NhbDpjaGFwdGVyIiwgbG9jYWxJZDogImNoYXB0ZXIiLCBuYW1lOiAiY2hhcHRlci5wZGYiLCBraW5kOiAicGRmIiwKICBzaXplOiAxNiwgZGF0ZTogMTAwLCBjYXB0aW9uOiAiT3JpZ2luYWwvY2hhcHRlci5wZGYiLCBmb2xkZXJJZDogIiIsIHRhZ3M6ICIiLAogIG5vdGVzOiAiIiwgc3RhdHVzOiAibm90LXN0YXJ0ZWQiLCBzdGFycmVkOiBmYWxzZSwKfTsKY29uc3QgY2F0YWxvZyA9IHsgLi4uZW1wdHlDYXRhbG9nKCksIGZvbGRlcnM6IFt7IGlkOiAiYmlvbG9neSIsIG5hbWU6ICJCaW9sb2d5IiwgcGFyZW50SWQ6ICIiIH1dLCBpdGVtczogW2l0ZW1dIH07CgpkZXNjcmliZSgid29ya3NwYWNlIG9yZ2FuaXphdGlvbiIsICgpID0+IHsKICBpdCgiaW1wb3J0cyBsb2NhbCBtZXRhZGF0YSBpbnRvIHRoZSBzZWxlY3RlZCB2aXJ0dWFsIGZvbGRlciB3aXRob3V0IGNoYW5naW5nIHRoZSBvcmlnaW5hbCByZWZlcmVuY2UiLCAoKSA9PiB7CiAgICBjb25zdCByZXN1bHQgPSBsb2NhbEl0ZW1zSW5Gb2xkZXIoW2l0ZW1dLCBjYXRhbG9nLCAiYmlvbG9neSIpOwogICAgZXhwZWN0KHJlc3VsdFswXSkudG9FcXVhbCh7IC4uLml0ZW0sIGZvbGRlcklkOiAiYmlvbG9neSIgfSk7CiAgICBleHBlY3QoaXRlbS5mb2xkZXJJZCkudG9CZSgiIik7CiAgICBleHBlY3QocmVzdWx0WzBdPy5sb2NhbElkKS50b0JlKCJjaGFwdGVyIik7CiAgICBleHBlY3QocmVzdWx0WzBdPy5jYXB0aW9uKS50b0JlKCJPcmlnaW5hbC9jaGFwdGVyLnBkZiIpOwogIH0pOwogIGl0KCJyZW5hbWVzIGEgdmlydHVhbCBmb2xkZXIgd2hpbGUgcHJlc2VydmluZyBmaWxlIGFuZCBzb3VyY2UgbWV0YWRhdGEiLCAoKSA9PiB7CiAgICBjb25zdCByZXN1bHQgPSByZW5hbWVTdHVkeUZvbGRlcihjYXRhbG9nLCAiYmlvbG9neSIsICIgIEJvdGFueSAgIik7CiAgICBleHBlY3QocmVzdWx0LmZvbGRlcnNbMF0/Lm5hbWUpLnRvQmUoIkJvdGFueSIpOwogICAgZXhwZWN0KHJlc3VsdC5pdGVtcykudG9CZShjYXRhbG9nLml0ZW1zKTsKICAgIGV4cGVjdChjYXRhbG9nLmZvbGRlcnNbMF0/Lm5hbWUpLnRvQmUoIkJpb2xvZ3kiKTsKICB9KTsKICBpdCgiYnVpbGRzIGZ1bGwgZm9sZGVyIHBhdGhzIGFuZCByZS1wYXJlbnRzIGZvbGRlcnMgd2l0aG91dCBjaGFuZ2luZyBmaWxlIGFzc2lnbm1lbnRzIiwgKCkgPT4gewogICAgY29uc3QgbmVzdGVkID0gewogICAgICAuLi5jYXRhbG9nLAogICAgICBmb2xkZXJzOiBbCiAgICAgICAgeyBpZDogImJpb2xvZ3kiLCBuYW1lOiAiQmlvbG9neSIsIHBhcmVudElkOiAiIiB9LAogICAgICAgIHsgaWQ6ICJjeWNsZSIsIG5hbWU6ICJDZWxsIGN5Y2xlIiwgcGFyZW50SWQ6ICJiaW9sb2d5IiB9LAogICAgICAgIHsgaWQ6ICJtaXRvc2lzIiwgbmFtZTogIk1pdG9zaXMiLCBwYXJlbnRJZDogImN5Y2xlIiB9LAogICAgICBdLAogICAgICBpdGVtczogW3sgLi4uaXRlbSwgZm9sZGVySWQ6ICJtaXRvc2lzIiB9XSwKICAgIH07CiAgICBleHBlY3Qoc3R1ZHlGb2xkZXJQYXRoKG5lc3RlZCwgIm1pdG9zaXMiKSkudG9CZSgiQmlvbG9neSAvIENlbGwgY3ljbGUgLyBNaXRvc2lzIik7CiAgICBjb25zdCBtb3ZlZCA9IG1vdmVTdHVkeUZvbGRlcihuZXN0ZWQsICJjeWNsZSIsICIiKTsKICAgIGV4cGVjdChzdHVkeUZvbGRlclBhdGgobW92ZWQsICJtaXRvc2lzIikpLnRvQmUoIkNlbGwgY3ljbGUgLyBNaXRvc2lzIik7CiAgICBleHBlY3QobW92ZWQuaXRlbXNbMF0/LmZvbGRlcklkKS50b0JlKCJtaXRvc2lzIik7CiAgICBleHBlY3QobmVzdGVkLmZvbGRlcnNbMV0/LnBhcmVudElkKS50b0JlKCJiaW9sb2d5Iik7CiAgfSk7CiAgaXQoInByZXZlbnRzIG1vdmluZyBhIGZvbGRlciBpbnNpZGUgaXRzZWxmIG9yIG9uZSBvZiBpdHMgZGVzY2VuZGFudHMiLCAoKSA9PiB7CiAgICBjb25zdCBuZXN0ZWQgPSB7CiAgICAgIC4uLmNhdGFsb2csCiAgICAgIGZvbGRlcnM6IFsKICAgICAgICB7IGlkOiAiYmlvbG9neSIsIG5hbWU6ICJCaW9sb2d5IiwgcGFyZW50SWQ6ICIiIH0sCiAgICAgICAgeyBpZDogImN5Y2xlIiwgbmFtZTogIkNlbGwgY3ljbGUiLCBwYXJlbnRJZDogImJpb2xvZ3kiIH0sCiAgICAgIF0sCiAgICB9OwogICAgZXhwZWN0KCgpID0+IG1vdmVTdHVkeUZvbGRlcihuZXN0ZWQsICJiaW9sb2d5IiwgImN5Y2xlIikpLnRvVGhyb3coImluc2lkZSBpdHNlbGYiKTsKICB9KTsKICBpdCgia2VlcHMgZm9sZGVyLCBzaXplIGFuZCB2aWV3IHNlbGVjdGlvbiBpbiB2YWxpZGF0ZWQgcm91dGUgc3RhdGUiLCAoKSA9PiB7CiAgICBjb25zdCBzdGF0ZSA9IHN0dWR5U2VhcmNoU2NoZW1hLnBhcnNlKHsgZm9sZGVyOiAiYmlvbG9neSIsIHRhZzogIlJldmlzaW9uIiwgbWluTUI6ICIxMCIsIG1heE1COiAiNTAiLCB2aWV3OiAibGlzdCIsIHBhZ2U6IDIgfSk7CiAgICBleHBlY3Qoc3RhdGUpLnRvTWF0Y2hPYmplY3QoeyBmb2xkZXI6ICJiaW9sb2d5IiwgdGFnOiAiUmV2aXNpb24iLCBtaW5NQjogIjEwIiwgbWF4TUI6ICI1MCIsIHZpZXc6ICJsaXN0IiwgcGFnZTogMiB9KTsKICB9KTsKfSk7CgpkZXNjcmliZSgiYm91bmRlZCByZXBlYXRlZCBvcGVuaW5nIiwgKCkgPT4gewogIGl0KCJyZXVzZXMgdGhlIHNhbWUgY29tcGxldGVkIHByZXZpZXcgd2l0aG91dCBjb3B5aW5nIGl0cyBieXRlcyIsICgpID0+IHsKICAgIGNvbnN0IGNhY2hlID0gbmV3IE1lZGlhTWVtb3J5Q2FjaGUoKTsKICAgIGNvbnN0IGJsb2IgPSBuZXcgQmxvYihbIiVQREYtMS43Il0pOwogICAgY2FjaGUucHV0KCJjaGFwdGVyIiwgYmxvYik7CiAgICBleHBlY3QoY2FjaGUuZ2V0KCJjaGFwdGVyIikpLnRvQmUoYmxvYik7CiAgfSk7CiAgaXQoIm5ldmVyIHJldGFpbnMgbW9yZSB0aGFuIDEwMCBNaUIgb2YgY29tcGxldGVkIHByZXZpZXdzIiwgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBuZXcgTWVkaWFNZW1vcnlDYWNoZSgpOwogICAgY29uc3QgYmxvYiA9IG5ldyBCbG9iKFsiYm91bmRlZCJdKTsKICAgIE9iamVjdC5kZWZpbmVQcm9wZXJ0eShibG9iLCAic2l6ZSIsIHsgdmFsdWU6IDYwICogMTAyNCAqKiAyIH0pOwogICAgY2FjaGUucHV0KCJmaXJzdCIsIGJsb2IpOyBjYWNoZS5wdXQoInNlY29uZCIsIGJsb2IpOwogICAgZXhwZWN0KGNhY2hlLmdldCgiZmlyc3QiKSkudG9CZU51bGwoKTsKICAgIGV4cGVjdChjYWNoZS5nZXQoInNlY29uZCIpKS50b0JlKGJsb2IpOwogIH0pOwogIGl0KCJkb2VzIG5vdCByZXRhaW4gYSBwcmV2aWV3IGxhcmdlciB0aGFuIDEwMCBNaUIiLCAoKSA9PiB7CiAgICBjb25zdCBjYWNoZSA9IG5ldyBNZWRpYU1lbW9yeUNhY2hlKCk7CiAgICBjb25zdCBibG9iID0gbmV3IEJsb2IoWyJvdmVyc2l6ZSJdKTsKICAgIE9iamVjdC5kZWZpbmVQcm9wZXJ0eShibG9iLCAic2l6ZSIsIHsgdmFsdWU6IDExNiAqIDEwMjQgKiogMiB9KTsKICAgIGNhY2hlLnB1dCgibGFyZ2UiLCBibG9iKTsKICAgIGV4cGVjdChjYWNoZS5nZXQoImxhcmdlIikpLnRvQmVOdWxsKCk7CiAgfSk7CiAgaXQoInJldXNlcyBhIDU3IE1pQiBjb21wbGV0ZWQgbm90ZSBmb3IgdGhlIHdob2xlIGFjdGl2ZSBhcHAgc2Vzc2lvbiIsICgpID0+IHsKICAgIGNvbnN0IGNhY2hlID0gbmV3IE1lZGlhTWVtb3J5Q2FjaGUoKTsKICAgIGNvbnN0IGJsb2IgPSBuZXcgQmxvYihbIlBERiJdKTsKICAgIE9iamVjdC5kZWZpbmVQcm9wZXJ0eShibG9iLCAic2l6ZSIsIHsgdmFsdWU6IDU3ICogMTAyNCAqKiAyIH0pOwogICAgdmkudXNlRmFrZVRpbWVycygpOwogICAgdHJ5IHsKICAgICAgY2FjaGUucHV0KCJ0ZzpiaW9sb2d5OmNlbGwtY3ljbGUiLCBibG9iKTsKICAgICAgdmkuYWR2YW5jZVRpbWVyc0J5VGltZSg2MCAqIDYwICogMTAwMCk7CiAgICAgIGV4cGVjdChjYWNoZS5nZXQoInRnOmJpb2xvZ3k6Y2VsbC1jeWNsZSIpKS50b0JlKGJsb2IpOwogICAgfSBmaW5hbGx5IHsKICAgICAgdmkudXNlUmVhbFRpbWVycygpOwogICAgfQogIH0pOwogIGl0KCJsaXN0cyBvZmZsaW5lIElEcyBvbiBzdGFydHVwIHdpdGhvdXQgcmVhZGluZyBmaWxlIGJ5dGVzIiwgYXN5bmMgKCkgPT4gewogICAgY29uc3QgcmVhZCA9IHZpLmZuKCk7CiAgICB2aS5zdHViR2xvYmFsKCJjYWNoZXMiLCB7IG9wZW46IGFzeW5jICgpID0+ICh7IGtleXM6IGFzeW5jICgpID0+IFt7IHVybDogYCR7bG9jYXRpb24ub3JpZ2lufS9fX3N0dWR5X29mZmxpbmUvbG9jYWwlM0FjaGFwdGVyYCB9XSwgbWF0Y2g6IHJlYWQgfSkgfSk7CiAgICB0cnkgewogICAgICBleHBlY3QoYXdhaXQgbGlzdE9mZmxpbmVNZWRpYUlkcygpKS50b0VxdWFsKFsibG9jYWw6Y2hhcHRlciJdKTsKICAgICAgZXhwZWN0KHJlYWQpLm5vdC50b0hhdmVCZWVuQ2FsbGVkKCk7CiAgICB9IGZpbmFsbHkgeyB2aS51bnN0dWJBbGxHbG9iYWxzKCk7IH0KICB9KTsKfSk7
+import { describe, expect, it, vi } from "vitest";
+import { MediaMemoryCache } from "@/lib/media-memory-cache";
+import { emptyCatalog, localItemsInFolder, moveStudyFolder, renameStudyFolder, studyFolderPath, type StudyItem } from "@/lib/study-library";
+import { listOfflineMediaIds } from "@/lib/local-pdf-store";
+import { studySearchSchema } from "@/lib/study-search";
+
+const item: StudyItem = {
+  id: "local:chapter", localId: "chapter", name: "chapter.pdf", kind: "pdf",
+  size: 16, date: 100, caption: "Original/chapter.pdf", folderId: "", tags: "",
+  notes: "", status: "not-started", starred: false,
+};
+const catalog = { ...emptyCatalog(), folders: [{ id: "biology", name: "Biology", parentId: "" }], items: [item] };
+
+describe("workspace organization", () => {
+  it("imports local metadata into the selected virtual folder without changing the original reference", () => {
+    const result = localItemsInFolder([item], catalog, "biology");
+    expect(result[0]).toEqual({ ...item, folderId: "biology" });
+    expect(item.folderId).toBe("");
+    expect(result[0]?.localId).toBe("chapter");
+    expect(result[0]?.caption).toBe("Original/chapter.pdf");
+  });
+  it("renames a virtual folder while preserving file and source metadata", () => {
+    const result = renameStudyFolder(catalog, "biology", "  Botany  ");
+    expect(result.folders[0]?.name).toBe("Botany");
+    expect(result.items).toBe(catalog.items);
+    expect(catalog.folders[0]?.name).toBe("Biology");
+  });
+  it("builds full folder paths and re-parents folders without changing file assignments", () => {
+    const nested = {
+      ...catalog,
+      folders: [
+        { id: "biology", name: "Biology", parentId: "" },
+        { id: "cycle", name: "Cell cycle", parentId: "biology" },
+        { id: "mitosis", name: "Mitosis", parentId: "cycle" },
+      ],
+      items: [{ ...item, folderId: "mitosis" }],
+    };
+    expect(studyFolderPath(nested, "mitosis")).toBe("Biology / Cell cycle / Mitosis");
+    const moved = moveStudyFolder(nested, "cycle", "");
+    expect(studyFolderPath(moved, "mitosis")).toBe("Cell cycle / Mitosis");
+    expect(moved.items[0]?.folderId).toBe("mitosis");
+    expect(nested.folders[1]?.parentId).toBe("biology");
+  });
+  it("prevents moving a folder inside itself or one of its descendants", () => {
+    const nested = {
+      ...catalog,
+      folders: [
+        { id: "biology", name: "Biology", parentId: "" },
+        { id: "cycle", name: "Cell cycle", parentId: "biology" },
+      ],
+    };
+    expect(() => moveStudyFolder(nested, "biology", "cycle")).toThrow("inside itself");
+  });
+  it("keeps folder, size and view selection in validated route state", () => {
+    const state = studySearchSchema.parse({ folder: "biology", tag: "Revision", minMB: "10", maxMB: "50", view: "list", page: 2 });
+    expect(state).toMatchObject({ folder: "biology", tag: "Revision", minMB: "10", maxMB: "50", view: "list", page: 2 });
+  });
+});
+
+describe("bounded repeated opening", () => {
+  it("reuses the same completed preview without copying its bytes", () => {
+    const cache = new MediaMemoryCache();
+    const blob = new Blob(["%PDF-1.7"]);
+    cache.put("chapter", blob);
+    expect(cache.get("chapter")).toBe(blob);
+  });
+  it("never retains more than 100 MiB of completed previews", () => {
+    const cache = new MediaMemoryCache();
+    const blob = new Blob(["bounded"]);
+    Object.defineProperty(blob, "size", { value: 60 * 1024 ** 2 });
+    cache.put("first", blob); cache.put("second", blob);
+    expect(cache.get("first")).toBeNull();
+    expect(cache.get("second")).toBe(blob);
+  });
+  it("does not retain a preview larger than 100 MiB", () => {
+    const cache = new MediaMemoryCache();
+    const blob = new Blob(["oversize"]);
+    Object.defineProperty(blob, "size", { value: 116 * 1024 ** 2 });
+    cache.put("large", blob);
+    expect(cache.get("large")).toBeNull();
+  });
+  it("reuses a 57 MiB completed note for the whole active app session", () => {
+    const cache = new MediaMemoryCache();
+    const blob = new Blob(["PDF"]);
+    Object.defineProperty(blob, "size", { value: 57 * 1024 ** 2 });
+    vi.useFakeTimers();
+    try {
+      cache.put("tg:biology:cell-cycle", blob);
+      vi.advanceTimersByTime(60 * 60 * 1000);
+      expect(cache.get("tg:biology:cell-cycle")).toBe(blob);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("lists offline IDs on startup without reading file bytes", async () => {
+    const read = vi.fn();
+    vi.stubGlobal("caches", { open: async () => ({ keys: async () => [{ url: `${location.origin}/__study_offline/local%3Achapter` }], match: read }) });
+    try {
+      expect(await listOfflineMediaIds()).toEqual(["local:chapter"]);
+      expect(read).not.toHaveBeenCalled();
+    } finally { vi.unstubAllGlobals(); }
+  });
+});

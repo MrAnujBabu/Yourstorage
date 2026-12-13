@@ -1,1 +1,565 @@
-aW1wb3J0IHsgaXNQZGZOYW1lLCB0eXBlIFBkZkZvbGRlciwgdHlwZSBQZGZSZWNvcmQgfSBmcm9tICJAL2xpYi9wZGYtdXRpbHMiOwppbXBvcnQgeyBjYXRhbG9nU2NoZW1hLCBlbXB0eUNhdGFsb2csIG1lZGlhS2luZCwgdHlwZSBTdHVkeUNhdGFsb2cgfSBmcm9tICJAL2xpYi9zdHVkeS1saWJyYXJ5IjsKaW1wb3J0IHsKICBkZXZpY2VWYXVsdFNjaGVtYSwKICBpc0RldmljZUtleSwKICB2YXVsdFNjaGVtYSwKICB0eXBlIERldmljZVNlc3Npb24sCiAgdHlwZSBTZXNzaW9uVmF1bHQsCn0gZnJvbSAiQC9saWIvc2Vzc2lvbi12YXVsdCI7CmltcG9ydCB7IGJhY2t1cFN0YXRlU2NoZW1hLCBlbXB0eUJhY2t1cFN0YXRlLCB0eXBlIEJhY2t1cFN0YXRlIH0gZnJvbSAiQC9saWIvd29ya3NwYWNlLWJhY2t1cCI7Cgpjb25zdCBEQVRBQkFTRV9OQU1FID0gInBkZi1yZWNlaXZlci1sb2NhbCI7CmNvbnN0IFNUT1JFX05BTUUgPSAibGlicmFyeSI7CmNvbnN0IFNOQVBTSE9UX0lEID0gImN1cnJlbnQiOwoKLyoqIFVJLW9ubHkgcHJlZmVyZW5jZTogbm8gY2F0YWxvZywgbWVkaWEgb3IgbG9naW4gbWF0ZXJpYWwgaXMgc3RvcmVkIGhlcmUuICovCmV4cG9ydCBmdW5jdGlvbiBsb2FkTGlicmFyeUZpbHRlcnNFeHBhbmRlZChrZXkgPSAic3R1ZHktbGlicmFyeS1maWx0ZXJzLWV4cGFuZGVkIik6IGJvb2xlYW4gewogIHRyeSB7CiAgICByZXR1cm4gd2luZG93LmxvY2FsU3RvcmFnZS5nZXRJdGVtKGtleSkgIT09ICJmYWxzZSI7CiAgfSBjYXRjaCB7CiAgICByZXR1cm4gdHJ1ZTsKICB9Cn0KCmV4cG9ydCBmdW5jdGlvbiBzYXZlTGlicmFyeUZpbHRlcnNFeHBhbmRlZChleHBhbmRlZDogYm9vbGVhbiwga2V5ID0gInN0dWR5LWxpYnJhcnktZmlsdGVycy1leHBhbmRlZCIpOiB2b2lkIHsKICB0cnkgewogICAgd2luZG93LmxvY2FsU3RvcmFnZS5zZXRJdGVtKGtleSwgU3RyaW5nKGV4cGFuZGVkKSk7CiAgfSBjYXRjaCB7CiAgICAvLyBUaGUgdG9nZ2xlIHN0aWxsIHdvcmtzIGluIG1lbW9yeSB3aGVuIGJyb3dzZXIgc3RvcmFnZSBpcyB1bmF2YWlsYWJsZS4KICB9Cn0KCmV4cG9ydCBpbnRlcmZhY2UgU2NhblByb2dyZXNzIHsKICBlbnRyaWVzOiBudW1iZXI7CiAgcGRmczogbnVtYmVyOwp9CgpleHBvcnQgaW50ZXJmYWNlIExpYnJhcnlTbmFwc2hvdCB7CiAgZm9sZGVyczogUGRmRm9sZGVyW107CiAgZmlsZXM6IFBkZlJlY29yZFtdOwp9CgppbnRlcmZhY2UgU3RvcmVkU25hcHNob3QgZXh0ZW5kcyBMaWJyYXJ5U25hcHNob3QgewogIGlkOiB0eXBlb2YgU05BUFNIT1RfSUQ7Cn0KCnR5cGUgUGVybWlzc2lvbkNhcGFibGVIYW5kbGUgPSBGaWxlU3lzdGVtSGFuZGxlICYgewogIHF1ZXJ5UGVybWlzc2lvbj86IChkZXNjcmlwdG9yOiB7IG1vZGU6ICJyZWFkIiB9KSA9PiBQcm9taXNlPFBlcm1pc3Npb25TdGF0ZT47CiAgcmVxdWVzdFBlcm1pc3Npb24/OiAoZGVzY3JpcHRvcjogeyBtb2RlOiAicmVhZCIgfSkgPT4gUHJvbWlzZTxQZXJtaXNzaW9uU3RhdGU+Owp9OwoKdHlwZSBJdGVyYWJsZURpcmVjdG9yeUhhbmRsZSA9IEZpbGVTeXN0ZW1EaXJlY3RvcnlIYW5kbGUgJiB7CiAgdmFsdWVzOiAoKSA9PiBBc3luY0l0ZXJhYmxlSXRlcmF0b3I8RmlsZVN5c3RlbUhhbmRsZT47Cn07Cgp0eXBlIERpcmVjdG9yeVBpY2tlciA9IChvcHRpb25zOiB7IG1vZGU6ICJyZWFkIiB9KSA9PiBQcm9taXNlPEZpbGVTeXN0ZW1EaXJlY3RvcnlIYW5kbGU+OwoKZnVuY3Rpb24gY3JlYXRlTG9jYWxJZCgpOiBzdHJpbmcgewogIHJldHVybiBnbG9iYWxUaGlzLmNyeXB0bz8ucmFuZG9tVVVJRD8uKCkgPz8gYGxvY2FsLSR7RGF0ZS5ub3coKX1gOwp9CgpleHBvcnQgZnVuY3Rpb24gc3VwcG9ydHNEaXJlY3RvcnlQaWNrZXIoKTogYm9vbGVhbiB7CiAgaWYgKHR5cGVvZiB3aW5kb3cgPT09ICJ1bmRlZmluZWQiKSByZXR1cm4gZmFsc2U7CiAgLy8gc2hvd0RpcmVjdG9yeVBpY2tlciBpcyByZWplY3RlZCBieSBicm93c2VycyB3aGVuIHRoZSBhcHAgaXMgaW5zaWRlIGEgY3Jvc3Mtb3JpZ2luIHByZXZpZXcgZnJhbWUuCiAgaWYgKHdpbmRvdy5zZWxmICE9PSB3aW5kb3cudG9wKSByZXR1cm4gZmFsc2U7CiAgcmV0dXJuICgKICAgIHR5cGVvZiAod2luZG93IGFzIHVua25vd24gYXMgeyBzaG93RGlyZWN0b3J5UGlja2VyPzogRGlyZWN0b3J5UGlja2VyIH0pLnNob3dEaXJlY3RvcnlQaWNrZXIgPT09CiAgICAiZnVuY3Rpb24iCiAgKTsKfQoKZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGVuc3VyZVJlYWRQZXJtaXNzaW9uKGhhbmRsZTogRmlsZVN5c3RlbUhhbmRsZSk6IFByb21pc2U8Ym9vbGVhbj4gewogIGNvbnN0IHBlcm1pc3Npb25IYW5kbGUgPSBoYW5kbGUgYXMgUGVybWlzc2lvbkNhcGFibGVIYW5kbGU7CiAgaWYgKCFwZXJtaXNzaW9uSGFuZGxlLnF1ZXJ5UGVybWlzc2lvbiB8fCAhcGVybWlzc2lvbkhhbmRsZS5yZXF1ZXN0UGVybWlzc2lvbikgewogICAgcmV0dXJuIHRydWU7CiAgfQoKICBjb25zdCBjdXJyZW50ID0gYXdhaXQgcGVybWlzc2lvbkhhbmRsZS5xdWVyeVBlcm1pc3Npb24oeyBtb2RlOiAicmVhZCIgfSk7CiAgaWYgKGN1cnJlbnQgPT09ICJncmFudGVkIikgcmV0dXJuIHRydWU7CiAgaWYgKGN1cnJlbnQgPT09ICJkZW5pZWQiKSByZXR1cm4gZmFsc2U7CiAgcmV0dXJuIChhd2FpdCBwZXJtaXNzaW9uSGFuZGxlLnJlcXVlc3RQZXJtaXNzaW9uKHsgbW9kZTogInJlYWQiIH0pKSA9PT0gImdyYW50ZWQiOwp9CgovKioKICogTGlua2VkIGZvbGRlcnMgdGhlIGJyb3dzZXIgd2lsbCBhc2sgYWJvdXQgYWdhaW4gKHR5cGljYWxseSBhZnRlciBhIHJlc3RhcnQpLgogKiBPbmx5IHJlYWRzIHRoZSBwZXJtaXNzaW9uIHN0YXRlOyBpdCBuZXZlciBzaG93cyBhIHByb21wdC4KICovCmV4cG9ydCBhc3luYyBmdW5jdGlvbiBmb2xkZXJzTmVlZGluZ0FjY2Vzcyhmb2xkZXJzOiBQZGZGb2xkZXJbXSk6IFByb21pc2U8c3RyaW5nW10+IHsKICBjb25zdCB3YWl0aW5nOiBzdHJpbmdbXSA9IFtdOwogIGZvciAoY29uc3QgZm9sZGVyIG9mIGZvbGRlcnMpIHsKICAgIGNvbnN0IGhhbmRsZSA9IGZvbGRlci5oYW5kbGUgYXMgUGVybWlzc2lvbkNhcGFibGVIYW5kbGUgfCB1bmRlZmluZWQ7CiAgICBpZiAoIWhhbmRsZT8ucXVlcnlQZXJtaXNzaW9uKSBjb250aW51ZTsKICAgIHRyeSB7CiAgICAgIGlmICgoYXdhaXQgaGFuZGxlLnF1ZXJ5UGVybWlzc2lvbih7IG1vZGU6ICJyZWFkIiB9KSkgPT09ICJwcm9tcHQiKSB3YWl0aW5nLnB1c2goZm9sZGVyLmlkKTsKICAgIH0gY2F0Y2ggewogICAgICAvLyBBIGhhbmRsZSB0aGUgYnJvd3NlciBjYW4gbm8gbG9uZ2VyIGRlc2NyaWJlIGlzIGxlZnQgZm9yIHRoZSBvcGVuLWZpbGUgZXJyb3IgcGF0aC4KICAgIH0KICB9CiAgcmV0dXJuIHdhaXRpbmc7Cn0KCi8qKgogKiBBc2tzIHRoZSBicm93c2VyIGZvciByZWFkIGFjY2VzcyB0byB0aGUgZ2l2ZW4gZm9sZGVycy4gTXVzdCBydW4gZnJvbSBhIHRhcC4KICogUmV0dXJucyB0aGUgZm9sZGVycyB0aGF0IHN0aWxsIG5lZWQgYWNjZXNzLCBzbyB0aGUgdXNlciBjYW4gdGFwIGFnYWluIGZvciB0aGVtLgogKi8KZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHJlZ3JhbnRGb2xkZXJBY2Nlc3MoZm9sZGVyczogUGRmRm9sZGVyW10pOiBQcm9taXNlPHN0cmluZ1tdPiB7CiAgY29uc3Qgd2FpdGluZzogc3RyaW5nW10gPSBbXTsKICBmb3IgKGNvbnN0IGZvbGRlciBvZiBmb2xkZXJzKSB7CiAgICBpZiAoIWZvbGRlci5oYW5kbGUpIGNvbnRpbnVlOwogICAgdHJ5IHsKICAgICAgaWYgKCEoYXdhaXQgZW5zdXJlUmVhZFBlcm1pc3Npb24oZm9sZGVyLmhhbmRsZSkpKSB3YWl0aW5nLnB1c2goZm9sZGVyLmlkKTsKICAgIH0gY2F0Y2ggewogICAgICB3YWl0aW5nLnB1c2goZm9sZGVyLmlkKTsKICAgIH0KICB9CiAgcmV0dXJuIHdhaXRpbmc7Cn0KCmV4cG9ydCBhc3luYyBmdW5jdGlvbiBzY2FuRGlyZWN0b3J5KAogIGRpcmVjdG9yeTogRmlsZVN5c3RlbURpcmVjdG9yeUhhbmRsZSwKICByb290SWQ6IHN0cmluZywKICBvblByb2dyZXNzPzogKHByb2dyZXNzOiBTY2FuUHJvZ3Jlc3MpID0+IHZvaWQsCiAgaW5jbHVkZU1lZGlhID0gZmFsc2UsCik6IFByb21pc2U8UGRmUmVjb3JkW10+IHsKICBjb25zdCBmaWxlczogUGRmUmVjb3JkW10gPSBbXTsKICBsZXQgZW50cmllcyA9IDA7CgogIGFzeW5jIGZ1bmN0aW9uIHdhbGsoCiAgICBjdXJyZW50RGlyZWN0b3J5OiBGaWxlU3lzdGVtRGlyZWN0b3J5SGFuZGxlLAogICAgcGFyZW50UGF0aDogc3RyaW5nW10sCiAgKTogUHJvbWlzZTx2b2lkPiB7CiAgICBjb25zdCBpdGVyYWJsZSA9IGN1cnJlbnREaXJlY3RvcnkgYXMgSXRlcmFibGVEaXJlY3RvcnlIYW5kbGU7CiAgICBpZiAodHlwZW9mIGl0ZXJhYmxlLnZhbHVlcyAhPT0gImZ1bmN0aW9uIikgewogICAgICB0aHJvdyBuZXcgRXJyb3IoIlRoaXMgYnJvd3NlciBjYW5ub3QgcmVhZCB0aGUgc2VsZWN0ZWQgZm9sZGVyLiBBZGQgdGhlIFBERiBmaWxlcyBpbnN0ZWFkLiIpOwogICAgfQoKICAgIGZvciBhd2FpdCAoY29uc3QgZW50cnkgb2YgaXRlcmFibGUudmFsdWVzKCkpIHsKICAgICAgZW50cmllcyArPSAxOwoKICAgICAgaWYgKGVudHJ5LmtpbmQgPT09ICJkaXJlY3RvcnkiKSB7CiAgICAgICAgYXdhaXQgd2FsayhlbnRyeSBhcyBGaWxlU3lzdGVtRGlyZWN0b3J5SGFuZGxlLCBbLi4ucGFyZW50UGF0aCwgZW50cnkubmFtZV0pOwogICAgICB9IGVsc2UgaWYgKGluY2x1ZGVNZWRpYSA/IG1lZGlhS2luZChlbnRyeS5uYW1lKSAhPT0gbnVsbCA6IGlzUGRmTmFtZShlbnRyeS5uYW1lKSkgewogICAgICAgIGNvbnN0IGZpbGVIYW5kbGUgPSBlbnRyeSBhcyBGaWxlU3lzdGVtRmlsZUhhbmRsZTsKICAgICAgICAvLyBnZXRGaWxlKCkgZXhwb3NlcyBsb2NhbCBtZXRhZGF0YSBhbmQgYSBkaXNrLWJhY2tlZCBGaWxlLiBObyBieXRlcyBhcmUgc2VudCBhbnl3aGVyZS4KICAgICAgICBjb25zdCBmaWxlID0gYXdhaXQgZmlsZUhhbmRsZS5nZXRGaWxlKCk7CiAgICAgICAgY29uc3QgcmVsYXRpdmVQYXRoID0gWy4uLnBhcmVudFBhdGgsIGVudHJ5Lm5hbWVdLmpvaW4oIi8iKTsKICAgICAgICBmaWxlcy5wdXNoKHsKICAgICAgICAgIGlkOiBgJHtyb290SWR9OiR7cmVsYXRpdmVQYXRofWAsCiAgICAgICAgICByb290SWQsCiAgICAgICAgICByb290TmFtZTogZGlyZWN0b3J5Lm5hbWUsCiAgICAgICAgICBuYW1lOiBlbnRyeS5uYW1lLAogICAgICAgICAgcmVsYXRpdmVQYXRoLAogICAgICAgICAgc2l6ZTogZmlsZS5zaXplLAogICAgICAgICAgbGFzdE1vZGlmaWVkOiBmaWxlLmxhc3RNb2RpZmllZCwKICAgICAgICAgIHNvdXJjZTogImRpcmVjdG9yeSIsCiAgICAgICAgICBoYW5kbGU6IGZpbGVIYW5kbGUsCiAgICAgICAgfSk7CiAgICAgIH0KCiAgICAgIGlmIChlbnRyaWVzICUgMjAgPT09IDApIG9uUHJvZ3Jlc3M/Lih7IGVudHJpZXMsIHBkZnM6IGZpbGVzLmxlbmd0aCB9KTsKICAgIH0KICB9CgogIGF3YWl0IHdhbGsoZGlyZWN0b3J5LCBbXSk7CiAgb25Qcm9ncmVzcz8uKHsgZW50cmllcywgcGRmczogZmlsZXMubGVuZ3RoIH0pOwogIHJldHVybiBmaWxlczsKfQoKZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHBpY2tQZGZGb2xkZXIoCiAgb25Qcm9ncmVzcz86IChwcm9ncmVzczogU2NhblByb2dyZXNzKSA9PiB2b2lkLAogIGluY2x1ZGVNZWRpYSA9IGZhbHNlLAopOiBQcm9taXNlPExpYnJhcnlTbmFwc2hvdD4gewogIGlmICghc3VwcG9ydHNEaXJlY3RvcnlQaWNrZXIoKSkgewogICAgdGhyb3cgbmV3IEVycm9yKCJGb2xkZXIgbGlua2luZyBpcyBub3Qgc3VwcG9ydGVkIGluIHRoaXMgYnJvd3Nlci4iKTsKICB9CgogIGNvbnN0IHBpY2tlciA9ICh3aW5kb3cgYXMgdW5rbm93biBhcyB7IHNob3dEaXJlY3RvcnlQaWNrZXI6IERpcmVjdG9yeVBpY2tlciB9KQogICAgLnNob3dEaXJlY3RvcnlQaWNrZXI7CiAgY29uc3QgaGFuZGxlID0gYXdhaXQgcGlja2VyLmNhbGwod2luZG93LCB7IG1vZGU6ICJyZWFkIiB9KTsKICBjb25zdCByb290SWQgPSBjcmVhdGVMb2NhbElkKCk7CiAgY29uc3QgZmlsZXMgPSBhd2FpdCBzY2FuRGlyZWN0b3J5KGhhbmRsZSwgcm9vdElkLCBvblByb2dyZXNzLCBpbmNsdWRlTWVkaWEpOwoKICByZXR1cm4gewogICAgZm9sZGVyczogWwogICAgICB7CiAgICAgICAgaWQ6IHJvb3RJZCwKICAgICAgICBuYW1lOiBoYW5kbGUubmFtZSwKICAgICAgICBhZGRlZEF0OiBEYXRlLm5vdygpLAogICAgICAgIHNvdXJjZTogImRpcmVjdG9yeSIsCiAgICAgICAgaGFuZGxlLAogICAgICB9LAogICAgXSwKICAgIGZpbGVzLAogIH07Cn0KCmV4cG9ydCBmdW5jdGlvbiBjcmVhdGVTZXNzaW9uUGRmTGlicmFyeSgKICBzZWxlY3RlZEZpbGVzOiBGaWxlW10sCiAgaW5jbHVkZU1lZGlhID0gZmFsc2UsCik6IExpYnJhcnlTbmFwc2hvdCB7CiAgY29uc3QgcGRmRmlsZXMgPSBzZWxlY3RlZEZpbGVzLmZpbHRlcigoZmlsZSkgPT4KICAgIGluY2x1ZGVNZWRpYSA/IG1lZGlhS2luZChmaWxlLm5hbWUsIGZpbGUudHlwZSkgIT09IG51bGwgOiBpc1BkZk5hbWUoZmlsZS5uYW1lKSwKICApOwogIGlmIChwZGZGaWxlcy5sZW5ndGggPT09IDApIHsKICAgIHRocm93IG5ldyBFcnJvcigiTm8gUERGIGZpbGVzIHdlcmUgZm91bmQgaW4gdGhhdCBzZWxlY3Rpb24uIik7CiAgfQoKICBjb25zdCBmaXJzdFBhdGggPSBwZGZGaWxlc1swXT8ud2Via2l0UmVsYXRpdmVQYXRoID8/ICIiOwogIGNvbnN0IHJvb3ROYW1lID0gZmlyc3RQYXRoLnNwbGl0KCIvIilbMF0gfHwgIlNlbGVjdGVkIFBERnMiOwogIGNvbnN0IHJvb3RJZCA9IGNyZWF0ZUxvY2FsSWQoKTsKICBjb25zdCBmaWxlcyA9IHBkZkZpbGVzLm1hcCgoZmlsZSkgPT4gewogICAgY29uc3QgcmVsYXRpdmVQYXRoID0gZmlsZS53ZWJraXRSZWxhdGl2ZVBhdGgKICAgICAgPyBmaWxlLndlYmtpdFJlbGF0aXZlUGF0aC5zcGxpdCgiLyIpLnNsaWNlKDEpLmpvaW4oIi8iKSB8fCBmaWxlLm5hbWUKICAgICAgOiBmaWxlLm5hbWU7CgogICAgcmV0dXJuIHsKICAgICAgaWQ6IGAke3Jvb3RJZH06JHtyZWxhdGl2ZVBhdGh9YCwKICAgICAgcm9vdElkLAogICAgICByb290TmFtZSwKICAgICAgbmFtZTogZmlsZS5uYW1lLAogICAgICByZWxhdGl2ZVBhdGgsCiAgICAgIHNpemU6IGZpbGUuc2l6ZSwKICAgICAgbGFzdE1vZGlmaWVkOiBmaWxlLmxhc3RNb2RpZmllZCwKICAgICAgc291cmNlOiAic2Vzc2lvbiIgYXMgY29uc3QsCiAgICAgIGZpbGUsCiAgICB9OwogIH0pOwoKICByZXR1cm4gewogICAgZm9sZGVyczogWwogICAgICB7CiAgICAgICAgaWQ6IHJvb3RJZCwKICAgICAgICBuYW1lOiByb290TmFtZSwKICAgICAgICBhZGRlZEF0OiBEYXRlLm5vdygpLAogICAgICAgIHNvdXJjZTogInNlc3Npb24iLAogICAgICB9LAogICAgXSwKICAgIGZpbGVzLAogIH07Cn0KCi8vIFNlcGFyYXRlIG1ldGFkYXRhLW9ubHkgc25hcHNob3QuIFNlc3Npb24gRmlsZXMgYW5kIFRlbGVncmFtIHRva2VucyBuZXZlciBlbnRlciBpdC4KZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGxvYWRTdHVkeUNhdGFsb2coKTogUHJvbWlzZTxTdHVkeUNhdGFsb2c+IHsKICBjb25zdCBkYXRhYmFzZSA9IGF3YWl0IG9wZW5EYXRhYmFzZSgpOwogIHRyeSB7CiAgICByZXR1cm4gYXdhaXQgbmV3IFByb21pc2UoKHJlc29sdmUsIHJlamVjdCkgPT4gewogICAgICBjb25zdCByZXF1ZXN0ID0gZGF0YWJhc2UKICAgICAgICAudHJhbnNhY3Rpb24oU1RPUkVfTkFNRSwgInJlYWRvbmx5IikKICAgICAgICAub2JqZWN0U3RvcmUoU1RPUkVfTkFNRSkKICAgICAgICAuZ2V0KCJzdHVkeS1jYXRhbG9nIik7CiAgICAgIHJlcXVlc3Qub25zdWNjZXNzID0gKCkgPT4gewogICAgICAgIGNvbnN0IHBhcnNlZCA9IGNhdGFsb2dTY2hlbWEuc2FmZVBhcnNlKHJlcXVlc3QucmVzdWx0Py5jYXRhbG9nKTsKICAgICAgICByZXNvbHZlKHBhcnNlZC5zdWNjZXNzID8gcGFyc2VkLmRhdGEgOiBlbXB0eUNhdGFsb2coKSk7CiAgICAgIH07CiAgICAgIHJlcXVlc3Qub25lcnJvciA9ICgpID0+IHJlamVjdChuZXcgRXJyb3IoIkNvdWxkIG5vdCByZXN0b3JlIHN0dWR5IGZvbGRlcnMuIikpOwogICAgfSk7CiAgfSBmaW5hbGx5IHsKICAgIGRhdGFiYXNlLmNsb3NlKCk7CiAgfQp9CgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gc2F2ZVN0dWR5Q2F0YWxvZyhjYXRhbG9nOiBTdHVkeUNhdGFsb2cpOiBQcm9taXNlPHZvaWQ+IHsKICBjb25zdCBzYWZlID0gY2F0YWxvZ1NjaGVtYS5wYXJzZShjYXRhbG9nKTsKICBjb25zdCBkYXRhYmFzZSA9IGF3YWl0IG9wZW5EYXRhYmFzZSgpOwogIHRyeSB7CiAgICBhd2FpdCBuZXcgUHJvbWlzZTx2b2lkPigocmVzb2x2ZSwgcmVqZWN0KSA9PiB7CiAgICAgIGNvbnN0IHRyYW5zYWN0aW9uID0gZGF0YWJhc2UudHJhbnNhY3Rpb24oU1RPUkVfTkFNRSwgInJlYWR3cml0ZSIpOwogICAgICB0cmFuc2FjdGlvbi5vbmNvbXBsZXRlID0gKCkgPT4gcmVzb2x2ZSgpOwogICAgICB0cmFuc2FjdGlvbi5vbmVycm9yID0gKCkgPT4KICAgICAgICByZWplY3QobmV3IEVycm9yKCJDb3VsZCBub3Qgc2F2ZSBzdHVkeSBmb2xkZXJzLiBFeHBvcnQgeW91ciBjYXRhbG9nIGFzIGEgYmFja3VwLiIpKTsKICAgICAgdHJhbnNhY3Rpb24ub25hYm9ydCA9IHRyYW5zYWN0aW9uLm9uZXJyb3I7CiAgICAgIHRyYW5zYWN0aW9uLm9iamVjdFN0b3JlKFNUT1JFX05BTUUpLnB1dCh7IGlkOiAic3R1ZHktY2F0YWxvZyIsIGNhdGFsb2c6IHNhZmUgfSk7CiAgICB9KTsKICB9IGZpbmFsbHkgewogICAgZGF0YWJhc2UuY2xvc2UoKTsKICB9Cn0KCmV4cG9ydCBhc3luYyBmdW5jdGlvbiByZWFkQ2F0YWxvZ0ZpbGUoZmlsZTogRmlsZSk6IFByb21pc2U8U3R1ZHlDYXRhbG9nPiB7CiAgaWYgKGZpbGUuc2l6ZSA+IDEwICogMTAyNCAqKiAyKSB0aHJvdyBuZXcgRXJyb3IoIkNhdGFsb2cgaW1wb3J0IG11c3QgYmUgdW5kZXIgMTAgTUIuIik7CiAgcmV0dXJuIGNhdGFsb2dTY2hlbWEucGFyc2UoSlNPTi5wYXJzZShhd2FpdCBmaWxlLnRleHQoKSkpOwp9CgovKiogVHJ1ZSB3aGVyZSB0aGUgYnJvd3NlciBjYW4gc3RyZWFtIGEgZG93bmxvYWQgc3RyYWlnaHQgdG8gYSB1c2VyLWNob3NlbiBmaWxlLiAqLwpleHBvcnQgZnVuY3Rpb24gY2FuU2F2ZU1lZGlhVG9EaXNrKCk6IGJvb2xlYW4gewogIHJldHVybiB0eXBlb2Ygd2luZG93ICE9PSAidW5kZWZpbmVkIiAmJiAic2hvd1NhdmVGaWxlUGlja2VyIiBpbiB3aW5kb3c7Cn0KCmV4cG9ydCBmdW5jdGlvbiByZXF1ZXN0TWVkaWFTYXZlSGFuZGxlKG5hbWU6IHN0cmluZyk6IFByb21pc2U8RmlsZVN5c3RlbUZpbGVIYW5kbGU+IHsKICB0eXBlIFNhdmVQaWNrZXIgPSAob3B0aW9uczogeyBzdWdnZXN0ZWROYW1lOiBzdHJpbmcgfSkgPT4gUHJvbWlzZTxGaWxlU3lzdGVtRmlsZUhhbmRsZT47CiAgY29uc3QgcGlja2VyID0gKHdpbmRvdyBhcyB1bmtub3duIGFzIHsgc2hvd1NhdmVGaWxlUGlja2VyPzogU2F2ZVBpY2tlciB9KS5zaG93U2F2ZUZpbGVQaWNrZXI7CiAgaWYgKCFwaWNrZXIpCiAgICB0aHJvdyBuZXcgRXJyb3IoIlRoaXMgYnJvd3NlciBjYW5ub3QgY2hvb3NlIGEgc2F2ZSBsb2NhdGlvbi4gVXNlIHRoZSBzYXZlIGJ1dHRvbiBhZnRlciB0aGUgZG93bmxvYWQgZmluaXNoZXMuIik7CiAgcmV0dXJuIHBpY2tlci5jYWxsKHdpbmRvdywgeyBzdWdnZXN0ZWROYW1lOiBuYW1lIH0pOwp9CgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gc2F2ZU1lZGlhVG9EaXNrKAogIG5hbWU6IHN0cmluZywKICBjaHVua3M6IEFzeW5jSXRlcmFibGU8VWludDhBcnJheTxBcnJheUJ1ZmZlcj4+LAogIGhhbmRsZT86IEZpbGVTeXN0ZW1GaWxlSGFuZGxlLAopOiBQcm9taXNlPEZpbGU+IHsKICBjb25zdCB0YXJnZXQgPSBoYW5kbGUgPz8gKGF3YWl0IHJlcXVlc3RNZWRpYVNhdmVIYW5kbGUobmFtZSkpOwogIGNvbnN0IHdyaXRhYmxlID0gYXdhaXQgdGFyZ2V0LmNyZWF0ZVdyaXRhYmxlKCk7CiAgdHJ5IHsKICAgIGZvciBhd2FpdCAoY29uc3QgY2h1bmsgb2YgY2h1bmtzKSBhd2FpdCB3cml0YWJsZS53cml0ZShjaHVuayk7CiAgICBhd2FpdCB3cml0YWJsZS5jbG9zZSgpOwogICAgcmV0dXJuIGF3YWl0IHRhcmdldC5nZXRGaWxlKCk7CiAgfSBjYXRjaCAoZXJyb3IpIHsKICAgIGF3YWl0IHdyaXRhYmxlLmFib3J0KCk7CiAgICB0aHJvdyBlcnJvcjsKICB9Cn0KCmV4cG9ydCBhc3luYyBmdW5jdGlvbiBsb2FkVGVsZWdyYW1WYXVsdCgpOiBQcm9taXNlPFNlc3Npb25WYXVsdCB8IG51bGw+IHsKICBjb25zdCBkYXRhYmFzZSA9IGF3YWl0IG9wZW5EYXRhYmFzZSgpOwogIHRyeSB7CiAgICByZXR1cm4gYXdhaXQgbmV3IFByb21pc2UoKHJlc29sdmUsIHJlamVjdCkgPT4gewogICAgICBjb25zdCByZXF1ZXN0ID0gZGF0YWJhc2UKICAgICAgICAudHJhbnNhY3Rpb24oU1RPUkVfTkFNRSwgInJlYWRvbmx5IikKICAgICAgICAub2JqZWN0U3RvcmUoU1RPUkVfTkFNRSkKICAgICAgICAuZ2V0KCJ0ZWxlZ3JhbS12YXVsdCIpOwogICAgICByZXF1ZXN0Lm9uc3VjY2VzcyA9ICgpID0+IHsKICAgICAgICBjb25zdCBzYWZlID0gdmF1bHRTY2hlbWEuc2FmZVBhcnNlKHJlcXVlc3QucmVzdWx0Py52YXVsdCk7CiAgICAgICAgcmVzb2x2ZShzYWZlLnN1Y2Nlc3MgPyBzYWZlLmRhdGEgOiBudWxsKTsKICAgICAgfTsKICAgICAgcmVxdWVzdC5vbmVycm9yID0gKCkgPT4gcmVqZWN0KG5ldyBFcnJvcigiQ291bGQgbm90IHJlYWQgdGhlIHNhdmVkIFRlbGVncmFtIHNlc3Npb24uIikpOwogICAgfSk7CiAgfSBmaW5hbGx5IHsKICAgIGRhdGFiYXNlLmNsb3NlKCk7CiAgfQp9CmV4cG9ydCBhc3luYyBmdW5jdGlvbiBzYXZlVGVsZWdyYW1WYXVsdCh2YXVsdDogU2Vzc2lvblZhdWx0IHwgbnVsbCk6IFByb21pc2U8dm9pZD4gewogIGNvbnN0IGRhdGFiYXNlID0gYXdhaXQgb3BlbkRhdGFiYXNlKCk7CiAgdHJ5IHsKICAgIGF3YWl0IG5ldyBQcm9taXNlPHZvaWQ+KChyZXNvbHZlLCByZWplY3QpID0+IHsKICAgICAgY29uc3QgdHJhbnNhY3Rpb24gPSBkYXRhYmFzZS50cmFuc2FjdGlvbihTVE9SRV9OQU1FLCAicmVhZHdyaXRlIik7CiAgICAgIGNvbnN0IHN0b3JlID0gdHJhbnNhY3Rpb24ub2JqZWN0U3RvcmUoU1RPUkVfTkFNRSk7CiAgICAgIGlmICh2YXVsdCkgc3RvcmUucHV0KHsgaWQ6ICJ0ZWxlZ3JhbS12YXVsdCIsIHZhdWx0OiB2YXVsdFNjaGVtYS5wYXJzZSh2YXVsdCkgfSk7CiAgICAgIGVsc2Ugc3RvcmUuZGVsZXRlKCJ0ZWxlZ3JhbS12YXVsdCIpOwogICAgICB0cmFuc2FjdGlvbi5vbmNvbXBsZXRlID0gKCkgPT4gcmVzb2x2ZSgpOwogICAgICB0cmFuc2FjdGlvbi5vbmVycm9yID0gKCkgPT4KICAgICAgICByZWplY3QobmV3IEVycm9yKCJDb3VsZCBub3Qgc2F2ZSB0aGUgZW5jcnlwdGVkIFRlbGVncmFtIHNlc3Npb24uIikpOwogICAgfSk7CiAgfSBmaW5hbGx5IHsKICAgIGRhdGFiYXNlLmNsb3NlKCk7CiAgfQp9Cgphc3luYyBmdW5jdGlvbiByZWFkUmVjb3JkKGlkOiBzdHJpbmcsIGZhaWx1cmU6IHN0cmluZyk6IFByb21pc2U8UmVjb3JkPHN0cmluZywgdW5rbm93bj4gfCB1bmRlZmluZWQ+IHsKICBjb25zdCBkYXRhYmFzZSA9IGF3YWl0IG9wZW5EYXRhYmFzZSgpOwogIHRyeSB7CiAgICByZXR1cm4gYXdhaXQgbmV3IFByb21pc2UoKHJlc29sdmUsIHJlamVjdCkgPT4gewogICAgICBjb25zdCByZXF1ZXN0ID0gZGF0YWJhc2UudHJhbnNhY3Rpb24oU1RPUkVfTkFNRSwgInJlYWRvbmx5Iikub2JqZWN0U3RvcmUoU1RPUkVfTkFNRSkuZ2V0KGlkKTsKICAgICAgcmVxdWVzdC5vbnN1Y2Nlc3MgPSAoKSA9PiByZXNvbHZlKHJlcXVlc3QucmVzdWx0IGFzIFJlY29yZDxzdHJpbmcsIHVua25vd24+IHwgdW5kZWZpbmVkKTsKICAgICAgcmVxdWVzdC5vbmVycm9yID0gKCkgPT4gcmVqZWN0KG5ldyBFcnJvcihmYWlsdXJlKSk7CiAgICB9KTsKICB9IGZpbmFsbHkgewogICAgZGF0YWJhc2UuY2xvc2UoKTsKICB9Cn0KYXN5bmMgZnVuY3Rpb24gd3JpdGVSZWNvcmQoCiAgaWQ6IHN0cmluZywKICB2YWx1ZTogUmVjb3JkPHN0cmluZywgdW5rbm93bj4gfCBudWxsLAogIGZhaWx1cmU6IHN0cmluZywKKTogUHJvbWlzZTx2b2lkPiB7CiAgY29uc3QgZGF0YWJhc2UgPSBhd2FpdCBvcGVuRGF0YWJhc2UoKTsKICB0cnkgewogICAgYXdhaXQgbmV3IFByb21pc2U8dm9pZD4oKHJlc29sdmUsIHJlamVjdCkgPT4gewogICAgICBjb25zdCB0cmFuc2FjdGlvbiA9IGRhdGFiYXNlLnRyYW5zYWN0aW9uKFNUT1JFX05BTUUsICJyZWFkd3JpdGUiKTsKICAgICAgY29uc3Qgc3RvcmUgPSB0cmFuc2FjdGlvbi5vYmplY3RTdG9yZShTVE9SRV9OQU1FKTsKICAgICAgaWYgKHZhbHVlKSBzdG9yZS5wdXQoeyAuLi52YWx1ZSwgaWQgfSk7CiAgICAgIGVsc2Ugc3RvcmUuZGVsZXRlKGlkKTsKICAgICAgdHJhbnNhY3Rpb24ub25jb21wbGV0ZSA9ICgpID0+IHJlc29sdmUoKTsKICAgICAgdHJhbnNhY3Rpb24ub25lcnJvciA9ICgpID0+IHJlamVjdChuZXcgRXJyb3IoZmFpbHVyZSkpOwogICAgICB0cmFuc2FjdGlvbi5vbmFib3J0ID0gdHJhbnNhY3Rpb24ub25lcnJvcjsKICAgIH0pOwogIH0gZmluYWxseSB7CiAgICBkYXRhYmFzZS5jbG9zZSgpOwogIH0KfQoKLy8gIlN0YXkgY29ubmVjdGVkIG9uIHRoaXMgZGV2aWNlIjogdGhlIHNlYWxlZCBsb2dpbiBhbmQgaXRzIG5vbi1leHBvcnRhYmxlIGtleSBsaXZlCi8vIHRvZ2V0aGVyIGluIHRoaXMgd2Vic2l0ZSdzIHN0b3JhZ2UsIHNvIGEgcmVmcmVzaCBjYW4gcmVjb25uZWN0IHdpdGhvdXQgYXNraW5nIGFnYWluLgovLyBUaGUga2V5IGNhbm5vdCBiZSByZWFkIGJ5IHNjcmlwdHMgb3IgY29waWVkIHRvIGFub3RoZXIgYnJvd3NlciBvciBhZGRyZXNzLgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gbG9hZERldmljZVNlc3Npb24oKTogUHJvbWlzZTxEZXZpY2VTZXNzaW9uIHwgbnVsbD4gewogIGNvbnN0IHJlY29yZCA9IGF3YWl0IHJlYWRSZWNvcmQoInRlbGVncmFtLWRldmljZS1zZXNzaW9uIiwgIkNvdWxkIG5vdCByZWFkIHRoZSBzYXZlZCBUZWxlZ3JhbSBsb2dpbi4iKTsKICBjb25zdCB2YXVsdCA9IGRldmljZVZhdWx0U2NoZW1hLnNhZmVQYXJzZShyZWNvcmQ/LlsidmF1bHQiXSk7CiAgY29uc3Qga2V5ID0gcmVjb3JkPy5bImtleSJdOwogIHJldHVybiB2YXVsdC5zdWNjZXNzICYmIGlzRGV2aWNlS2V5KGtleSkgPyB7IGtleSwgdmF1bHQ6IHZhdWx0LmRhdGEgfSA6IG51bGw7Cn0KZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHNhdmVEZXZpY2VTZXNzaW9uKHNlc3Npb246IERldmljZVNlc3Npb24gfCBudWxsKTogUHJvbWlzZTx2b2lkPiB7CiAgaWYgKHNlc3Npb24gJiYgIWlzRGV2aWNlS2V5KHNlc3Npb24ua2V5KSkKICAgIHRocm93IG5ldyBFcnJvcigiVGhpcyBicm93c2VyIGNhbm5vdCBrZWVwIHRoZSBsb2dpbiBvbiB0aGlzIGRldmljZS4iKTsKICBhd2FpdCB3cml0ZVJlY29yZCgKICAgICJ0ZWxlZ3JhbS1kZXZpY2Utc2Vzc2lvbiIsCiAgICBzZXNzaW9uID8geyBrZXk6IHNlc3Npb24ua2V5LCB2YXVsdDogZGV2aWNlVmF1bHRTY2hlbWEucGFyc2Uoc2Vzc2lvbi52YXVsdCkgfSA6IG51bGwsCiAgICAiQ291bGQgbm90IHNhdmUgdGhlIFRlbGVncmFtIGxvZ2luIG9uIHRoaXMgZGV2aWNlLiIsCiAgKTsKfQoKLyoqIEJhY2t1cCBwcmVmZXJlbmNlcyBhbmQgdGhlIGxhc3QgYmFja3VwIHRpbWU7IGtlcHQgb3V0c2lkZSB0aGUgY2F0YWxvZyB0aGV5IGRlc2NyaWJlLiAqLwpleHBvcnQgYXN5bmMgZnVuY3Rpb24gbG9hZEJhY2t1cFN0YXRlKCk6IFByb21pc2U8QmFja3VwU3RhdGU+IHsKICBjb25zdCByZWNvcmQgPSBhd2FpdCByZWFkUmVjb3JkKCJ3b3Jrc3BhY2UtYmFja3VwIiwgIkNvdWxkIG5vdCByZWFkIGJhY2t1cCBzZXR0aW5ncy4iKTsKICBjb25zdCBwYXJzZWQgPSBiYWNrdXBTdGF0ZVNjaGVtYS5zYWZlUGFyc2UocmVjb3JkPy5bInN0YXRlIl0pOwogIHJldHVybiBwYXJzZWQuc3VjY2VzcyA/IHBhcnNlZC5kYXRhIDogZW1wdHlCYWNrdXBTdGF0ZSgpOwp9CmV4cG9ydCBhc3luYyBmdW5jdGlvbiBzYXZlQmFja3VwU3RhdGUoc3RhdGU6IEJhY2t1cFN0YXRlKTogUHJvbWlzZTx2b2lkPiB7CiAgYXdhaXQgd3JpdGVSZWNvcmQoCiAgICAid29ya3NwYWNlLWJhY2t1cCIsCiAgICB7IHN0YXRlOiBiYWNrdXBTdGF0ZVNjaGVtYS5wYXJzZShzdGF0ZSkgfSwKICAgICJDb3VsZCBub3Qgc2F2ZSBiYWNrdXAgc2V0dGluZ3MuIiwKICApOwp9CgovKiogQXNrcyB0aGUgYnJvd3NlciBub3QgdG8gY2xlYXIgdGhpcyB3ZWJzaXRlJ3Mgc2F2ZWQgbGlicmFyeSBhbmQgbG9naW4gb24gaXRzIG93bi4gKi8KZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHJlcXVlc3RQZXJzaXN0ZW50U3RvcmFnZSgpOiBQcm9taXNlPGJvb2xlYW4+IHsKICB0cnkgewogICAgcmV0dXJuIChhd2FpdCBuYXZpZ2F0b3Iuc3RvcmFnZT8ucGVyc2lzdD8uKCkpID8/IGZhbHNlOwogIH0gY2F0Y2ggewogICAgcmV0dXJuIGZhbHNlOwogIH0KfQoKY29uc3QgT0ZGTElORV9DQUNIRSA9ICJzdHVkeS1tZWRpYS1leHBsaWNpdC12MSI7CmZ1bmN0aW9uIG9mZmxpbmVVcmwoaWQ6IHN0cmluZyk6IHN0cmluZyB7CiAgcmV0dXJuIGAke2xvY2F0aW9uLm9yaWdpbn0vX19zdHVkeV9vZmZsaW5lLyR7ZW5jb2RlVVJJQ29tcG9uZW50KGlkKX1gOwp9Ci8qKiBMaXN0IG1ldGFkYXRhIHdpdGhvdXQgbG9hZGluZyBldmVyeSBzYXZlZCBtZWRpYSBCbG9iIGF0IHN0YXJ0dXAuICovCmV4cG9ydCBhc3luYyBmdW5jdGlvbiBsaXN0T2ZmbGluZU1lZGlhSWRzKCk6IFByb21pc2U8c3RyaW5nW10+IHsKICBpZiAodHlwZW9mIGNhY2hlcyA9PT0gInVuZGVmaW5lZCIpIHJldHVybiBbXTsKICBjb25zdCBjYWNoZSA9IGF3YWl0IGNhY2hlcy5vcGVuKE9GRkxJTkVfQ0FDSEUpOwogIGNvbnN0IHByZWZpeCA9IGAke2xvY2F0aW9uLm9yaWdpbn0vX19zdHVkeV9vZmZsaW5lL2A7CiAgcmV0dXJuIChhd2FpdCBjYWNoZS5rZXlzKCkpLmZsYXRNYXAoKHJlcXVlc3QpID0+IHsKICAgIGlmICghcmVxdWVzdC51cmwuc3RhcnRzV2l0aChwcmVmaXgpKSByZXR1cm4gW107CiAgICB0cnkgeyByZXR1cm4gW2RlY29kZVVSSUNvbXBvbmVudChyZXF1ZXN0LnVybC5zbGljZShwcmVmaXgubGVuZ3RoKSldOyB9CiAgICBjYXRjaCB7IHJldHVybiBbXTsgfQogIH0pOwp9CgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gY2xlYXJPZmZsaW5lTWVkaWEoKTogUHJvbWlzZTx2b2lkPiB7CiAgaWYgKHR5cGVvZiBjYWNoZXMgIT09ICJ1bmRlZmluZWQiKSBhd2FpdCBjYWNoZXMuZGVsZXRlKE9GRkxJTkVfQ0FDSEUpOwp9CgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gYnJvd3NlclN0b3JhZ2VVc2FnZSgpOiBQcm9taXNlPHsgdXNhZ2U6IG51bWJlcjsgcXVvdGE6IG51bWJlciB9PiB7CiAgY29uc3QgZXN0aW1hdGUgPSBhd2FpdCBuYXZpZ2F0b3Iuc3RvcmFnZT8uZXN0aW1hdGU/LigpOwogIHJldHVybiB7IHVzYWdlOiBlc3RpbWF0ZT8udXNhZ2UgPz8gMCwgcXVvdGE6IGVzdGltYXRlPy5xdW90YSA/PyAwIH07Cn0KZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGdldE9mZmxpbmVNZWRpYShpZDogc3RyaW5nKTogUHJvbWlzZTxCbG9iIHwgbnVsbD4gewogIGlmICh0eXBlb2YgY2FjaGVzID09PSAidW5kZWZpbmVkIikgcmV0dXJuIG51bGw7CiAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihPRkZMSU5FX0NBQ0hFKTsKICBjb25zdCByZXNwb25zZSA9IGF3YWl0IGNhY2hlLm1hdGNoKG9mZmxpbmVVcmwoaWQpKTsKICByZXR1cm4gcmVzcG9uc2UgPyByZXNwb25zZS5ibG9iKCkgOiBudWxsOwp9CmV4cG9ydCBhc3luYyBmdW5jdGlvbiBzYXZlT2ZmbGluZU1lZGlhKGlkOiBzdHJpbmcsIGJsb2I6IEJsb2IpOiBQcm9taXNlPHZvaWQ+IHsKICBpZiAoYmxvYi5zaXplID4gMTAwICogMTAyNCAqKiAyKQogICAgdGhyb3cgbmV3IEVycm9yKAogICAgICAiT2ZmbGluZSBicm93c2VyIGNvcGllcyBhcmUgbGltaXRlZCB0byAxMDAgTUIgcGVyIGl0ZW0uIERvd25sb2FkIGxhcmdlciBmaWxlcyB0byBkaXNrLiIsCiAgICApOwogIGNvbnN0IGNhY2hlID0gYXdhaXQgY2FjaGVzLm9wZW4oT0ZGTElORV9DQUNIRSk7CiAgbGV0IHRvdGFsID0gYmxvYi5zaXplOwogIGZvciAoY29uc3QgcmVxdWVzdCBvZiBhd2FpdCBjYWNoZS5rZXlzKCkpIHsKICAgIGlmIChyZXF1ZXN0LnVybCA9PT0gb2ZmbGluZVVybChpZCkpIGNvbnRpbnVlOwogICAgY29uc3QgcmVzcG9uc2UgPSBhd2FpdCBjYWNoZS5tYXRjaChyZXF1ZXN0KTsKICAgIHRvdGFsICs9IE51bWJlcihyZXNwb25zZT8uaGVhZGVycy5nZXQoImNvbnRlbnQtbGVuZ3RoIikgPz8gMCk7CiAgfQogIGlmICh0b3RhbCA+IDUwMCAqIDEwMjQgKiogMikKICAgIHRocm93IG5ldyBFcnJvcigiT2ZmbGluZSBjYWNoZSBidWRnZXQgaXMgNTAwIE1CLiBSZW1vdmUgc2F2ZWQgY29waWVzIG9yIGRvd25sb2FkIHRvIGRpc2suIik7CiAgYXdhaXQgY2FjaGUucHV0KAogICAgb2ZmbGluZVVybChpZCksCiAgICBuZXcgUmVzcG9uc2UoYmxvYiwgewogICAgICBoZWFkZXJzOiB7ICJjb250ZW50LXR5cGUiOiBibG9iLnR5cGUsICJjb250ZW50LWxlbmd0aCI6IFN0cmluZyhibG9iLnNpemUpIH0sCiAgICB9KSwKICApOwp9CmV4cG9ydCBhc3luYyBmdW5jdGlvbiByZW1vdmVPZmZsaW5lTWVkaWEoaWQ6IHN0cmluZyk6IFByb21pc2U8dm9pZD4gewogIGNvbnN0IGNhY2hlID0gYXdhaXQgY2FjaGVzLm9wZW4oT0ZGTElORV9DQUNIRSk7CiAgYXdhaXQgY2FjaGUuZGVsZXRlKG9mZmxpbmVVcmwoaWQpKTsKfQoKZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGdldFBkZkZpbGUocmVjb3JkOiBQZGZSZWNvcmQsIGZvbGRlcj86IFBkZkZvbGRlcik6IFByb21pc2U8RmlsZT4gewogIGlmIChyZWNvcmQuZmlsZSkgcmV0dXJuIHJlY29yZC5maWxlOwogIGlmICghcmVjb3JkLmhhbmRsZSkgewogICAgdGhyb3cgbmV3IEVycm9yKCJUaGlzIFBERiBpcyBubyBsb25nZXIgYXZhaWxhYmxlLiBBZGQgaXQgYWdhaW4gZnJvbSB5b3VyIGxhcHRvcC4iKTsKICB9CiAgaWYgKGZvbGRlcj8uaGFuZGxlICYmICEoYXdhaXQgZW5zdXJlUmVhZFBlcm1pc3Npb24oZm9sZGVyLmhhbmRsZSkpKSB7CiAgICB0aHJvdyBuZXcgRXJyb3IoIkFsbG93IGZvbGRlciBhY2Nlc3MgdG8gb3BlbiB0aGlzIFBERi4gVGhlIGZpbGUgc3RpbGwgc3RheXMgb24geW91ciBsYXB0b3AuIik7CiAgfQogIHJldHVybiByZWNvcmQuaGFuZGxlLmdldEZpbGUoKTsKfQoKZnVuY3Rpb24gb3BlbkRhdGFiYXNlKCk6IFByb21pc2U8SURCRGF0YWJhc2U+IHsKICByZXR1cm4gbmV3IFByb21pc2UoKHJlc29sdmUsIHJlamVjdCkgPT4gewogICAgaWYgKHR5cGVvZiBpbmRleGVkREIgPT09ICJ1bmRlZmluZWQiKSB7CiAgICAgIHJlamVjdChuZXcgRXJyb3IoIlRoaXMgYnJvd3NlciBjYW5ub3QgcmVtZW1iZXIgbG9jYWwgZm9sZGVyIGxpbmtzLiIpKTsKICAgICAgcmV0dXJuOwogICAgfQoKICAgIGNvbnN0IHJlcXVlc3QgPSBpbmRleGVkREIub3BlbihEQVRBQkFTRV9OQU1FLCAxKTsKICAgIHJlcXVlc3Qub251cGdyYWRlbmVlZGVkID0gKCkgPT4gewogICAgICBjb25zdCBkYXRhYmFzZSA9IHJlcXVlc3QucmVzdWx0OwogICAgICBpZiAoIWRhdGFiYXNlLm9iamVjdFN0b3JlTmFtZXMuY29udGFpbnMoU1RPUkVfTkFNRSkpIHsKICAgICAgICBkYXRhYmFzZS5jcmVhdGVPYmplY3RTdG9yZShTVE9SRV9OQU1FLCB7IGtleVBhdGg6ICJpZCIgfSk7CiAgICAgIH0KICAgIH07CiAgICByZXF1ZXN0Lm9uc3VjY2VzcyA9ICgpID0+IHJlc29sdmUocmVxdWVzdC5yZXN1bHQpOwogICAgcmVxdWVzdC5vbmVycm9yID0gKCkgPT4KICAgICAgcmVqZWN0KHJlcXVlc3QuZXJyb3IgPz8gbmV3IEVycm9yKCJDb3VsZCBub3Qgb3BlbiBsb2NhbCBsaWJyYXJ5IHN0b3JhZ2UuIikpOwogICAgcmVxdWVzdC5vbmJsb2NrZWQgPSAoKSA9PiByZWplY3QobmV3IEVycm9yKCJMb2NhbCBsaWJyYXJ5IHN0b3JhZ2UgaXMgYmxvY2tlZCBieSBhbm90aGVyIHRhYi4iKSk7CiAgfSk7Cn0KCmV4cG9ydCBhc3luYyBmdW5jdGlvbiBsb2FkTGlicmFyeSgpOiBQcm9taXNlPExpYnJhcnlTbmFwc2hvdD4gewogIGNvbnN0IGRhdGFiYXNlID0gYXdhaXQgb3BlbkRhdGFiYXNlKCk7CiAgdHJ5IHsKICAgIHJldHVybiBhd2FpdCBuZXcgUHJvbWlzZTxMaWJyYXJ5U25hcHNob3Q+KChyZXNvbHZlLCByZWplY3QpID0+IHsKICAgICAgY29uc3QgdHJhbnNhY3Rpb24gPSBkYXRhYmFzZS50cmFuc2FjdGlvbihTVE9SRV9OQU1FLCAicmVhZG9ubHkiKTsKICAgICAgY29uc3QgcmVxdWVzdCA9IHRyYW5zYWN0aW9uLm9iamVjdFN0b3JlKFNUT1JFX05BTUUpLmdldChTTkFQU0hPVF9JRCk7CiAgICAgIHJlcXVlc3Qub25zdWNjZXNzID0gKCkgPT4gewogICAgICAgIGNvbnN0IHNuYXBzaG90ID0gcmVxdWVzdC5yZXN1bHQgYXMgU3RvcmVkU25hcHNob3QgfCB1bmRlZmluZWQ7CiAgICAgICAgcmVzb2x2ZSh7CiAgICAgICAgICBmb2xkZXJzOiBzbmFwc2hvdD8uZm9sZGVycyA/PyBbXSwKICAgICAgICAgIGZpbGVzOiBzbmFwc2hvdD8uZmlsZXMgPz8gW10sCiAgICAgICAgfSk7CiAgICAgIH07CiAgICAgIHJlcXVlc3Qub25lcnJvciA9ICgpID0+CiAgICAgICAgcmVqZWN0KHJlcXVlc3QuZXJyb3IgPz8gbmV3IEVycm9yKCJDb3VsZCBub3QgcmVzdG9yZSB0aGUgbG9jYWwgbGlicmFyeS4iKSk7CiAgICB9KTsKICB9IGZpbmFsbHkgewogICAgZGF0YWJhc2UuY2xvc2UoKTsKICB9Cn0KCmV4cG9ydCBhc3luYyBmdW5jdGlvbiBzYXZlTGlicmFyeShmb2xkZXJzOiBQZGZGb2xkZXJbXSwgZmlsZXM6IFBkZlJlY29yZFtdKTogUHJvbWlzZTx2b2lkPiB7CiAgY29uc3QgZGlyZWN0b3J5Rm9sZGVycyA9IGZvbGRlcnMuZmlsdGVyKChmb2xkZXIpID0+IGZvbGRlci5zb3VyY2UgPT09ICJkaXJlY3RvcnkiKTsKICBjb25zdCBkaXJlY3RvcnlJZHMgPSBuZXcgU2V0KGRpcmVjdG9yeUZvbGRlcnMubWFwKChmb2xkZXIpID0+IGZvbGRlci5pZCkpOwogIGNvbnN0IGRpcmVjdG9yeUZpbGVzID0gZmlsZXMKICAgIC5maWx0ZXIoKGZpbGUpID0+IGZpbGUuc291cmNlID09PSAiZGlyZWN0b3J5IiAmJiBkaXJlY3RvcnlJZHMuaGFzKGZpbGUucm9vdElkKSkKICAgIC5tYXAoKGZpbGUpID0+IHsKICAgICAgY29uc3QgeyBmaWxlOiBydW50aW1lRmlsZSwgLi4uc3RvcmFibGVGaWxlIH0gPSBmaWxlOwogICAgICB2b2lkIHJ1bnRpbWVGaWxlOwogICAgICByZXR1cm4gc3RvcmFibGVGaWxlOwogICAgfSk7CgogIGNvbnN0IGRhdGFiYXNlID0gYXdhaXQgb3BlbkRhdGFiYXNlKCk7CiAgdHJ5IHsKICAgIGNvbnN0IHRyYW5zYWN0aW9uID0gZGF0YWJhc2UudHJhbnNhY3Rpb24oU1RPUkVfTkFNRSwgInJlYWR3cml0ZSIpOwogICAgY29uc3QgY29tcGxldGVkID0gbmV3IFByb21pc2U8dm9pZD4oKHJlc29sdmUsIHJlamVjdCkgPT4gewogICAgICB0cmFuc2FjdGlvbi5vbmNvbXBsZXRlID0gKCkgPT4gcmVzb2x2ZSgpOwogICAgICB0cmFuc2FjdGlvbi5vbmVycm9yID0gKCkgPT4KICAgICAgICByZWplY3QodHJhbnNhY3Rpb24uZXJyb3IgPz8gbmV3IEVycm9yKCJDb3VsZCBub3QgcmVtZW1iZXIgdGhlIGxvY2FsIGxpYnJhcnkuIikpOwogICAgICB0cmFuc2FjdGlvbi5vbmFib3J0ID0gKCkgPT4KICAgICAgICByZWplY3QodHJhbnNhY3Rpb24uZXJyb3IgPz8gbmV3IEVycm9yKCJDb3VsZCBub3QgcmVtZW1iZXIgdGhlIGxvY2FsIGxpYnJhcnkuIikpOwogICAgfSk7CgogICAgY29uc3Qgc25hcHNob3Q6IFN0b3JlZFNuYXBzaG90ID0gewogICAgICBpZDogU05BUFNIT1RfSUQsCiAgICAgIGZvbGRlcnM6IGRpcmVjdG9yeUZvbGRlcnMsCiAgICAgIGZpbGVzOiBkaXJlY3RvcnlGaWxlcywKICAgIH07CiAgICB0cmFuc2FjdGlvbi5vYmplY3RTdG9yZShTVE9SRV9OQU1FKS5wdXQoc25hcHNob3QpOwogICAgYXdhaXQgY29tcGxldGVkOwogIH0gZmluYWxseSB7CiAgICBkYXRhYmFzZS5jbG9zZSgpOwogIH0KfQo=
+import { isPdfName, type PdfFolder, type PdfRecord } from "@/lib/pdf-utils";
+import { catalogSchema, emptyCatalog, mediaKind, type StudyCatalog } from "@/lib/study-library";
+import {
+  deviceVaultSchema,
+  isDeviceKey,
+  vaultSchema,
+  type DeviceSession,
+  type SessionVault,
+} from "@/lib/session-vault";
+import { backupStateSchema, emptyBackupState, type BackupState } from "@/lib/workspace-backup";
+
+const DATABASE_NAME = "pdf-receiver-local";
+const STORE_NAME = "library";
+const SNAPSHOT_ID = "current";
+
+/** UI-only preference: no catalog, media or login material is stored here. */
+export function loadLibraryFiltersExpanded(key = "study-library-filters-expanded"): boolean {
+  try {
+    return window.localStorage.getItem(key) !== "false";
+  } catch {
+    return true;
+  }
+}
+
+export function saveLibraryFiltersExpanded(expanded: boolean, key = "study-library-filters-expanded"): void {
+  try {
+    window.localStorage.setItem(key, String(expanded));
+  } catch {
+    // The toggle still works in memory when browser storage is unavailable.
+  }
+}
+
+export interface ScanProgress {
+  entries: number;
+  pdfs: number;
+}
+
+export interface LibrarySnapshot {
+  folders: PdfFolder[];
+  files: PdfRecord[];
+}
+
+interface StoredSnapshot extends LibrarySnapshot {
+  id: typeof SNAPSHOT_ID;
+}
+
+type PermissionCapableHandle = FileSystemHandle & {
+  queryPermission?: (descriptor: { mode: "read" }) => Promise<PermissionState>;
+  requestPermission?: (descriptor: { mode: "read" }) => Promise<PermissionState>;
+};
+
+type IterableDirectoryHandle = FileSystemDirectoryHandle & {
+  values: () => AsyncIterableIterator<FileSystemHandle>;
+};
+
+type DirectoryPicker = (options: { mode: "read" }) => Promise<FileSystemDirectoryHandle>;
+
+function createLocalId(): string {
+  return globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}`;
+}
+
+export function supportsDirectoryPicker(): boolean {
+  if (typeof window === "undefined") return false;
+  // showDirectoryPicker is rejected by browsers when the app is inside a cross-origin preview frame.
+  if (window.self !== window.top) return false;
+  return (
+    typeof (window as unknown as { showDirectoryPicker?: DirectoryPicker }).showDirectoryPicker ===
+    "function"
+  );
+}
+
+export async function ensureReadPermission(handle: FileSystemHandle): Promise<boolean> {
+  const permissionHandle = handle as PermissionCapableHandle;
+  if (!permissionHandle.queryPermission || !permissionHandle.requestPermission) {
+    return true;
+  }
+
+  const current = await permissionHandle.queryPermission({ mode: "read" });
+  if (current === "granted") return true;
+  if (current === "denied") return false;
+  return (await permissionHandle.requestPermission({ mode: "read" })) === "granted";
+}
+
+/**
+ * Linked folders the browser will ask about again (typically after a restart).
+ * Only reads the permission state; it never shows a prompt.
+ */
+export async function foldersNeedingAccess(folders: PdfFolder[]): Promise<string[]> {
+  const waiting: string[] = [];
+  for (const folder of folders) {
+    const handle = folder.handle as PermissionCapableHandle | undefined;
+    if (!handle?.queryPermission) continue;
+    try {
+      if ((await handle.queryPermission({ mode: "read" })) === "prompt") waiting.push(folder.id);
+    } catch {
+      // A handle the browser can no longer describe is left for the open-file error path.
+    }
+  }
+  return waiting;
+}
+
+/**
+ * Asks the browser for read access to the given folders. Must run from a tap.
+ * Returns the folders that still need access, so the user can tap again for them.
+ */
+export async function regrantFolderAccess(folders: PdfFolder[]): Promise<string[]> {
+  const waiting: string[] = [];
+  for (const folder of folders) {
+    if (!folder.handle) continue;
+    try {
+      if (!(await ensureReadPermission(folder.handle))) waiting.push(folder.id);
+    } catch {
+      waiting.push(folder.id);
+    }
+  }
+  return waiting;
+}
+
+export async function scanDirectory(
+  directory: FileSystemDirectoryHandle,
+  rootId: string,
+  onProgress?: (progress: ScanProgress) => void,
+  includeMedia = false,
+): Promise<PdfRecord[]> {
+  const files: PdfRecord[] = [];
+  let entries = 0;
+
+  async function walk(
+    currentDirectory: FileSystemDirectoryHandle,
+    parentPath: string[],
+  ): Promise<void> {
+    const iterable = currentDirectory as IterableDirectoryHandle;
+    if (typeof iterable.values !== "function") {
+      throw new Error("This browser cannot read the selected folder. Add the PDF files instead.");
+    }
+
+    for await (const entry of iterable.values()) {
+      entries += 1;
+
+      if (entry.kind === "directory") {
+        await walk(entry as FileSystemDirectoryHandle, [...parentPath, entry.name]);
+      } else if (includeMedia ? mediaKind(entry.name) !== null : isPdfName(entry.name)) {
+        const fileHandle = entry as FileSystemFileHandle;
+        // getFile() exposes local metadata and a disk-backed File. No bytes are sent anywhere.
+        const file = await fileHandle.getFile();
+        const relativePath = [...parentPath, entry.name].join("/");
+        files.push({
+          id: `${rootId}:${relativePath}`,
+          rootId,
+          rootName: directory.name,
+          name: entry.name,
+          relativePath,
+          size: file.size,
+          lastModified: file.lastModified,
+          source: "directory",
+          handle: fileHandle,
+        });
+      }
+
+      if (entries % 20 === 0) onProgress?.({ entries, pdfs: files.length });
+    }
+  }
+
+  await walk(directory, []);
+  onProgress?.({ entries, pdfs: files.length });
+  return files;
+}
+
+export async function pickPdfFolder(
+  onProgress?: (progress: ScanProgress) => void,
+  includeMedia = false,
+): Promise<LibrarySnapshot> {
+  if (!supportsDirectoryPicker()) {
+    throw new Error("Folder linking is not supported in this browser.");
+  }
+
+  const picker = (window as unknown as { showDirectoryPicker: DirectoryPicker })
+    .showDirectoryPicker;
+  const handle = await picker.call(window, { mode: "read" });
+  const rootId = createLocalId();
+  const files = await scanDirectory(handle, rootId, onProgress, includeMedia);
+
+  return {
+    folders: [
+      {
+        id: rootId,
+        name: handle.name,
+        addedAt: Date.now(),
+        source: "directory",
+        handle,
+      },
+    ],
+    files,
+  };
+}
+
+export function createSessionPdfLibrary(
+  selectedFiles: File[],
+  includeMedia = false,
+): LibrarySnapshot {
+  const pdfFiles = selectedFiles.filter((file) =>
+    includeMedia ? mediaKind(file.name, file.type) !== null : isPdfName(file.name),
+  );
+  if (pdfFiles.length === 0) {
+    throw new Error("No PDF files were found in that selection.");
+  }
+
+  const firstPath = pdfFiles[0]?.webkitRelativePath ?? "";
+  const rootName = firstPath.split("/")[0] || "Selected PDFs";
+  const rootId = createLocalId();
+  const files = pdfFiles.map((file) => {
+    const relativePath = file.webkitRelativePath
+      ? file.webkitRelativePath.split("/").slice(1).join("/") || file.name
+      : file.name;
+
+    return {
+      id: `${rootId}:${relativePath}`,
+      rootId,
+      rootName,
+      name: file.name,
+      relativePath,
+      size: file.size,
+      lastModified: file.lastModified,
+      source: "session" as const,
+      file,
+    };
+  });
+
+  return {
+    folders: [
+      {
+        id: rootId,
+        name: rootName,
+        addedAt: Date.now(),
+        source: "session",
+      },
+    ],
+    files,
+  };
+}
+
+// Separate metadata-only snapshot. Session Files and Telegram tokens never enter it.
+export async function loadStudyCatalog(): Promise<StudyCatalog> {
+  const database = await openDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const request = database
+        .transaction(STORE_NAME, "readonly")
+        .objectStore(STORE_NAME)
+        .get("study-catalog");
+      request.onsuccess = () => {
+        const parsed = catalogSchema.safeParse(request.result?.catalog);
+        resolve(parsed.success ? parsed.data : emptyCatalog());
+      };
+      request.onerror = () => reject(new Error("Could not restore study folders."));
+    });
+  } finally {
+    database.close();
+  }
+}
+
+export async function saveStudyCatalog(catalog: StudyCatalog): Promise<void> {
+  const safe = catalogSchema.parse(catalog);
+  const database = await openDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readwrite");
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () =>
+        reject(new Error("Could not save study folders. Export your catalog as a backup."));
+      transaction.onabort = transaction.onerror;
+      transaction.objectStore(STORE_NAME).put({ id: "study-catalog", catalog: safe });
+    });
+  } finally {
+    database.close();
+  }
+}
+
+export async function readCatalogFile(file: File): Promise<StudyCatalog> {
+  if (file.size > 10 * 1024 ** 2) throw new Error("Catalog import must be under 10 MB.");
+  return catalogSchema.parse(JSON.parse(await file.text()));
+}
+
+/** True where the browser can stream a download straight to a user-chosen file. */
+export function canSaveMediaToDisk(): boolean {
+  return typeof window !== "undefined" && "showSaveFilePicker" in window;
+}
+
+export function requestMediaSaveHandle(name: string): Promise<FileSystemFileHandle> {
+  type SavePicker = (options: { suggestedName: string }) => Promise<FileSystemFileHandle>;
+  const picker = (window as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
+  if (!picker)
+    throw new Error("This browser cannot choose a save location. Use the save button after the download finishes.");
+  return picker.call(window, { suggestedName: name });
+}
+
+export async function saveMediaToDisk(
+  name: string,
+  chunks: AsyncIterable<Uint8Array<ArrayBuffer>>,
+  handle?: FileSystemFileHandle,
+): Promise<File> {
+  const target = handle ?? (await requestMediaSaveHandle(name));
+  const writable = await target.createWritable();
+  try {
+    for await (const chunk of chunks) await writable.write(chunk);
+    await writable.close();
+    return await target.getFile();
+  } catch (error) {
+    await writable.abort();
+    throw error;
+  }
+}
+
+export async function loadTelegramVault(): Promise<SessionVault | null> {
+  const database = await openDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const request = database
+        .transaction(STORE_NAME, "readonly")
+        .objectStore(STORE_NAME)
+        .get("telegram-vault");
+      request.onsuccess = () => {
+        const safe = vaultSchema.safeParse(request.result?.vault);
+        resolve(safe.success ? safe.data : null);
+      };
+      request.onerror = () => reject(new Error("Could not read the saved Telegram session."));
+    });
+  } finally {
+    database.close();
+  }
+}
+export async function saveTelegramVault(vault: SessionVault | null): Promise<void> {
+  const database = await openDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readwrite");
+      const store = transaction.objectStore(STORE_NAME);
+      if (vault) store.put({ id: "telegram-vault", vault: vaultSchema.parse(vault) });
+      else store.delete("telegram-vault");
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () =>
+        reject(new Error("Could not save the encrypted Telegram session."));
+    });
+  } finally {
+    database.close();
+  }
+}
+
+async function readRecord(id: string, failure: string): Promise<Record<string, unknown> | undefined> {
+  const database = await openDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const request = database.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(id);
+      request.onsuccess = () => resolve(request.result as Record<string, unknown> | undefined);
+      request.onerror = () => reject(new Error(failure));
+    });
+  } finally {
+    database.close();
+  }
+}
+async function writeRecord(
+  id: string,
+  value: Record<string, unknown> | null,
+  failure: string,
+): Promise<void> {
+  const database = await openDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readwrite");
+      const store = transaction.objectStore(STORE_NAME);
+      if (value) store.put({ ...value, id });
+      else store.delete(id);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(new Error(failure));
+      transaction.onabort = transaction.onerror;
+    });
+  } finally {
+    database.close();
+  }
+}
+
+// "Stay connected on this device": the sealed login and its non-exportable key live
+// together in this website's storage, so a refresh can reconnect without asking again.
+// The key cannot be read by scripts or copied to another browser or address.
+export async function loadDeviceSession(): Promise<DeviceSession | null> {
+  const record = await readRecord("telegram-device-session", "Could not read the saved Telegram login.");
+  const vault = deviceVaultSchema.safeParse(record?.["vault"]);
+  const key = record?.["key"];
+  return vault.success && isDeviceKey(key) ? { key, vault: vault.data } : null;
+}
+export async function saveDeviceSession(session: DeviceSession | null): Promise<void> {
+  if (session && !isDeviceKey(session.key))
+    throw new Error("This browser cannot keep the login on this device.");
+  await writeRecord(
+    "telegram-device-session",
+    session ? { key: session.key, vault: deviceVaultSchema.parse(session.vault) } : null,
+    "Could not save the Telegram login on this device.",
+  );
+}
+
+/** Backup preferences and the last backup time; kept outside the catalog they describe. */
+export async function loadBackupState(): Promise<BackupState> {
+  const record = await readRecord("workspace-backup", "Could not read backup settings.");
+  const parsed = backupStateSchema.safeParse(record?.["state"]);
+  return parsed.success ? parsed.data : emptyBackupState();
+}
+export async function saveBackupState(state: BackupState): Promise<void> {
+  await writeRecord(
+    "workspace-backup",
+    { state: backupStateSchema.parse(state) },
+    "Could not save backup settings.",
+  );
+}
+
+/** Asks the browser not to clear this website's saved library and login on its own. */
+export async function requestPersistentStorage(): Promise<boolean> {
+  try {
+    return (await navigator.storage?.persist?.()) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+const OFFLINE_CACHE = "study-media-explicit-v1";
+function offlineUrl(id: string): string {
+  return `${location.origin}/__study_offline/${encodeURIComponent(id)}`;
+}
+/** List metadata without loading every saved media Blob at startup. */
+export async function listOfflineMediaIds(): Promise<string[]> {
+  if (typeof caches === "undefined") return [];
+  const cache = await caches.open(OFFLINE_CACHE);
+  const prefix = `${location.origin}/__study_offline/`;
+  return (await cache.keys()).flatMap((request) => {
+    if (!request.url.startsWith(prefix)) return [];
+    try { return [decodeURIComponent(request.url.slice(prefix.length))]; }
+    catch { return []; }
+  });
+}
+
+export async function clearOfflineMedia(): Promise<void> {
+  if (typeof caches !== "undefined") await caches.delete(OFFLINE_CACHE);
+}
+
+export async function browserStorageUsage(): Promise<{ usage: number; quota: number }> {
+  const estimate = await navigator.storage?.estimate?.();
+  return { usage: estimate?.usage ?? 0, quota: estimate?.quota ?? 0 };
+}
+export async function getOfflineMedia(id: string): Promise<Blob | null> {
+  if (typeof caches === "undefined") return null;
+  const cache = await caches.open(OFFLINE_CACHE);
+  const response = await cache.match(offlineUrl(id));
+  return response ? response.blob() : null;
+}
+export async function saveOfflineMedia(id: string, blob: Blob): Promise<void> {
+  if (blob.size > 100 * 1024 ** 2)
+    throw new Error(
+      "Offline browser copies are limited to 100 MB per item. Download larger files to disk.",
+    );
+  const cache = await caches.open(OFFLINE_CACHE);
+  let total = blob.size;
+  for (const request of await cache.keys()) {
+    if (request.url === offlineUrl(id)) continue;
+    const response = await cache.match(request);
+    total += Number(response?.headers.get("content-length") ?? 0);
+  }
+  if (total > 500 * 1024 ** 2)
+    throw new Error("Offline cache budget is 500 MB. Remove saved copies or download to disk.");
+  await cache.put(
+    offlineUrl(id),
+    new Response(blob, {
+      headers: { "content-type": blob.type, "content-length": String(blob.size) },
+    }),
+  );
+}
+export async function removeOfflineMedia(id: string): Promise<void> {
+  const cache = await caches.open(OFFLINE_CACHE);
+  await cache.delete(offlineUrl(id));
+}
+
+export async function getPdfFile(record: PdfRecord, folder?: PdfFolder): Promise<File> {
+  if (record.file) return record.file;
+  if (!record.handle) {
+    throw new Error("This PDF is no longer available. Add it again from your laptop.");
+  }
+  if (folder?.handle && !(await ensureReadPermission(folder.handle))) {
+    throw new Error("Allow folder access to open this PDF. The file still stays on your laptop.");
+  }
+  return record.handle.getFile();
+}
+
+function openDatabase(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") {
+      reject(new Error("This browser cannot remember local folder links."));
+      return;
+    }
+
+    const request = indexedDB.open(DATABASE_NAME, 1);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(STORE_NAME)) {
+        database.createObjectStore(STORE_NAME, { keyPath: "id" });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () =>
+      reject(request.error ?? new Error("Could not open local library storage."));
+    request.onblocked = () => reject(new Error("Local library storage is blocked by another tab."));
+  });
+}
+
+export async function loadLibrary(): Promise<LibrarySnapshot> {
+  const database = await openDatabase();
+  try {
+    return await new Promise<LibrarySnapshot>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readonly");
+      const request = transaction.objectStore(STORE_NAME).get(SNAPSHOT_ID);
+      request.onsuccess = () => {
+        const snapshot = request.result as StoredSnapshot | undefined;
+        resolve({
+          folders: snapshot?.folders ?? [],
+          files: snapshot?.files ?? [],
+        });
+      };
+      request.onerror = () =>
+        reject(request.error ?? new Error("Could not restore the local library."));
+    });
+  } finally {
+    database.close();
+  }
+}
+
+export async function saveLibrary(folders: PdfFolder[], files: PdfRecord[]): Promise<void> {
+  const directoryFolders = folders.filter((folder) => folder.source === "directory");
+  const directoryIds = new Set(directoryFolders.map((folder) => folder.id));
+  const directoryFiles = files
+    .filter((file) => file.source === "directory" && directoryIds.has(file.rootId))
+    .map((file) => {
+      const { file: runtimeFile, ...storableFile } = file;
+      void runtimeFile;
+      return storableFile;
+    });
+
+  const database = await openDatabase();
+  try {
+    const transaction = database.transaction(STORE_NAME, "readwrite");
+    const completed = new Promise<void>((resolve, reject) => {
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () =>
+        reject(transaction.error ?? new Error("Could not remember the local library."));
+      transaction.onabort = () =>
+        reject(transaction.error ?? new Error("Could not remember the local library."));
+    });
+
+    const snapshot: StoredSnapshot = {
+      id: SNAPSHOT_ID,
+      folders: directoryFolders,
+      files: directoryFiles,
+    };
+    transaction.objectStore(STORE_NAME).put(snapshot);
+    await completed;
+  } finally {
+    database.close();
+  }
+}

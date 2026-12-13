@@ -1,1 +1,45 @@
-aW1wb3J0IHsgZGVzY3JpYmUsIGV4cGVjdCwgaXQgfSBmcm9tICJ2aXRlc3QiOwppbXBvcnQgeyB0ZWxlZ3JhbUNvbm5lY3Rpb25TdGF0ZSB9IGZyb20gIkAvbGliL3RlbGVncmFtLXNlY3VyaXR5IjsKaW1wb3J0IHsgTWVkaWFNZW1vcnlDYWNoZSB9IGZyb20gIkAvbGliL21lZGlhLW1lbW9yeS1jYWNoZSI7Cgpjb25zdCBiYXNlID0geyBjb25uZWN0ZWQ6IGZhbHNlLCBvbmxpbmU6IHRydWUsIHJlY29ubmVjdGluZzogZmFsc2UsIHJlamVjdGVkOiBmYWxzZSB9OwoKZGVzY3JpYmUoIlRlbGVncmFtIGNvbm5lY3Rpb24gbWVzc2FnZXMiLCAoKSA9PiB7CiAgaXQoIm9mZmxpbmUsIHJlY29ubmVjdGluZyBhbmQgcmVqZWN0ZWQgbG9naW4gZWFjaCBnZXQgdGhlaXIgb3duIG1lc3NhZ2UiLCAoKSA9PiB7CiAgICBjb25zdCBvZmZsaW5lID0gdGVsZWdyYW1Db25uZWN0aW9uU3RhdGUoeyAuLi5iYXNlLCBvbmxpbmU6IGZhbHNlIH0pOwogICAgY29uc3QgcmVjb25uZWN0aW5nID0gdGVsZWdyYW1Db25uZWN0aW9uU3RhdGUoeyAuLi5iYXNlLCByZWNvbm5lY3Rpbmc6IHRydWUgfSk7CiAgICBjb25zdCByZWplY3RlZCA9IHRlbGVncmFtQ29ubmVjdGlvblN0YXRlKHsgLi4uYmFzZSwgcmVqZWN0ZWQ6IHRydWUgfSk7CiAgICBleHBlY3QoW29mZmxpbmUuc3RhdGUsIHJlY29ubmVjdGluZy5zdGF0ZSwgcmVqZWN0ZWQuc3RhdGVdKS50b0VxdWFsKFsib2ZmbGluZSIsICJyZWNvbm5lY3RpbmciLCAicmVqZWN0ZWQiXSk7CiAgICBleHBlY3QobmV3IFNldChbb2ZmbGluZS5kZXRhaWwsIHJlY29ubmVjdGluZy5kZXRhaWwsIHJlamVjdGVkLmRldGFpbF0pLnNpemUpLnRvQmUoMyk7CiAgICBleHBlY3QobmV3IFNldChbb2ZmbGluZS5sYWJlbCwgcmVjb25uZWN0aW5nLmxhYmVsLCByZWplY3RlZC5sYWJlbF0pLnNpemUpLnRvQmUoMyk7CiAgfSk7CiAgaXQoImEgcmVqZWN0ZWQgbG9naW4gd2lucyBvdmVyIG9mZmxpbmUgc28gdGhlIHVzZXIga25vd3MgdG8gc2lnbiBpbiBhZ2FpbiIsICgpID0+IHsKICAgIGV4cGVjdCh0ZWxlZ3JhbUNvbm5lY3Rpb25TdGF0ZSh7IC4uLmJhc2UsIG9ubGluZTogZmFsc2UsIHJlamVjdGVkOiB0cnVlIH0pLnN0YXRlKS50b0JlKCJyZWplY3RlZCIpOwogIH0pOwogIGl0KCJzaG93cyByZWNvbm5lY3RpbmcgaW5zdGVhZCBvZiBhIHN0YWxlIGNvbm5lY3RlZCBmbGFnIiwgKCkgPT4gewogICAgZXhwZWN0KHRlbGVncmFtQ29ubmVjdGlvblN0YXRlKHsgLi4uYmFzZSwgY29ubmVjdGVkOiB0cnVlLCByZWNvbm5lY3Rpbmc6IHRydWUgfSkuc3RhdGUpLnRvQmUoInJlY29ubmVjdGluZyIpOwogIH0pOwogIGl0KCJzaG93cyBvZmZsaW5lIGluc3RlYWQgb2YgYSBzdGFsZSBjb25uZWN0ZWQgZmxhZyIsICgpID0+IHsKICAgIGV4cGVjdCh0ZWxlZ3JhbUNvbm5lY3Rpb25TdGF0ZSh7IC4uLmJhc2UsIGNvbm5lY3RlZDogdHJ1ZSwgb25saW5lOiBmYWxzZSB9KS5zdGF0ZSkudG9CZSgib2ZmbGluZSIpOwogIH0pOwogIGl0KCJzaG93cyBjb25uZWN0ZWQgb25seSB3aGVuIHRoZSBhcHAgaXMgb25saW5lIGFuZCB0aGUgdHJhbnNwb3J0IGlzIHN0YWJsZSIsICgpID0+IHsKICAgIGV4cGVjdCh0ZWxlZ3JhbUNvbm5lY3Rpb25TdGF0ZSh7IC4uLmJhc2UsIGNvbm5lY3RlZDogdHJ1ZSB9KS5zdGF0ZSkudG9CZSgiY29ubmVjdGVkIik7CiAgfSk7Cn0pOwoKZGVzY3JpYmUoInRlbXBvcmFyeSBmaWxlIG1lbW9yeSIsICgpID0+IHsKICBpdCgicmVtb3Zpbmcgb25lIGZpbGUgZHJvcHMgb25seSBpdHMgY29weSIsICgpID0+IHsKICAgIGNvbnN0IGNhY2hlID0gbmV3IE1lZGlhTWVtb3J5Q2FjaGUoKTsKICAgIGNhY2hlLnB1dCgiYSIsIG5ldyBCbG9iKFsiYSJdKSk7CiAgICBjYWNoZS5wdXQoImIiLCBuZXcgQmxvYihbImIiXSkpOwogICAgY2FjaGUuZGVsZXRlKCJhIik7CiAgICBleHBlY3QoY2FjaGUuZ2V0KCJhIikpLnRvQmVOdWxsKCk7CiAgICBleHBlY3QoY2FjaGUuZ2V0KCJiIikpLm5vdC50b0JlTnVsbCgpOwogIH0pOwogIGl0KCJjbGVhciAodXNlZCBvbiBsb2dvdXQpIGVtcHRpZXMgZXZlcnkgY29weSIsICgpID0+IHsKICAgIGNvbnN0IGNhY2hlID0gbmV3IE1lZGlhTWVtb3J5Q2FjaGUoKTsKICAgIGNhY2hlLnB1dCgiYSIsIG5ldyBCbG9iKFsiYSJdKSk7CiAgICBjYWNoZS5jbGVhcigpOwogICAgZXhwZWN0KGNhY2hlLnNpemUpLnRvQmUoMCk7CiAgfSk7Cn0pOwo=
+import { describe, expect, it } from "vitest";
+import { telegramConnectionState } from "@/lib/telegram-security";
+import { MediaMemoryCache } from "@/lib/media-memory-cache";
+
+const base = { connected: false, online: true, reconnecting: false, rejected: false };
+
+describe("Telegram connection messages", () => {
+  it("offline, reconnecting and rejected login each get their own message", () => {
+    const offline = telegramConnectionState({ ...base, online: false });
+    const reconnecting = telegramConnectionState({ ...base, reconnecting: true });
+    const rejected = telegramConnectionState({ ...base, rejected: true });
+    expect([offline.state, reconnecting.state, rejected.state]).toEqual(["offline", "reconnecting", "rejected"]);
+    expect(new Set([offline.detail, reconnecting.detail, rejected.detail]).size).toBe(3);
+    expect(new Set([offline.label, reconnecting.label, rejected.label]).size).toBe(3);
+  });
+  it("a rejected login wins over offline so the user knows to sign in again", () => {
+    expect(telegramConnectionState({ ...base, online: false, rejected: true }).state).toBe("rejected");
+  });
+  it("shows reconnecting instead of a stale connected flag", () => {
+    expect(telegramConnectionState({ ...base, connected: true, reconnecting: true }).state).toBe("reconnecting");
+  });
+  it("shows offline instead of a stale connected flag", () => {
+    expect(telegramConnectionState({ ...base, connected: true, online: false }).state).toBe("offline");
+  });
+  it("shows connected only when the app is online and the transport is stable", () => {
+    expect(telegramConnectionState({ ...base, connected: true }).state).toBe("connected");
+  });
+});
+
+describe("temporary file memory", () => {
+  it("removing one file drops only its copy", () => {
+    const cache = new MediaMemoryCache();
+    cache.put("a", new Blob(["a"]));
+    cache.put("b", new Blob(["b"]));
+    cache.delete("a");
+    expect(cache.get("a")).toBeNull();
+    expect(cache.get("b")).not.toBeNull();
+  });
+  it("clear (used on logout) empties every copy", () => {
+    const cache = new MediaMemoryCache();
+    cache.put("a", new Blob(["a"]));
+    cache.clear();
+    expect(cache.size).toBe(0);
+  });
+});

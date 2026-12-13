@@ -1,1 +1,55 @@
-aW1wb3J0IHsgZGVzY3JpYmUsIGV4cGVjdCwgaXQgfSBmcm9tICJ2aXRlc3QiOwoKaW1wb3J0IHsKICBmaWx0ZXJBbmRTb3J0UGRmcywKICBmb3JtYXRCeXRlcywKICBpc1BkZk5hbWUsCiAgdHlwZSBQZGZSZWNvcmQsCn0gZnJvbSAiQC9saWIvcGRmLXV0aWxzIjsKCmZ1bmN0aW9uIHBkZihvdmVycmlkZXM6IFBhcnRpYWw8UGRmUmVjb3JkPik6IFBkZlJlY29yZCB7CiAgcmV0dXJuIHsKICAgIGlkOiAicm9vdDpkb2N1bWVudC5wZGYiLAogICAgcm9vdElkOiAicm9vdCIsCiAgICByb290TmFtZTogIlN0dWR5IG1hdGVyaWFsIiwKICAgIG5hbWU6ICJkb2N1bWVudC5wZGYiLAogICAgcmVsYXRpdmVQYXRoOiAiZG9jdW1lbnQucGRmIiwKICAgIHNpemU6IDEwMjQsCiAgICBsYXN0TW9kaWZpZWQ6IDEsCiAgICBzb3VyY2U6ICJzZXNzaW9uIiwKICAgIC4uLm92ZXJyaWRlcywKICB9Owp9CgpkZXNjcmliZSgiUERGIGxpYnJhcnkgdXRpbGl0aWVzIiwgKCkgPT4gewogIGl0KCJmb3JtYXRzIGEgNDAgR2lCIGZvbGRlciB3aXRob3V0IGNvbnZlcnRpbmcgaXQgdG8gYSBzbWFsbGVyIHVuaXQiLCAoKSA9PiB7CiAgICBleHBlY3QoZm9ybWF0Qnl0ZXMoNDAgKiAxMDI0ICoqIDMpKS50b0JlKCI0MCBHQiIpOwogIH0pOwoKICBpdCgicmVjb2duaXNlcyBQREYgZXh0ZW5zaW9ucyB3aXRob3V0IHJlZ2FyZCB0byBsZXR0ZXIgY2FzZSIsICgpID0+IHsKICAgIGV4cGVjdChpc1BkZk5hbWUoIkNIQVBURVItMS5QREYiKSkudG9CZSh0cnVlKTsKICAgIGV4cGVjdChpc1BkZk5hbWUoImNoYXB0ZXItMS5wZGYuYmFja3VwIikpLnRvQmUoZmFsc2UpOwogIH0pOwoKICBpdCgic2VhcmNoZXMgZmlsZSBuYW1lcyBhbmQgbmVzdGVkIGZvbGRlciBwYXRocyBjYXNlLWluc2Vuc2l0aXZlbHkiLCAoKSA9PiB7CiAgICBjb25zdCBmaWxlcyA9IFsKICAgICAgcGRmKHsgaWQ6ICIxIiwgbmFtZTogIlBoeXNpY3MucGRmIiwgcmVsYXRpdmVQYXRoOiAiQ2xhc3MgMTIvUGh5c2ljcy5wZGYiIH0pLAogICAgICBwZGYoeyBpZDogIjIiLCBuYW1lOiAiQ2hlbWlzdHJ5LnBkZiIsIHJlbGF0aXZlUGF0aDogIkNsYXNzIDExL0NoZW1pc3RyeS5wZGYiIH0pLAogICAgXTsKCiAgICBleHBlY3QoZmlsdGVyQW5kU29ydFBkZnMoZmlsZXMsICJjbGFzcyAxMiIsICJuYW1lIikubWFwKChmaWxlKSA9PiBmaWxlLmlkKSkudG9FcXVhbChbIjEiXSk7CiAgfSk7CgogIGl0KCJzb3J0cyB0aGUgbGFyZ2VzdCBQREZzIGZpcnN0IHdoaWxlIGxlYXZpbmcgdGhlIHNvdXJjZSBhcnJheSB1bmNoYW5nZWQiLCAoKSA9PiB7CiAgICBjb25zdCBmaWxlcyA9IFsKICAgICAgcGRmKHsgaWQ6ICJzbWFsbCIsIHNpemU6IDEwIH0pLAogICAgICBwZGYoeyBpZDogImxhcmdlIiwgc2l6ZTogNDAgKiAxMDI0ICoqIDMgfSksCiAgICBdOwoKICAgIGV4cGVjdChmaWx0ZXJBbmRTb3J0UGRmcyhmaWxlcywgIiIsICJsYXJnZXN0IikubWFwKChmaWxlKSA9PiBmaWxlLmlkKSkudG9FcXVhbChbCiAgICAgICJsYXJnZSIsCiAgICAgICJzbWFsbCIsCiAgICBdKTsKICAgIGV4cGVjdChmaWxlcy5tYXAoKGZpbGUpID0+IGZpbGUuaWQpKS50b0VxdWFsKFsic21hbGwiLCAibGFyZ2UiXSk7CiAgfSk7Cn0pOwo=
+import { describe, expect, it } from "vitest";
+
+import {
+  filterAndSortPdfs,
+  formatBytes,
+  isPdfName,
+  type PdfRecord,
+} from "@/lib/pdf-utils";
+
+function pdf(overrides: Partial<PdfRecord>): PdfRecord {
+  return {
+    id: "root:document.pdf",
+    rootId: "root",
+    rootName: "Study material",
+    name: "document.pdf",
+    relativePath: "document.pdf",
+    size: 1024,
+    lastModified: 1,
+    source: "session",
+    ...overrides,
+  };
+}
+
+describe("PDF library utilities", () => {
+  it("formats a 40 GiB folder without converting it to a smaller unit", () => {
+    expect(formatBytes(40 * 1024 ** 3)).toBe("40 GB");
+  });
+
+  it("recognises PDF extensions without regard to letter case", () => {
+    expect(isPdfName("CHAPTER-1.PDF")).toBe(true);
+    expect(isPdfName("chapter-1.pdf.backup")).toBe(false);
+  });
+
+  it("searches file names and nested folder paths case-insensitively", () => {
+    const files = [
+      pdf({ id: "1", name: "Physics.pdf", relativePath: "Class 12/Physics.pdf" }),
+      pdf({ id: "2", name: "Chemistry.pdf", relativePath: "Class 11/Chemistry.pdf" }),
+    ];
+
+    expect(filterAndSortPdfs(files, "class 12", "name").map((file) => file.id)).toEqual(["1"]);
+  });
+
+  it("sorts the largest PDFs first while leaving the source array unchanged", () => {
+    const files = [
+      pdf({ id: "small", size: 10 }),
+      pdf({ id: "large", size: 40 * 1024 ** 3 }),
+    ];
+
+    expect(filterAndSortPdfs(files, "", "largest").map((file) => file.id)).toEqual([
+      "large",
+      "small",
+    ]);
+    expect(files.map((file) => file.id)).toEqual(["small", "large"]);
+  });
+});

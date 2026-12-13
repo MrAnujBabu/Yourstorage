@@ -1,1 +1,28 @@
-aW1wb3J0IHsgY3JlYXRlRmlsZVJvdXRlIH0gZnJvbSAiQHRhbnN0YWNrL3JlYWN0LXJvdXRlciI7CmltcG9ydCB7IHVzZVN0dWR5V29ya3NwYWNlIH0gZnJvbSAiQC9jb21wb25lbnRzL3N0dWR5LXdvcmtzcGFjZS1jb250ZXh0IjsKCmV4cG9ydCBjb25zdCBSb3V0ZSA9IGNyZWF0ZUZpbGVSb3V0ZSgiLyIpKHsKICBoZWFkOiAoKSA9PiAoewogICAgbWV0YTogWwogICAgICB7IHRpdGxlOiAiTXkgTGlicmFyeSDigJQgU3R1ZHl3aXRoYW51aiIgfSwKICAgICAgewogICAgICAgIG5hbWU6ICJkZXNjcmlwdGlvbiIsCiAgICAgICAgY29udGVudDoKICAgICAgICAgICJPcmdhbml6ZSBsb2NhbCBub3RlcyBhbmQgYWNjZXNzaWJsZSBUZWxlZ3JhbSBtZWRpYSBpbiBjdXN0b20gZm9sZGVycywgd2l0aCBmaWx0ZXJzIGFuZCBkaXJlY3QgUERGIGFuZCBpbWFnZSBvcGVuaW5nLiIsCiAgICAgIH0sCiAgICAgIHsgcHJvcGVydHk6ICJvZzp0aXRsZSIsIGNvbnRlbnQ6ICJNeSBMaWJyYXJ5IOKAlCBTdHVkeXdpdGhhbnVqIiB9LAogICAgICB7CiAgICAgICAgcHJvcGVydHk6ICJvZzpkZXNjcmlwdGlvbiIsCiAgICAgICAgY29udGVudDoKICAgICAgICAgICJPcmdhbml6ZSBsb2NhbCBub3RlcyBhbmQgYWNjZXNzaWJsZSBUZWxlZ3JhbSBtZWRpYSBpbiBjdXN0b20gZm9sZGVycywgd2l0aCBmaWx0ZXJzIGFuZCBkaXJlY3QgUERGIGFuZCBpbWFnZSBvcGVuaW5nLiIsCiAgICAgIH0sCiAgICAgIHsgcHJvcGVydHk6ICJvZzp0eXBlIiwgY29udGVudDogIndlYnNpdGUiIH0sCiAgICAgIHsgbmFtZTogInR3aXR0ZXI6Y2FyZCIsIGNvbnRlbnQ6ICJzdW1tYXJ5X2xhcmdlX2ltYWdlIiB9LAogICAgXSwKICB9KSwKICBjb21wb25lbnQ6IFBkZlJlY2VpdmVyUGFnZSwKfSk7CgpmdW5jdGlvbiBQZGZSZWNlaXZlclBhZ2UoKSB7CiAgcmV0dXJuIDw+e3VzZVN0dWR5V29ya3NwYWNlKCkubGlicmFyeX08Lz47Cn0K
+import { createFileRoute } from "@tanstack/react-router";
+import { useStudyWorkspace } from "@/components/study-workspace-context";
+
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "My Library — Studywithanuj" },
+      {
+        name: "description",
+        content:
+          "Organize local notes and accessible Telegram media in custom folders, with filters and direct PDF and image opening.",
+      },
+      { property: "og:title", content: "My Library — Studywithanuj" },
+      {
+        property: "og:description",
+        content:
+          "Organize local notes and accessible Telegram media in custom folders, with filters and direct PDF and image opening.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: PdfReceiverPage,
+});
+
+function PdfReceiverPage() {
+  return <>{useStudyWorkspace().library}</>;
+}

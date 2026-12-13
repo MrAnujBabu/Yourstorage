@@ -1,1 +1,77 @@
-aW1wb3J0IHsgZGVzY3JpYmUsIGV4cGVjdCwgaXQsIHZpIH0gZnJvbSAidml0ZXN0IjsKaW1wb3J0IHsgc2NhbkNoYW5uZWxQYWdlcyB9IGZyb20gIkAvbGliL3N0dWR5LWxpYnJhcnkiOwoKZGVzY3JpYmUoIlRlbGVncmFtIGNoYW5uZWwgcGFnZSBjb2xsZWN0aW9uIiwgKCkgPT4gewogIGl0KCJsb2FkcyBldmVyeSByZW1haW5pbmcgcGFnZSB3aGVuIGZ1bGwgc2Nhbm5pbmcgaXMgcmVxdWVzdGVkIiwgYXN5bmMgKCkgPT4gewogICAgY29uc3QgcGFnZXMgPSBbCiAgICAgIHsgaXRlbXM6IFsibmV3Il0sIG5leHRPZmZzZXQ6IDE5MCwgZXhoYXVzdGVkOiBmYWxzZSB9LAogICAgICB7IGl0ZW1zOiBbIm1pZGRsZSJdLCBuZXh0T2Zmc2V0OiA4MCwgZXhoYXVzdGVkOiBmYWxzZSB9LAogICAgICB7IGl0ZW1zOiBbIm9sZCJdLCBuZXh0T2Zmc2V0OiAyMCwgZXhoYXVzdGVkOiB0cnVlIH0sCiAgICBdOwogICAgY29uc3QgZmV0Y2hQYWdlID0gdmkuZm4oYXN5bmMgKG9mZnNldDogbnVtYmVyKSA9PiB7CiAgICAgIGNvbnN0IHBhZ2UgPSBwYWdlcy5zaGlmdCgpOwogICAgICBpZiAoIXBhZ2UpIHRocm93IG5ldyBFcnJvcihgVW5leHBlY3RlZCBvZmZzZXQgJHtvZmZzZXR9YCk7CiAgICAgIHJldHVybiBwYWdlOwogICAgfSk7CiAgICBjb25zdCBvblBhZ2UgPSB2aS5mbigpOwogICAgY29uc3QgcmVzdWx0ID0gYXdhaXQgc2NhbkNoYW5uZWxQYWdlcyh7CiAgICAgIHN0YXJ0T2Zmc2V0OiAwLAogICAgICBhbGw6IHRydWUsCiAgICAgIHNpZ25hbDogbmV3IEFib3J0Q29udHJvbGxlcigpLnNpZ25hbCwKICAgICAgZmV0Y2hQYWdlLAogICAgICBvblBhZ2UsCiAgICB9KTsKICAgIGV4cGVjdChmZXRjaFBhZ2UubW9jay5jYWxscy5tYXAoKFtvZmZzZXRdKSA9PiBvZmZzZXQpKS50b0VxdWFsKFswLCAxOTAsIDgwXSk7CiAgICBleHBlY3Qob25QYWdlKS50b0hhdmVCZWVuQ2FsbGVkVGltZXMoMyk7CiAgICBleHBlY3QocmVzdWx0KS50b0VxdWFsKHsKICAgICAgaXRlbXM6IFsibmV3IiwgIm1pZGRsZSIsICJvbGQiXSwKICAgICAgbmV4dE9mZnNldDogMjAsCiAgICAgIGV4aGF1c3RlZDogdHJ1ZSwKICAgICAgcGFnZXM6IDMsCiAgICB9KTsKICB9KTsKCiAgaXQoImtlZXBzIHNpbmdsZS1wYWdlIHNjYW5uaW5nIHJlc3VtYWJsZSIsIGFzeW5jICgpID0+IHsKICAgIGNvbnN0IGZldGNoUGFnZSA9IHZpLmZuKGFzeW5jICgpID0+ICh7IGl0ZW1zOiBbMV0sIG5leHRPZmZzZXQ6IDE5MCwgZXhoYXVzdGVkOiBmYWxzZSB9KSk7CiAgICBjb25zdCByZXN1bHQgPSBhd2FpdCBzY2FuQ2hhbm5lbFBhZ2VzKHsKICAgICAgc3RhcnRPZmZzZXQ6IDAsCiAgICAgIGFsbDogZmFsc2UsCiAgICAgIHNpZ25hbDogbmV3IEFib3J0Q29udHJvbGxlcigpLnNpZ25hbCwKICAgICAgZmV0Y2hQYWdlLAogICAgfSk7CiAgICBleHBlY3QoZmV0Y2hQYWdlKS50b0hhdmVCZWVuQ2FsbGVkT25jZSgpOwogICAgZXhwZWN0KHJlc3VsdC5uZXh0T2Zmc2V0KS50b0JlKDE5MCk7CiAgICBleHBlY3QocmVzdWx0LmV4aGF1c3RlZCkudG9CZShmYWxzZSk7CiAgfSk7CgogIGl0KCJzdG9wcyBpbnN0ZWFkIG9mIGxvb3BpbmcgZm9yZXZlciB3aGVuIFRlbGVncmFtIHJlcGVhdHMgYW4gb2Zmc2V0IiwgYXN5bmMgKCkgPT4gewogICAgYXdhaXQgZXhwZWN0KAogICAgICBzY2FuQ2hhbm5lbFBhZ2VzKHsKICAgICAgICBzdGFydE9mZnNldDogMTAwLAogICAgICAgIGFsbDogdHJ1ZSwKICAgICAgICBzaWduYWw6IG5ldyBBYm9ydENvbnRyb2xsZXIoKS5zaWduYWwsCiAgICAgICAgZmV0Y2hQYWdlOiBhc3luYyAoKSA9PiAoeyBpdGVtczogW10sIG5leHRPZmZzZXQ6IDEwMCwgZXhoYXVzdGVkOiBmYWxzZSB9KSwKICAgICAgfSksCiAgICApLnJlamVjdHMudG9UaHJvdygiVGVsZWdyYW0gcmV0dXJuZWQgdGhlIHNhbWUgc2NhbiBwYWdlIik7CiAgfSk7CgogIGl0KCJwcmVzZXJ2ZXMgY29tcGxldGVkIHBhZ2VzIHdoZW4gdGhlIHVzZXIgc3RvcHMgYSBmdWxsIHNjYW4iLCBhc3luYyAoKSA9PiB7CiAgICBjb25zdCBjb250cm9sbGVyID0gbmV3IEFib3J0Q29udHJvbGxlcigpOwogICAgY29uc3Qgc2F2ZWQ6IG51bWJlcltdID0gW107CiAgICBjb25zdCBmZXRjaFBhZ2UgPSB2aS5mbihhc3luYyAoKSA9PiAoeyBpdGVtczogWzFdLCBuZXh0T2Zmc2V0OiAxOTAsIGV4aGF1c3RlZDogZmFsc2UgfSkpOwogICAgYXdhaXQgZXhwZWN0KAogICAgICBzY2FuQ2hhbm5lbFBhZ2VzKHsKICAgICAgICBzdGFydE9mZnNldDogMCwKICAgICAgICBhbGw6IHRydWUsCiAgICAgICAgc2lnbmFsOiBjb250cm9sbGVyLnNpZ25hbCwKICAgICAgICBmZXRjaFBhZ2UsCiAgICAgICAgb25QYWdlOiAocGFnZSkgPT4gewogICAgICAgICAgc2F2ZWQucHVzaCguLi5wYWdlLml0ZW1zKTsKICAgICAgICAgIGNvbnRyb2xsZXIuYWJvcnQoKTsKICAgICAgICB9LAogICAgICB9KSwKICAgICkucmVqZWN0cy50b1Rocm93KCJTY2FuIHN0b3BwZWQiKTsKICAgIGV4cGVjdChzYXZlZCkudG9FcXVhbChbMV0pOwogICAgZXhwZWN0KGZldGNoUGFnZSkudG9IYXZlQmVlbkNhbGxlZE9uY2UoKTsKICB9KTsKfSk7Cg==
+import { describe, expect, it, vi } from "vitest";
+import { scanChannelPages } from "@/lib/study-library";
+
+describe("Telegram channel page collection", () => {
+  it("loads every remaining page when full scanning is requested", async () => {
+    const pages = [
+      { items: ["new"], nextOffset: 190, exhausted: false },
+      { items: ["middle"], nextOffset: 80, exhausted: false },
+      { items: ["old"], nextOffset: 20, exhausted: true },
+    ];
+    const fetchPage = vi.fn(async (offset: number) => {
+      const page = pages.shift();
+      if (!page) throw new Error(`Unexpected offset ${offset}`);
+      return page;
+    });
+    const onPage = vi.fn();
+    const result = await scanChannelPages({
+      startOffset: 0,
+      all: true,
+      signal: new AbortController().signal,
+      fetchPage,
+      onPage,
+    });
+    expect(fetchPage.mock.calls.map(([offset]) => offset)).toEqual([0, 190, 80]);
+    expect(onPage).toHaveBeenCalledTimes(3);
+    expect(result).toEqual({
+      items: ["new", "middle", "old"],
+      nextOffset: 20,
+      exhausted: true,
+      pages: 3,
+    });
+  });
+
+  it("keeps single-page scanning resumable", async () => {
+    const fetchPage = vi.fn(async () => ({ items: [1], nextOffset: 190, exhausted: false }));
+    const result = await scanChannelPages({
+      startOffset: 0,
+      all: false,
+      signal: new AbortController().signal,
+      fetchPage,
+    });
+    expect(fetchPage).toHaveBeenCalledOnce();
+    expect(result.nextOffset).toBe(190);
+    expect(result.exhausted).toBe(false);
+  });
+
+  it("stops instead of looping forever when Telegram repeats an offset", async () => {
+    await expect(
+      scanChannelPages({
+        startOffset: 100,
+        all: true,
+        signal: new AbortController().signal,
+        fetchPage: async () => ({ items: [], nextOffset: 100, exhausted: false }),
+      }),
+    ).rejects.toThrow("Telegram returned the same scan page");
+  });
+
+  it("preserves completed pages when the user stops a full scan", async () => {
+    const controller = new AbortController();
+    const saved: number[] = [];
+    const fetchPage = vi.fn(async () => ({ items: [1], nextOffset: 190, exhausted: false }));
+    await expect(
+      scanChannelPages({
+        startOffset: 0,
+        all: true,
+        signal: controller.signal,
+        fetchPage,
+        onPage: (page) => {
+          saved.push(...page.items);
+          controller.abort();
+        },
+      }),
+    ).rejects.toThrow("Scan stopped");
+    expect(saved).toEqual([1]);
+    expect(fetchPage).toHaveBeenCalledOnce();
+  });
+});

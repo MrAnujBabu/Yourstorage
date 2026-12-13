@@ -1,1 +1,164 @@
-aW1wb3J0IHsgeiB9IGZyb20gInpvZCI7CmltcG9ydCB7IGNhdGFsb2dTY2hlbWEsIHR5cGUgU3R1ZHlDYXRhbG9nIH0gZnJvbSAiQC9saWIvc3R1ZHktbGlicmFyeSI7CgovLyBBIHdvcmtzcGFjZSBiYWNrdXAgaXMgdGhlIHN0dWR5IGNhdGFsb2cgKG5hbWVzLCBmb2xkZXJzLCB0YWdzLCBub3RlcywgTXkgU3BhY2UsCi8vIGNoYW5uZWxzKSBhcyBvbmUgc21hbGwgSlNPTiBkb2N1bWVudCBpbiB0aGUgdXNlcidzIG93biBUZWxlZ3JhbSBTYXZlZCBNZXNzYWdlcy4KLy8gSXQgbmV2ZXIgaG9sZHMgZmlsZSBieXRlcywgQVBJIGRldGFpbHMgb3IgYSBUZWxlZ3JhbSBsb2dpbi4KZXhwb3J0IGNvbnN0IEJBQ0tVUF9UQUcgPSAiI3N0dWR5d2l0aGFudWpfYmFja3VwIjsKZXhwb3J0IGNvbnN0IEJBQ0tVUF9LRUVQID0gMzsKZXhwb3J0IGNvbnN0IEJBQ0tVUF9NQVhfQllURVMgPSAxMCAqIDEwMjQgKiogMjsKLyoqIEF1dG9tYXRpYyBiYWNrdXBzIHdhaXQgZm9yIGEgcXVpZXQgbWludXRlIGFuZCBydW4gYXQgbW9zdCBldmVyeSB0ZW4gbWludXRlcy4gKi8KZXhwb3J0IGNvbnN0IEFVVE9fQkFDS1VQX1FVSUVUX01TID0gNjBfMDAwOwpleHBvcnQgY29uc3QgQVVUT19CQUNLVVBfTUlOX0lOVEVSVkFMX01TID0gMTAgKiA2MF8wMDA7Cgpjb25zdCBCQUNLVVBfTkFNRSA9IC9ec3R1ZHl3aXRoYW51ai1iYWNrdXAtXGR7OH0tXGR7Nn1cLmpzb24kLzsKY29uc3QgdHdvID0gKHZhbHVlOiBudW1iZXIpID0+IFN0cmluZyh2YWx1ZSkucGFkU3RhcnQoMiwgIjAiKTsKCmV4cG9ydCBmdW5jdGlvbiBiYWNrdXBGaWxlTmFtZShub3c6IERhdGUpOiBzdHJpbmcgewogIGNvbnN0IGRheSA9IGAke25vdy5nZXRVVENGdWxsWWVhcigpfSR7dHdvKG5vdy5nZXRVVENNb250aCgpICsgMSl9JHt0d28obm93LmdldFVUQ0RhdGUoKSl9YDsKICBjb25zdCB0aW1lID0gYCR7dHdvKG5vdy5nZXRVVENIb3VycygpKX0ke3R3byhub3cuZ2V0VVRDTWludXRlcygpKX0ke3R3byhub3cuZ2V0VVRDU2Vjb25kcygpKX1gOwogIHJldHVybiBgc3R1ZHl3aXRoYW51ai1iYWNrdXAtJHtkYXl9LSR7dGltZX0uanNvbmA7Cn0KCmV4cG9ydCBmdW5jdGlvbiBpc0JhY2t1cEZpbGVOYW1lKG5hbWU6IHVua25vd24pOiBuYW1lIGlzIHN0cmluZyB7CiAgcmV0dXJuIHR5cGVvZiBuYW1lID09PSAic3RyaW5nIiAmJiBCQUNLVVBfTkFNRS50ZXN0KG5hbWUpOwp9CgpleHBvcnQgZnVuY3Rpb24gYmFja3VwQ2FwdGlvbihjYXRhbG9nOiBTdHVkeUNhdGFsb2csIG5vdzogRGF0ZSk6IHN0cmluZyB7CiAgcmV0dXJuIGAke0JBQ0tVUF9UQUd9IMK3ICR7Y2F0YWxvZy5pdGVtcy5sZW5ndGh9IGZpbGVzIMK3ICR7Y2F0YWxvZy5mb2xkZXJzLmxlbmd0aH0gZm9sZGVycyDCtyAke25vdy50b0lTT1N0cmluZygpLnNsaWNlKDAsIDE2KS5yZXBsYWNlKCJUIiwgIiAiKX0gVVRDYDsKfQoKY29uc3QgZW52ZWxvcGVTY2hlbWEgPSB6Lm9iamVjdCh7CiAgYXBwOiB6LmxpdGVyYWwoInN0dWR5d2l0aGFudWoiKSwKICBraW5kOiB6LmxpdGVyYWwoIndvcmtzcGFjZS1iYWNrdXAiKSwKICB2ZXJzaW9uOiB6LmxpdGVyYWwoMSksCiAgY3JlYXRlZEF0OiB6Lm51bWJlcigpLAogIGNhdGFsb2c6IGNhdGFsb2dTY2hlbWEsCn0pOwoKLyoqIFBhcnNpbmcgdGhyb3VnaCB0aGUgY2F0YWxvZyBzY2hlbWEgZHJvcHMgZXZlcnkgZmllbGQgdGhhdCBpcyBub3QgY2F0YWxvZyBtZXRhZGF0YS4gKi8KZXhwb3J0IGZ1bmN0aW9uIHNlcmlhbGl6ZUJhY2t1cChjYXRhbG9nOiBTdHVkeUNhdGFsb2csIG5vdzogbnVtYmVyKTogc3RyaW5nIHsKICByZXR1cm4gSlNPTi5zdHJpbmdpZnkoewogICAgYXBwOiAic3R1ZHl3aXRoYW51aiIsCiAgICBraW5kOiAid29ya3NwYWNlLWJhY2t1cCIsCiAgICB2ZXJzaW9uOiAxLAogICAgY3JlYXRlZEF0OiBub3csCiAgICBjYXRhbG9nOiBjYXRhbG9nU2NoZW1hLnBhcnNlKGNhdGFsb2cpLAogIH0pOwp9CgovKiogUmVhZHMgYSBiYWNrdXAgZG9jdW1lbnQsIG9yIGEgcGxhaW4gZXhwb3J0ZWQgY2F0YWxvZywgYW5kIHJlamVjdHMgYW55dGhpbmcgZWxzZS4gKi8KZXhwb3J0IGZ1bmN0aW9uIHBhcnNlQmFja3VwKHRleHQ6IHN0cmluZyk6IHsgY2F0YWxvZzogU3R1ZHlDYXRhbG9nOyBjcmVhdGVkQXQ6IG51bWJlciB8IG51bGwgfSB7CiAgbGV0IGRhdGE6IHVua25vd247CiAgdHJ5IHsKICAgIGRhdGEgPSBKU09OLnBhcnNlKHRleHQpOwogIH0gY2F0Y2ggewogICAgdGhyb3cgbmV3IEVycm9yKCJUaGlzIGJhY2t1cCBjb3VsZCBub3QgYmUgcmVhZC4iKTsKICB9CiAgY29uc3QgZW52ZWxvcGUgPSBlbnZlbG9wZVNjaGVtYS5zYWZlUGFyc2UoZGF0YSk7CiAgaWYgKGVudmVsb3BlLnN1Y2Nlc3MpCiAgICByZXR1cm4geyBjYXRhbG9nOiBlbnZlbG9wZS5kYXRhLmNhdGFsb2csIGNyZWF0ZWRBdDogZW52ZWxvcGUuZGF0YS5jcmVhdGVkQXQgfTsKICBjb25zdCBwbGFpbiA9IGNhdGFsb2dTY2hlbWEuc2FmZVBhcnNlKGRhdGEpOwogIGlmIChwbGFpbi5zdWNjZXNzKSByZXR1cm4geyBjYXRhbG9nOiBwbGFpbi5kYXRhLCBjcmVhdGVkQXQ6IG51bGwgfTsKICB0aHJvdyBuZXcgRXJyb3IoIlRoaXMgYmFja3VwIGNvdWxkIG5vdCBiZSByZWFkLiIpOwp9CgpleHBvcnQgZnVuY3Rpb24gaXNDYXRhbG9nRW1wdHkoY2F0YWxvZzogU3R1ZHlDYXRhbG9nKTogYm9vbGVhbiB7CiAgcmV0dXJuICFjYXRhbG9nLml0ZW1zLmxlbmd0aCAmJiAhY2F0YWxvZy5mb2xkZXJzLmxlbmd0aCAmJiAhY2F0YWxvZy5jaGFubmVscy5sZW5ndGg7Cn0KCi8qKiBBIHNob3J0IHN0YWJsZSBzaWduYXR1cmUgb2YgdGhlIGNhdGFsb2csIHVzZWQgb25seSB0byBza2lwIHVuY2hhbmdlZCBiYWNrdXBzLiAqLwpleHBvcnQgZnVuY3Rpb24gY2F0YWxvZ0ZpbmdlcnByaW50KGNhdGFsb2c6IFN0dWR5Q2F0YWxvZyk6IHN0cmluZyB7CiAgY29uc3QgdGV4dCA9IEpTT04uc3RyaW5naWZ5KGNhdGFsb2dTY2hlbWEucGFyc2UoY2F0YWxvZykpOwogIGxldCBhID0gMHg4MTFjOWRjNTsKICBsZXQgYiA9IDB4MWI4NzM1OTM7CiAgZm9yIChsZXQgaW5kZXggPSAwOyBpbmRleCA8IHRleHQubGVuZ3RoOyBpbmRleCsrKSB7CiAgICBjb25zdCBjb2RlID0gdGV4dC5jaGFyQ29kZUF0KGluZGV4KTsKICAgIGEgPSBNYXRoLmltdWwoYSBeIGNvZGUsIDB4MDEwMDAxOTMpOwogICAgYiA9IE1hdGguaW11bChiIF4gY29kZSwgMHg4NWViY2E2YikgKyBpbmRleDsKICB9CiAgcmV0dXJuIGAke3RleHQubGVuZ3RoLnRvU3RyaW5nKDM2KX0tJHsoYSA+Pj4gMCkudG9TdHJpbmcoMzYpfS0keyhiID4+PiAwKS50b1N0cmluZygzNil9YDsKfQoKZXhwb3J0IGludGVyZmFjZSBCYWNrdXBSZWYgewogIG1lc3NhZ2VJZDogbnVtYmVyOwogIGRhdGU6IG51bWJlcjsKICBuYW1lOiBzdHJpbmc7CiAgc2l6ZTogbnVtYmVyOwp9CgpmdW5jdGlvbiBuZXdlc3RGaXJzdChsaXN0OiBCYWNrdXBSZWZbXSk6IEJhY2t1cFJlZltdIHsKICByZXR1cm4gWy4uLmxpc3RdLnNvcnQoKGEsIGIpID0+IGIuZGF0ZSAtIGEuZGF0ZSB8fCBiLm1lc3NhZ2VJZCAtIGEubWVzc2FnZUlkKTsKfQoKZXhwb3J0IGZ1bmN0aW9uIG5ld2VzdEJhY2t1cChsaXN0OiBCYWNrdXBSZWZbXSk6IEJhY2t1cFJlZiB8IG51bGwgewogIHJldHVybiBuZXdlc3RGaXJzdChsaXN0KVswXSA/PyBudWxsOwp9CgovKiogTWVzc2FnZSBJRHMgb2YgdGhlIGFwcCdzIG93biBvbGRlciBiYWNrdXBzOyB0aGUgbmV3ZXN0IGBrZWVwYCBhcmUgbmV2ZXIgbGlzdGVkLiAqLwpleHBvcnQgZnVuY3Rpb24gYmFja3Vwc1RvUHJ1bmUobGlzdDogQmFja3VwUmVmW10sIGtlZXAgPSBCQUNLVVBfS0VFUCk6IG51bWJlcltdIHsKICByZXR1cm4gbmV3ZXN0Rmlyc3QobGlzdC5maWx0ZXIoKGVudHJ5KSA9PiBpc0JhY2t1cEZpbGVOYW1lKGVudHJ5Lm5hbWUpKSkKICAgIC5zbGljZShNYXRoLm1heCgxLCBrZWVwKSkKICAgIC5tYXAoKGVudHJ5KSA9PiBlbnRyeS5tZXNzYWdlSWQpOwp9CgpleHBvcnQgY29uc3QgYmFja3VwU3RhdGVTY2hlbWEgPSB6Lm9iamVjdCh7CiAgLyoqIG51bGwgdW50aWwgdGhlIHVzZXIgY2hvb3NlczsgYXV0b21hdGljIGJhY2t1cCBpcyBuZXZlciBvbiB3aXRob3V0IHRoZWlyIHRhcC4gKi8KICBhdXRvOiB6LmJvb2xlYW4oKS5udWxsYWJsZSgpLmRlZmF1bHQobnVsbCksCiAgbGFzdEF0OiB6Lm51bWJlcigpLm5vbm5lZ2F0aXZlKCkuZGVmYXVsdCgwKSwKICBsYXN0RmluZ2VycHJpbnQ6IHouc3RyaW5nKCkuZGVmYXVsdCgiIiksCiAgbGFzdEl0ZW1zOiB6Lm51bWJlcigpLm5vbm5lZ2F0aXZlKCkuZGVmYXVsdCgwKSwKICAvKiogRGV2aWNlIGV4cG9ydCBvZiB0aGUgY2F0YWxvZzsgb3B0aW9uYWwgc28gb2xkZXIgc2F2ZWQgc2V0dGluZ3Mgc3RheSByZWFkYWJsZS4gKi8KICBsYXN0RXhwb3J0QXQ6IHoubnVtYmVyKCkubm9ubmVnYXRpdmUoKS5vcHRpb25hbCgpLAogIGxhc3RFeHBvcnRGaW5nZXJwcmludDogei5zdHJpbmcoKS5vcHRpb25hbCgpLAogIC8qKiBFYXJsaWVzdCB0aW1lIHRoZSBnZW50bGUgYmFja3VwIHJlbWluZGVyIG1heSBhcHBlYXIgYWdhaW4uICovCiAgcmVtaW5kQXQ6IHoubnVtYmVyKCkubm9ubmVnYXRpdmUoKS5vcHRpb25hbCgpLAp9KTsKZXhwb3J0IHR5cGUgQmFja3VwU3RhdGUgPSB6LmluZmVyPHR5cGVvZiBiYWNrdXBTdGF0ZVNjaGVtYT47CmV4cG9ydCBjb25zdCBlbXB0eUJhY2t1cFN0YXRlID0gKCk6IEJhY2t1cFN0YXRlID0+ICh7CiAgYXV0bzogbnVsbCwKICBsYXN0QXQ6IDAsCiAgbGFzdEZpbmdlcnByaW50OiAiIiwKICBsYXN0SXRlbXM6IDAsCn0pOwoKZXhwb3J0IGNvbnN0IEJBQ0tVUF9SRU1JTkRFUl9NUyA9IDcgKiAyNCAqIDYwICogNjAgKiAxMDAwOwoKLyoqCiAqIEEgZ2VudGxlIHJlbWluZGVyLCBuZXZlciBhbiBhdXRvbWF0aWMgYmFja3VwOiBzaG93biBvbmx5IHdoZW4gdGhlIGNhdGFsb2cgaGFzCiAqIGRldGFpbHMgdGhhdCBuZWl0aGVyIHRoZSBsYXN0IFRlbGVncmFtIGJhY2t1cCBub3IgdGhlIGxhc3QgZXhwb3J0IGNvbnRhaW5zLAogKiBhbmQgdGhlIHdhaXRpbmcgdGltZSBzaW5jZSB0aGUgbGFzdCBiYWNrdXAsIGV4cG9ydCBvciAiTGF0ZXIiIGhhcyBwYXNzZWQuCiAqLwpleHBvcnQgZnVuY3Rpb24gYmFja3VwUmVtaW5kZXJEdWUoaW5wdXQ6IHsKICBzdGF0ZTogQmFja3VwU3RhdGU7CiAgZW1wdHk6IGJvb2xlYW47CiAgZmluZ2VycHJpbnQ6IHN0cmluZzsKICBub3c6IG51bWJlcjsKfSk6IGJvb2xlYW4gewogIGNvbnN0IHsgc3RhdGUgfSA9IGlucHV0OwogIGlmIChpbnB1dC5lbXB0eSB8fCAhaW5wdXQuZmluZ2VycHJpbnQgfHwgc3RhdGUucmVtaW5kQXQgPT09IHVuZGVmaW5lZCkgcmV0dXJuIGZhbHNlOwogIGlmIChpbnB1dC5maW5nZXJwcmludCA9PT0gc3RhdGUubGFzdEZpbmdlcnByaW50KSByZXR1cm4gZmFsc2U7CiAgaWYgKGlucHV0LmZpbmdlcnByaW50ID09PSBzdGF0ZS5sYXN0RXhwb3J0RmluZ2VycHJpbnQpIHJldHVybiBmYWxzZTsKICByZXR1cm4gaW5wdXQubm93ID49IHN0YXRlLnJlbWluZEF0Owp9CgovKiogTWlsbGlzZWNvbmRzIHVudGlsIHRoZSBuZXh0IGF1dG9tYXRpYyBiYWNrdXAsIG9yIG51bGwgd2hlbiBub25lIGlzIGR1ZS4gKi8KZXhwb3J0IGZ1bmN0aW9uIGF1dG9CYWNrdXBXYWl0KGlucHV0OiB7CiAgYXV0bzogYm9vbGVhbiB8IG51bGw7CiAgY29ubmVjdGVkOiBib29sZWFuOwogIGJ1c3k6IGJvb2xlYW47CiAgZW1wdHk6IGJvb2xlYW47CiAgZmluZ2VycHJpbnQ6IHN0cmluZzsKICBsYXN0RmluZ2VycHJpbnQ6IHN0cmluZzsKICBsYXN0QXQ6IG51bWJlcjsKICBjaGFuZ2VkQXQ6IG51bWJlcjsKICBub3c6IG51bWJlcjsKfSk6IG51bWJlciB8IG51bGwgewogIGlmIChpbnB1dC5hdXRvICE9PSB0cnVlIHx8ICFpbnB1dC5jb25uZWN0ZWQgfHwgaW5wdXQuYnVzeSB8fCBpbnB1dC5lbXB0eSkgcmV0dXJuIG51bGw7CiAgaWYgKCFpbnB1dC5maW5nZXJwcmludCB8fCBpbnB1dC5maW5nZXJwcmludCA9PT0gaW5wdXQubGFzdEZpbmdlcnByaW50KSByZXR1cm4gbnVsbDsKICByZXR1cm4gTWF0aC5tYXgoCiAgICAwLAogICAgaW5wdXQuY2hhbmdlZEF0ICsgQVVUT19CQUNLVVBfUVVJRVRfTVMgLSBpbnB1dC5ub3csCiAgICBpbnB1dC5sYXN0QXQgKyBBVVRPX0JBQ0tVUF9NSU5fSU5URVJWQUxfTVMgLSBpbnB1dC5ub3csCiAgKTsKfQo=
+import { z } from "zod";
+import { catalogSchema, type StudyCatalog } from "@/lib/study-library";
+
+// A workspace backup is the study catalog (names, folders, tags, notes, My Space,
+// channels) as one small JSON document in the user's own Telegram Saved Messages.
+// It never holds file bytes, API details or a Telegram login.
+export const BACKUP_TAG = "#studywithanuj_backup";
+export const BACKUP_KEEP = 3;
+export const BACKUP_MAX_BYTES = 10 * 1024 ** 2;
+/** Automatic backups wait for a quiet minute and run at most every ten minutes. */
+export const AUTO_BACKUP_QUIET_MS = 60_000;
+export const AUTO_BACKUP_MIN_INTERVAL_MS = 10 * 60_000;
+
+const BACKUP_NAME = /^studywithanuj-backup-\d{8}-\d{6}\.json$/;
+const two = (value: number) => String(value).padStart(2, "0");
+
+export function backupFileName(now: Date): string {
+  const day = `${now.getUTCFullYear()}${two(now.getUTCMonth() + 1)}${two(now.getUTCDate())}`;
+  const time = `${two(now.getUTCHours())}${two(now.getUTCMinutes())}${two(now.getUTCSeconds())}`;
+  return `studywithanuj-backup-${day}-${time}.json`;
+}
+
+export function isBackupFileName(name: unknown): name is string {
+  return typeof name === "string" && BACKUP_NAME.test(name);
+}
+
+export function backupCaption(catalog: StudyCatalog, now: Date): string {
+  return `${BACKUP_TAG} · ${catalog.items.length} files · ${catalog.folders.length} folders · ${now.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}
+
+const envelopeSchema = z.object({
+  app: z.literal("studywithanuj"),
+  kind: z.literal("workspace-backup"),
+  version: z.literal(1),
+  createdAt: z.number(),
+  catalog: catalogSchema,
+});
+
+/** Parsing through the catalog schema drops every field that is not catalog metadata. */
+export function serializeBackup(catalog: StudyCatalog, now: number): string {
+  return JSON.stringify({
+    app: "studywithanuj",
+    kind: "workspace-backup",
+    version: 1,
+    createdAt: now,
+    catalog: catalogSchema.parse(catalog),
+  });
+}
+
+/** Reads a backup document, or a plain exported catalog, and rejects anything else. */
+export function parseBackup(text: string): { catalog: StudyCatalog; createdAt: number | null } {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("This backup could not be read.");
+  }
+  const envelope = envelopeSchema.safeParse(data);
+  if (envelope.success)
+    return { catalog: envelope.data.catalog, createdAt: envelope.data.createdAt };
+  const plain = catalogSchema.safeParse(data);
+  if (plain.success) return { catalog: plain.data, createdAt: null };
+  throw new Error("This backup could not be read.");
+}
+
+export function isCatalogEmpty(catalog: StudyCatalog): boolean {
+  return !catalog.items.length && !catalog.folders.length && !catalog.channels.length;
+}
+
+/** A short stable signature of the catalog, used only to skip unchanged backups. */
+export function catalogFingerprint(catalog: StudyCatalog): string {
+  const text = JSON.stringify(catalogSchema.parse(catalog));
+  let a = 0x811c9dc5;
+  let b = 0x1b873593;
+  for (let index = 0; index < text.length; index++) {
+    const code = text.charCodeAt(index);
+    a = Math.imul(a ^ code, 0x01000193);
+    b = Math.imul(b ^ code, 0x85ebca6b) + index;
+  }
+  return `${text.length.toString(36)}-${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`;
+}
+
+export interface BackupRef {
+  messageId: number;
+  date: number;
+  name: string;
+  size: number;
+}
+
+function newestFirst(list: BackupRef[]): BackupRef[] {
+  return [...list].sort((a, b) => b.date - a.date || b.messageId - a.messageId);
+}
+
+export function newestBackup(list: BackupRef[]): BackupRef | null {
+  return newestFirst(list)[0] ?? null;
+}
+
+/** Message IDs of the app's own older backups; the newest `keep` are never listed. */
+export function backupsToPrune(list: BackupRef[], keep = BACKUP_KEEP): number[] {
+  return newestFirst(list.filter((entry) => isBackupFileName(entry.name)))
+    .slice(Math.max(1, keep))
+    .map((entry) => entry.messageId);
+}
+
+export const backupStateSchema = z.object({
+  /** null until the user chooses; automatic backup is never on without their tap. */
+  auto: z.boolean().nullable().default(null),
+  lastAt: z.number().nonnegative().default(0),
+  lastFingerprint: z.string().default(""),
+  lastItems: z.number().nonnegative().default(0),
+  /** Device export of the catalog; optional so older saved settings stay readable. */
+  lastExportAt: z.number().nonnegative().optional(),
+  lastExportFingerprint: z.string().optional(),
+  /** Earliest time the gentle backup reminder may appear again. */
+  remindAt: z.number().nonnegative().optional(),
+});
+export type BackupState = z.infer<typeof backupStateSchema>;
+export const emptyBackupState = (): BackupState => ({
+  auto: null,
+  lastAt: 0,
+  lastFingerprint: "",
+  lastItems: 0,
+});
+
+export const BACKUP_REMINDER_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * A gentle reminder, never an automatic backup: shown only when the catalog has
+ * details that neither the last Telegram backup nor the last export contains,
+ * and the waiting time since the last backup, export or "Later" has passed.
+ */
+export function backupReminderDue(input: {
+  state: BackupState;
+  empty: boolean;
+  fingerprint: string;
+  now: number;
+}): boolean {
+  const { state } = input;
+  if (input.empty || !input.fingerprint || state.remindAt === undefined) return false;
+  if (input.fingerprint === state.lastFingerprint) return false;
+  if (input.fingerprint === state.lastExportFingerprint) return false;
+  return input.now >= state.remindAt;
+}
+
+/** Milliseconds until the next automatic backup, or null when none is due. */
+export function autoBackupWait(input: {
+  auto: boolean | null;
+  connected: boolean;
+  busy: boolean;
+  empty: boolean;
+  fingerprint: string;
+  lastFingerprint: string;
+  lastAt: number;
+  changedAt: number;
+  now: number;
+}): number | null {
+  if (input.auto !== true || !input.connected || input.busy || input.empty) return null;
+  if (!input.fingerprint || input.fingerprint === input.lastFingerprint) return null;
+  return Math.max(
+    0,
+    input.changedAt + AUTO_BACKUP_QUIET_MS - input.now,
+    input.lastAt + AUTO_BACKUP_MIN_INTERVAL_MS - input.now,
+  );
+}

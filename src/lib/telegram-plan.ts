@@ -1,1 +1,104 @@
-aW1wb3J0IHR5cGUgeyBQZGZSZWNvcmQgfSBmcm9tICJAL2xpYi9wZGYtdXRpbHMiOwoKZXhwb3J0IGNvbnN0IERFRkFVTFRfVEVMRUdSQU1fVEFSR0VUX0JZVEVTID0gMiAqIDEwMjQgKiogMzsKCmV4cG9ydCBpbnRlcmZhY2UgVGVsZWdyYW1CYXRjaCB7CiAgbnVtYmVyOiBudW1iZXI7CiAgZmlsZXM6IFBkZlJlY29yZFtdOwogIHRvdGFsQnl0ZXM6IG51bWJlcjsKfQoKZXhwb3J0IGludGVyZmFjZSBUZWxlZ3JhbVBsYW4gewogIHRhcmdldEJ5dGVzOiBudW1iZXI7CiAgYXJyYW5nZWRGaWxlczogUGRmUmVjb3JkW107CiAgYmF0Y2hlczogVGVsZWdyYW1CYXRjaFtdOwogIG92ZXJzaXplZEZpbGVzOiBQZGZSZWNvcmRbXTsKICB0b3RhbEJ5dGVzOiBudW1iZXI7CiAgc2VuZGFibGVCeXRlczogbnVtYmVyOwp9CgpmdW5jdGlvbiBjb21wYXJlTmF0dXJhbGx5KGxlZnQ6IHN0cmluZywgcmlnaHQ6IHN0cmluZyk6IG51bWJlciB7CiAgcmV0dXJuIGxlZnQubG9jYWxlQ29tcGFyZShyaWdodCwgImVuIiwgeyBudW1lcmljOiB0cnVlLCBzZW5zaXRpdml0eTogImJhc2UiIH0pOwp9CgpleHBvcnQgZnVuY3Rpb24gYXJyYW5nZVBkZnNGb3JUcmFuc2ZlcihmaWxlczogUGRmUmVjb3JkW10pOiBQZGZSZWNvcmRbXSB7CiAgcmV0dXJuIFsuLi5maWxlc10uc29ydCgobGVmdCwgcmlnaHQpID0+IHsKICAgIHJldHVybiAoCiAgICAgIGNvbXBhcmVOYXR1cmFsbHkobGVmdC5yb290TmFtZSwgcmlnaHQucm9vdE5hbWUpIHx8CiAgICAgIGNvbXBhcmVOYXR1cmFsbHkobGVmdC5yZWxhdGl2ZVBhdGgsIHJpZ2h0LnJlbGF0aXZlUGF0aCkKICAgICk7CiAgfSk7Cn0KCmV4cG9ydCBmdW5jdGlvbiBjcmVhdGVUZWxlZ3JhbVBsYW4oCiAgZmlsZXM6IFBkZlJlY29yZFtdLAogIHRhcmdldEJ5dGVzID0gREVGQVVMVF9URUxFR1JBTV9UQVJHRVRfQllURVMsCik6IFRlbGVncmFtUGxhbiB7CiAgaWYgKCFOdW1iZXIuaXNGaW5pdGUodGFyZ2V0Qnl0ZXMpIHx8IHRhcmdldEJ5dGVzIDw9IDApIHsKICAgIHRocm93IG5ldyBFcnJvcigiVGVsZWdyYW0gYmF0Y2ggdGFyZ2V0IG11c3QgYmUgZ3JlYXRlciB0aGFuIHplcm8uIik7CiAgfQoKICBjb25zdCBhcnJhbmdlZEZpbGVzID0gYXJyYW5nZVBkZnNGb3JUcmFuc2ZlcihmaWxlcyk7CiAgY29uc3Qgb3ZlcnNpemVkRmlsZXMgPSBhcnJhbmdlZEZpbGVzLmZpbHRlcigoZmlsZSkgPT4gZmlsZS5zaXplID4gdGFyZ2V0Qnl0ZXMpOwogIGNvbnN0IHNlbmRhYmxlRmlsZXMgPSBhcnJhbmdlZEZpbGVzLmZpbHRlcigoZmlsZSkgPT4gZmlsZS5zaXplIDw9IHRhcmdldEJ5dGVzKTsKICBjb25zdCBiYXRjaGVzOiBUZWxlZ3JhbUJhdGNoW10gPSBbXTsKICBsZXQgY3VycmVudEZpbGVzOiBQZGZSZWNvcmRbXSA9IFtdOwogIGxldCBjdXJyZW50Qnl0ZXMgPSAwOwoKICBmdW5jdGlvbiBjbG9zZUJhdGNoKCk6IHZvaWQgewogICAgaWYgKGN1cnJlbnRGaWxlcy5sZW5ndGggPT09IDApIHJldHVybjsKICAgIGJhdGNoZXMucHVzaCh7CiAgICAgIG51bWJlcjogYmF0Y2hlcy5sZW5ndGggKyAxLAogICAgICBmaWxlczogY3VycmVudEZpbGVzLAogICAgICB0b3RhbEJ5dGVzOiBjdXJyZW50Qnl0ZXMsCiAgICB9KTsKICAgIGN1cnJlbnRGaWxlcyA9IFtdOwogICAgY3VycmVudEJ5dGVzID0gMDsKICB9CgogIGZvciAoY29uc3QgZmlsZSBvZiBzZW5kYWJsZUZpbGVzKSB7CiAgICBpZiAoY3VycmVudEZpbGVzLmxlbmd0aCA+IDAgJiYgY3VycmVudEJ5dGVzICsgZmlsZS5zaXplID4gdGFyZ2V0Qnl0ZXMpIHsKICAgICAgY2xvc2VCYXRjaCgpOwogICAgfQogICAgY3VycmVudEZpbGVzLnB1c2goZmlsZSk7CiAgICBjdXJyZW50Qnl0ZXMgKz0gZmlsZS5zaXplOwogIH0KICBjbG9zZUJhdGNoKCk7CgogIHJldHVybiB7CiAgICB0YXJnZXRCeXRlcywKICAgIGFycmFuZ2VkRmlsZXMsCiAgICBiYXRjaGVzLAogICAgb3ZlcnNpemVkRmlsZXMsCiAgICB0b3RhbEJ5dGVzOiBhcnJhbmdlZEZpbGVzLnJlZHVjZSgodG90YWwsIGZpbGUpID0+IHRvdGFsICsgZmlsZS5zaXplLCAwKSwKICAgIHNlbmRhYmxlQnl0ZXM6IHNlbmRhYmxlRmlsZXMucmVkdWNlKCh0b3RhbCwgZmlsZSkgPT4gdG90YWwgKyBmaWxlLnNpemUsIDApLAogIH07Cn0KCmV4cG9ydCBmdW5jdGlvbiBjcmVhdGVUZWxlZ3JhbU1hbmlmZXN0KHBsYW46IFRlbGVncmFtUGxhbiwgY3JlYXRlZEF0OiBzdHJpbmcpIHsKICBmdW5jdGlvbiBtYW5pZmVzdEZpbGUoZmlsZTogUGRmUmVjb3JkKSB7CiAgICByZXR1cm4gewogICAgICBuYW1lOiBmaWxlLm5hbWUsCiAgICAgIHJvb3ROYW1lOiBmaWxlLnJvb3ROYW1lLAogICAgICByZWxhdGl2ZVBhdGg6IGZpbGUucmVsYXRpdmVQYXRoLAogICAgICBzaXplOiBmaWxlLnNpemUsCiAgICAgIGxhc3RNb2RpZmllZDogZmlsZS5sYXN0TW9kaWZpZWQsCiAgICB9OwogIH0KCiAgcmV0dXJuIHsKICAgIHZlcnNpb246IDEsCiAgICBjcmVhdGVkQXQsCiAgICBzdGF0dXM6ICJwbGFubmVkLW5vdC1jb25uZWN0ZWQiLAogICAgdHJhbnNwb3J0OiAiTVRQcm90byIsCiAgICB0YXJnZXRCeXRlczogcGxhbi50YXJnZXRCeXRlcywKICAgIHRvdGFsQnl0ZXM6IHBsYW4udG90YWxCeXRlcywKICAgIHNlbmRhYmxlQnl0ZXM6IHBsYW4uc2VuZGFibGVCeXRlcywKICAgIGJhdGNoZXM6IHBsYW4uYmF0Y2hlcy5tYXAoKGJhdGNoKSA9PiAoewogICAgICBudW1iZXI6IGJhdGNoLm51bWJlciwKICAgICAgdG90YWxCeXRlczogYmF0Y2gudG90YWxCeXRlcywKICAgICAgZmlsZXM6IGJhdGNoLmZpbGVzLm1hcChtYW5pZmVzdEZpbGUpLAogICAgfSkpLAogICAgb3ZlcnNpemVkRmlsZXM6IHBsYW4ub3ZlcnNpemVkRmlsZXMubWFwKG1hbmlmZXN0RmlsZSksCiAgfTsKfQo=
+import type { PdfRecord } from "@/lib/pdf-utils";
+
+export const DEFAULT_TELEGRAM_TARGET_BYTES = 2 * 1024 ** 3;
+
+export interface TelegramBatch {
+  number: number;
+  files: PdfRecord[];
+  totalBytes: number;
+}
+
+export interface TelegramPlan {
+  targetBytes: number;
+  arrangedFiles: PdfRecord[];
+  batches: TelegramBatch[];
+  oversizedFiles: PdfRecord[];
+  totalBytes: number;
+  sendableBytes: number;
+}
+
+function compareNaturally(left: string, right: string): number {
+  return left.localeCompare(right, "en", { numeric: true, sensitivity: "base" });
+}
+
+export function arrangePdfsForTransfer(files: PdfRecord[]): PdfRecord[] {
+  return [...files].sort((left, right) => {
+    return (
+      compareNaturally(left.rootName, right.rootName) ||
+      compareNaturally(left.relativePath, right.relativePath)
+    );
+  });
+}
+
+export function createTelegramPlan(
+  files: PdfRecord[],
+  targetBytes = DEFAULT_TELEGRAM_TARGET_BYTES,
+): TelegramPlan {
+  if (!Number.isFinite(targetBytes) || targetBytes <= 0) {
+    throw new Error("Telegram batch target must be greater than zero.");
+  }
+
+  const arrangedFiles = arrangePdfsForTransfer(files);
+  const oversizedFiles = arrangedFiles.filter((file) => file.size > targetBytes);
+  const sendableFiles = arrangedFiles.filter((file) => file.size <= targetBytes);
+  const batches: TelegramBatch[] = [];
+  let currentFiles: PdfRecord[] = [];
+  let currentBytes = 0;
+
+  function closeBatch(): void {
+    if (currentFiles.length === 0) return;
+    batches.push({
+      number: batches.length + 1,
+      files: currentFiles,
+      totalBytes: currentBytes,
+    });
+    currentFiles = [];
+    currentBytes = 0;
+  }
+
+  for (const file of sendableFiles) {
+    if (currentFiles.length > 0 && currentBytes + file.size > targetBytes) {
+      closeBatch();
+    }
+    currentFiles.push(file);
+    currentBytes += file.size;
+  }
+  closeBatch();
+
+  return {
+    targetBytes,
+    arrangedFiles,
+    batches,
+    oversizedFiles,
+    totalBytes: arrangedFiles.reduce((total, file) => total + file.size, 0),
+    sendableBytes: sendableFiles.reduce((total, file) => total + file.size, 0),
+  };
+}
+
+export function createTelegramManifest(plan: TelegramPlan, createdAt: string) {
+  function manifestFile(file: PdfRecord) {
+    return {
+      name: file.name,
+      rootName: file.rootName,
+      relativePath: file.relativePath,
+      size: file.size,
+      lastModified: file.lastModified,
+    };
+  }
+
+  return {
+    version: 1,
+    createdAt,
+    status: "planned-not-connected",
+    transport: "MTProto",
+    targetBytes: plan.targetBytes,
+    totalBytes: plan.totalBytes,
+    sendableBytes: plan.sendableBytes,
+    batches: plan.batches.map((batch) => ({
+      number: batch.number,
+      totalBytes: batch.totalBytes,
+      files: batch.files.map(manifestFile),
+    })),
+    oversizedFiles: plan.oversizedFiles.map(manifestFile),
+  };
+}

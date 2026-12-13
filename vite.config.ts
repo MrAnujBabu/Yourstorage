@@ -1,1 +1,56 @@
-Ly8gQGxvdmFibGUuZGV2L3ZpdGUtdGFuc3RhY2stY29uZmlnIGFscmVhZHkgaW5jbHVkZXMgdGhlIGZvbGxvd2luZyDigJQgZG8gTk9UIGFkZCB0aGVtIG1hbnVhbGx5Ci8vIG9yIHRoZSBhcHAgd2lsbCBicmVhayB3aXRoIGR1cGxpY2F0ZSBwbHVnaW5zOgovLyAgIC0gVGFuU3RhY2sgZGV2dG9vbHMgKGRldi1vbmx5LCBmaXJzdCksIHRhbnN0YWNrU3RhcnQsIHZpdGVSZWFjdCwgdGFpbHdpbmRjc3MsIHRzQ29uZmlnUGF0aHMsCi8vICAgICBuaXRybyAoYnVpbGQtb25seSB1c2luZyBjbG91ZGZsYXJlIGFzIGEgZGVmYXVsdCB0YXJnZXQpLCBWSVRFXyogZW52IGluamVjdGlvbiwgQCBwYXRoIGFsaWFzLAovLyAgICAgUmVhY3QvVGFuU3RhY2sgZGVkdXBlLCBlcnJvciBsb2dnZXIgcGx1Z2lucywgYW5kIHNhbmRib3ggZGV0ZWN0aW9uIChwb3J0L2hvc3Qvc3RyaWN0UG9ydCkuCi8vIE5ldmVyIHNldCBzc3IuZXh0ZXJuYWwgb3IgcmVzb2x2ZS5leHRlcm5hbDogdGhlIFdvcmtlciBoYXMgbm8gcnVudGltZSBtb2R1bGUgcmVzb2x1dGlvbiwgc28KLy8gdGhlIGJ1aWxkIGZhaWxzLiBOZXZlciBhZGQgY29tcHJlc3Npb24gKGNvbXByZXNzUHVibGljQXNzZXRzLCB2aXRlLXBsdWdpbi1jb21wcmVzc2lvbik6Ci8vIGhvc3RpbmcgYWxyZWFkeSBjb21wcmVzc2VzIGF0IHRoZSBlZGdlLgovLyBZb3UgY2FuIHBhc3MgYWRkaXRpb25hbCBjb25maWcgdmlhIGRlZmluZUNvbmZpZyh7IHZpdGU6IHsgLi4uIH0sIGV0Yy4uLiB9KSBpZiBuZWVkZWQuCmltcG9ydCB7IGRlZmluZUNvbmZpZyB9IGZyb20gIkBsb3ZhYmxlLmRldi92aXRlLXRhbnN0YWNrLWNvbmZpZyI7CmltcG9ydCB7IG5vZGVQb2x5ZmlsbHMgfSBmcm9tICJ2aXRlLXBsdWdpbi1ub2RlLXBvbHlmaWxscyI7CmltcG9ydCB7IFZpdGVQV0EgfSBmcm9tICJ2aXRlLXBsdWdpbi1wd2EiOwoKZXhwb3J0IGRlZmF1bHQgZGVmaW5lQ29uZmlnKHsKICB2aXRlOiB7CiAgICBwbHVnaW5zOiBbCiAgICAgIG5vZGVQb2x5ZmlsbHMoewogICAgICAgIGluY2x1ZGU6IFsiYnVmZmVyIiwgInV0aWwiLCAib3MiLCAicGF0aCIsICJldmVudHMiLCAic3RyZWFtIiwgImFzc2VydCIsICJwcm9jZXNzIiwgImNyeXB0byJdLAogICAgICAgIC8vIFRoZSBwdWJsaXNoZWQgYnVpbGQgaWdub3JlcyB0aGUgYGNyeXB0b2AgYWxpYXMgYmVsb3cgYW5kIHNoaXBzIGFuIGVtcHR5CiAgICAgICAgLy8gbW9kdWxlLCB3aGljaCBicmVha3MgVGVsZWdyYW0gc2lnbi1pbjsgcm91dGUgaXQgdG8gR3JhbUpTJ3MgYnJvd3NlciBjcnlwdG8uCiAgICAgICAgb3ZlcnJpZGVzOiB7IGNyeXB0bzogInRlbGVncmFtL2NyeXB0by9jcnlwdG8uanMiIH0sCiAgICAgICAgcHJvdG9jb2xJbXBvcnRzOiBmYWxzZSwKICAgICAgICBnbG9iYWxzOiB7IEJ1ZmZlcjogZmFsc2UsIGdsb2JhbDogZmFsc2UsIHByb2Nlc3M6IGZhbHNlIH0sCiAgICAgIH0pLAogICAgICAvLyBPZmZsaW5lIGFwcCBzaGVsbCBvbmx5OyByZWdpc3RyYXRpb24gaXMgZ3VhcmRlZCBpbiBzcmMvbGliL3JlZ2lzdGVyLXN3LnRzLgogICAgICBWaXRlUFdBKHsKICAgICAgICBzdHJhdGVnaWVzOiAiZ2VuZXJhdGVTVyIsCiAgICAgICAgcmVnaXN0ZXJUeXBlOiAiYXV0b1VwZGF0ZSIsCiAgICAgICAgaW5qZWN0UmVnaXN0ZXI6IG51bGwsCiAgICAgICAgbWFuaWZlc3Q6IGZhbHNlLAogICAgICAgIGZpbGVuYW1lOiAic3cuanMiLAogICAgICAgIG91dERpcjogImRpc3QvY2xpZW50IiwKICAgICAgICBkZXZPcHRpb25zOiB7IGVuYWJsZWQ6IGZhbHNlIH0sCiAgICAgICAgd29ya2JveDogewogICAgICAgICAgbmF2aWdhdGVGYWxsYmFjazogbnVsbCwKICAgICAgICAgIGdsb2JQYXR0ZXJuczogWyIqKi8qLntqcyxjc3MscG5nLHN2ZyxpY28sd2VibWFuaWZlc3Qsd29mZjJ9Il0sCiAgICAgICAgICBtYXhpbXVtRmlsZVNpemVUb0NhY2hlSW5CeXRlczogOCAqIDEwMjQgKiAxMDI0LAogICAgICAgICAgcnVudGltZUNhY2hpbmc6IFsKICAgICAgICAgICAgewogICAgICAgICAgICAgIHVybFBhdHRlcm46ICh7IHJlcXVlc3QsIHVybCB9KSA9PgogICAgICAgICAgICAgICAgcmVxdWVzdC5tb2RlID09PSAibmF2aWdhdGUiICYmICF1cmwucGF0aG5hbWUuc3RhcnRzV2l0aCgiL35vYXV0aCIpLAogICAgICAgICAgICAgIGhhbmRsZXI6ICJOZXR3b3JrRmlyc3QiLAogICAgICAgICAgICAgIG9wdGlvbnM6IHsgbmV0d29ya1RpbWVvdXRTZWNvbmRzOiA0IH0sCiAgICAgICAgICAgIH0sCiAgICAgICAgICBdLAogICAgICAgIH0sCiAgICAgIH0pLAogICAgXSwKICAgIHJlc29sdmU6IHsgYWxpYXM6IFt7IGZpbmQ6IC9eY3J5cHRvJC8sIHJlcGxhY2VtZW50OiAidGVsZWdyYW0vY3J5cHRvL2NyeXB0by5qcyIgfV0gfSwKICB9LAogIHRhbnN0YWNrU3RhcnQ6IHsKICAgIC8vIFJlZGlyZWN0IFRhblN0YWNrIFN0YXJ0J3MgYnVuZGxlZCBzZXJ2ZXIgZW50cnkgdG8gc3JjL3NlcnZlci50cyAob3VyIFNTUiBlcnJvciB3cmFwcGVyKS4KICAgIC8vIG5pdHJvL3ZpdGUgYnVpbGRzIGZyb20gdGhpcwogICAgc2VydmVyOiB7IGVudHJ5OiAic2VydmVyIiB9LAogIH0sCn0pOwo=
+// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
+// or the app will break with duplicate plugins:
+//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
+//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
+//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
+// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
+// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
+// hosting already compresses at the edge.
+// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { nodePolyfills } from "vite-plugin-node-polyfills";
+import { VitePWA } from "vite-plugin-pwa";
+
+export default defineConfig({
+  vite: {
+    plugins: [
+      nodePolyfills({
+        include: ["buffer", "util", "os", "path", "events", "stream", "assert", "process", "crypto"],
+        // The published build ignores the `crypto` alias below and ships an empty
+        // module, which breaks Telegram sign-in; route it to GramJS's browser crypto.
+        overrides: { crypto: "telegram/crypto/crypto.js" },
+        protocolImports: false,
+        globals: { Buffer: false, global: false, process: false },
+      }),
+      // Offline app shell only; registration is guarded in src/lib/register-sw.ts.
+      VitePWA({
+        strategies: "generateSW",
+        registerType: "autoUpdate",
+        injectRegister: null,
+        manifest: false,
+        filename: "sw.js",
+        outDir: "dist/client",
+        devOptions: { enabled: false },
+        workbox: {
+          navigateFallback: null,
+          globPatterns: ["**/*.{js,css,png,svg,ico,webmanifest,woff2}"],
+          maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+          runtimeCaching: [
+            {
+              urlPattern: ({ request, url }) =>
+                request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
+              handler: "NetworkFirst",
+              options: { networkTimeoutSeconds: 4 },
+            },
+          ],
+        },
+      }),
+    ],
+    resolve: { alias: [{ find: /^crypto$/, replacement: "telegram/crypto/crypto.js" }] },
+  },
+  tanstackStart: {
+    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+    // nitro/vite builds from this
+    server: { entry: "server" },
+  },
+});

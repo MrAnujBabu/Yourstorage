@@ -1,1 +1,125 @@
-aW1wb3J0IHsgYmVmb3JlRWFjaCwgZGVzY3JpYmUsIGV4cGVjdCwgaXQsIHZpIH0gZnJvbSAidml0ZXN0IjsKaW1wb3J0IHsgc2FmZVRlbGVncmFtT3BlcmF0aW9uRXJyb3IgfSBmcm9tICJAL2xpYi90ZWxlZ3JhbS1zZWN1cml0eSI7Cgpjb25zdCB0cmFuc3BvcnQgPSB2aS5ob2lzdGVkKCgpID0+ICh7CiAgY29ubmVjdGVkOiB0cnVlLAogIGNvbm5lY3Q6IHZpLmZuKCksCiAgZGlzY29ubmVjdDogdmkuZm4oKSwKICBnZXRJbnB1dEVudGl0eTogdmkuZm4oKSwKICBnZXREaWFsb2dzOiB2aS5mbigpLAogIGl0ZXJNZXNzYWdlczogdmkuZm4oKSwKfSkpOwp2aS5tb2NrKCJ0ZWxlZ3JhbSIsICgpID0+ICh7CiAgVGVsZWdyYW1DbGllbnQ6IGNsYXNzIHsKICAgIGdldCBjb25uZWN0ZWQoKSB7IHJldHVybiB0cmFuc3BvcnQuY29ubmVjdGVkOyB9CiAgICBzZXRMb2dMZXZlbCgpIHt9CiAgICBjb25uZWN0ID0gdHJhbnNwb3J0LmNvbm5lY3Q7CiAgICBkaXNjb25uZWN0ID0gdHJhbnNwb3J0LmRpc2Nvbm5lY3Q7CiAgICBnZXRJbnB1dEVudGl0eSA9IHRyYW5zcG9ydC5nZXRJbnB1dEVudGl0eTsKICAgIGdldERpYWxvZ3MgPSB0cmFuc3BvcnQuZ2V0RGlhbG9nczsKICAgIGl0ZXJNZXNzYWdlcyA9IHRyYW5zcG9ydC5pdGVyTWVzc2FnZXM7CiAgICBhZGRFdmVudEhhbmRsZXIoKSB7fQogICAgcmVtb3ZlRXZlbnRIYW5kbGVyKCkge30KICB9LAogIEFwaToge30sCn0pKTsKdmkubW9jaygidGVsZWdyYW0vc2Vzc2lvbnMiLCAoKSA9PiAoeyBTdHJpbmdTZXNzaW9uOiBjbGFzcyB7fSB9KSk7CmltcG9ydCB7IFRlbGVncmFtQnJpZGdlIH0gZnJvbSAiQC9saWIvdGVsZWdyYW0tYnJpZGdlIjsKCmNvbnN0IGVtcHR5UGFnZSA9IGFzeW5jIGZ1bmN0aW9uKiAoKSB7fTsKZnVuY3Rpb24gc2NhbihicmlkZ2UgPSBuZXcgVGVsZWdyYW1CcmlkZ2UoMTIzNDUsICJhIi5yZXBlYXQoMzIpKSwgc2lnbmFsID0gbmV3IEFib3J0Q29udHJvbGxlcigpLnNpZ25hbCkgewogIHJldHVybiBicmlkZ2Uuc2NhbigiLTEwMDEyMzQ1Njc4OTAiLCAwLCBzaWduYWwsICgpID0+IHt9KTsKfQoKYmVmb3JlRWFjaCgoKSA9PiB7CiAgdmkucmVzZXRBbGxNb2NrcygpOwogIHRyYW5zcG9ydC5jb25uZWN0ZWQgPSB0cnVlOwogIHRyYW5zcG9ydC5jb25uZWN0Lm1vY2tJbXBsZW1lbnRhdGlvbihhc3luYyAoKSA9PiB7IHRyYW5zcG9ydC5jb25uZWN0ZWQgPSB0cnVlOyByZXR1cm4gdHJ1ZTsgfSk7CiAgdHJhbnNwb3J0LmRpc2Nvbm5lY3QubW9ja1Jlc29sdmVkVmFsdWUodW5kZWZpbmVkKTsKICB0cmFuc3BvcnQuZ2V0SW5wdXRFbnRpdHkubW9ja1Jlc29sdmVkVmFsdWUoeyBhdXRob3JpemVkOiB0cnVlIH0pOwogIHRyYW5zcG9ydC5nZXREaWFsb2dzLm1vY2tSZXNvbHZlZFZhbHVlKFtdKTsKICB0cmFuc3BvcnQuaXRlck1lc3NhZ2VzLm1vY2tJbXBsZW1lbnRhdGlvbihlbXB0eVBhZ2UpOwp9KTsKCmRlc2NyaWJlKCJDaGFubmVsIHNjYW4gcmVjb3ZlcnkiLCAoKSA9PiB7CiAgaXQoInJlY29ubmVjdHMgYmVmb3JlIHJlYWRpbmcgYSBwYWdlIHdoZW4gdGhlIHRyYW5zcG9ydCBpcyBkaXNjb25uZWN0ZWQiLCBhc3luYyAoKSA9PiB7CiAgICB0cmFuc3BvcnQuY29ubmVjdGVkID0gZmFsc2U7CiAgICBhd2FpdCBleHBlY3Qoc2NhbigpKS5yZXNvbHZlcy50b01hdGNoT2JqZWN0KHsgaXRlbXM6IFtdLCBleGhhdXN0ZWQ6IHRydWUgfSk7CiAgICBleHBlY3QodHJhbnNwb3J0LmNvbm5lY3QpLnRvSGF2ZUJlZW5DYWxsZWRUaW1lcygxKTsKICAgIGV4cGVjdCh0cmFuc3BvcnQuaXRlck1lc3NhZ2VzKS50b0hhdmVCZWVuQ2FsbGVkVGltZXMoMSk7CiAgfSk7CiAgaXQoImh5ZHJhdGVzIGEgcmVzdG9yZWQgbnVtZXJpYyBjaGFubmVsIGZyb20gdGhlIGFjY291bnQncyBvd24gZGlhbG9ncyIsIGFzeW5jICgpID0+IHsKICAgIGNvbnN0IGVudGl0eSA9IHsgYXV0aG9yaXplZENoYW5uZWw6IHRydWUgfTsKICAgIHRyYW5zcG9ydC5nZXRJbnB1dEVudGl0eS5tb2NrUmVqZWN0ZWRWYWx1ZU9uY2UobmV3IEVycm9yKCJDb3VsZCBub3QgZmluZCB0aGUgaW5wdXQgZW50aXR5IGZvciBwcml2YXRlIHBlZXIiKSk7CiAgICB0cmFuc3BvcnQuZ2V0RGlhbG9ncy5tb2NrUmVzb2x2ZWRWYWx1ZShbeyBpZDogIi0xMDAxMjM0NTY3ODkwIiwgZW50aXR5IH1dKTsKICAgIGF3YWl0IGV4cGVjdChzY2FuKCkpLnJlc29sdmVzLnRvTWF0Y2hPYmplY3QoeyBleGhhdXN0ZWQ6IHRydWUgfSk7CiAgICBleHBlY3QodHJhbnNwb3J0LmdldERpYWxvZ3MpLnRvSGF2ZUJlZW5DYWxsZWRXaXRoKHsgbGltaXQ6IDEwMDAgfSk7CiAgICBleHBlY3QodHJhbnNwb3J0LmdldElucHV0RW50aXR5KS50b0hhdmVCZWVuTGFzdENhbGxlZFdpdGgoZW50aXR5KTsKICB9KTsKICBpdCgiZG9lcyBub3QgZ3Vlc3MgYW4gYWNjZXNzIGhhc2ggd2hlbiB0aGUgY2hhbm5lbCBpcyBhYnNlbnQiLCBhc3luYyAoKSA9PiB7CiAgICB0cmFuc3BvcnQuZ2V0SW5wdXRFbnRpdHkubW9ja1JlamVjdGVkVmFsdWVPbmNlKG5ldyBFcnJvcigiQ291bGQgbm90IGZpbmQgdGhlIGlucHV0IGVudGl0eSIpKTsKICAgIGF3YWl0IGV4cGVjdChzY2FuKCkpLnJlamVjdHMudG9UaHJvdygiU2VhcmNoIGFuZCBzZWxlY3QgaXQgYWdhaW4gYmVmb3JlIHNjYW5uaW5nLiIpOwogICAgZXhwZWN0KHRyYW5zcG9ydC5pdGVyTWVzc2FnZXMpLm5vdC50b0hhdmVCZWVuQ2FsbGVkKCk7CiAgfSk7CiAgaXQoInJldHJpZXMgYSByZWFkLW9ubHkgc2NhbiBwYWdlIG9uY2UgYWZ0ZXIgYW4gaW50ZXJydXB0ZWQgc29ja2V0IiwgYXN5bmMgKCkgPT4gewogICAgdHJhbnNwb3J0Lml0ZXJNZXNzYWdlcy5tb2NrSW1wbGVtZW50YXRpb25PbmNlKGFzeW5jIGZ1bmN0aW9uKiAoKSB7CiAgICAgIHRocm93IG5ldyBFcnJvcigiQ2Fubm90IHNlbmQgcmVxdWVzdHMgd2hpbGUgZGlzY29ubmVjdGVkIik7CiAgICB9KTsKICAgIGF3YWl0IGV4cGVjdChzY2FuKCkpLnJlc29sdmVzLnRvTWF0Y2hPYmplY3QoeyBleGhhdXN0ZWQ6IHRydWUgfSk7CiAgICBleHBlY3QodHJhbnNwb3J0LmNvbm5lY3QpLnRvSGF2ZUJlZW5DYWxsZWRUaW1lcygxKTsKICAgIGV4cGVjdCh0cmFuc3BvcnQuaXRlck1lc3NhZ2VzKS50b0hhdmVCZWVuQ2FsbGVkVGltZXMoMik7CiAgfSk7CiAgaXQoInN0b3BzIGFmdGVyIHRoZSBzZWNvbmQgaW50ZXJydXB0ZWQgcGFnZSBpbnN0ZWFkIG9mIGxvb3BpbmciLCBhc3luYyAoKSA9PiB7CiAgICB0cmFuc3BvcnQuaXRlck1lc3NhZ2VzLm1vY2tJbXBsZW1lbnRhdGlvbihhc3luYyBmdW5jdGlvbiogKCkgeyB0aHJvdyBuZXcgRXJyb3IoIldlYlNvY2tldCB3YXMgY2xvc2VkIik7IH0pOwogICAgYXdhaXQgZXhwZWN0KHNjYW4oKSkucmVqZWN0cy50b1Rocm93KCJUZWxlZ3JhbSBpcyByZWNvbm5lY3RpbmcuIik7CiAgICBleHBlY3QodHJhbnNwb3J0LmNvbm5lY3QpLnRvSGF2ZUJlZW5DYWxsZWRUaW1lcygxKTsKICAgIGV4cGVjdCh0cmFuc3BvcnQuaXRlck1lc3NhZ2VzKS50b0hhdmVCZWVuQ2FsbGVkVGltZXMoMik7CiAgfSk7CiAgaXQuZWFjaChbIkNIQU5ORUxfUFJJVkFURSIsICJGTE9PRF9XQUlUIiwgInVua25vd24gZmFpbHVyZSJdKSgiZG9lcyBub3QgcmV0cnkgJXMiLCBhc3luYyAoY29kZSkgPT4gewogICAgdHJhbnNwb3J0Lml0ZXJNZXNzYWdlcy5tb2NrSW1wbGVtZW50YXRpb24oYXN5bmMgZnVuY3Rpb24qICgpIHsgdGhyb3cgbmV3IEVycm9yKGNvZGUpOyB9KTsKICAgIGF3YWl0IGV4cGVjdChzY2FuKCkpLnJlamVjdHMudG9UaHJvdygpOwogICAgZXhwZWN0KHRyYW5zcG9ydC5jb25uZWN0KS5ub3QudG9IYXZlQmVlbkNhbGxlZCgpOwogICAgZXhwZWN0KHRyYW5zcG9ydC5pdGVyTWVzc2FnZXMpLnRvSGF2ZUJlZW5DYWxsZWRUaW1lcygxKTsKICB9KTsKICBpdCgiZG9lcyBub3QgcmVhZCBhIHBhZ2Ugd2hlbiBjb25uZWN0aW9uIHJldHJpZXMgcmV0dXJuIGZhbHNlIiwgYXN5bmMgKCkgPT4gewogICAgdHJhbnNwb3J0LmNvbm5lY3RlZCA9IGZhbHNlOwogICAgdHJhbnNwb3J0LmNvbm5lY3QubW9ja1Jlc29sdmVkVmFsdWUoZmFsc2UpOwogICAgYXdhaXQgZXhwZWN0KHNjYW4oKSkucmVqZWN0cy50b1Rocm93KCJUZWxlZ3JhbSBpcyByZWNvbm5lY3RpbmcuIik7CiAgICBleHBlY3QodHJhbnNwb3J0Lml0ZXJNZXNzYWdlcykubm90LnRvSGF2ZUJlZW5DYWxsZWQoKTsKICB9KTsKICBpdCgiZG9lcyBub3QgcmVjb25uZWN0IG9yIHJlYWQgYWZ0ZXIgU3RvcCIsIGFzeW5jICgpID0+IHsKICAgIGNvbnN0IGNvbnRyb2xsZXIgPSBuZXcgQWJvcnRDb250cm9sbGVyKCk7CiAgICBjb250cm9sbGVyLmFib3J0KCk7CiAgICBhd2FpdCBleHBlY3Qoc2Nhbih1bmRlZmluZWQsIGNvbnRyb2xsZXIuc2lnbmFsKSkucmVqZWN0cy50b1Rocm93KCJTY2FuIHN0b3BwZWQuIik7CiAgICBleHBlY3QodHJhbnNwb3J0LmNvbm5lY3QpLm5vdC50b0hhdmVCZWVuQ2FsbGVkKCk7CiAgICBleHBlY3QodHJhbnNwb3J0Lml0ZXJNZXNzYWdlcykubm90LnRvSGF2ZUJlZW5DYWxsZWQoKTsKICB9KTsKICBpdCgiYm91bmRzIGEgc3RhbGxlZCBzY2FuIHJlY29ubmVjdCBhbmQgY2xvc2VzIHRoZSBsYXRlIGNvbm5lY3Rpb24iLCBhc3luYyAoKSA9PiB7CiAgICB2aS51c2VGYWtlVGltZXJzKCk7CiAgICB0cnkgewogICAgICB0cmFuc3BvcnQuY29ubmVjdGVkID0gZmFsc2U7CiAgICAgIGxldCBmaW5pc2g6ICgodmFsdWU6IGJvb2xlYW4pID0+IHZvaWQpIHwgdW5kZWZpbmVkOwogICAgICB0cmFuc3BvcnQuY29ubmVjdC5tb2NrSW1wbGVtZW50YXRpb24oKCkgPT4gbmV3IFByb21pc2U8Ym9vbGVhbj4oKHJlc29sdmUpID0+IHsgZmluaXNoID0gcmVzb2x2ZTsgfSkpOwogICAgICBjb25zdCByZXN1bHQgPSBleHBlY3Qoc2NhbigpKS5yZWplY3RzLnRvVGhyb3coIlRlbGVncmFtIGlzIHJlY29ubmVjdGluZy4iKTsKICAgICAgYXdhaXQgdmkuYWR2YW5jZVRpbWVyc0J5VGltZUFzeW5jKDMwXzAwMCk7CiAgICAgIGF3YWl0IHJlc3VsdDsKICAgICAgZmluaXNoPy4odHJ1ZSk7CiAgICAgIGF3YWl0IHZpLmFkdmFuY2VUaW1lcnNCeVRpbWVBc3luYygwKTsKICAgICAgZXhwZWN0KHRyYW5zcG9ydC5kaXNjb25uZWN0KS50b0hhdmVCZWVuQ2FsbGVkVGltZXMoMik7CiAgICAgIGV4cGVjdCh0cmFuc3BvcnQuaXRlck1lc3NhZ2VzKS5ub3QudG9IYXZlQmVlbkNhbGxlZCgpOwogICAgfSBmaW5hbGx5IHsgdmkudXNlUmVhbFRpbWVycygpOyB9CiAgfSk7CiAgaXQoIm1hcHMgcGVybWlzc2lvbiBlcnJvcnMgd2l0aG91dCBleHBvc2luZyBhcHBlbmRlZCBjcmVkZW50aWFscyIsICgpID0+IHsKICAgIGNvbnN0IGVycm9yID0gT2JqZWN0LmFzc2lnbihuZXcgRXJyb3IoInByb3ZpZGVyIHBob25lPXN5bnRoZXRpYyBoYXNoPXN5bnRoZXRpYyIpLCB7IGVycm9yTWVzc2FnZTogIkNIQU5ORUxfUFJJVkFURSIgfSk7CiAgICBleHBlY3Qoc2FmZVRlbGVncmFtT3BlcmF0aW9uRXJyb3IoZXJyb3IpKS50b0JlKCJZb3VyIFRlbGVncmFtIGFjY291bnQgY2Fubm90IHJlYWQgdGhpcyBjaGFubmVsLiBDaGVjayBhY2Nlc3MgaW4gVGVsZWdyYW0sIHRoZW4gdHJ5IGFnYWluLiIpOwogIH0pOwp9KTsKZGVzY3JpYmUoIlJlYWQtb25seSByZWNvdmVyeSB3aXRob3V0IGEgY29ubmVjdGVkIGV2ZW50IiwgKCkgPT4gewogIGl0KCJyZXRyaWVzIG9uY2UgYXMgc29vbiBhcyB0aGUgc29ja2V0IGlzIG9wZW4gaW5zdGVhZCBvZiB0aW1pbmcgb3V0IGFzIHJlY29ubmVjdGluZyIsIGFzeW5jICgpID0+IHsKICAgIHRyYW5zcG9ydC5nZXREaWFsb2dzCiAgICAgIC5tb2NrUmVqZWN0ZWRWYWx1ZU9uY2UobmV3IEVycm9yKCJDYW5ub3Qgc2VuZCByZXF1ZXN0cyB3aGlsZSBkaXNjb25uZWN0ZWQiKSkKICAgICAgLm1vY2tSZXNvbHZlZFZhbHVlT25jZShbXSk7CiAgICBhd2FpdCBleHBlY3QobmV3IFRlbGVncmFtQnJpZGdlKDEyMzQ1LCAiYSIucmVwZWF0KDMyKSkuZGVzdGluYXRpb25zKCkpLnJlc29sdmVzLnRvQmVEZWZpbmVkKCk7CiAgICBleHBlY3QodHJhbnNwb3J0LmdldERpYWxvZ3MpLnRvSGF2ZUJlZW5DYWxsZWRUaW1lcygyKTsKICB9KTsKfSk7Cg==
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { safeTelegramOperationError } from "@/lib/telegram-security";
+
+const transport = vi.hoisted(() => ({
+  connected: true,
+  connect: vi.fn(),
+  disconnect: vi.fn(),
+  getInputEntity: vi.fn(),
+  getDialogs: vi.fn(),
+  iterMessages: vi.fn(),
+}));
+vi.mock("telegram", () => ({
+  TelegramClient: class {
+    get connected() { return transport.connected; }
+    setLogLevel() {}
+    connect = transport.connect;
+    disconnect = transport.disconnect;
+    getInputEntity = transport.getInputEntity;
+    getDialogs = transport.getDialogs;
+    iterMessages = transport.iterMessages;
+    addEventHandler() {}
+    removeEventHandler() {}
+  },
+  Api: {},
+}));
+vi.mock("telegram/sessions", () => ({ StringSession: class {} }));
+import { TelegramBridge } from "@/lib/telegram-bridge";
+
+const emptyPage = async function* () {};
+function scan(bridge = new TelegramBridge(12345, "a".repeat(32)), signal = new AbortController().signal) {
+  return bridge.scan("-1001234567890", 0, signal, () => {});
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  transport.connected = true;
+  transport.connect.mockImplementation(async () => { transport.connected = true; return true; });
+  transport.disconnect.mockResolvedValue(undefined);
+  transport.getInputEntity.mockResolvedValue({ authorized: true });
+  transport.getDialogs.mockResolvedValue([]);
+  transport.iterMessages.mockImplementation(emptyPage);
+});
+
+describe("Channel scan recovery", () => {
+  it("reconnects before reading a page when the transport is disconnected", async () => {
+    transport.connected = false;
+    await expect(scan()).resolves.toMatchObject({ items: [], exhausted: true });
+    expect(transport.connect).toHaveBeenCalledTimes(1);
+    expect(transport.iterMessages).toHaveBeenCalledTimes(1);
+  });
+  it("hydrates a restored numeric channel from the account's own dialogs", async () => {
+    const entity = { authorizedChannel: true };
+    transport.getInputEntity.mockRejectedValueOnce(new Error("Could not find the input entity for private peer"));
+    transport.getDialogs.mockResolvedValue([{ id: "-1001234567890", entity }]);
+    await expect(scan()).resolves.toMatchObject({ exhausted: true });
+    expect(transport.getDialogs).toHaveBeenCalledWith({ limit: 1000 });
+    expect(transport.getInputEntity).toHaveBeenLastCalledWith(entity);
+  });
+  it("does not guess an access hash when the channel is absent", async () => {
+    transport.getInputEntity.mockRejectedValueOnce(new Error("Could not find the input entity"));
+    await expect(scan()).rejects.toThrow("Search and select it again before scanning.");
+    expect(transport.iterMessages).not.toHaveBeenCalled();
+  });
+  it("retries a read-only scan page once after an interrupted socket", async () => {
+    transport.iterMessages.mockImplementationOnce(async function* () {
+      throw new Error("Cannot send requests while disconnected");
+    });
+    await expect(scan()).resolves.toMatchObject({ exhausted: true });
+    expect(transport.connect).toHaveBeenCalledTimes(1);
+    expect(transport.iterMessages).toHaveBeenCalledTimes(2);
+  });
+  it("stops after the second interrupted page instead of looping", async () => {
+    transport.iterMessages.mockImplementation(async function* () { throw new Error("WebSocket was closed"); });
+    await expect(scan()).rejects.toThrow("Telegram is reconnecting.");
+    expect(transport.connect).toHaveBeenCalledTimes(1);
+    expect(transport.iterMessages).toHaveBeenCalledTimes(2);
+  });
+  it.each(["CHANNEL_PRIVATE", "FLOOD_WAIT", "unknown failure"])("does not retry %s", async (code) => {
+    transport.iterMessages.mockImplementation(async function* () { throw new Error(code); });
+    await expect(scan()).rejects.toThrow();
+    expect(transport.connect).not.toHaveBeenCalled();
+    expect(transport.iterMessages).toHaveBeenCalledTimes(1);
+  });
+  it("does not read a page when connection retries return false", async () => {
+    transport.connected = false;
+    transport.connect.mockResolvedValue(false);
+    await expect(scan()).rejects.toThrow("Telegram is reconnecting.");
+    expect(transport.iterMessages).not.toHaveBeenCalled();
+  });
+  it("does not reconnect or read after Stop", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    await expect(scan(undefined, controller.signal)).rejects.toThrow("Scan stopped.");
+    expect(transport.connect).not.toHaveBeenCalled();
+    expect(transport.iterMessages).not.toHaveBeenCalled();
+  });
+  it("bounds a stalled scan reconnect and closes the late connection", async () => {
+    vi.useFakeTimers();
+    try {
+      transport.connected = false;
+      let finish: ((value: boolean) => void) | undefined;
+      transport.connect.mockImplementation(() => new Promise<boolean>((resolve) => { finish = resolve; }));
+      const result = expect(scan()).rejects.toThrow("Telegram is reconnecting.");
+      await vi.advanceTimersByTimeAsync(30_000);
+      await result;
+      finish?.(true);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(transport.disconnect).toHaveBeenCalledTimes(2);
+      expect(transport.iterMessages).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  });
+  it("maps permission errors without exposing appended credentials", () => {
+    const error = Object.assign(new Error("provider phone=synthetic hash=synthetic"), { errorMessage: "CHANNEL_PRIVATE" });
+    expect(safeTelegramOperationError(error)).toBe("Your Telegram account cannot read this channel. Check access in Telegram, then try again.");
+  });
+});
+describe("Read-only recovery without a connected event", () => {
+  it("retries once as soon as the socket is open instead of timing out as reconnecting", async () => {
+    transport.getDialogs
+      .mockRejectedValueOnce(new Error("Cannot send requests while disconnected"))
+      .mockResolvedValueOnce([]);
+    await expect(new TelegramBridge(12345, "a".repeat(32)).destinations()).resolves.toBeDefined();
+    expect(transport.getDialogs).toHaveBeenCalledTimes(2);
+  });
+});

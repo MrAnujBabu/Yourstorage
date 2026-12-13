@@ -1,1 +1,62 @@
-aW1wb3J0IGN1YmUgZnJvbSAiQC9hc3NldHMvc3R1ZHktY3ViZS5wbmcuYXNzZXQuanNvbiI7CmltcG9ydCB7CiAgQm9va09wZW4sCiAgQm94LAogIERhdGFiYXNlLAogIEZpbGUsCiAgRmlsdGVyLAogIEdsb2JlLAogIEhhcmREcml2ZSwKICBIaXN0b3J5LAogIEtleVJvdW5kLAogIExpYnJhcnksCiAgTGlzdCwKICBMb2NrS2V5aG9sZSwKICBQbHVzLAogIFNlYXJjaCwKICBTZXR0aW5nczIsCiAgU2hpZWxkLAogIFRhYmxlUHJvcGVydGllcywKICBVcGxvYWQsCiAgVXNlcnNSb3VuZCwKICBJbmJveCwKICB0eXBlIEx1Y2lkZUljb24sCn0gZnJvbSAibHVjaWRlLXJlYWN0IjsKCmNvbnN0IGljb25zID0gewogIGZpbGU6IEZpbGUsCiAgdXBsb2FkOiBVcGxvYWQsCiAgZ3JpZDogVGFibGVQcm9wZXJ0aWVzLAogIGZpbHRlcjogRmlsdGVyLAogIGxpYnJhcnk6IExpYnJhcnksCiAgcGVvcGxlOiBVc2Vyc1JvdW5kLAogIHNldHRpbmdzOiBTZXR0aW5nczIsCiAga2V5OiBLZXlSb3VuZCwKICBzaGllbGQ6IFNoaWVsZCwKICBkYXRhYmFzZTogRGF0YWJhc2UsCiAgbGlzdDogTGlzdCwKICBzZWFyY2g6IFNlYXJjaCwKICBsb2NrOiBMb2NrS2V5aG9sZSwKICBnbG9iZTogR2xvYmUsCiAgdHJheTogSW5ib3gsCiAgcGx1czogUGx1cywKICBib29rczogQm9va09wZW4sCiAgc3RvcmFnZTogSGFyZERyaXZlLAogIGhpc3Rvcnk6IEhpc3RvcnksCiAgYm94OiBCb3gsCn0gc2F0aXNmaWVzIFJlY29yZDxzdHJpbmcsIEx1Y2lkZUljb24+OwoKZXhwb3J0IHR5cGUgTG92YWJsZUljb25OYW1lID0ga2V5b2YgdHlwZW9mIGljb25zIHwgImN1YmUiOwoKZXhwb3J0IGZ1bmN0aW9uIExvdmFibGVJY29uKHsKICBuYW1lLAogIGNsYXNzTmFtZSA9ICIiLAp9OiB7CiAgbmFtZTogTG92YWJsZUljb25OYW1lOwogIGNsYXNzTmFtZT86IHN0cmluZzsKfSkgewogIGlmIChuYW1lID09PSAiY3ViZSIpCiAgICByZXR1cm4gPGltZyBzcmM9e2N1YmUudXJsfSBhbHQ9IiIgYXJpYS1oaWRkZW49InRydWUiIGNsYXNzTmFtZT17YHNpemUtNCBzaHJpbmstMCBvYmplY3QtY29udGFpbiAke2NsYXNzTmFtZX1gfSAvPjsKICBjb25zdCBJY29uID0gaWNvbnNbbmFtZV07CiAgcmV0dXJuIDxJY29uIGFyaWEtaGlkZGVuPSJ0cnVlIiBjbGFzc05hbWU9e2BzaXplLTQgc2hyaW5rLTAgJHtjbGFzc05hbWV9YH0gLz47Cn0K
+import cube from "@/assets/study-cube.png.asset.json";
+import {
+  BookOpen,
+  Box,
+  Database,
+  File,
+  Filter,
+  Globe,
+  HardDrive,
+  History,
+  KeyRound,
+  Library,
+  List,
+  LockKeyhole,
+  Plus,
+  Search,
+  Settings2,
+  Shield,
+  TableProperties,
+  Upload,
+  UsersRound,
+  Inbox,
+  type LucideIcon,
+} from "lucide-react";
+
+const icons = {
+  file: File,
+  upload: Upload,
+  grid: TableProperties,
+  filter: Filter,
+  library: Library,
+  people: UsersRound,
+  settings: Settings2,
+  key: KeyRound,
+  shield: Shield,
+  database: Database,
+  list: List,
+  search: Search,
+  lock: LockKeyhole,
+  globe: Globe,
+  tray: Inbox,
+  plus: Plus,
+  books: BookOpen,
+  storage: HardDrive,
+  history: History,
+  box: Box,
+} satisfies Record<string, LucideIcon>;
+
+export type LovableIconName = keyof typeof icons | "cube";
+
+export function LovableIcon({
+  name,
+  className = "",
+}: {
+  name: LovableIconName;
+  className?: string;
+}) {
+  if (name === "cube")
+    return <img src={cube.url} alt="" aria-hidden="true" className={`size-4 shrink-0 object-contain ${className}`} />;
+  const Icon = icons[name];
+  return <Icon aria-hidden="true" className={`size-4 shrink-0 ${className}`} />;
+}

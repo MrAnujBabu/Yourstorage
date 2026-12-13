@@ -1,1 +1,59 @@
-aW1wb3J0IHsgZGVzY3JpYmUsIGV4cGVjdCwgaXQsIHZpIH0gZnJvbSAidml0ZXN0IjsKaW1wb3J0IHsgZmlsdGVyU3R1ZHlJdGVtcywgbWF0Y2hlc0NoYW5uZWxTeW5jLCBzeW5jRGF0ZUJvdW5kcywgdHlwZSBTdHVkeUl0ZW0gfSBmcm9tICJAL2xpYi9zdHVkeS1saWJyYXJ5IjsKCmNvbnN0IGZpbHRlcnMgPSB7IGFmdGVyOiAiMjAyNi0xMi0wMSIsIGJlZm9yZTogIjIwMjYtMTItMTEiLCBraW5kOiAicGRmIiwgcXVlcnk6ICJib3RhbnkiIH07CmNvbnN0IGl0ZW06IFN0dWR5SXRlbSA9IHsgaWQ6ICIxIiwgbmFtZTogIkJvdGFueS5wZGYiLCBjYXB0aW9uOiAibm90ZXMiLCBkYXRlOiBuZXcgRGF0ZSgiMjAyNi0xMi0xMVQyMzo1OTo1OSIpLmdldFRpbWUoKSwga2luZDogInBkZiIsIHNpemU6IDEwLCBmb2xkZXJJZDogIiIsIHRhZ3M6ICIiLCBub3RlczogIiIsIHN0YXR1czogIm5vdC1zdGFydGVkIiwgc3RhcnJlZDogZmFsc2UsIHJlbW90ZTogeyBjaGFubmVsOiAiYmlvbG9neSIsIG1lc3NhZ2VJZDogMSwgcHJvdGVjdGVkOiBmYWxzZSB9IH07CgpkZXNjcmliZSgiU2VsZWN0ZWQgY2hhbm5lbCBzeW5jIiwgKCkgPT4gewogIGl0KCJpbmNsdWRlcyBib3RoIHNlbGVjdGVkIGNhbGVuZGFyIGRheXMgYW5kIGV4Y2x1ZGVzIHRoZSBmb2xsb3dpbmcgZGF5IiwgKCkgPT4gewogICAgZXhwZWN0KG1hdGNoZXNDaGFubmVsU3luYyhpdGVtLCBmaWx0ZXJzKSkudG9CZSh0cnVlKTsKICAgIGV4cGVjdChtYXRjaGVzQ2hhbm5lbFN5bmMoeyAuLi5pdGVtLCBkYXRlOiBuZXcgRGF0ZSgiMjAyNi0xMi0wMVQwMDowMDowMCIpLmdldFRpbWUoKSB9LCBmaWx0ZXJzKSkudG9CZSh0cnVlKTsKICAgIGV4cGVjdChtYXRjaGVzQ2hhbm5lbFN5bmMoeyAuLi5pdGVtLCBkYXRlOiBuZXcgRGF0ZSgiMjAyNi0xMi0xMlQwMDowMDowMCIpLmdldFRpbWUoKSB9LCBmaWx0ZXJzKSkudG9CZShmYWxzZSk7CiAgfSk7CiAgaXQoIm9ubHkgaW1wb3J0cyB0aGUgcmVxdWVzdGVkIG1lZGlhIHR5cGUiLCAoKSA9PiB7CiAgICBleHBlY3QobWF0Y2hlc0NoYW5uZWxTeW5jKHsgLi4uaXRlbSwga2luZDogInZpZGVvIiB9LCBmaWx0ZXJzKSkudG9CZShmYWxzZSk7CiAgICBleHBlY3QobWF0Y2hlc0NoYW5uZWxTeW5jKGl0ZW0sIGZpbHRlcnMpKS50b0JlKHRydWUpOwogIH0pOwogIGl0KCJtYXRjaGVzIHRoZSBmaWxlbmFtZSBvciBjYXB0aW9uIHdpdGhvdXQgY2FzZSBzZW5zaXRpdml0eSIsICgpID0+IHsKICAgIGV4cGVjdChtYXRjaGVzQ2hhbm5lbFN5bmMoeyAuLi5pdGVtLCBuYW1lOiAibm90ZXMucGRmIiwgY2FwdGlvbjogIkJPVEFOWSBjaGFwdGVyIDEiIH0sIGZpbHRlcnMpKS50b0JlKHRydWUpOwogICAgZXhwZWN0KG1hdGNoZXNDaGFubmVsU3luYyh7IC4uLml0ZW0sIG5hbWU6ICJab29sb2d5LnBkZiIsIGNhcHRpb246ICJub3RlcyIgfSwgZmlsdGVycykpLnRvQmUoZmFsc2UpOwogIH0pOwogIGl0KCJyZWplY3RzIHJldmVyc2VkIGRhdGVzIiwgKCkgPT4gewogICAgZXhwZWN0KCgpID0+IHN5bmNEYXRlQm91bmRzKHsgYWZ0ZXI6ICIyMDI2LTEyLTEyIiwgYmVmb3JlOiAiMjAyNi0xMi0xMSIgfSkpLnRvVGhyb3coInZhbGlkIGRhdGUgcmFuZ2UiKTsKICB9KTsKICBpdCgiZmlsdGVycyBpbmRleGVkIGl0ZW1zIGJ5IGNoYW5uZWwgd2l0aG91dCByZW1vdmluZyBvcmlnaW5hbHMiLCAoKSA9PiB7CiAgICBjb25zdCBpdGVtcyA9IFtpdGVtLCB7IC4uLml0ZW0sIGlkOiAiMiIsIHJlbW90ZTogeyBjaGFubmVsOiAicGh5c2ljcyIsIG1lc3NhZ2VJZDogMiwgcHJvdGVjdGVkOiBmYWxzZSB9IH1dOwogICAgZXhwZWN0KGZpbHRlclN0dWR5SXRlbXMoaXRlbXMsIHsgcXVlcnk6ICIiLCBraW5kOiAiYWxsIiwgZm9sZGVyOiAiYWxsIiwgc29ydDogImN1c3RvbSIsIG1pbk1COiAiIiwgbWF4TUI6ICIiLCBhZnRlcjogIiIsIGJlZm9yZTogIiIsIHNvdXJjZTogImJpb2xvZ3kiIH0pLm1hcCgoZW50cnkpID0+IGVudHJ5LmlkKSkudG9FcXVhbChbIjEiXSk7CiAgICBleHBlY3QoaXRlbXMpLnRvSGF2ZUxlbmd0aCgyKTsKICB9KTsKfSk7Cgpjb25zdCB7IG9ic2VydmVkIH0gPSB2aS5ob2lzdGVkKCgpID0+ICh7IG9ic2VydmVkOiB2aS5mbigpIH0pKTsKdmkubW9jaygidGVsZWdyYW0iLCAoKSA9PiAoewogIFRlbGVncmFtQ2xpZW50OiBjbGFzcyB7CiAgICBjb25uZWN0ZWQgPSB0cnVlOwogICAgc2V0TG9nTGV2ZWwoKSB7fQogICAgYWRkRXZlbnRIYW5kbGVyKCkge30KICAgIHJlbW92ZUV2ZW50SGFuZGxlcigpIHt9CiAgICBhc3luYyBnZXRJbnB1dEVudGl0eSgpIHsgcmV0dXJuICJiaW9sb2d5IjsgfQogICAgYXN5bmMgKml0ZXJNZXNzYWdlcyhfZW50aXR5OiB1bmtub3duLCBvcHRpb25zOiB1bmtub3duKSB7CiAgICAgIG9ic2VydmVkKG9wdGlvbnMpOwogICAgICBmb3IgKGNvbnN0IFtpZCwgZGF0ZV0gb2YgW1s1LCAiMjAyNi0xMi0xMSJdLCBbNCwgIjIwMjYtMTItMDEiXSwgWzMsICIyMDI2LTExLTMwIl0sIFsyLCAiMjAyNi0xMS0yOSJdXSBhcyBjb25zdCkgewogICAgICAgIHlpZWxkIHsgaWQsIGRhdGU6IG5ldyBEYXRlKGAke2RhdGV9VDEyOjAwOjAwYCkuZ2V0VGltZSgpIC8gMTAwMCwgZG9jdW1lbnQ6IHsgbWltZVR5cGU6ICJhcHBsaWNhdGlvbi9wZGYiIH0sIGZpbGU6IHsgbmFtZTogIkJvdGFueS5wZGYiLCBzaXplOiAxMCB9LCBtZXNzYWdlOiAibm90ZXMiIH07CiAgICAgIH0KICAgIH0KICB9LAogIEFwaTogeyBJbnB1dE1lc3NhZ2VzRmlsdGVyRG9jdW1lbnQ6IGNsYXNzIHt9IH0sCn0pKTsKdmkubW9jaygidGVsZWdyYW0vc2Vzc2lvbnMiLCAoKSA9PiAoeyBTdHJpbmdTZXNzaW9uOiBjbGFzcyB7fSB9KSk7CmltcG9ydCB7IFRlbGVncmFtQnJpZGdlIH0gZnJvbSAiQC9saWIvdGVsZWdyYW0tYnJpZGdlIjsKCml0KCJzdGFydHMgYmVmb3JlIHRoZSBlbmQgZGF0ZSBhbmQgc3RvcHMgYXMgc29vbiBhcyBoaXN0b3J5IGNyb3NzZXMgdGhlIHN0YXJ0IGRhdGUiLCBhc3luYyAoKSA9PiB7CiAgY29uc3QgYnJpZGdlID0gbmV3IFRlbGVncmFtQnJpZGdlKDEyMzQ1LCAiYSIucmVwZWF0KDMyKSk7CiAgY29uc3QgcHJvZ3Jlc3MgPSB2aS5mbigpOwogIGNvbnN0IHJlc3VsdCA9IGF3YWl0IGJyaWRnZS5zY2FuKCJiaW9sb2d5IiwgMCwgbmV3IEFib3J0Q29udHJvbGxlcigpLnNpZ25hbCwgcHJvZ3Jlc3MsIGZpbHRlcnMpOwogIGV4cGVjdChyZXN1bHQuaXRlbXMubWFwKChlbnRyeSkgPT4gZW50cnkucmVtb3RlPy5tZXNzYWdlSWQpKS50b0VxdWFsKFs1LCA0XSk7CiAgZXhwZWN0KHJlc3VsdC5leGhhdXN0ZWQpLnRvQmUodHJ1ZSk7CiAgZXhwZWN0KHByb2dyZXNzKS50b0hhdmVCZWVuQ2FsbGVkVGltZXMoMyk7CiAgZXhwZWN0KG9ic2VydmVkKS50b0hhdmVCZWVuQ2FsbGVkV2l0aChleHBlY3Qub2JqZWN0Q29udGFpbmluZyh7IG9mZnNldERhdGU6IHN5bmNEYXRlQm91bmRzKGZpbHRlcnMpLmVuZCAvIDEwMDAsIGZpbHRlcjogZXhwZWN0LmFueXRoaW5nKCkgfSkpOwp9KTs=
+import { describe, expect, it, vi } from "vitest";
+import { filterStudyItems, matchesChannelSync, syncDateBounds, type StudyItem } from "@/lib/study-library";
+
+const filters = { after: "2026-12-01", before: "2026-12-11", kind: "pdf", query: "botany" };
+const item: StudyItem = { id: "1", name: "Botany.pdf", caption: "notes", date: new Date("2026-12-11T23:59:59").getTime(), kind: "pdf", size: 10, folderId: "", tags: "", notes: "", status: "not-started", starred: false, remote: { channel: "biology", messageId: 1, protected: false } };
+
+describe("Selected channel sync", () => {
+  it("includes both selected calendar days and excludes the following day", () => {
+    expect(matchesChannelSync(item, filters)).toBe(true);
+    expect(matchesChannelSync({ ...item, date: new Date("2026-12-01T00:00:00").getTime() }, filters)).toBe(true);
+    expect(matchesChannelSync({ ...item, date: new Date("2026-12-12T00:00:00").getTime() }, filters)).toBe(false);
+  });
+  it("only imports the requested media type", () => {
+    expect(matchesChannelSync({ ...item, kind: "video" }, filters)).toBe(false);
+    expect(matchesChannelSync(item, filters)).toBe(true);
+  });
+  it("matches the filename or caption without case sensitivity", () => {
+    expect(matchesChannelSync({ ...item, name: "notes.pdf", caption: "BOTANY chapter 1" }, filters)).toBe(true);
+    expect(matchesChannelSync({ ...item, name: "Zoology.pdf", caption: "notes" }, filters)).toBe(false);
+  });
+  it("rejects reversed dates", () => {
+    expect(() => syncDateBounds({ after: "2026-12-12", before: "2026-12-11" })).toThrow("valid date range");
+  });
+  it("filters indexed items by channel without removing originals", () => {
+    const items = [item, { ...item, id: "2", remote: { channel: "physics", messageId: 2, protected: false } }];
+    expect(filterStudyItems(items, { query: "", kind: "all", folder: "all", sort: "custom", minMB: "", maxMB: "", after: "", before: "", source: "biology" }).map((entry) => entry.id)).toEqual(["1"]);
+    expect(items).toHaveLength(2);
+  });
+});
+
+const { observed } = vi.hoisted(() => ({ observed: vi.fn() }));
+vi.mock("telegram", () => ({
+  TelegramClient: class {
+    connected = true;
+    setLogLevel() {}
+    addEventHandler() {}
+    removeEventHandler() {}
+    async getInputEntity() { return "biology"; }
+    async *iterMessages(_entity: unknown, options: unknown) {
+      observed(options);
+      for (const [id, date] of [[5, "2026-12-11"], [4, "2026-12-01"], [3, "2026-11-30"], [2, "2026-11-29"]] as const) {
+        yield { id, date: new Date(`${date}T12:00:00`).getTime() / 1000, document: { mimeType: "application/pdf" }, file: { name: "Botany.pdf", size: 10 }, message: "notes" };
+      }
+    }
+  },
+  Api: { InputMessagesFilterDocument: class {} },
+}));
+vi.mock("telegram/sessions", () => ({ StringSession: class {} }));
+import { TelegramBridge } from "@/lib/telegram-bridge";
+
+it("starts before the end date and stops as soon as history crosses the start date", async () => {
+  const bridge = new TelegramBridge(12345, "a".repeat(32));
+  const progress = vi.fn();
+  const result = await bridge.scan("biology", 0, new AbortController().signal, progress, filters);
+  expect(result.items.map((entry) => entry.remote?.messageId)).toEqual([5, 4]);
+  expect(result.exhausted).toBe(true);
+  expect(progress).toHaveBeenCalledTimes(3);
+  expect(observed).toHaveBeenCalledWith(expect.objectContaining({ offsetDate: syncDateBounds(filters).end / 1000, filter: expect.anything() }));
+});

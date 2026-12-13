@@ -1,1 +1,92 @@
-aW1wb3J0IHsgYWZ0ZXJFYWNoLCBkZXNjcmliZSwgZXhwZWN0LCBpdCwgdmkgfSBmcm9tICJ2aXRlc3QiOwppbXBvcnQgeyByZXNlcnZlTWVkaWFUYWIgfSBmcm9tICJAL2xpYi9vcGVuLW1lZGlhLXRhYiI7CgphZnRlckVhY2goKCkgPT4geyB2aS5yZXN0b3JlQWxsTW9ja3MoKTsgdmkudW5zdHViQWxsR2xvYmFscygpOyB2aS51c2VSZWFsVGltZXJzKCk7IH0pOwoKZGVzY3JpYmUoIkRpcmVjdCBtZWRpYSB0YWJzIiwgKCkgPT4gewogIGl0KCJyZXNlcnZlcyBhIHRhYiBiZWZvcmUgYnl0ZXMgYXJyaXZlIGFuZCBkaXNwbGF5cyBQREZzIHdpdGggdGhlIG5hdGl2ZSBQREYgTUlNRSB0eXBlIiwgKCkgPT4gewogICAgdmkudXNlRmFrZVRpbWVycygpOwogICAgY29uc3QgcmVwbGFjZSA9IHZpLmZuKCk7CiAgICBjb25zdCB0YWIgPSB7IG9wZW5lcjogd2luZG93LCBkb2N1bWVudDogeyB0aXRsZTogIiIsIGJvZHk6IHsgdGV4dENvbnRlbnQ6ICIiIH0gfSwgbG9jYXRpb246IHsgcmVwbGFjZSB9LCBjbG9zZWQ6IGZhbHNlLCBjbG9zZTogdmkuZm4oKSB9OwogICAgdmkuc3B5T24od2luZG93LCAib3BlbiIpLm1vY2tSZXR1cm5WYWx1ZSh0YWIgYXMgdW5rbm93biBhcyBXaW5kb3cpOwogICAgY29uc3QgY3JlYXRlID0gdmkuZm4oKF9ibG9iOiBCbG9iKSA9PiAiYmxvYjpwZGYiKTsKICAgIGNvbnN0IHJldm9rZSA9IHZpLmZuKCk7CiAgICB2aS5zdHViR2xvYmFsKCJVUkwiLCB7IGNyZWF0ZU9iamVjdFVSTDogY3JlYXRlLCByZXZva2VPYmplY3RVUkw6IHJldm9rZSB9KTsKICAgIGNvbnN0IHJlc2VydmVkID0gcmVzZXJ2ZU1lZGlhVGFiKCk7CiAgICBleHBlY3Qod2luZG93Lm9wZW4pLnRvSGF2ZUJlZW5DYWxsZWRXaXRoKCJhYm91dDpibGFuayIsICJfYmxhbmsiKTsKICAgIGV4cGVjdChjcmVhdGUpLm5vdC50b0hhdmVCZWVuQ2FsbGVkKCk7CiAgICBleHBlY3QodGFiLm9wZW5lcikudG9CZU51bGwoKTsKICAgIHJlc2VydmVkLnNob3cobmV3IEJsb2IoWyIlUERGIl0sIHsgdHlwZTogImFwcGxpY2F0aW9uL29jdGV0LXN0cmVhbSIgfSksICJwZGYiLCAibm90ZXMucGRmIik7CiAgICBleHBlY3QoY3JlYXRlLm1vY2suY2FsbHNbMF0/LlswXSkudG9IYXZlUHJvcGVydHkoInR5cGUiLCAiYXBwbGljYXRpb24vcGRmIik7CiAgICBleHBlY3QocmVwbGFjZSkudG9IYXZlQmVlbkNhbGxlZFdpdGgoImJsb2I6cGRmIik7CiAgICB2aS5hZHZhbmNlVGltZXJzQnlUaW1lKDMwXzAwMCk7CiAgICBleHBlY3QocmV2b2tlKS5ub3QudG9IYXZlQmVlbkNhbGxlZCgpOwogICAgdGFiLmNsb3NlZCA9IHRydWU7CiAgICB2aS5hZHZhbmNlVGltZXJzQnlUaW1lKDEwMDApOwogICAgZXhwZWN0KHJldm9rZSkudG9IYXZlQmVlbkNhbGxlZFdpdGgoImJsb2I6cGRmIik7CiAgfSk7CgogIGl0KCJyZXBvcnRzIGJsb2NrZWQgdGFicyByYXRoZXIgdGhhbiBmZXRjaGluZyBtZWRpYSB3aXRoIG5vd2hlcmUgdG8gc2hvdyBpdCIsICgpID0+IHsKICAgIHZpLnNweU9uKHdpbmRvdywgIm9wZW4iKS5tb2NrUmV0dXJuVmFsdWUobnVsbCk7CiAgICBleHBlY3QoKCkgPT4gcmVzZXJ2ZU1lZGlhVGFiKCkpLnRvVGhyb3coIkFsbG93IHBvcC11cHMgZm9yIHRoaXMgc2l0ZSIpOwogIH0pOwoKICBpdCgib3BlbnMgaW1hZ2UgYnl0ZXMgZGlyZWN0bHkgYW5kIGNsb3NlcyB0aGUgcmVzZXJ2ZWQgdGFiIG9uIGNhbmNlbGxhdGlvbiIsICgpID0+IHsKICAgIHZpLnVzZUZha2VUaW1lcnMoKTsKICAgIGNvbnN0IHRhYiA9IHsgb3BlbmVyOiB3aW5kb3csIGRvY3VtZW50OiB7IHRpdGxlOiAiIiwgYm9keTogeyB0ZXh0Q29udGVudDogIiIgfSB9LCBsb2NhdGlvbjogeyByZXBsYWNlOiB2aS5mbigpIH0sIGNsb3NlZDogZmFsc2UsIGNsb3NlOiB2aS5mbigpIH07CiAgICB2aS5zcHlPbih3aW5kb3csICJvcGVuIikubW9ja1JldHVyblZhbHVlKHRhYiBhcyB1bmtub3duIGFzIFdpbmRvdyk7CiAgICBjb25zdCBjcmVhdGUgPSB2aS5mbigoX2Jsb2I6IEJsb2IpID0+ICJibG9iOmltYWdlIik7CiAgICB2aS5zdHViR2xvYmFsKCJVUkwiLCB7IGNyZWF0ZU9iamVjdFVSTDogY3JlYXRlLCByZXZva2VPYmplY3RVUkw6IHZpLmZuKCkgfSk7CiAgICBjb25zdCByZXNlcnZlZCA9IHJlc2VydmVNZWRpYVRhYigpOwogICAgcmVzZXJ2ZWQuc2hvdyhuZXcgQmxvYihbImltYWdlIl0pLCAiaW1hZ2UiLCAicGhvdG8ucG5nIik7CiAgICBleHBlY3QoY3JlYXRlLm1vY2suY2FsbHNbMF0/LlswXS50eXBlKS50b0JlKCJpbWFnZS9wbmciKTsKICAgIGV4cGVjdCh0YWIubG9jYXRpb24ucmVwbGFjZSkudG9IYXZlQmVlbkNhbGxlZFdpdGgoImJsb2I6aW1hZ2UiKTsKICAgIHJlc2VydmVkLmNsb3NlKCk7CiAgICBleHBlY3QodGFiLmNsb3NlKS50b0hhdmVCZWVuQ2FsbGVkT25jZSgpOwogIH0pOwoKICBpdCgicmVsZWFzZXMgYnl0ZXMgYW5kIHBvbGxpbmcgaW1tZWRpYXRlbHkgb24gZXhwbGljaXQgY2xvc2UsIGV2ZW4gd2hlbiBjbG9zZWQgaXMgbm90IHVwZGF0ZWQgeWV0IiwgKCkgPT4gewogICAgdmkudXNlRmFrZVRpbWVycygpOwogICAgY29uc3QgdGFiID0geyBvcGVuZXI6IG51bGwsIGRvY3VtZW50OiB7IHRpdGxlOiAiIiwgYm9keTogeyB0ZXh0Q29udGVudDogIiIgfSB9LCBsb2NhdGlvbjogeyByZXBsYWNlOiB2aS5mbigpIH0sIGNsb3NlZDogZmFsc2UsIGNsb3NlOiB2aS5mbigpIH07CiAgICB2aS5zcHlPbih3aW5kb3csICJvcGVuIikubW9ja1JldHVyblZhbHVlKHRhYiBhcyB1bmtub3duIGFzIFdpbmRvdyk7CiAgICBjb25zdCByZXZva2UgPSB2aS5mbigpOwogICAgdmkuc3R1Ykdsb2JhbCgiVVJMIiwgeyBjcmVhdGVPYmplY3RVUkw6IHZpLmZuKCgpID0+ICJibG9iOmNsb3NpbmciKSwgcmV2b2tlT2JqZWN0VVJMOiByZXZva2UgfSk7CiAgICBjb25zdCByZXNlcnZlZCA9IHJlc2VydmVNZWRpYVRhYigpOwogICAgcmVzZXJ2ZWQuc2hvdyhuZXcgQmxvYihbImltYWdlIl0pLCAiaW1hZ2UiLCAicGhvdG8ucG5nIik7CiAgICByZXNlcnZlZC5jbG9zZSgpOwogICAgcmVzZXJ2ZWQuY2xvc2UoKTsKICAgIGV4cGVjdChyZXZva2UpLnRvSGF2ZUJlZW5DYWxsZWRFeGFjdGx5T25jZVdpdGgoImJsb2I6Y2xvc2luZyIpOwogICAgZXhwZWN0KHZpLmdldFRpbWVyQ291bnQoKSkudG9CZSgwKTsKICB9KTsKCiAgaXQoInJlbGVhc2VzIHJlcGxhY2VkIGJ5dGVzIHdoaWxlIHByZXNlcnZpbmcgdGhlIGN1cnJlbnQgcmVhZGVyIHVudGlsIGl0IGNsb3NlcyIsICgpID0+IHsKICAgIHZpLnVzZUZha2VUaW1lcnMoKTsKICAgIGNvbnN0IHRhYiA9IHsgb3BlbmVyOiBudWxsLCBkb2N1bWVudDogeyB0aXRsZTogIiIsIGJvZHk6IHsgdGV4dENvbnRlbnQ6ICIiIH0gfSwgbG9jYXRpb246IHsgcmVwbGFjZTogdmkuZm4oKSB9LCBjbG9zZWQ6IGZhbHNlLCBjbG9zZTogdmkuZm4oKSB9OwogICAgdmkuc3B5T24od2luZG93LCAib3BlbiIpLm1vY2tSZXR1cm5WYWx1ZSh0YWIgYXMgdW5rbm93biBhcyBXaW5kb3cpOwogICAgY29uc3QgcmV2b2tlID0gdmkuZm4oKTsKICAgIHZpLnN0dWJHbG9iYWwoIlVSTCIsIHsgY3JlYXRlT2JqZWN0VVJMOiB2aS5mbigpLm1vY2tSZXR1cm5WYWx1ZU9uY2UoImJsb2I6Zmlyc3QiKS5tb2NrUmV0dXJuVmFsdWVPbmNlKCJibG9iOnNlY29uZCIpLCByZXZva2VPYmplY3RVUkw6IHJldm9rZSB9KTsKICAgIGNvbnN0IHJlc2VydmVkID0gcmVzZXJ2ZU1lZGlhVGFiKCk7CiAgICByZXNlcnZlZC5zaG93KG5ldyBCbG9iKFsiZmlyc3QiXSksICJwZGYiLCAiZmlyc3QucGRmIik7CiAgICByZXNlcnZlZC5zaG93KG5ldyBCbG9iKFsic2Vjb25kIl0pLCAicGRmIiwgInNlY29uZC5wZGYiKTsKICAgIGV4cGVjdChyZXZva2UpLnRvSGF2ZUJlZW5DYWxsZWRFeGFjdGx5T25jZVdpdGgoImJsb2I6Zmlyc3QiKTsKICAgIGV4cGVjdCh2aS5nZXRUaW1lckNvdW50KCkpLnRvQmUoMSk7CiAgICB2aS5hZHZhbmNlVGltZXJzQnlUaW1lKDMwMF8wMDApOwogICAgZXhwZWN0KHJldm9rZSkubm90LnRvSGF2ZUJlZW5DYWxsZWRXaXRoKCJibG9iOnNlY29uZCIpOwogICAgdGFiLmNsb3NlZCA9IHRydWU7CiAgICB2aS5hZHZhbmNlVGltZXJzQnlUaW1lKDEwMDApOwogICAgZXhwZWN0KHJldm9rZSkudG9IYXZlQmVlbkNhbGxlZFdpdGgoImJsb2I6c2Vjb25kIik7CiAgICBleHBlY3QodmkuZ2V0VGltZXJDb3VudCgpKS50b0JlKDApOwogIH0pOwoKICBpdCgicmVsZWFzZXMgYSBmYWlsZWQgbmF2aWdhdGlvbidzIGJ5dGVzIHdpdGhvdXQgc3RhcnRpbmcgcG9sbGluZyIsICgpID0+IHsKICAgIHZpLnVzZUZha2VUaW1lcnMoKTsKICAgIGNvbnN0IHRhYiA9IHsgb3BlbmVyOiBudWxsLCBkb2N1bWVudDogeyB0aXRsZTogIiIsIGJvZHk6IHsgdGV4dENvbnRlbnQ6ICIiIH0gfSwgbG9jYXRpb246IHsgcmVwbGFjZTogdmkuZm4oKCkgPT4geyB0aHJvdyBuZXcgRXJyb3IoIk5hdmlnYXRpb24gZmFpbGVkIik7IH0pIH0sIGNsb3NlZDogZmFsc2UsIGNsb3NlOiB2aS5mbigpIH07CiAgICB2aS5zcHlPbih3aW5kb3csICJvcGVuIikubW9ja1JldHVyblZhbHVlKHRhYiBhcyB1bmtub3duIGFzIFdpbmRvdyk7CiAgICBjb25zdCByZXZva2UgPSB2aS5mbigpOwogICAgdmkuc3R1Ykdsb2JhbCgiVVJMIiwgeyBjcmVhdGVPYmplY3RVUkw6IHZpLmZuKCgpID0+ICJibG9iOmZhaWxlZCIpLCByZXZva2VPYmplY3RVUkw6IHJldm9rZSB9KTsKICAgIGNvbnN0IHJlc2VydmVkID0gcmVzZXJ2ZU1lZGlhVGFiKCk7CiAgICBleHBlY3QoKCkgPT4gcmVzZXJ2ZWQuc2hvdyhuZXcgQmxvYihbImltYWdlIl0pLCAiaW1hZ2UiLCAicGhvdG8ucG5nIikpLnRvVGhyb3coIk5hdmlnYXRpb24gZmFpbGVkIik7CiAgICBleHBlY3QocmV2b2tlKS50b0hhdmVCZWVuQ2FsbGVkRXhhY3RseU9uY2VXaXRoKCJibG9iOmZhaWxlZCIpOwogICAgZXhwZWN0KHZpLmdldFRpbWVyQ291bnQoKSkudG9CZSgwKTsKICB9KTsKfSk7
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { reserveMediaTab } from "@/lib/open-media-tab";
+
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+describe("Direct media tabs", () => {
+  it("reserves a tab before bytes arrive and displays PDFs with the native PDF MIME type", () => {
+    vi.useFakeTimers();
+    const replace = vi.fn();
+    const tab = { opener: window, document: { title: "", body: { textContent: "" } }, location: { replace }, closed: false, close: vi.fn() };
+    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    const create = vi.fn((_blob: Blob) => "blob:pdf");
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL: create, revokeObjectURL: revoke });
+    const reserved = reserveMediaTab();
+    expect(window.open).toHaveBeenCalledWith("about:blank", "_blank");
+    expect(create).not.toHaveBeenCalled();
+    expect(tab.opener).toBeNull();
+    reserved.show(new Blob(["%PDF"], { type: "application/octet-stream" }), "pdf", "notes.pdf");
+    expect(create.mock.calls[0]?.[0]).toHaveProperty("type", "application/pdf");
+    expect(replace).toHaveBeenCalledWith("blob:pdf");
+    vi.advanceTimersByTime(30_000);
+    expect(revoke).not.toHaveBeenCalled();
+    tab.closed = true;
+    vi.advanceTimersByTime(1000);
+    expect(revoke).toHaveBeenCalledWith("blob:pdf");
+  });
+
+  it("reports blocked tabs rather than fetching media with nowhere to show it", () => {
+    vi.spyOn(window, "open").mockReturnValue(null);
+    expect(() => reserveMediaTab()).toThrow("Allow pop-ups for this site");
+  });
+
+  it("opens image bytes directly and closes the reserved tab on cancellation", () => {
+    vi.useFakeTimers();
+    const tab = { opener: window, document: { title: "", body: { textContent: "" } }, location: { replace: vi.fn() }, closed: false, close: vi.fn() };
+    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    const create = vi.fn((_blob: Blob) => "blob:image");
+    vi.stubGlobal("URL", { createObjectURL: create, revokeObjectURL: vi.fn() });
+    const reserved = reserveMediaTab();
+    reserved.show(new Blob(["image"]), "image", "photo.png");
+    expect(create.mock.calls[0]?.[0].type).toBe("image/png");
+    expect(tab.location.replace).toHaveBeenCalledWith("blob:image");
+    reserved.close();
+    expect(tab.close).toHaveBeenCalledOnce();
+  });
+
+  it("releases bytes and polling immediately on explicit close, even when closed is not updated yet", () => {
+    vi.useFakeTimers();
+    const tab = { opener: null, document: { title: "", body: { textContent: "" } }, location: { replace: vi.fn() }, closed: false, close: vi.fn() };
+    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:closing"), revokeObjectURL: revoke });
+    const reserved = reserveMediaTab();
+    reserved.show(new Blob(["image"]), "image", "photo.png");
+    reserved.close();
+    reserved.close();
+    expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:closing");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("releases replaced bytes while preserving the current reader until it closes", () => {
+    vi.useFakeTimers();
+    const tab = { opener: null, document: { title: "", body: { textContent: "" } }, location: { replace: vi.fn() }, closed: false, close: vi.fn() };
+    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL: vi.fn().mockReturnValueOnce("blob:first").mockReturnValueOnce("blob:second"), revokeObjectURL: revoke });
+    const reserved = reserveMediaTab();
+    reserved.show(new Blob(["first"]), "pdf", "first.pdf");
+    reserved.show(new Blob(["second"]), "pdf", "second.pdf");
+    expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:first");
+    expect(vi.getTimerCount()).toBe(1);
+    vi.advanceTimersByTime(300_000);
+    expect(revoke).not.toHaveBeenCalledWith("blob:second");
+    tab.closed = true;
+    vi.advanceTimersByTime(1000);
+    expect(revoke).toHaveBeenCalledWith("blob:second");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("releases a failed navigation's bytes without starting polling", () => {
+    vi.useFakeTimers();
+    const tab = { opener: null, document: { title: "", body: { textContent: "" } }, location: { replace: vi.fn(() => { throw new Error("Navigation failed"); }) }, closed: false, close: vi.fn() };
+    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:failed"), revokeObjectURL: revoke });
+    const reserved = reserveMediaTab();
+    expect(() => reserved.show(new Blob(["image"]), "image", "photo.png")).toThrow("Navigation failed");
+    expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:failed");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});

@@ -1,1 +1,15 @@
-aW1wb3J0IHsgZGVzY3JpYmUsIGV4cGVjdCwgaXQgfSBmcm9tICJ2aXRlc3QiOwppbXBvcnQgeyBpc09mZmxpbmVXb3JrZXJBbGxvd2VkIGFzIG9rIH0gZnJvbSAiQC9saWIvcmVnaXN0ZXItc3ciOwoKZGVzY3JpYmUoIm9mZmxpbmUgd29ya2VyIGd1YXJkIiwgKCkgPT4gewogIGl0KCJydW5zIG9ubHkgb24gdGhlIHB1Ymxpc2hlZCBzaXRlIiwgKCkgPT4gewogICAgZXhwZWN0KG9rKCJ5b3Vyc3RvcmFuZ2UubG92YWJsZS5hcHAiLCAiIiwgdHJ1ZSwgZmFsc2UpKS50b0JlKHRydWUpOwogIH0pOwogIGl0KCJuZXZlciBydW5zIGluIHByZXZpZXdzLCBkZXYsIGlmcmFtZXMgb3Igd2l0aCA/c3c9b2ZmIiwgKCkgPT4gewogICAgZXhwZWN0KG9rKCJpZC1wcmV2aWV3LS1iZThmOWFmMC5sb3ZhYmxlLmFwcCIsICIiLCB0cnVlLCBmYWxzZSkpLnRvQmUoZmFsc2UpOwogICAgZXhwZWN0KG9rKCJhYmMubG92YWJsZXByb2plY3QuY29tIiwgIiIsIHRydWUsIGZhbHNlKSkudG9CZShmYWxzZSk7CiAgICBleHBlY3Qob2soInlvdXJzdG9yYW5nZS5sb3ZhYmxlLmFwcCIsICIiLCBmYWxzZSwgZmFsc2UpKS50b0JlKGZhbHNlKTsKICAgIGV4cGVjdChvaygieW91cnN0b3JhbmdlLmxvdmFibGUuYXBwIiwgIiIsIHRydWUsIHRydWUpKS50b0JlKGZhbHNlKTsKICAgIGV4cGVjdChvaygieW91cnN0b3JhbmdlLmxvdmFibGUuYXBwIiwgIj9zdz1vZmYiLCB0cnVlLCBmYWxzZSkpLnRvQmUoZmFsc2UpOwogIH0pOwp9KTsK
+import { describe, expect, it } from "vitest";
+import { isOfflineWorkerAllowed as ok } from "@/lib/register-sw";
+
+describe("offline worker guard", () => {
+  it("runs only on the published site", () => {
+    expect(ok("yourstorange.lovable.app", "", true, false)).toBe(true);
+  });
+  it("never runs in previews, dev, iframes or with ?sw=off", () => {
+    expect(ok("id-preview--be8f9af0.lovable.app", "", true, false)).toBe(false);
+    expect(ok("abc.lovableproject.com", "", true, false)).toBe(false);
+    expect(ok("yourstorange.lovable.app", "", false, false)).toBe(false);
+    expect(ok("yourstorange.lovable.app", "", true, true)).toBe(false);
+    expect(ok("yourstorange.lovable.app", "?sw=off", true, false)).toBe(false);
+  });
+});

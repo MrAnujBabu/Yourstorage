@@ -1,1 +1,130 @@
-aW1wb3J0IHsgeiB9IGZyb20gInpvZCI7CgpleHBvcnQgY29uc3QgdmF1bHRTY2hlbWEgPSB6Lm9iamVjdCh7CiAgdmVyc2lvbjogei5saXRlcmFsKDEpLAogIHNhbHQ6IHouYXJyYXkoei5udW1iZXIoKSksCiAgaXY6IHouYXJyYXkoei5udW1iZXIoKSksCiAgY2lwaGVydGV4dDogei5hcnJheSh6Lm51bWJlcigpKSwKfSk7CmV4cG9ydCB0eXBlIFNlc3Npb25WYXVsdCA9IHouaW5mZXI8dHlwZW9mIHZhdWx0U2NoZW1hPjsKY29uc3QgY3JlZGVudGlhbHNTY2hlbWEgPSB6Lm9iamVjdCh7CiAgYXBpSWQ6IHoubnVtYmVyKCkuaW50KCkucG9zaXRpdmUoKSwKICBhcGlIYXNoOiB6LnN0cmluZygpLAogIHNlc3Npb246IHouc3RyaW5nKCksCn0pOwpleHBvcnQgdHlwZSBUZWxlZ3JhbUNyZWRlbnRpYWxzID0gei5pbmZlcjx0eXBlb2YgY3JlZGVudGlhbHNTY2hlbWE+OwoKYXN5bmMgZnVuY3Rpb24gZGVyaXZlKHBhc3NwaHJhc2U6IHN0cmluZywgc2FsdDogVWludDhBcnJheSkgewogIGlmIChwYXNzcGhyYXNlLmxlbmd0aCA8IDEyKQogICAgdGhyb3cgbmV3IEVycm9yKCJVc2UgYW4gdW5sb2NrIHBhc3NwaHJhc2Ugd2l0aCBhdCBsZWFzdCAxMiBjaGFyYWN0ZXJzLiIpOwogIGNvbnN0IGtleSA9IGF3YWl0IGNyeXB0by5zdWJ0bGUuaW1wb3J0S2V5KAogICAgInJhdyIsCiAgICBuZXcgVGV4dEVuY29kZXIoKS5lbmNvZGUocGFzc3BocmFzZSksCiAgICAiUEJLREYyIiwKICAgIGZhbHNlLAogICAgWyJkZXJpdmVLZXkiXSwKICApOwogIHJldHVybiBjcnlwdG8uc3VidGxlLmRlcml2ZUtleSgKICAgIHsgbmFtZTogIlBCS0RGMiIsIHNhbHQ6IG5ldyBVaW50OEFycmF5KHNhbHQpLCBpdGVyYXRpb25zOiAyNTAwMDAsIGhhc2g6ICJTSEEtMjU2IiB9LAogICAga2V5LAogICAgeyBuYW1lOiAiQUVTLUdDTSIsIGxlbmd0aDogMjU2IH0sCiAgICBmYWxzZSwKICAgIFsiZW5jcnlwdCIsICJkZWNyeXB0Il0sCiAgKTsKfQpleHBvcnQgYXN5bmMgZnVuY3Rpb24gZW5jcnlwdFNlc3Npb24oCiAgY3JlZGVudGlhbHM6IFRlbGVncmFtQ3JlZGVudGlhbHMsCiAgcGFzc3BocmFzZTogc3RyaW5nLAopOiBQcm9taXNlPFNlc3Npb25WYXVsdD4gewogIGNvbnN0IHNhbHQgPSBjcnlwdG8uZ2V0UmFuZG9tVmFsdWVzKG5ldyBVaW50OEFycmF5KDE2KSk7CiAgY29uc3QgaXYgPSBjcnlwdG8uZ2V0UmFuZG9tVmFsdWVzKG5ldyBVaW50OEFycmF5KDEyKSk7CiAgY29uc3Qga2V5ID0gYXdhaXQgZGVyaXZlKHBhc3NwaHJhc2UsIHNhbHQpOwogIGNvbnN0IGJ5dGVzID0gYXdhaXQgY3J5cHRvLnN1YnRsZS5lbmNyeXB0KAogICAgeyBuYW1lOiAiQUVTLUdDTSIsIGl2IH0sCiAgICBrZXksCiAgICBuZXcgVGV4dEVuY29kZXIoKS5lbmNvZGUoSlNPTi5zdHJpbmdpZnkoY3JlZGVudGlhbHNTY2hlbWEucGFyc2UoY3JlZGVudGlhbHMpKSksCiAgKTsKICByZXR1cm4geyB2ZXJzaW9uOiAxLCBzYWx0OiBbLi4uc2FsdF0sIGl2OiBbLi4uaXZdLCBjaXBoZXJ0ZXh0OiBbLi4ubmV3IFVpbnQ4QXJyYXkoYnl0ZXMpXSB9Owp9CmV4cG9ydCBhc3luYyBmdW5jdGlvbiBkZWNyeXB0U2Vzc2lvbigKICB2YXVsdDogU2Vzc2lvblZhdWx0LAogIHBhc3NwaHJhc2U6IHN0cmluZywKKTogUHJvbWlzZTxUZWxlZ3JhbUNyZWRlbnRpYWxzPiB7CiAgY29uc3Qgc2FmZSA9IHZhdWx0U2NoZW1hLnBhcnNlKHZhdWx0KTsKICBjb25zdCBrZXkgPSBhd2FpdCBkZXJpdmUocGFzc3BocmFzZSwgbmV3IFVpbnQ4QXJyYXkoc2FmZS5zYWx0KSk7CiAgdHJ5IHsKICAgIGNvbnN0IGJ5dGVzID0gYXdhaXQgY3J5cHRvLnN1YnRsZS5kZWNyeXB0KAogICAgICB7IG5hbWU6ICJBRVMtR0NNIiwgaXY6IG5ldyBVaW50OEFycmF5KHNhZmUuaXYpIH0sCiAgICAgIGtleSwKICAgICAgbmV3IFVpbnQ4QXJyYXkoc2FmZS5jaXBoZXJ0ZXh0KSwKICAgICk7CiAgICByZXR1cm4gY3JlZGVudGlhbHNTY2hlbWEucGFyc2UoSlNPTi5wYXJzZShuZXcgVGV4dERlY29kZXIoKS5kZWNvZGUoYnl0ZXMpKSk7CiAgfSBjYXRjaCB7CiAgICB0aHJvdyBuZXcgRXJyb3IoCiAgICAgICJDb3VsZCBub3QgdW5sb2NrIHRoaXMgc2F2ZWQgc2Vzc2lvbi4gQ2hlY2sgdGhlIHBhc3NwaHJhc2Ugb3IgZm9yZ2V0IGl0IGFuZCBsb2cgaW4gYWdhaW4uIiwKICAgICk7CiAgfQp9CgovLyAiU3RheSBjb25uZWN0ZWQgb24gdGhpcyBkZXZpY2UiOiB0aGUgbG9naW4gaXMgc2VhbGVkIHdpdGggYSBrZXkgdGhlIGJyb3dzZXIga2VlcHMKLy8gYnV0IG5ldmVyIGxldHMgc2NyaXB0cyBleHBvcnQsIHNvIHRoZSBzdG9yZWQgY29weSBpcyB1c2VsZXNzIG91dHNpZGUgdGhpcyBicm93c2VyCi8vIHByb2ZpbGUgYW5kIHRoaXMgd2Vic2l0ZSBhZGRyZXNzLgpleHBvcnQgY29uc3QgZGV2aWNlVmF1bHRTY2hlbWEgPSB6Lm9iamVjdCh7CiAgdmVyc2lvbjogei5saXRlcmFsKDEpLAogIGl2OiB6LmFycmF5KHoubnVtYmVyKCkpLAogIGNpcGhlcnRleHQ6IHouYXJyYXkoei5udW1iZXIoKSksCn0pOwpleHBvcnQgdHlwZSBEZXZpY2VWYXVsdCA9IHouaW5mZXI8dHlwZW9mIGRldmljZVZhdWx0U2NoZW1hPjsKZXhwb3J0IGludGVyZmFjZSBEZXZpY2VTZXNzaW9uIHsKICBrZXk6IENyeXB0b0tleTsKICB2YXVsdDogRGV2aWNlVmF1bHQ7Cn0KCmV4cG9ydCBmdW5jdGlvbiBjcmVhdGVEZXZpY2VLZXkoKTogUHJvbWlzZTxDcnlwdG9LZXk+IHsKICByZXR1cm4gY3J5cHRvLnN1YnRsZS5nZW5lcmF0ZUtleSh7IG5hbWU6ICJBRVMtR0NNIiwgbGVuZ3RoOiAyNTYgfSwgZmFsc2UsIFsKICAgICJlbmNyeXB0IiwKICAgICJkZWNyeXB0IiwKICBdKTsKfQoKLyoqIE9ubHkgYSBzZWNyZXQgQUVTLUdDTSBrZXkgdGhhdCBjYW5ub3QgYmUgZXhwb3J0ZWQgaXMgYWNjZXB0ZWQgZm9yIGEgc2F2ZWQgbG9naW4uICovCmV4cG9ydCBmdW5jdGlvbiBpc0RldmljZUtleSh2YWx1ZTogdW5rbm93bik6IHZhbHVlIGlzIENyeXB0b0tleSB7CiAgaWYgKCF2YWx1ZSB8fCB0eXBlb2YgdmFsdWUgIT09ICJvYmplY3QiKSByZXR1cm4gZmFsc2U7CiAgY29uc3Qga2V5ID0gdmFsdWUgYXMgUGFydGlhbDxDcnlwdG9LZXk+OwogIHJldHVybiAoCiAgICBrZXkudHlwZSA9PT0gInNlY3JldCIgJiYKICAgIGtleS5leHRyYWN0YWJsZSA9PT0gZmFsc2UgJiYKICAgIGtleS5hbGdvcml0aG0/Lm5hbWUgPT09ICJBRVMtR0NNIiAmJgogICAgQXJyYXkuaXNBcnJheShrZXkudXNhZ2VzKSAmJgogICAga2V5LnVzYWdlcy5pbmNsdWRlcygiZGVjcnlwdCIpCiAgKTsKfQoKZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHNlYWxTZXNzaW9uKAogIGNyZWRlbnRpYWxzOiBUZWxlZ3JhbUNyZWRlbnRpYWxzLAogIGtleTogQ3J5cHRvS2V5LAopOiBQcm9taXNlPERldmljZVZhdWx0PiB7CiAgaWYgKCFpc0RldmljZUtleShrZXkpKSB0aHJvdyBuZXcgRXJyb3IoIlRoaXMgYnJvd3NlciBjYW5ub3Qga2VlcCB0aGUgbG9naW4gb24gdGhpcyBkZXZpY2UuIik7CiAgY29uc3QgaXYgPSBjcnlwdG8uZ2V0UmFuZG9tVmFsdWVzKG5ldyBVaW50OEFycmF5KDEyKSk7CiAgY29uc3QgYnl0ZXMgPSBhd2FpdCBjcnlwdG8uc3VidGxlLmVuY3J5cHQoCiAgICB7IG5hbWU6ICJBRVMtR0NNIiwgaXYgfSwKICAgIGtleSwKICAgIG5ldyBUZXh0RW5jb2RlcigpLmVuY29kZShKU09OLnN0cmluZ2lmeShjcmVkZW50aWFsc1NjaGVtYS5wYXJzZShjcmVkZW50aWFscykpKSwKICApOwogIHJldHVybiB7IHZlcnNpb246IDEsIGl2OiBbLi4uaXZdLCBjaXBoZXJ0ZXh0OiBbLi4ubmV3IFVpbnQ4QXJyYXkoYnl0ZXMpXSB9Owp9CgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gb3BlblNlc3Npb24odmF1bHQ6IERldmljZVZhdWx0LCBrZXk6IENyeXB0b0tleSk6IFByb21pc2U8VGVsZWdyYW1DcmVkZW50aWFscz4gewogIHRyeSB7CiAgICBjb25zdCBzYWZlID0gZGV2aWNlVmF1bHRTY2hlbWEucGFyc2UodmF1bHQpOwogICAgaWYgKCFpc0RldmljZUtleShrZXkpKSB0aHJvdyBuZXcgRXJyb3IoInVudXNhYmxlIGtleSIpOwogICAgY29uc3QgYnl0ZXMgPSBhd2FpdCBjcnlwdG8uc3VidGxlLmRlY3J5cHQoCiAgICAgIHsgbmFtZTogIkFFUy1HQ00iLCBpdjogbmV3IFVpbnQ4QXJyYXkoc2FmZS5pdikgfSwKICAgICAga2V5LAogICAgICBuZXcgVWludDhBcnJheShzYWZlLmNpcGhlcnRleHQpLAogICAgKTsKICAgIHJldHVybiBjcmVkZW50aWFsc1NjaGVtYS5wYXJzZShKU09OLnBhcnNlKG5ldyBUZXh0RGVjb2RlcigpLmRlY29kZShieXRlcykpKTsKICB9IGNhdGNoIHsKICAgIHRocm93IG5ldyBFcnJvcigiREVWSUNFX0xPR0lOX1VOUkVBREFCTEUiKTsKICB9Cn0K
+import { z } from "zod";
+
+export const vaultSchema = z.object({
+  version: z.literal(1),
+  salt: z.array(z.number()),
+  iv: z.array(z.number()),
+  ciphertext: z.array(z.number()),
+});
+export type SessionVault = z.infer<typeof vaultSchema>;
+const credentialsSchema = z.object({
+  apiId: z.number().int().positive(),
+  apiHash: z.string(),
+  session: z.string(),
+});
+export type TelegramCredentials = z.infer<typeof credentialsSchema>;
+
+async function derive(passphrase: string, salt: Uint8Array) {
+  if (passphrase.length < 12)
+    throw new Error("Use an unlock passphrase with at least 12 characters.");
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(passphrase),
+    "PBKDF2",
+    false,
+    ["deriveKey"],
+  );
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: new Uint8Array(salt), iterations: 250000, hash: "SHA-256" },
+    key,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"],
+  );
+}
+export async function encryptSession(
+  credentials: TelegramCredentials,
+  passphrase: string,
+): Promise<SessionVault> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await derive(passphrase, salt);
+  const bytes = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    new TextEncoder().encode(JSON.stringify(credentialsSchema.parse(credentials))),
+  );
+  return { version: 1, salt: [...salt], iv: [...iv], ciphertext: [...new Uint8Array(bytes)] };
+}
+export async function decryptSession(
+  vault: SessionVault,
+  passphrase: string,
+): Promise<TelegramCredentials> {
+  const safe = vaultSchema.parse(vault);
+  const key = await derive(passphrase, new Uint8Array(safe.salt));
+  try {
+    const bytes = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: new Uint8Array(safe.iv) },
+      key,
+      new Uint8Array(safe.ciphertext),
+    );
+    return credentialsSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
+  } catch {
+    throw new Error(
+      "Could not unlock this saved session. Check the passphrase or forget it and log in again.",
+    );
+  }
+}
+
+// "Stay connected on this device": the login is sealed with a key the browser keeps
+// but never lets scripts export, so the stored copy is useless outside this browser
+// profile and this website address.
+export const deviceVaultSchema = z.object({
+  version: z.literal(1),
+  iv: z.array(z.number()),
+  ciphertext: z.array(z.number()),
+});
+export type DeviceVault = z.infer<typeof deviceVaultSchema>;
+export interface DeviceSession {
+  key: CryptoKey;
+  vault: DeviceVault;
+}
+
+export function createDeviceKey(): Promise<CryptoKey> {
+  return crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, [
+    "encrypt",
+    "decrypt",
+  ]);
+}
+
+/** Only a secret AES-GCM key that cannot be exported is accepted for a saved login. */
+export function isDeviceKey(value: unknown): value is CryptoKey {
+  if (!value || typeof value !== "object") return false;
+  const key = value as Partial<CryptoKey>;
+  return (
+    key.type === "secret" &&
+    key.extractable === false &&
+    key.algorithm?.name === "AES-GCM" &&
+    Array.isArray(key.usages) &&
+    key.usages.includes("decrypt")
+  );
+}
+
+export async function sealSession(
+  credentials: TelegramCredentials,
+  key: CryptoKey,
+): Promise<DeviceVault> {
+  if (!isDeviceKey(key)) throw new Error("This browser cannot keep the login on this device.");
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const bytes = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    new TextEncoder().encode(JSON.stringify(credentialsSchema.parse(credentials))),
+  );
+  return { version: 1, iv: [...iv], ciphertext: [...new Uint8Array(bytes)] };
+}
+
+export async function openSession(vault: DeviceVault, key: CryptoKey): Promise<TelegramCredentials> {
+  try {
+    const safe = deviceVaultSchema.parse(vault);
+    if (!isDeviceKey(key)) throw new Error("unusable key");
+    const bytes = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: new Uint8Array(safe.iv) },
+      key,
+      new Uint8Array(safe.ciphertext),
+    );
+    return credentialsSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
+  } catch {
+    throw new Error("DEVICE_LOGIN_UNREADABLE");
+  }
+}

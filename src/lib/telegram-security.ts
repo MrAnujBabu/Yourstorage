@@ -1,1 +1,375 @@
-Ly8gTmV2ZXIgZWNobyBUZWxlZ3JhbSBleGNlcHRpb25zOiB0aGV5IGNhbiBpbmNsdWRlIGxvZ2luIGlucHV0IG9yIHNlc3Npb24gbWF0ZXJpYWwuCmNvbnN0IHNhZmVPcGVyYXRpb25NZXNzYWdlcyA9IG5ldyBTZXQoWwogICJObyBUZWxlZ3JhbSBjb3B5IGlzIHJlY29yZGVkIGZvciB0aGlzIGl0ZW0uIiwKICAiVGhpcyBtZWRpYSBpcyBubyBsb25nZXIgYXZhaWxhYmxlLCBvciB5b3VyIGFjY291bnQgY2Fubm90IGFjY2VzcyBpdC4iLAogICJGb3IgbGFyZ2UgbWVkaWEsIHVzZSBEb3dubG9hZCAmIG9wZW4gdG8gc2F2ZSBkaXJlY3RseSB0byBkaXNrIHdpdGhvdXQgZmlsbGluZyBicm93c2VyIG1lbW9yeS4iLAogICJUZWxlZ3JhbSBkaWQgbm90IHJldHVybiB0aGUgbWVkaWEgYnl0ZXMuIiwKICAiU2NhbiBzdG9wcGVkLiBQcmV2aW91c2x5IHNhdmVkIGl0ZW1zIGFyZSB1bmNoYW5nZWQuIiwKICAiVXBsb2FkcyBtdXN0IGJlIG5vbi1lbXB0eSBhbmQgbm8gbGFyZ2VyIHRoYW4gdGhlIGFwcCdzIDIgR0IgdGFyZ2V0LiIsCiAgIlRlbGVncmFtIHJlamVjdGVkIGFuIHVwbG9hZCBjaHVuay4gUmV0cnkgdGhpcyBmaWxlLiIsCiAgIlVwbG9hZCBzdG9wcGVkLiBDb21wbGV0ZWQgZmlsZXMgYXJlIHJldGFpbmVkOyB0aGUgY3VycmVudCBmaWxlIHdpbGwgcmVzdGFydCBvbiByZXRyeS4iLAogICJUaGlzIGNoYW5uZWwgcmVzdHJpY3RzIHNhdmluZyBvciBmb3J3YXJkaW5nLiBUaGUgYXBwIGNhbm5vdCBieXBhc3MgdGhhdCByZXN0cmljdGlvbi4iLAogICJUZWxlZ3JhbSBkaWQgbm90IGNvbmZpcm0gdGhlIGZvcndhcmRlZCBjb3B5LiIsCiAgIk5vIGJhY2t1cCBvZiB5b3VyIGxpYnJhcnkgd2FzIGZvdW5kIGluIHlvdXIgVGVsZWdyYW0gU2F2ZWQgTWVzc2FnZXMuIiwKICAiVGhpcyBiYWNrdXAgaXMgbGFyZ2VyIHRoYW4gdGhlIDEwIE1CIGxpbWl0LiIsCiAgIlRlbGVncmFtIGRpZCBub3QgY29uZmlybSB0aGUgYmFja3VwLiIsCiAgIlRlbGVncmFtIGNvdWxkIG5vdCBjb21wbGV0ZSB0aGlzIGFjdGlvbi4gQ2hlY2sgeW91ciBjb25uZWN0aW9uIGFuZCBjaGFubmVsIHBlcm1pc3Npb25zLCB0aGVuIHRyeSBhZ2Fpbi4iLAogICJUZWxlZ3JhbSBjb25uZWN0aW9uIHdhcyBpbnRlcnJ1cHRlZC4gQ2hlY2sgeW91ciBpbnRlcm5ldCBjb25uZWN0aW9uLCB0aGVuIHJldHJ5IHRoZSBhY3Rpb24uIiwKICAiWW91ciBUZWxlZ3JhbSBhY2NvdW50IGNhbm5vdCByZWFkIHRoaXMgY2hhbm5lbC4gQ2hlY2sgYWNjZXNzIGluIFRlbGVncmFtLCB0aGVuIHRyeSBhZ2Fpbi4iLAogICJUaGlzIGNoYW5uZWwgaXMgbm90IGF2YWlsYWJsZSBpbiB5b3VyIFRlbGVncmFtIGFjY291bnTigJlzIGNoYW5uZWwgbGlzdC4gU2VhcmNoIGFuZCBzZWxlY3QgaXQgYWdhaW4gYmVmb3JlIHNjYW5uaW5nLiIsCiAgIlRlbGVncmFtIGlzIHJlY29ubmVjdGluZy4gV2FpdCBmb3IgaXQgdG8gcmVjb3Zlci4gQmVmb3JlIHJldHJ5aW5nIGFuIHVwbG9hZCwgZm9yd2FyZCwgb3IgZGVsZXRlLCBjaGVjayBUZWxlZ3JhbSB0byBzZWUgd2hldGhlciBpdCBhbHJlYWR5IGNvbXBsZXRlZC4iLAogICJUZWxlZ3JhbeKAmXMgZmlsZSByZWZlcmVuY2UgZXhwaXJlZC4gU2NhbiB0aGUgY2hhbm5lbCBhZ2FpbiBiZWZvcmUgb3BlbmluZyB0aGlzIGZpbGUuIiwKXSk7CgpleHBvcnQgZnVuY3Rpb24gc2FmZVRlbGVncmFtT3BlcmF0aW9uRXJyb3IoZXJyb3I6IHVua25vd24pOiBzdHJpbmcgewogIGNvbnN0IGRldGFpbCA9IGVycm9yIGluc3RhbmNlb2YgRXJyb3IgPyBlcnJvci5tZXNzYWdlIDogIiI7CiAgaWYgKHNhZmVPcGVyYXRpb25NZXNzYWdlcy5oYXMoZGV0YWlsKSkgcmV0dXJuIGRldGFpbDsKICBpZiAoCiAgICBkZXRhaWwuaW5jbHVkZXMoIkFVVEhfS0VZX1VOUkVHSVNURVJFRCIpIHx8CiAgICBkZXRhaWwuaW5jbHVkZXMoIkFVVEhfS0VZX0lOVkFMSUQiKSB8fAogICAgZGV0YWlsLmluY2x1ZGVzKCJTRVNTSU9OX1JFVk9LRUQiKSB8fAogICAgZGV0YWlsLmluY2x1ZGVzKCJTRVNTSU9OX0VYUElSRUQiKSB8fAogICAgZGV0YWlsLmluY2x1ZGVzKCJVU0VSX0RFQUNUSVZBVEVEIikKICApCiAgICByZXR1cm4gIlRlbGVncmFtIG5vIGxvbmdlciBhY2NlcHRzIHRoaXMgc2Vzc2lvbi4gRGlzY29ubmVjdCBhbmQgc2lnbiBpbiBhZ2Fpbi4iOwogIGNvbnN0IHdhaXQgPSB0ZWxlZ3JhbVdhaXRTZWNvbmRzKGVycm9yKTsKICBpZiAod2FpdCAhPT0gbnVsbCkKICAgIHJldHVybiBgVGVsZWdyYW0gaXMgbGltaXRpbmcgcmVxdWVzdHMuIFdhaXQgJHt3YWl0VGV4dCh3YWl0KX0gYmVmb3JlIHRyeWluZyBhZ2Fpbi5gOwogIGlmIChkZXRhaWwuaW5jbHVkZXMoIkZMT09EX1dBSVQiKSkKICAgIHJldHVybiAiVGVsZWdyYW0gaXMgbGltaXRpbmcgcmVxdWVzdHMuIFdhaXQgYmVmb3JlIHRyeWluZyBhZ2Fpbi4iOwogIGlmICh0ZWxlZ3JhbUNvbm5lY3Rpb25JbnRlcnJ1cHRlZChlcnJvcikgfHwgZGV0YWlsID09PSAiVEVMRUdSQU1fQ09OTkVDVElPTl9USU1FT1VUIiB8fCBkZXRhaWwgPT09ICJURUxFR1JBTV9DT05ORUNUSU9OX0ZBSUxFRCIpCiAgICByZXR1cm4gIlRlbGVncmFtIGlzIHJlY29ubmVjdGluZy4gV2FpdCBmb3IgaXQgdG8gcmVjb3Zlci4gQmVmb3JlIHJldHJ5aW5nIGFuIHVwbG9hZCwgZm9yd2FyZCwgb3IgZGVsZXRlLCBjaGVjayBUZWxlZ3JhbSB0byBzZWUgd2hldGhlciBpdCBhbHJlYWR5IGNvbXBsZXRlZC4iOwogIGNvbnN0IGNvZGUgPSB0ZWxlZ3JhbUVycm9yQ29kZShlcnJvcik7CiAgaWYgKFsiQ0hBTk5FTF9QUklWQVRFIiwgIlVTRVJfTk9UX1BBUlRJQ0lQQU5UIiwgIkNIQVRfRk9SQklEREVOIiwgIkNIQU5ORUxfSU5WQUxJRCJdLmluY2x1ZGVzKGNvZGUgPz8gIiIpIHx8IC9cYihDSEFOTkVMX1BSSVZBVEV8VVNFUl9OT1RfUEFSVElDSVBBTlR8Q0hBVF9GT1JCSURERU58Q0hBTk5FTF9JTlZBTElEKVxiLy50ZXN0KGRldGFpbCkpCiAgICByZXR1cm4gIllvdXIgVGVsZWdyYW0gYWNjb3VudCBjYW5ub3QgcmVhZCB0aGlzIGNoYW5uZWwuIENoZWNrIGFjY2VzcyBpbiBUZWxlZ3JhbSwgdGhlbiB0cnkgYWdhaW4uIjsKICBpZiAoZGV0YWlsLmluY2x1ZGVzKCJDb3VsZCBub3QgZmluZCB0aGUgaW5wdXQgZW50aXR5IikgfHwgZGV0YWlsLmluY2x1ZGVzKCJDb3VsZCBub3QgZmluZCBpbnB1dCBlbnRpdHkiKSkKICAgIHJldHVybiAiVGhpcyBjaGFubmVsIGlzIG5vdCBhdmFpbGFibGUgaW4geW91ciBUZWxlZ3JhbSBhY2NvdW504oCZcyBjaGFubmVsIGxpc3QuIFNlYXJjaCBhbmQgc2VsZWN0IGl0IGFnYWluIGJlZm9yZSBzY2FubmluZy4iOwogIGlmIChjb2RlID09PSAiRklMRV9SRUZFUkVOQ0VfRVhQSVJFRCIgfHwgZGV0YWlsLmluY2x1ZGVzKCJGSUxFX1JFRkVSRU5DRV9FWFBJUkVEIikpCiAgICByZXR1cm4gIlRlbGVncmFt4oCZcyBmaWxlIHJlZmVyZW5jZSBleHBpcmVkLiBTY2FuIHRoZSBjaGFubmVsIGFnYWluIGJlZm9yZSBvcGVuaW5nIHRoaXMgZmlsZS4iOwogIHJldHVybiAiVGVsZWdyYW0gY291bGQgbm90IGNvbXBsZXRlIHRoaXMgYWN0aW9uLiBDaGVjayB5b3VyIGNvbm5lY3Rpb24gYW5kIGNoYW5uZWwgcGVybWlzc2lvbnMsIHRoZW4gdHJ5IGFnYWluLiI7Cn0KCmV4cG9ydCBmdW5jdGlvbiB0ZWxlZ3JhbUNvbm5lY3Rpb25JbnRlcnJ1cHRlZChlcnJvcjogdW5rbm93bik6IGJvb2xlYW4gewogIHJldHVybiBlcnJvciBpbnN0YW5jZW9mIEVycm9yICYmIGNvbm5lY3Rpb25Mb3N0RnJhZ21lbnRzLnNvbWUoKGZyYWdtZW50KSA9PiBlcnJvci5tZXNzYWdlLmluY2x1ZGVzKGZyYWdtZW50KSk7Cn0KCmV4cG9ydCBhc3luYyBmdW5jdGlvbiBzYWZlVGVsZWdyYW1SZXF1ZXN0PFQ+KHJlcXVlc3Q6ICgpID0+IFByb21pc2U8VD4pOiBQcm9taXNlPFQ+IHsKICB0cnkgewogICAgcmV0dXJuIGF3YWl0IHJlcXVlc3QoKTsKICB9IGNhdGNoIChlcnJvcikgewogICAgLy8gRG8gbm90IGF0dGFjaCB0aGUgb3JpZ2luYWwgZXhjZXB0aW9uIGFzIGEgY2F1c2Ugb3IgbG9nIGl0LgogICAgdGhyb3cgbmV3IEVycm9yKHNhZmVUZWxlZ3JhbU9wZXJhdGlvbkVycm9yKGVycm9yKSk7CiAgfQp9CgovLyBUZWxlZ3JhbSdzIGZpeGVkIGNvZGVzIGZvciBhIGxvZ2luIGl0IHdpbGwgbm90IGFjY2VwdCBhZ2Fpbi4gQSBkcm9wcGVkIG5ldHdvcmssCi8vIGEgdGltZW91dCBvciBhIHJhdGUgbGltaXQgaXMgbmV2ZXIgdHJlYXRlZCBhcyBhIHJlamVjdGlvbiwgc28gYSBzYXZlZCBsb2dpbiBpcwovLyBmb3Jnb3R0ZW4gb25seSB3aGVuIHNpZ25pbmcgaW4gYWdhaW4gaXMgdHJ1bHkgcmVxdWlyZWQuCmNvbnN0IHNlc3Npb25SZWplY3RlZENvZGVzID0gWwogICJBVVRIX0tFWV9VTlJFR0lTVEVSRUQiLAogICJBVVRIX0tFWV9JTlZBTElEIiwKICAiU0VTU0lPTl9SRVZPS0VEIiwKICAiU0VTU0lPTl9FWFBJUkVEIiwKICAiVVNFUl9ERUFDVElWQVRFRCIsCl07CmV4cG9ydCBmdW5jdGlvbiB0ZWxlZ3JhbVNlc3Npb25SZWplY3RlZChlcnJvcjogdW5rbm93bik6IGJvb2xlYW4gewogIGNvbnN0IGRldGFpbCA9IGVycm9yIGluc3RhbmNlb2YgRXJyb3IgPyBlcnJvci5tZXNzYWdlIDogIiI7CiAgcmV0dXJuICgKICAgIHNlc3Npb25SZWplY3RlZENvZGVzLnNvbWUoKGNvZGUpID0+IGRldGFpbC5pbmNsdWRlcyhjb2RlKSkgfHwKICAgIGRldGFpbCA9PT0gIlRlbGVncmFtIG5vIGxvbmdlciBhY2NlcHRzIHRoaXMgc2Vzc2lvbi4gRGlzY29ubmVjdCBhbmQgc2lnbiBpbiBhZ2Fpbi4iIHx8CiAgICBkZXRhaWwgPT09ICJUZWxlZ3JhbSBubyBsb25nZXIgYWNjZXB0cyB0aGlzIHNlc3Npb24uIEZvcmdldCB0aGUgc2F2ZWQgc2Vzc2lvbiBhbmQgc2lnbiBpbiBhZ2Fpbi4iCiAgKTsKfQoKLyoqIFBhdXNlIGJlZm9yZSB0aGUgbmV4dCBhdXRvbWF0aWMgcmVjb25uZWN0IGF0dGVtcHQ6IDMsIDEwLCAzMCwgdGhlbiBldmVyeSA2MCBzZWNvbmRzLiAqLwpleHBvcnQgZnVuY3Rpb24gdGVsZWdyYW1SZWNvbm5lY3REZWxheShmYWlsdXJlczogbnVtYmVyKTogbnVtYmVyIHsKICBjb25zdCBzdGVwcyA9IFszXzAwMCwgMTBfMDAwLCAzMF8wMDAsIDYwXzAwMF07CiAgcmV0dXJuIHN0ZXBzW01hdGgubWluKE1hdGgubWF4KDAsIE1hdGguZmxvb3IoZmFpbHVyZXMpKSwgc3RlcHMubGVuZ3RoIC0gMSldID8/IDYwXzAwMDsKfQoKZXhwb3J0IGZ1bmN0aW9uIHJlcXVpcmVTZWN1cmVUZWxlZ3JhbUJyb3dzZXIoc2VjdXJlOiBib29sZWFuLCBvbmxpbmU6IGJvb2xlYW4pOiB2b2lkIHsKICBpZiAoIXNlY3VyZSkgdGhyb3cgbmV3IEVycm9yKCJTRUNVUkVfQlJPV1NFUl9SRVFVSVJFRCIpOwogIGlmICghb25saW5lKSB0aHJvdyBuZXcgRXJyb3IoIkJST1dTRVJfT0ZGTElORSIpOwp9Ci8vIEdyYW1KUyBmbG9vZCBlcnJvcnMgc2F5ICJBIHdhaXQgb2YgTiBzZWNvbmRzIGlzIHJlcXVpcmVkIiBhbmQgY2FycnkgYSBudW1lcmljCi8vIGBzZWNvbmRzYDsgdGhleSBuZXZlciBjb250YWluIHRoZSBGTE9PRF9XQUlUIHRva2VuIFRlbGVncmFtIHNlbnQuCmV4cG9ydCBmdW5jdGlvbiB0ZWxlZ3JhbVdhaXRTZWNvbmRzKGVycm9yOiB1bmtub3duKTogbnVtYmVyIHwgbnVsbCB7CiAgaWYgKCEoZXJyb3IgaW5zdGFuY2VvZiBFcnJvcikpIHJldHVybiBudWxsOwogIGNvbnN0IHNlY29uZHMgPSAoZXJyb3IgYXMgeyBzZWNvbmRzPzogdW5rbm93biB9KS5zZWNvbmRzOwogIGlmICh0eXBlb2Ygc2Vjb25kcyA9PT0gIm51bWJlciIgJiYgTnVtYmVyLmlzRmluaXRlKHNlY29uZHMpICYmIHNlY29uZHMgPj0gMCkKICAgIHJldHVybiBNYXRoLmNlaWwoc2Vjb25kcyk7CiAgY29uc3QgbWF0Y2ggPSAvQSB3YWl0IG9mIChcZHsxLDd9KSBzZWNvbmRzIGlzIHJlcXVpcmVkLy5leGVjKGVycm9yLm1lc3NhZ2UpOwogIHJldHVybiBtYXRjaD8uWzFdID8gTnVtYmVyKG1hdGNoWzFdKSA6IG51bGw7Cn0KCmZ1bmN0aW9uIHdhaXRUZXh0KHNlY29uZHM6IG51bWJlcik6IHN0cmluZyB7CiAgaWYgKHNlY29uZHMgPCA5MCkgcmV0dXJuICJhYm91dCBhIG1pbnV0ZSI7CiAgaWYgKHNlY29uZHMgPCA1NDAwKSByZXR1cm4gYGFib3V0ICR7TWF0aC5jZWlsKHNlY29uZHMgLyA2MCl9IG1pbnV0ZXNgOwogIHJldHVybiBgYWJvdXQgJHtNYXRoLmNlaWwoc2Vjb25kcyAvIDM2MDApfSBob3Vyc2A7Cn0KCi8vIFRlbGVncmFtJ3Mgb3duIGVycm9yIGNvZGVzIGFyZSBmaXhlZCBjYXBpdGFsLWxldHRlciB0b2tlbnMuIERpZ2l0cyBhcmUgcmVmdXNlZAovLyBzbyBhIHBob25lIG51bWJlciwgQVBJIElEIG9yIGhhc2ggY2FuIG5ldmVyIHBhc3MgYXMgYSBjb2RlLgpmdW5jdGlvbiB0ZWxlZ3JhbUVycm9yQ29kZShlcnJvcjogdW5rbm93bik6IHN0cmluZyB8IG51bGwgewogIGlmICghKGVycm9yIGluc3RhbmNlb2YgRXJyb3IpKSByZXR1cm4gbnVsbDsKICBjb25zdCBjb2RlID0gKGVycm9yIGFzIHsgZXJyb3JNZXNzYWdlPzogdW5rbm93biB9KS5lcnJvck1lc3NhZ2U7CiAgcmV0dXJuIHR5cGVvZiBjb2RlID09PSAic3RyaW5nIiAmJiAvXltBLVpdezMsfShfW0EtWl0rKXswLDZ9JC8udGVzdChjb2RlKSA/IGNvZGUgOiBudWxsOwp9CgovLyBHcmFtSlMgcmFpc2VzIHRoZXNlIGZpeGVkIHNlbnRlbmNlcyB3aXRob3V0IGEgVGVsZWdyYW0gZXJyb3IgY29kZS4gT25seSB0aGUKLy8gY29uc3RhbnQgZnJhZ21lbnRzIGFyZSBtYXRjaGVkOyBub3RoaW5nIGZyb20gdGhlIG1lc3NhZ2UgaXMgZXZlciBzaG93bi4KY29uc3QgY29ubmVjdGlvbkxvc3RGcmFnbWVudHMgPSBbCiAgIkNhbm5vdCBzZW5kIHJlcXVlc3RzIHdoaWxlIGRpc2Nvbm5lY3RlZCIsCiAgIk5vdCBjb25uZWN0ZWQiLAogICJXZWJTb2NrZXQgd2FzIGNsb3NlZCIsCiAgIm5vIGRhdGEgcmVjZWl2ZWQiLAogICJSZXF1ZXN0IHdhcyB1bnN1Y2Nlc3NmdWwiLAogICJDYW5ub3QgZmluZCB0aGUgREMgd2l0aCB0aGUgSUQiLApdOwpjb25zdCBjb2RlTm90U2VudEZyYWdtZW50cyA9IFsiRmFpbGVkIHRvIHJldHJpZXZlIHBob25lIGNvZGUgaGFzaCIsICJsb2dnZWQgaW4gcmlnaHQgYWZ0ZXIiXTsKCmV4cG9ydCB0eXBlIFRlbGVncmFtQXV0aFJlYXNvbiA9CiAgfCAiQ09OTkVDVElPTl9MT1NUIgogIHwgIkNPREVfTk9UX1NFTlQiCiAgfCAiQ09ERV9FTVBUWSIKICB8ICJQQVNTV09SRF9FTVBUWSIKICB8ICJLRVlfRVhDSEFOR0VfRkFJTEVEIgogIHwgIkJST1dTRVJfUlVOVElNRSI7CgovLyBDbGFzc2lmaWVzIGZhaWx1cmVzIHRoYXQgY2Fycnkgbm8gVGVsZWdyYW0gY29kZSwgc28gdGhlIHVzZXIgc2VlcyB0aGUgcmVhbAovLyBjYXVzZSBpbnN0ZWFkIG9mIHRoZSBnZW5lcmljIGZhbGxiYWNrLgpleHBvcnQgZnVuY3Rpb24gdGVsZWdyYW1BdXRoUmVhc29uKGVycm9yOiB1bmtub3duKTogVGVsZWdyYW1BdXRoUmVhc29uIHwgbnVsbCB7CiAgaWYgKCEoZXJyb3IgaW5zdGFuY2VvZiBFcnJvcikpIHJldHVybiBudWxsOwogIGNvbnN0IGRldGFpbCA9IGVycm9yLm1lc3NhZ2U7CiAgaWYgKGNvbm5lY3Rpb25Mb3N0RnJhZ21lbnRzLnNvbWUoKGZyYWdtZW50KSA9PiBkZXRhaWwuaW5jbHVkZXMoZnJhZ21lbnQpKSkKICAgIHJldHVybiAiQ09OTkVDVElPTl9MT1NUIjsKICBpZiAoY29kZU5vdFNlbnRGcmFnbWVudHMuc29tZSgoZnJhZ21lbnQpID0+IGRldGFpbC5pbmNsdWRlcyhmcmFnbWVudCkpKSByZXR1cm4gIkNPREVfTk9UX1NFTlQiOwogIGlmIChkZXRhaWwgPT09ICJDb2RlIGlzIGVtcHR5IikgcmV0dXJuICJDT0RFX0VNUFRZIjsKICBpZiAoZGV0YWlsID09PSAiUGFzc3dvcmQgaXMgZW1wdHkiKSByZXR1cm4gIlBBU1NXT1JEX0VNUFRZIjsKICBpZiAoL15TdGVwIFxkKFwuXGQpPyBhbnN3ZXIgd2FzLy50ZXN0KGRldGFpbCkpIHJldHVybiAiS0VZX0VYQ0hBTkdFX0ZBSUxFRCI7CiAgaWYgKAogICAgZXJyb3IgaW5zdGFuY2VvZiBUeXBlRXJyb3IgfHwKICAgIGVycm9yIGluc3RhbmNlb2YgUmVmZXJlbmNlRXJyb3IgfHwKICAgIGVycm9yIGluc3RhbmNlb2YgUmFuZ2VFcnJvciB8fAogICAgZXJyb3IgaW5zdGFuY2VvZiBTeW50YXhFcnJvcgogICkKICAgIHJldHVybiAiQlJPV1NFUl9SVU5USU1FIjsKICByZXR1cm4gbnVsbDsKfQoKLy8gTmFtZXMgb2YgdGhlIGNvZGUgZnVuY3Rpb25zIG9uIHRvcCBvZiBhIGJyb3dzZXIgcnVudGltZSBmYXVsdCdzIHN0YWNrLiBPbmx5Ci8vIHBsYWluIGlkZW50aWZpZXJzIGFyZSBrZXB0OiBuZXZlciB0aGUgbWVzc2FnZSwgYSBVUkwsIGEgcXVlcnkgc3RyaW5nIG9yIGFueQovLyBmcmFtZSB0ZXh0IHRoYXQgY291bGQgY2FycnkgdXNlciBpbnB1dC4KZnVuY3Rpb24gcnVudGltZUZhdWx0RnJhbWVzKGVycm9yOiBFcnJvcik6IHN0cmluZyB7CiAgY29uc3QgbmFtZXM6IHN0cmluZ1tdID0gW107CiAgZm9yIChjb25zdCBsaW5lIG9mIChlcnJvci5zdGFjayA/PyAiIikuc3BsaXQoIlxuIikpIHsKICAgIGNvbnN0IG1hdGNoID0gL15ccyphdCAoPzphc3luYyApPyg/Om5ldyApPyhbXlxzKF0rKSBcKC8uZXhlYyhsaW5lKSA/PyAvXihbXkBcc10rKUAvLmV4ZWMobGluZSk7CiAgICBjb25zdCBuYW1lID0gbWF0Y2g/LlsxXTsKICAgIGlmICghbmFtZSB8fCAhL15bQS1aYS16XyRdW0EtWmEtejAtOV8kLl17MCwzOX0kLy50ZXN0KG5hbWUpKSBjb250aW51ZTsKICAgIG5hbWVzLnB1c2gobmFtZSk7CiAgICBpZiAobmFtZXMubGVuZ3RoID09PSA0KSBicmVhazsKICB9CiAgcmV0dXJuIG5hbWVzLmpvaW4oIj4iKTsKfQoKLy8gQSBkaWFnbm9zdGljIGxpbmUgYnVpbHQgb25seSBmcm9tIGZpeGVkIHRva2VuczogdGhlIHN0YWdlLCB0aGUgZXJyb3IgY2xhc3MKLy8gbmFtZSwgVGVsZWdyYW0ncyBsZXR0ZXItb25seSBjb2RlLCBhIHRocmVlLWRpZ2l0IHN0YXR1cyBhbmQgb3VyIG93biByZWFzb24uCi8vIEEgYnJvd3NlciBydW50aW1lIGZhdWx0IGFsc28gbGlzdHMgaWRlbnRpZmllci1vbmx5IGZ1bmN0aW9uIG5hbWVzIGZyb20gaXRzCi8vIHN0YWNrLiBJdCBuZXZlciBjb250YWlucyB0aGUgbWVzc2FnZSwgc28gbm8gcGhvbmUsIEFQSSBIYXNoLCBPVFAgb3Igc2Vzc2lvbiBsZWFrcy4KZXhwb3J0IGZ1bmN0aW9uIHRlbGVncmFtQXV0aERpYWdub3N0aWMoZXJyb3I6IHVua25vd24sIHN0YWdlOiBUZWxlZ3JhbUF1dGhTdGFnZSk6IHN0cmluZyB7CiAgY29uc3QgcGFydHMgPSBbYHN0YWdlPSR7c3RhZ2V9YF07CiAgaWYgKGVycm9yIGluc3RhbmNlb2YgRXJyb3IpIHsKICAgIGNvbnN0IHR5cGUgPSBlcnJvci5jb25zdHJ1Y3Rvcj8ubmFtZSA/PyAiIjsKICAgIGlmICgvXltBLVphLXpdezEsNDB9JC8udGVzdCh0eXBlKSkgcGFydHMucHVzaChgdHlwZT0ke3R5cGV9YCk7CiAgICBjb25zdCBjb2RlID0gdGVsZWdyYW1FcnJvckNvZGUoZXJyb3IpOwogICAgaWYgKGNvZGUpIHBhcnRzLnB1c2goYGNvZGU9JHtjb2RlfWApOwogICAgY29uc3Qgc3RhdHVzID0gKGVycm9yIGFzIHsgY29kZT86IHVua25vd24gfSkuY29kZTsKICAgIGlmICh0eXBlb2Ygc3RhdHVzID09PSAibnVtYmVyIiAmJiBOdW1iZXIuaXNJbnRlZ2VyKHN0YXR1cykgJiYgc3RhdHVzID49IDEwMCAmJiBzdGF0dXMgPD0gNTk5KQogICAgICBwYXJ0cy5wdXNoKGBzdGF0dXM9JHtzdGF0dXN9YCk7CiAgICBpZiAodGVsZWdyYW1XYWl0U2Vjb25kcyhlcnJvcikgIT09IG51bGwpIHBhcnRzLnB1c2goInJlYXNvbj1GTE9PRF9XQUlUIik7CiAgICBjb25zdCBpbnRlcm5hbCA9IC9eKFRFTEVHUkFNX1tBLVpfXSt8QVVUSF9VU0VSX0NBTkNFTHxTRUNVUkVfQlJPV1NFUl9SRVFVSVJFRHxCUk9XU0VSX09GRkxJTkUpJC8uZXhlYygKICAgICAgZXJyb3IubWVzc2FnZSwKICAgICk7CiAgICBpZiAoaW50ZXJuYWw/LlsxXSkgcGFydHMucHVzaChgcmVhc29uPSR7aW50ZXJuYWxbMV19YCk7CiAgICBjb25zdCByZWFzb24gPSB0ZWxlZ3JhbUF1dGhSZWFzb24oZXJyb3IpOwogICAgaWYgKHJlYXNvbikgcGFydHMucHVzaChgcmVhc29uPSR7cmVhc29ufWApOwogICAgaWYgKHJlYXNvbiA9PT0gIkJST1dTRVJfUlVOVElNRSIpIHsKICAgICAgY29uc3QgYXQgPSBydW50aW1lRmF1bHRGcmFtZXMoZXJyb3IpOwogICAgICBpZiAoYXQpIHBhcnRzLnB1c2goYGF0PSR7YXR9YCk7CiAgICB9CiAgfSBlbHNlIHBhcnRzLnB1c2goInR5cGU9dW5rbm93biIpOwogIHJldHVybiBwYXJ0cy5qb2luKCIgIik7Cn0KCi8vIFNob3dzIHRoZSBzYWZlIG1lc3NhZ2UgYW5kIGxlYXZlcyBhIGNyZWRlbnRpYWwtZnJlZSB0cmFjZSBpbiB0aGUgY29uc29sZS4KZXhwb3J0IGZ1bmN0aW9uIHJlcG9ydFRlbGVncmFtQXV0aEVycm9yKAogIGVycm9yOiB1bmtub3duLAogIHN0YWdlOiBUZWxlZ3JhbUF1dGhTdGFnZSA9ICJhdXRoZW50aWNhdGlvbiIsCik6IHN0cmluZyB7CiAgY29uc29sZS53YXJuKGBbdGVsZWdyYW0tYXV0aF0gJHt0ZWxlZ3JhbUF1dGhEaWFnbm9zdGljKGVycm9yLCBzdGFnZSl9YCk7CiAgcmV0dXJuIHNhZmVUZWxlZ3JhbUF1dGhFcnJvcihlcnJvciwgc3RhZ2UpOwp9CmV4cG9ydCB0eXBlIFRlbGVncmFtQXV0aFN0YWdlID0gIm1vZHVsZSIgfCAiYXV0aGVudGljYXRpb24iIHwgInN0b3JhZ2UiOwoKZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHdpdGhUZWxlZ3JhbUNvbm5lY3Rpb25EZWFkbGluZTxUPihyZXF1ZXN0OiAoKSA9PiBQcm9taXNlPFQ+KTogUHJvbWlzZTxUPiB7CiAgbGV0IHRpbWVyOiBSZXR1cm5UeXBlPHR5cGVvZiBzZXRUaW1lb3V0PiB8IHVuZGVmaW5lZDsKICB0cnkgewogICAgcmV0dXJuIGF3YWl0IFByb21pc2UucmFjZShbCiAgICAgIHJlcXVlc3QoKSwKICAgICAgbmV3IFByb21pc2U8bmV2ZXI+KChfLCByZWplY3QpID0+IHsKICAgICAgICB0aW1lciA9IHNldFRpbWVvdXQoKCkgPT4gcmVqZWN0KG5ldyBFcnJvcigiVEVMRUdSQU1fQ09OTkVDVElPTl9USU1FT1VUIikpLCAzMF8wMDApOwogICAgICB9KSwKICAgIF0pOwogIH0gZmluYWxseSB7CiAgICBpZiAodGltZXIgIT09IHVuZGVmaW5lZCkgY2xlYXJUaW1lb3V0KHRpbWVyKTsKICB9Cn0KCmV4cG9ydCBpbnRlcmZhY2UgVGVsZWdyYW1BdXRob3JpemF0aW9uQ29udHJvbHMgewogIHBhdXNlOiAoKSA9PiB2b2lkOwogIHJlc3VtZTogKCkgPT4gdm9pZDsKfQoKLy8gR3JhbUpTIHBlcmZvcm1zIHNldmVyYWwgbmV0d29yayByZXF1ZXN0cyBpbnNpZGUgc3RhcnQoKS4gQm91bmQgZWFjaCBwZXJpb2Qgb2YKLy8gbmV0d29yayBpbmFjdGl2aXR5LCBidXQgcGF1c2UgdGhlIGRlYWRsaW5lIHdoaWxlIHRoZSB1c2VyIGlzIGVudGVyaW5nIE9UUC8yRkEuCmV4cG9ydCBhc3luYyBmdW5jdGlvbiB3aXRoVGVsZWdyYW1BdXRob3JpemF0aW9uRGVhZGxpbmU8VD4oCiAgcmVxdWVzdDogKGNvbnRyb2xzOiBUZWxlZ3JhbUF1dGhvcml6YXRpb25Db250cm9scykgPT4gUHJvbWlzZTxUPiwKKTogUHJvbWlzZTxUPiB7CiAgbGV0IHRpbWVyOiBSZXR1cm5UeXBlPHR5cGVvZiBzZXRUaW1lb3V0PiB8IHVuZGVmaW5lZDsKICBsZXQgcmVqZWN0RGVhZGxpbmU6ICgoZXJyb3I6IEVycm9yKSA9PiB2b2lkKSB8IHVuZGVmaW5lZDsKICBjb25zdCBkZWFkbGluZSA9IG5ldyBQcm9taXNlPG5ldmVyPigoXywgcmVqZWN0KSA9PiB7CiAgICByZWplY3REZWFkbGluZSA9IHJlamVjdDsKICB9KTsKICBjb25zdCBjbGVhciA9ICgpID0+IHsKICAgIGlmICh0aW1lciAhPT0gdW5kZWZpbmVkKSBjbGVhclRpbWVvdXQodGltZXIpOwogICAgdGltZXIgPSB1bmRlZmluZWQ7CiAgfTsKICBjb25zdCBwYXVzZSA9ICgpID0+IGNsZWFyKCk7CiAgY29uc3QgcmVzdW1lID0gKCkgPT4gewogICAgY2xlYXIoKTsKICAgIHRpbWVyID0gc2V0VGltZW91dCgoKSA9PiByZWplY3REZWFkbGluZT8uKG5ldyBFcnJvcigiVEVMRUdSQU1fQVVUSE9SSVpBVElPTl9USU1FT1VUIikpLCAzMF8wMDApOwogIH07CiAgcmVzdW1lKCk7CiAgdHJ5IHsKICAgIHJldHVybiBhd2FpdCBQcm9taXNlLnJhY2UoW3JlcXVlc3QoeyBwYXVzZSwgcmVzdW1lIH0pLCBkZWFkbGluZV0pOwogIH0gZmluYWxseSB7CiAgICBjbGVhcigpOwogIH0KfQoKZXhwb3J0IGZ1bmN0aW9uIHNhZmVUZWxlZ3JhbUF1dGhFcnJvcigKICBlcnJvcjogdW5rbm93biwKICBzdGFnZTogVGVsZWdyYW1BdXRoU3RhZ2UgPSAiYXV0aGVudGljYXRpb24iLAopOiBzdHJpbmcgewogIGNvbnN0IGRldGFpbCA9IGVycm9yIGluc3RhbmNlb2YgRXJyb3IgPyBlcnJvci5tZXNzYWdlIDogIiI7CiAgaWYgKGRldGFpbC5pbmNsdWRlcygiU0VDVVJFX0JST1dTRVJfUkVRVUlSRUQiKSkKICAgIHJldHVybiAiVGVsZWdyYW0gc2V0dXAgcmVxdWlyZXMgYSBzZWN1cmUgSFRUUFMgYnJvd3NlciBjb25uZWN0aW9uLiI7CiAgaWYgKGRldGFpbC5pbmNsdWRlcygiQlJPV1NFUl9PRkZMSU5FIikpCiAgICByZXR1cm4gIkNvbm5lY3QgdG8gdGhlIGludGVybmV0IGJlZm9yZSBzaWduaW5nIGluIHRvIFRlbGVncmFtLiI7CiAgaWYgKGRldGFpbC5pbmNsdWRlcygiQVVUSF9VU0VSX0NBTkNFTCIpKSByZXR1cm4gIlRlbGVncmFtIHNpZ24taW4gY2FuY2VsbGVkLiI7CiAgaWYgKGRldGFpbC5pbmNsdWRlcygiVEVMRUdSQU1fQ09OTkVDVElPTl9USU1FT1VUIikpCiAgICByZXR1cm4gIlRlbGVncmFtIGNvbm5lY3Rpb24gdGltZWQgb3V0LiBDaGVjayB5b3VyIG5ldHdvcmssIHRoZW4gdHJ5IGFnYWluLiI7CiAgaWYgKGRldGFpbC5pbmNsdWRlcygiVEVMRUdSQU1fQVVUSE9SSVpBVElPTl9USU1FT1VUIikpCiAgICByZXR1cm4gIlRlbGVncmFtIGRpZCBub3QgYW5zd2VyIHRoZSBzaWduLWluIHJlcXVlc3QuIENoZWNrIHlvdXIgbmV0d29yaywgdGhlbiB0cnkgb25jZSBtb3JlLiI7CiAgaWYgKGRldGFpbC5pbmNsdWRlcygiVEVMRUdSQU1fQ09OTkVDVElPTl9GQUlMRUQiKSkKICAgIHJldHVybiAiQ291bGQgbm90IGVzdGFibGlzaCBhIFRlbGVncmFtIGNvbm5lY3Rpb24uIENoZWNrIHlvdXIgbmV0d29yayBvciB0cnkgYW5vdGhlciBjb25uZWN0aW9uLiI7CiAgaWYgKGRldGFpbC5pbmNsdWRlcygiQVBJX0lEX0lOVkFMSUQiKSkKICAgIHJldHVybiAiVGVsZWdyYW0gcmVqZWN0ZWQgdGhlIEFQSSBJRCBvciBBUEkgSGFzaC4gQ29weSBib3RoIGZyb20gdGhlIHNhbWUgYXBwbGljYXRpb24gaW4gVGVsZWdyYW3igJlzIEFQSSBzZXR0aW5ncy4iOwogIGlmIChkZXRhaWwuaW5jbHVkZXMoIkFQSV9JRF9QVUJMSVNIRURfRkxPT0QiKSkKICAgIHJldHVybiAiVGVsZWdyYW0gaGFzIHJlc3RyaWN0ZWQgdGhlc2UgQVBJIGNyZWRlbnRpYWxzLiBDaGVjayB5b3VyIGFwcGxpY2F0aW9uIGluIFRlbGVncmFt4oCZcyBBUEkgc2V0dGluZ3MuIjsKICBpZiAoZGV0YWlsLmluY2x1ZGVzKCJQSE9ORV9OVU1CRVJfQkFOTkVEIikpCiAgICByZXR1cm4gIlRlbGVncmFtIGRvZXMgbm90IGFsbG93IHRoaXMgcGhvbmUgbnVtYmVyIHRvIHNpZ24gaW4uIjsKICBpZiAoZGV0YWlsLmluY2x1ZGVzKCJQSE9ORV9OVU1CRVJfSU5WQUxJRCIpKSByZXR1cm4gIkNoZWNrIHlvdXIgcGhvbmUgbnVtYmVyIGFuZCBjb3VudHJ5IGNvZGUuIjsKICBpZiAoZGV0YWlsLmluY2x1ZGVzKCJQSE9ORV9DT0RFX0lOVkFMSUQiKSkKICAgIHJldHVybiAiVGhlIFRlbGVncmFtIHZlcmlmaWNhdGlvbiBjb2RlIHdhcyByZWplY3RlZC4gVHJ5IGFnYWluLiI7CiAgaWYgKGRldGFpbC5pbmNsdWRlcygiUEhPTkVfQ09ERV9FWFBJUkVEIikpCiAgICByZXR1cm4gIlRoZSBUZWxlZ3JhbSB2ZXJpZmljYXRpb24gY29kZSBleHBpcmVkLiBTaWduIGluIGFnYWluLiI7CiAgaWYgKGRldGFpbC5pbmNsdWRlcygiUEFTU1dPUkRfSEFTSF9JTlZBTElEIikpCiAgICByZXR1cm4gIlRoZSBUZWxlZ3JhbSB0d28tc3RlcCB2ZXJpZmljYXRpb24gcGFzc3dvcmQgd2FzIHJlamVjdGVkLiI7CiAgY29uc3Qgd2FpdCA9IHRlbGVncmFtV2FpdFNlY29uZHMoZXJyb3IpOwogIGlmICh3YWl0ICE9PSBudWxsKQogICAgcmV0dXJuIGBUZWxlZ3JhbSBpcyBsaW1pdGluZyBzaWduLWluIGF0dGVtcHRzIGFmdGVyIHJlcGVhdGVkIHRyaWVzLiBXYWl0ICR7d2FpdFRleHQod2FpdCl9IHdpdGhvdXQgcmV0cnlpbmcsIHRoZW4gc2lnbiBpbiBvbmNlLmA7CiAgaWYgKAogICAgZGV0YWlsLmluY2x1ZGVzKCJGTE9PRF9XQUlUIikgfHwKICAgIGRldGFpbC5pbmNsdWRlcygiUEhPTkVfUEFTU1dPUkRfRkxPT0QiKSB8fAogICAgZGV0YWlsLmluY2x1ZGVzKCJQSE9ORV9OVU1CRVJfRkxPT0QiKQogICkKICAgIHJldHVybiAiVGVsZWdyYW0gaXMgbGltaXRpbmcgc2lnbi1pbiBhdHRlbXB0cyBhZnRlciByZXBlYXRlZCB0cmllcy4gV2FpdCBzZXZlcmFsIGhvdXJzIHdpdGhvdXQgcmV0cnlpbmcsIHRoZW4gc2lnbiBpbiBvbmNlLiI7CiAgaWYgKGRldGFpbC5pbmNsdWRlcygiQVVUSF9SRVNUQVJUIikpIHJldHVybiAiVGVsZWdyYW0gYXNrZWQgdG8gcmVzdGFydCBzaWduLWluLiBUcnkgb25jZSBtb3JlLiI7CiAgaWYgKGRldGFpbC5pbmNsdWRlcygiUEhPTkVfQ09ERV9FTVBUWSIpKSByZXR1cm4gIkVudGVyIHRoZSBUZWxlZ3JhbSB2ZXJpZmljYXRpb24gY29kZS4iOwogIGlmIChkZXRhaWwuaW5jbHVkZXMoIlBIT05FX05VTUJFUl9VTk9DQ1VQSUVEIikpCiAgICByZXR1cm4gIk5vIFRlbGVncmFtIGFjY291bnQgdXNlcyB0aGlzIHBob25lIG51bWJlci4gQ2hlY2sgdGhlIG51bWJlciBhbmQgY291bnRyeSBjb2RlLiI7CiAgaWYgKAogICAgZGV0YWlsLmluY2x1ZGVzKCJzZXNzaW9uIGV4cGlyZWQiKSB8fAogICAgZGV0YWlsLmluY2x1ZGVzKCJBVVRIX0tFWV9VTlJFR0lTVEVSRUQiKSB8fAogICAgZGV0YWlsLmluY2x1ZGVzKCJBVVRIX0tFWV9JTlZBTElEIikgfHwKICAgIGRldGFpbC5pbmNsdWRlcygiU0VTU0lPTl9SRVZPS0VEIikgfHwKICAgIGRldGFpbC5pbmNsdWRlcygiU0VTU0lPTl9FWFBJUkVEIikgfHwKICAgIGRldGFpbC5pbmNsdWRlcygiVVNFUl9ERUFDVElWQVRFRCIpCiAgKQogICAgcmV0dXJuICJUZWxlZ3JhbSBubyBsb25nZXIgYWNjZXB0cyB0aGlzIHNlc3Npb24uIEZvcmdldCB0aGUgc2F2ZWQgc2Vzc2lvbiBhbmQgc2lnbiBpbiBhZ2Fpbi4iOwogIGlmIChkZXRhaWwuaW5jbHVkZXMoIkNvdWxkIG5vdCB1bmxvY2siKSkKICAgIHJldHVybiAiQ291bGQgbm90IHVubG9jayB0aGUgc2F2ZWQgc2Vzc2lvbi4gQ2hlY2sgeW91ciBwYXNzcGhyYXNlIG9yIGZvcmdldCB0aGUgc2Vzc2lvbi4iOwogIGlmIChkZXRhaWwuaW5jbHVkZXMoImF0IGxlYXN0IDEyIGNoYXJhY3RlcnMiKSkKICAgIHJldHVybiAiVXNlIGFuIHVubG9jayBwYXNzcGhyYXNlIHdpdGggYXQgbGVhc3QgMTIgY2hhcmFjdGVycy4iOwogIGlmIChkZXRhaWwuaW5jbHVkZXMoInZhbGlkIG51bWVyaWMgQVBJIElEIikpCiAgICByZXR1cm4gIkNoZWNrIHlvdXIgQVBJIElEIGFuZCBBUEkgSGFzaCBpbiBUZWxlZ3JhbeKAmXMgQVBJIHNldHRpbmdzLiI7CiAgaWYgKHN0YWdlID09PSAibW9kdWxlIikKICAgIHJldHVybiAiQ291bGQgbm90IGxvYWQgVGVsZWdyYW0gc2V0dXAuIENsb3NlIGFuZCByZW9wZW4gdGhpcyBwYWdlLCB0aGVuIHRyeSBhZ2Fpbi4iOwogIGlmIChzdGFnZSA9PT0gInN0b3JhZ2UiKQogICAgcmV0dXJuICJDb3VsZCBub3Qgc2F2ZSB0aGUgZW5jcnlwdGVkIGxvZ2luLiBUdXJuIG9mZiBSZW1lbWJlciBlbmNyeXB0ZWQgc2Vzc2lvbiBhbmQgc2lnbiBpbiBhZ2Fpbi4iOwogIGlmIChkZXRhaWwuaW5jbHVkZXMoIlVQREFURV9BUFBfVE9fTE9HSU4iKSkKICAgIHJldHVybiAiVGVsZWdyYW0gcmVxdWlyZXMgYSBuZXdlciBhcHAgdmVyc2lvbiBmb3IgdGhpcyBzaWduLWluLiBUaGlzIGNhbm5vdCBiZSBmaXhlZCBieSByZXRyeWluZy4iOwogIGlmIChkZXRhaWwuaW5jbHVkZXMoIlNFTkRfQ09ERV9VTkFWQUlMQUJMRSIpKQogICAgcmV0dXJuICJUZWxlZ3JhbSBjYW5ub3Qgc2VuZCBhIHZlcmlmaWNhdGlvbiBjb2RlIHRvIHRoaXMgbnVtYmVyIHJpZ2h0IG5vdy4gV2FpdCBhIHdoaWxlLCB0aGVuIHRyeSBvbmNlLiI7CiAgaWYgKGRldGFpbC5pbmNsdWRlcygiQVVUSF9LRVlfRFVQTElDQVRFRCIpKQogICAgcmV0dXJuICJUZWxlZ3JhbSBjbG9zZWQgdGhpcyBjb25uZWN0aW9uIGJlY2F1c2UgaXQgd2FzIHVzZWQgZnJvbSB0d28gcGxhY2VzLiBDbG9zZSBvdGhlciB0YWJzIG9mIHRoaXMgYXBwLCB0aGVuIHNpZ24gaW4gYWdhaW4uIjsKICBpZiAoZGV0YWlsLmluY2x1ZGVzKCJTUlBfSURfSU5WQUxJRCIpIHx8IGRldGFpbC5pbmNsdWRlcygiU1JQX1BBU1NXT1JEX0NIQU5HRUQiKSkKICAgIHJldHVybiAiVGVsZWdyYW0gY291bGQgbm90IGNoZWNrIHRoZSB0d28tc3RlcCB2ZXJpZmljYXRpb24gcGFzc3dvcmQuIFNpZ24gaW4gYWdhaW4gYW5kIGVudGVyIGl0IG9uY2UgbW9yZS4iOwogIGNvbnN0IGNvZGUgPSB0ZWxlZ3JhbUVycm9yQ29kZShlcnJvcik7CiAgaWYgKGNvZGUpIHJldHVybiBgVGVsZWdyYW0gcmVmdXNlZCB0aGlzIHNpZ24taW4gKCR7Y29kZX0pLiBEbyBub3QgcmV0cnkgcmVwZWF0ZWRseS5gOwogIHN3aXRjaCAodGVsZWdyYW1BdXRoUmVhc29uKGVycm9yKSkgewogICAgY2FzZSAiQ09OTkVDVElPTl9MT1NUIjoKICAgICAgcmV0dXJuICJUaGUgVGVsZWdyYW0gY29ubmVjdGlvbiBkcm9wcGVkIGR1cmluZyBzaWduLWluLiBTd2l0Y2ggYmV0d2VlbiBXaS1GaSBhbmQgbW9iaWxlIGRhdGEgb3IgdHVybiBvZmYgYW55IFZQTiBvciBhZCBibG9ja2VyLCB0aGVuIHNpZ24gaW4gb25jZSBtb3JlLiI7CiAgICBjYXNlICJDT0RFX05PVF9TRU5UIjoKICAgICAgcmV0dXJuICJUZWxlZ3JhbSBkaWQgbm90IHNlbmQgYSB2ZXJpZmljYXRpb24gY29kZS4gV2FpdCBhIGZldyBtaW51dGVzLCB0aGVuIHRyeSBvbmNlLiI7CiAgICBjYXNlICJDT0RFX0VNUFRZIjoKICAgICAgcmV0dXJuICJFbnRlciB0aGUgVGVsZWdyYW0gdmVyaWZpY2F0aW9uIGNvZGUuIjsKICAgIGNhc2UgIlBBU1NXT1JEX0VNUFRZIjoKICAgICAgcmV0dXJuICJFbnRlciB5b3VyIFRlbGVncmFtIHR3by1zdGVwIHZlcmlmaWNhdGlvbiBwYXNzd29yZC4iOwogICAgY2FzZSAiS0VZX0VYQ0hBTkdFX0ZBSUxFRCI6CiAgICAgIHJldHVybiAiVGVsZWdyYW0gY291bGQgbm90IHNldCB1cCBhIHNlY3VyZSBjb25uZWN0aW9uLiBZb3VyIG5ldHdvcmsgbWF5IGJlIGJsb2NraW5nIFRlbGVncmFtOyB0cnkgYW5vdGhlciBjb25uZWN0aW9uLiI7CiAgICBjYXNlICJCUk9XU0VSX1JVTlRJTUUiOgogICAgICByZXR1cm4gIlRoaXMgYnJvd3NlciBjb3VsZCBub3QgcnVuIFRlbGVncmFtIHNpZ24taW4uIFVwZGF0ZSBpdCBvciBvcGVuIHRoZSBhcHAgaW4gQ2hyb21lLCB0aGVuIHRyeSBhZ2Fpbi4iOwogICAgZGVmYXVsdDoKICB9CiAgcmV0dXJuICJUZWxlZ3JhbSBzaWduLWluIGZhaWxlZC4gQ2hlY2sgeW91ciBjb25uZWN0aW9uIGFuZCBzZXR1cCwgdGhlbiB0cnkgYWdhaW4uIjsKfQoKZXhwb3J0IHR5cGUgVGVsZWdyYW1Db25uZWN0aW9uU3RhdGUgPSAiY29ubmVjdGVkIiB8ICJvZmZsaW5lIiB8ICJyZWNvbm5lY3RpbmciIHwgInJlamVjdGVkIiB8ICJkaXNjb25uZWN0ZWQiOwoKLyoqIE9uZSBjbGVhciBzdGF0ZSBmb3IgdGhlIGhlYWRlciBhbmQgU2V0dGluZ3M6IG9mZmxpbmUsIHJlY29ubmVjdGluZyBhbmQgYSByZWplY3RlZCBsb2dpbiBuZXZlciBzaGFyZSB3b3JkaW5nLiAqLwpleHBvcnQgZnVuY3Rpb24gdGVsZWdyYW1Db25uZWN0aW9uU3RhdGUoaW5wdXQ6IHsKICBjb25uZWN0ZWQ6IGJvb2xlYW47CiAgb25saW5lOiBib29sZWFuOwogIHJlY29ubmVjdGluZzogYm9vbGVhbjsKICByZWplY3RlZDogYm9vbGVhbjsKfSk6IHsgc3RhdGU6IFRlbGVncmFtQ29ubmVjdGlvblN0YXRlOyBsYWJlbDogc3RyaW5nOyBkZXRhaWw6IHN0cmluZyB9IHsKICBpZiAoaW5wdXQucmVqZWN0ZWQpCiAgICByZXR1cm4gewogICAgICBzdGF0ZTogInJlamVjdGVkIiwKICAgICAgbGFiZWw6ICJUZWxlZ3JhbSBzaWduLWluIG5lZWRlZCIsCiAgICAgIGRldGFpbDogIlRlbGVncmFtIHJlamVjdGVkIHRoZSBzYXZlZCBsb2dpbiAoc2lnbmVkIG91dCBvciBzZXNzaW9uIGVuZGVkKS4gU2lnbiBpbiBhZ2Fpbi4iLAogICAgfTsKICBpZiAoIWlucHV0Lm9ubGluZSkKICAgIHJldHVybiB7CiAgICAgIHN0YXRlOiAib2ZmbGluZSIsCiAgICAgIGxhYmVsOiAiT2ZmbGluZSIsCiAgICAgIGRldGFpbDogIllvdSBhcmUgb2ZmbGluZS4gVGVsZWdyYW0gd2lsbCByZWNvbm5lY3QgYXV0b21hdGljYWxseSB3aGVuIHRoZSBpbnRlcm5ldCByZXR1cm5zLiIsCiAgICB9OwogIGlmIChpbnB1dC5yZWNvbm5lY3RpbmcpCiAgICByZXR1cm4geyBzdGF0ZTogInJlY29ubmVjdGluZyIsIGxhYmVsOiAiUmVjb25uZWN0aW5nIFRlbGVncmFt4oCmIiwgZGV0YWlsOiAiUmVjb25uZWN0aW5nIHRvIFRlbGVncmFtIGF1dG9tYXRpY2FsbHnigKYiIH07CiAgaWYgKGlucHV0LmNvbm5lY3RlZCkKICAgIHJldHVybiB7IHN0YXRlOiAiY29ubmVjdGVkIiwgbGFiZWw6ICJUZWxlZ3JhbSBjb25uZWN0ZWQiLCBkZXRhaWw6ICJDb25uZWN0ZWQgaW4gdGhpcyB0YWIiIH07CiAgcmV0dXJuIHsgc3RhdGU6ICJkaXNjb25uZWN0ZWQiLCBsYWJlbDogIiIsIGRldGFpbDogIiIgfTsKfQo=
+// Never echo Telegram exceptions: they can include login input or session material.
+const safeOperationMessages = new Set([
+  "No Telegram copy is recorded for this item.",
+  "This media is no longer available, or your account cannot access it.",
+  "For large media, use Download & open to save directly to disk without filling browser memory.",
+  "Telegram did not return the media bytes.",
+  "Scan stopped. Previously saved items are unchanged.",
+  "Uploads must be non-empty and no larger than the app's 2 GB target.",
+  "Telegram rejected an upload chunk. Retry this file.",
+  "Upload stopped. Completed files are retained; the current file will restart on retry.",
+  "This channel restricts saving or forwarding. The app cannot bypass that restriction.",
+  "Telegram did not confirm the forwarded copy.",
+  "No backup of your library was found in your Telegram Saved Messages.",
+  "This backup is larger than the 10 MB limit.",
+  "Telegram did not confirm the backup.",
+  "Telegram could not complete this action. Check your connection and channel permissions, then try again.",
+  "Telegram connection was interrupted. Check your internet connection, then retry the action.",
+  "Your Telegram account cannot read this channel. Check access in Telegram, then try again.",
+  "This channel is not available in your Telegram account’s channel list. Search and select it again before scanning.",
+  "Telegram is reconnecting. Wait for it to recover. Before retrying an upload, forward, or delete, check Telegram to see whether it already completed.",
+  "Telegram’s file reference expired. Scan the channel again before opening this file.",
+]);
+
+export function safeTelegramOperationError(error: unknown): string {
+  const detail = error instanceof Error ? error.message : "";
+  if (safeOperationMessages.has(detail)) return detail;
+  if (
+    detail.includes("AUTH_KEY_UNREGISTERED") ||
+    detail.includes("AUTH_KEY_INVALID") ||
+    detail.includes("SESSION_REVOKED") ||
+    detail.includes("SESSION_EXPIRED") ||
+    detail.includes("USER_DEACTIVATED")
+  )
+    return "Telegram no longer accepts this session. Disconnect and sign in again.";
+  const wait = telegramWaitSeconds(error);
+  if (wait !== null)
+    return `Telegram is limiting requests. Wait ${waitText(wait)} before trying again.`;
+  if (detail.includes("FLOOD_WAIT"))
+    return "Telegram is limiting requests. Wait before trying again.";
+  if (telegramConnectionInterrupted(error) || detail === "TELEGRAM_CONNECTION_TIMEOUT" || detail === "TELEGRAM_CONNECTION_FAILED")
+    return "Telegram is reconnecting. Wait for it to recover. Before retrying an upload, forward, or delete, check Telegram to see whether it already completed.";
+  const code = telegramErrorCode(error);
+  if (["CHANNEL_PRIVATE", "USER_NOT_PARTICIPANT", "CHAT_FORBIDDEN", "CHANNEL_INVALID"].includes(code ?? "") || /\b(CHANNEL_PRIVATE|USER_NOT_PARTICIPANT|CHAT_FORBIDDEN|CHANNEL_INVALID)\b/.test(detail))
+    return "Your Telegram account cannot read this channel. Check access in Telegram, then try again.";
+  if (detail.includes("Could not find the input entity") || detail.includes("Could not find input entity"))
+    return "This channel is not available in your Telegram account’s channel list. Search and select it again before scanning.";
+  if (code === "FILE_REFERENCE_EXPIRED" || detail.includes("FILE_REFERENCE_EXPIRED"))
+    return "Telegram’s file reference expired. Scan the channel again before opening this file.";
+  return "Telegram could not complete this action. Check your connection and channel permissions, then try again.";
+}
+
+export function telegramConnectionInterrupted(error: unknown): boolean {
+  return error instanceof Error && connectionLostFragments.some((fragment) => error.message.includes(fragment));
+}
+
+export async function safeTelegramRequest<T>(request: () => Promise<T>): Promise<T> {
+  try {
+    return await request();
+  } catch (error) {
+    // Do not attach the original exception as a cause or log it.
+    throw new Error(safeTelegramOperationError(error));
+  }
+}
+
+// Telegram's fixed codes for a login it will not accept again. A dropped network,
+// a timeout or a rate limit is never treated as a rejection, so a saved login is
+// forgotten only when signing in again is truly required.
+const sessionRejectedCodes = [
+  "AUTH_KEY_UNREGISTERED",
+  "AUTH_KEY_INVALID",
+  "SESSION_REVOKED",
+  "SESSION_EXPIRED",
+  "USER_DEACTIVATED",
+];
+export function telegramSessionRejected(error: unknown): boolean {
+  const detail = error instanceof Error ? error.message : "";
+  return (
+    sessionRejectedCodes.some((code) => detail.includes(code)) ||
+    detail === "Telegram no longer accepts this session. Disconnect and sign in again." ||
+    detail === "Telegram no longer accepts this session. Forget the saved session and sign in again."
+  );
+}
+
+/** Pause before the next automatic reconnect attempt: 3, 10, 30, then every 60 seconds. */
+export function telegramReconnectDelay(failures: number): number {
+  const steps = [3_000, 10_000, 30_000, 60_000];
+  return steps[Math.min(Math.max(0, Math.floor(failures)), steps.length - 1)] ?? 60_000;
+}
+
+export function requireSecureTelegramBrowser(secure: boolean, online: boolean): void {
+  if (!secure) throw new Error("SECURE_BROWSER_REQUIRED");
+  if (!online) throw new Error("BROWSER_OFFLINE");
+}
+// GramJS flood errors say "A wait of N seconds is required" and carry a numeric
+// `seconds`; they never contain the FLOOD_WAIT token Telegram sent.
+export function telegramWaitSeconds(error: unknown): number | null {
+  if (!(error instanceof Error)) return null;
+  const seconds = (error as { seconds?: unknown }).seconds;
+  if (typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0)
+    return Math.ceil(seconds);
+  const match = /A wait of (\d{1,7}) seconds is required/.exec(error.message);
+  return match?.[1] ? Number(match[1]) : null;
+}
+
+function waitText(seconds: number): string {
+  if (seconds < 90) return "about a minute";
+  if (seconds < 5400) return `about ${Math.ceil(seconds / 60)} minutes`;
+  return `about ${Math.ceil(seconds / 3600)} hours`;
+}
+
+// Telegram's own error codes are fixed capital-letter tokens. Digits are refused
+// so a phone number, API ID or hash can never pass as a code.
+function telegramErrorCode(error: unknown): string | null {
+  if (!(error instanceof Error)) return null;
+  const code = (error as { errorMessage?: unknown }).errorMessage;
+  return typeof code === "string" && /^[A-Z]{3,}(_[A-Z]+){0,6}$/.test(code) ? code : null;
+}
+
+// GramJS raises these fixed sentences without a Telegram error code. Only the
+// constant fragments are matched; nothing from the message is ever shown.
+const connectionLostFragments = [
+  "Cannot send requests while disconnected",
+  "Not connected",
+  "WebSocket was closed",
+  "no data received",
+  "Request was unsuccessful",
+  "Cannot find the DC with the ID",
+];
+const codeNotSentFragments = ["Failed to retrieve phone code hash", "logged in right after"];
+
+export type TelegramAuthReason =
+  | "CONNECTION_LOST"
+  | "CODE_NOT_SENT"
+  | "CODE_EMPTY"
+  | "PASSWORD_EMPTY"
+  | "KEY_EXCHANGE_FAILED"
+  | "BROWSER_RUNTIME";
+
+// Classifies failures that carry no Telegram code, so the user sees the real
+// cause instead of the generic fallback.
+export function telegramAuthReason(error: unknown): TelegramAuthReason | null {
+  if (!(error instanceof Error)) return null;
+  const detail = error.message;
+  if (connectionLostFragments.some((fragment) => detail.includes(fragment)))
+    return "CONNECTION_LOST";
+  if (codeNotSentFragments.some((fragment) => detail.includes(fragment))) return "CODE_NOT_SENT";
+  if (detail === "Code is empty") return "CODE_EMPTY";
+  if (detail === "Password is empty") return "PASSWORD_EMPTY";
+  if (/^Step \d(\.\d)? answer was/.test(detail)) return "KEY_EXCHANGE_FAILED";
+  if (
+    error instanceof TypeError ||
+    error instanceof ReferenceError ||
+    error instanceof RangeError ||
+    error instanceof SyntaxError
+  )
+    return "BROWSER_RUNTIME";
+  return null;
+}
+
+// Names of the code functions on top of a browser runtime fault's stack. Only
+// plain identifiers are kept: never the message, a URL, a query string or any
+// frame text that could carry user input.
+function runtimeFaultFrames(error: Error): string {
+  const names: string[] = [];
+  for (const line of (error.stack ?? "").split("\n")) {
+    const match = /^\s*at (?:async )?(?:new )?([^\s(]+) \(/.exec(line) ?? /^([^@\s]+)@/.exec(line);
+    const name = match?.[1];
+    if (!name || !/^[A-Za-z_$][A-Za-z0-9_$.]{0,39}$/.test(name)) continue;
+    names.push(name);
+    if (names.length === 4) break;
+  }
+  return names.join(">");
+}
+
+// A diagnostic line built only from fixed tokens: the stage, the error class
+// name, Telegram's letter-only code, a three-digit status and our own reason.
+// A browser runtime fault also lists identifier-only function names from its
+// stack. It never contains the message, so no phone, API Hash, OTP or session leaks.
+export function telegramAuthDiagnostic(error: unknown, stage: TelegramAuthStage): string {
+  const parts = [`stage=${stage}`];
+  if (error instanceof Error) {
+    const type = error.constructor?.name ?? "";
+    if (/^[A-Za-z]{1,40}$/.test(type)) parts.push(`type=${type}`);
+    const code = telegramErrorCode(error);
+    if (code) parts.push(`code=${code}`);
+    const status = (error as { code?: unknown }).code;
+    if (typeof status === "number" && Number.isInteger(status) && status >= 100 && status <= 599)
+      parts.push(`status=${status}`);
+    if (telegramWaitSeconds(error) !== null) parts.push("reason=FLOOD_WAIT");
+    const internal = /^(TELEGRAM_[A-Z_]+|AUTH_USER_CANCEL|SECURE_BROWSER_REQUIRED|BROWSER_OFFLINE)$/.exec(
+      error.message,
+    );
+    if (internal?.[1]) parts.push(`reason=${internal[1]}`);
+    const reason = telegramAuthReason(error);
+    if (reason) parts.push(`reason=${reason}`);
+    if (reason === "BROWSER_RUNTIME") {
+      const at = runtimeFaultFrames(error);
+      if (at) parts.push(`at=${at}`);
+    }
+  } else parts.push("type=unknown");
+  return parts.join(" ");
+}
+
+// Shows the safe message and leaves a credential-free trace in the console.
+export function reportTelegramAuthError(
+  error: unknown,
+  stage: TelegramAuthStage = "authentication",
+): string {
+  console.warn(`[telegram-auth] ${telegramAuthDiagnostic(error, stage)}`);
+  return safeTelegramAuthError(error, stage);
+}
+export type TelegramAuthStage = "module" | "authentication" | "storage";
+
+export async function withTelegramConnectionDeadline<T>(request: () => Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      request(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("TELEGRAM_CONNECTION_TIMEOUT")), 30_000);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+export interface TelegramAuthorizationControls {
+  pause: () => void;
+  resume: () => void;
+}
+
+// GramJS performs several network requests inside start(). Bound each period of
+// network inactivity, but pause the deadline while the user is entering OTP/2FA.
+export async function withTelegramAuthorizationDeadline<T>(
+  request: (controls: TelegramAuthorizationControls) => Promise<T>,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let rejectDeadline: ((error: Error) => void) | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    rejectDeadline = reject;
+  });
+  const clear = () => {
+    if (timer !== undefined) clearTimeout(timer);
+    timer = undefined;
+  };
+  const pause = () => clear();
+  const resume = () => {
+    clear();
+    timer = setTimeout(() => rejectDeadline?.(new Error("TELEGRAM_AUTHORIZATION_TIMEOUT")), 30_000);
+  };
+  resume();
+  try {
+    return await Promise.race([request({ pause, resume }), deadline]);
+  } finally {
+    clear();
+  }
+}
+
+export function safeTelegramAuthError(
+  error: unknown,
+  stage: TelegramAuthStage = "authentication",
+): string {
+  const detail = error instanceof Error ? error.message : "";
+  if (detail.includes("SECURE_BROWSER_REQUIRED"))
+    return "Telegram setup requires a secure HTTPS browser connection.";
+  if (detail.includes("BROWSER_OFFLINE"))
+    return "Connect to the internet before signing in to Telegram.";
+  if (detail.includes("AUTH_USER_CANCEL")) return "Telegram sign-in cancelled.";
+  if (detail.includes("TELEGRAM_CONNECTION_TIMEOUT"))
+    return "Telegram connection timed out. Check your network, then try again.";
+  if (detail.includes("TELEGRAM_AUTHORIZATION_TIMEOUT"))
+    return "Telegram did not answer the sign-in request. Check your network, then try once more.";
+  if (detail.includes("TELEGRAM_CONNECTION_FAILED"))
+    return "Could not establish a Telegram connection. Check your network or try another connection.";
+  if (detail.includes("API_ID_INVALID"))
+    return "Telegram rejected the API ID or API Hash. Copy both from the same application in Telegram’s API settings.";
+  if (detail.includes("API_ID_PUBLISHED_FLOOD"))
+    return "Telegram has restricted these API credentials. Check your application in Telegram’s API settings.";
+  if (detail.includes("PHONE_NUMBER_BANNED"))
+    return "Telegram does not allow this phone number to sign in.";
+  if (detail.includes("PHONE_NUMBER_INVALID")) return "Check your phone number and country code.";
+  if (detail.includes("PHONE_CODE_INVALID"))
+    return "The Telegram verification code was rejected. Try again.";
+  if (detail.includes("PHONE_CODE_EXPIRED"))
+    return "The Telegram verification code expired. Sign in again.";
+  if (detail.includes("PASSWORD_HASH_INVALID"))
+    return "The Telegram two-step verification password was rejected.";
+  const wait = telegramWaitSeconds(error);
+  if (wait !== null)
+    return `Telegram is limiting sign-in attempts after repeated tries. Wait ${waitText(wait)} without retrying, then sign in once.`;
+  if (
+    detail.includes("FLOOD_WAIT") ||
+    detail.includes("PHONE_PASSWORD_FLOOD") ||
+    detail.includes("PHONE_NUMBER_FLOOD")
+  )
+    return "Telegram is limiting sign-in attempts after repeated tries. Wait several hours without retrying, then sign in once.";
+  if (detail.includes("AUTH_RESTART")) return "Telegram asked to restart sign-in. Try once more.";
+  if (detail.includes("PHONE_CODE_EMPTY")) return "Enter the Telegram verification code.";
+  if (detail.includes("PHONE_NUMBER_UNOCCUPIED"))
+    return "No Telegram account uses this phone number. Check the number and country code.";
+  if (
+    detail.includes("session expired") ||
+    detail.includes("AUTH_KEY_UNREGISTERED") ||
+    detail.includes("AUTH_KEY_INVALID") ||
+    detail.includes("SESSION_REVOKED") ||
+    detail.includes("SESSION_EXPIRED") ||
+    detail.includes("USER_DEACTIVATED")
+  )
+    return "Telegram no longer accepts this session. Forget the saved session and sign in again.";
+  if (detail.includes("Could not unlock"))
+    return "Could not unlock the saved session. Check your passphrase or forget the session.";
+  if (detail.includes("at least 12 characters"))
+    return "Use an unlock passphrase with at least 12 characters.";
+  if (detail.includes("valid numeric API ID"))
+    return "Check your API ID and API Hash in Telegram’s API settings.";
+  if (stage === "module")
+    return "Could not load Telegram setup. Close and reopen this page, then try again.";
+  if (stage === "storage")
+    return "Could not save the encrypted login. Turn off Remember encrypted session and sign in again.";
+  if (detail.includes("UPDATE_APP_TO_LOGIN"))
+    return "Telegram requires a newer app version for this sign-in. This cannot be fixed by retrying.";
+  if (detail.includes("SEND_CODE_UNAVAILABLE"))
+    return "Telegram cannot send a verification code to this number right now. Wait a while, then try once.";
+  if (detail.includes("AUTH_KEY_DUPLICATED"))
+    return "Telegram closed this connection because it was used from two places. Close other tabs of this app, then sign in again.";
+  if (detail.includes("SRP_ID_INVALID") || detail.includes("SRP_PASSWORD_CHANGED"))
+    return "Telegram could not check the two-step verification password. Sign in again and enter it once more.";
+  const code = telegramErrorCode(error);
+  if (code) return `Telegram refused this sign-in (${code}). Do not retry repeatedly.`;
+  switch (telegramAuthReason(error)) {
+    case "CONNECTION_LOST":
+      return "The Telegram connection dropped during sign-in. Switch between Wi-Fi and mobile data or turn off any VPN or ad blocker, then sign in once more.";
+    case "CODE_NOT_SENT":
+      return "Telegram did not send a verification code. Wait a few minutes, then try once.";
+    case "CODE_EMPTY":
+      return "Enter the Telegram verification code.";
+    case "PASSWORD_EMPTY":
+      return "Enter your Telegram two-step verification password.";
+    case "KEY_EXCHANGE_FAILED":
+      return "Telegram could not set up a secure connection. Your network may be blocking Telegram; try another connection.";
+    case "BROWSER_RUNTIME":
+      return "This browser could not run Telegram sign-in. Update it or open the app in Chrome, then try again.";
+    default:
+  }
+  return "Telegram sign-in failed. Check your connection and setup, then try again.";
+}
+
+export type TelegramConnectionState = "connected" | "offline" | "reconnecting" | "rejected" | "disconnected";
+
+/** One clear state for the header and Settings: offline, reconnecting and a rejected login never share wording. */
+export function telegramConnectionState(input: {
+  connected: boolean;
+  online: boolean;
+  reconnecting: boolean;
+  rejected: boolean;
+}): { state: TelegramConnectionState; label: string; detail: string } {
+  if (input.rejected)
+    return {
+      state: "rejected",
+      label: "Telegram sign-in needed",
+      detail: "Telegram rejected the saved login (signed out or session ended). Sign in again.",
+    };
+  if (!input.online)
+    return {
+      state: "offline",
+      label: "Offline",
+      detail: "You are offline. Telegram will reconnect automatically when the internet returns.",
+    };
+  if (input.reconnecting)
+    return { state: "reconnecting", label: "Reconnecting Telegram…", detail: "Reconnecting to Telegram automatically…" };
+  if (input.connected)
+    return { state: "connected", label: "Telegram connected", detail: "Connected in this tab" };
+  return { state: "disconnected", label: "", detail: "" };
+}

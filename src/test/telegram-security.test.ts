@@ -1,1 +1,226 @@
-aW1wb3J0IHsgZGVzY3JpYmUsIGV4cGVjdCwgaXQsIHZpIH0gZnJvbSAidml0ZXN0IjsKaW1wb3J0IHsKICBzYWZlVGVsZWdyYW1BdXRoRXJyb3IsCiAgdGVsZWdyYW1BdXRoRGlhZ25vc3RpYywKICByZXBvcnRUZWxlZ3JhbUF1dGhFcnJvciwKICBzYWZlVGVsZWdyYW1PcGVyYXRpb25FcnJvciwKICBzYWZlVGVsZWdyYW1SZXF1ZXN0LAogIHJlcXVpcmVTZWN1cmVUZWxlZ3JhbUJyb3dzZXIsCiAgdGVsZWdyYW1TZXNzaW9uUmVqZWN0ZWQsCiAgd2l0aFRlbGVncmFtQ29ubmVjdGlvbkRlYWRsaW5lLAp9IGZyb20gIkAvbGliL3RlbGVncmFtLXNlY3VyaXR5IjsKCmRlc2NyaWJlKCJUZWxlZ3JhbSBjcmVkZW50aWFsIHByaXZhY3kiLCAoKSA9PiB7CiAgaXQoImJvdW5kcyBhbiB1bnJlc3BvbnNpdmUgY29ubmVjdGlvbiB0byAzMCBzZWNvbmRzIiwgYXN5bmMgKCkgPT4gewogICAgdmkudXNlRmFrZVRpbWVycygpOwogICAgdHJ5IHsKICAgICAgY29uc3QgcGVuZGluZyA9IHdpdGhUZWxlZ3JhbUNvbm5lY3Rpb25EZWFkbGluZSgoKSA9PiBuZXcgUHJvbWlzZTxuZXZlcj4oKCkgPT4ge30pKTsKICAgICAgY29uc3QgcmVqZWN0aW9uID0gZXhwZWN0KHBlbmRpbmcpLnJlamVjdHMudG9UaHJvdygiVEVMRUdSQU1fQ09OTkVDVElPTl9USU1FT1VUIik7CiAgICAgIGF3YWl0IHZpLmFkdmFuY2VUaW1lcnNCeVRpbWVBc3luYygzMF8wMDApOwogICAgICBhd2FpdCByZWplY3Rpb247CiAgICAgIGV4cGVjdCh2aS5nZXRUaW1lckNvdW50KCkpLnRvQmUoMCk7CiAgICB9IGZpbmFsbHkgewogICAgICB2aS51c2VSZWFsVGltZXJzKCk7CiAgICB9CiAgfSk7CiAgaXQoImNsZWFycyB0aGUgY29ubmVjdGlvbiBkZWFkbGluZSBhZnRlciBzdWNjZXNzIiwgYXN5bmMgKCkgPT4gewogICAgdmkudXNlRmFrZVRpbWVycygpOwogICAgdHJ5IHsKICAgICAgYXdhaXQgZXhwZWN0KHdpdGhUZWxlZ3JhbUNvbm5lY3Rpb25EZWFkbGluZSgoKSA9PiBQcm9taXNlLnJlc29sdmUodHJ1ZSkpKS5yZXNvbHZlcy50b0JlKHRydWUpOwogICAgICBleHBlY3QodmkuZ2V0VGltZXJDb3VudCgpKS50b0JlKDApOwogICAgfSBmaW5hbGx5IHsKICAgICAgdmkudXNlUmVhbFRpbWVycygpOwogICAgfQogIH0pOwogIGl0KCJ0ZWxscyB0aGUgdXNlciBob3cgbG9uZyBUZWxlZ3JhbSdzIHNpZ24taW4gbGltaXQgbGFzdHMiLCAoKSA9PiB7CiAgICBjb25zdCBmbG9vZCA9IE9iamVjdC5hc3NpZ24oCiAgICAgIG5ldyBFcnJvcigiQSB3YWl0IG9mIDM1NDAgc2Vjb25kcyBpcyByZXF1aXJlZCAoY2F1c2VkIGJ5IGF1dGguU2VuZENvZGUpIiksCiAgICAgIHsgc2Vjb25kczogMzU0MCwgZXJyb3JNZXNzYWdlOiAiRkxPT0QiIH0sCiAgICApOwogICAgZXhwZWN0KHNhZmVUZWxlZ3JhbUF1dGhFcnJvcihmbG9vZCkpLnRvQmUoCiAgICAgICJUZWxlZ3JhbSBpcyBsaW1pdGluZyBzaWduLWluIGF0dGVtcHRzIGFmdGVyIHJlcGVhdGVkIHRyaWVzLiBXYWl0IGFib3V0IDU5IG1pbnV0ZXMgd2l0aG91dCByZXRyeWluZywgdGhlbiBzaWduIGluIG9uY2UuIiwKICAgICk7CiAgICBleHBlY3Qoc2FmZVRlbGVncmFtT3BlcmF0aW9uRXJyb3IoZmxvb2QpKS50b0JlKAogICAgICAiVGVsZWdyYW0gaXMgbGltaXRpbmcgcmVxdWVzdHMuIFdhaXQgYWJvdXQgNTkgbWludXRlcyBiZWZvcmUgdHJ5aW5nIGFnYWluLiIsCiAgICApOwogIH0pOwogIGl0KCJzaG93cyBUZWxlZ3JhbSdzIGZpeGVkIGVycm9yIGNvZGUgYnV0IG5ldmVyIGEgY29kZSBjYXJyeWluZyBkaWdpdHMiLCAoKSA9PiB7CiAgICBjb25zdCBrbm93biA9IE9iamVjdC5hc3NpZ24obmV3IEVycm9yKCI0MDA6IFNPTUVfTkVXX1JVTEUgKGNhdXNlZCBieSBhdXRoLlNlbmRDb2RlKSIpLCB7CiAgICAgIGVycm9yTWVzc2FnZTogIlNPTUVfTkVXX1JVTEUiLAogICAgfSk7CiAgICBleHBlY3Qoc2FmZVRlbGVncmFtQXV0aEVycm9yKGtub3duKSkudG9CZSgKICAgICAgIlRlbGVncmFtIHJlZnVzZWQgdGhpcyBzaWduLWluIChTT01FX05FV19SVUxFKS4gRG8gbm90IHJldHJ5IHJlcGVhdGVkbHkuIiwKICAgICk7CiAgICBjb25zdCBkaWdpdHMgPSBPYmplY3QuYXNzaWduKG5ldyBFcnJvcigiZmFpbGVkIGZvciArOTE5ODc2NTQzMjEwIiksIHsKICAgICAgZXJyb3JNZXNzYWdlOiAiUEhPTkVfOTE5ODc2NTQzMjEwIiwKICAgIH0pOwogICAgZXhwZWN0KHNhZmVUZWxlZ3JhbUF1dGhFcnJvcihkaWdpdHMpKS50b0JlKAogICAgICAiVGVsZWdyYW0gc2lnbi1pbiBmYWlsZWQuIENoZWNrIHlvdXIgY29ubmVjdGlvbiBhbmQgc2V0dXAsIHRoZW4gdHJ5IGFnYWluLiIsCiAgICApOwogIH0pOwogIGl0KCJuYW1lcyBhIGRyb3BwZWQgY29ubmVjdGlvbiBpbnN0ZWFkIG9mIHRoZSBnZW5lcmljIHNpZ24taW4gZmFpbHVyZSIsICgpID0+IHsKICAgIGZvciAoY29uc3QgcmF3IG9mIFsKICAgICAgIkNhbm5vdCBzZW5kIHJlcXVlc3RzIHdoaWxlIGRpc2Nvbm5lY3RlZC4gUGxlYXNlIHJlY29ubmVjdC4iLAogICAgICAiTm90IGNvbm5lY3RlZCIsCiAgICAgICJXZWJTb2NrZXQgd2FzIGNsb3NlZCIsCiAgICAgICJSZXF1ZXN0IHdhcyB1bnN1Y2Nlc3NmdWwgNSB0aW1lKHMpIiwKICAgIF0pCiAgICAgIGV4cGVjdChzYWZlVGVsZWdyYW1BdXRoRXJyb3IobmV3IEVycm9yKHJhdykpKS50b0JlKAogICAgICAgICJUaGUgVGVsZWdyYW0gY29ubmVjdGlvbiBkcm9wcGVkIGR1cmluZyBzaWduLWluLiBTd2l0Y2ggYmV0d2VlbiBXaS1GaSBhbmQgbW9iaWxlIGRhdGEgb3IgdHVybiBvZmYgYW55IFZQTiBvciBhZCBibG9ja2VyLCB0aGVuIHNpZ24gaW4gb25jZSBtb3JlLiIsCiAgICAgICk7CiAgfSk7CiAgaXQoImV4cGxhaW5zIHJlY29ubmVjdGluZyBhbmQgd2FybnMgYmVmb3JlIHJlcGVhdGluZyB3cml0ZXMiLCAoKSA9PiB7CiAgICBleHBlY3Qoc2FmZVRlbGVncmFtT3BlcmF0aW9uRXJyb3IobmV3IEVycm9yKCJDYW5ub3Qgc2VuZCByZXF1ZXN0cyB3aGlsZSBkaXNjb25uZWN0ZWQiKSkpLnRvQmUoCiAgICAgICJUZWxlZ3JhbSBpcyByZWNvbm5lY3RpbmcuIFdhaXQgZm9yIGl0IHRvIHJlY292ZXIuIEJlZm9yZSByZXRyeWluZyBhbiB1cGxvYWQsIGZvcndhcmQsIG9yIGRlbGV0ZSwgY2hlY2sgVGVsZWdyYW0gdG8gc2VlIHdoZXRoZXIgaXQgYWxyZWFkeSBjb21wbGV0ZWQuIiwKICAgICk7CiAgfSk7CiAgaXQoIm5hbWVzIGFuIGVtcHR5IGNvZGUsIGFuIHVuc2VudCBjb2RlIGFuZCBhIGJyb3dzZXIgZmF1bHQiLCAoKSA9PiB7CiAgICBleHBlY3Qoc2FmZVRlbGVncmFtQXV0aEVycm9yKG5ldyBFcnJvcigiQ29kZSBpcyBlbXB0eSIpKSkudG9CZSgKICAgICAgIkVudGVyIHRoZSBUZWxlZ3JhbSB2ZXJpZmljYXRpb24gY29kZS4iLAogICAgKTsKICAgIGV4cGVjdChzYWZlVGVsZWdyYW1BdXRoRXJyb3IobmV3IEVycm9yKCJGYWlsZWQgdG8gcmV0cmlldmUgcGhvbmUgY29kZSBoYXNoIikpKS50b0JlKAogICAgICAiVGVsZWdyYW0gZGlkIG5vdCBzZW5kIGEgdmVyaWZpY2F0aW9uIGNvZGUuIFdhaXQgYSBmZXcgbWludXRlcywgdGhlbiB0cnkgb25jZS4iLAogICAgKTsKICAgIGV4cGVjdChzYWZlVGVsZWdyYW1BdXRoRXJyb3IobmV3IFR5cGVFcnJvcigieCBpcyBub3QgYSBmdW5jdGlvbiArMTU1NTU1NTAxMjMiKSkpLnRvQmUoCiAgICAgICJUaGlzIGJyb3dzZXIgY291bGQgbm90IHJ1biBUZWxlZ3JhbSBzaWduLWluLiBVcGRhdGUgaXQgb3Igb3BlbiB0aGUgYXBwIGluIENocm9tZSwgdGhlbiB0cnkgYWdhaW4uIiwKICAgICk7CiAgfSk7CiAgaXQoInNob3dzIGEgc2luZ2xlLXdvcmQgVGVsZWdyYW0gY29kZSIsICgpID0+IHsKICAgIGNvbnN0IGZvcmJpZGRlbiA9IE9iamVjdC5hc3NpZ24obmV3IEVycm9yKCI0MDM6IEZPUkJJRERFTiIpLCB7IGVycm9yTWVzc2FnZTogIkZPUkJJRERFTiIgfSk7CiAgICBleHBlY3Qoc2FmZVRlbGVncmFtQXV0aEVycm9yKGZvcmJpZGRlbikpLnRvQmUoCiAgICAgICJUZWxlZ3JhbSByZWZ1c2VkIHRoaXMgc2lnbi1pbiAoRk9SQklEREVOKS4gRG8gbm90IHJldHJ5IHJlcGVhdGVkbHkuIiwKICAgICk7CiAgfSk7CiAgaXQoImxvZ3Mgb25seSBmaXhlZCB0b2tlbnMsIG5ldmVyIHRoZSBwaG9uZSwgaGFzaCwgT1RQIG9yIHNlc3Npb24iLCAoKSA9PiB7CiAgICBjbGFzcyBSUENFcnJvciBleHRlbmRzIEVycm9yIHt9CiAgICBjb25zdCByYXcgPSBPYmplY3QuYXNzaWduKAogICAgICBuZXcgUlBDRXJyb3IoIjQwMDogU09NRV9ORVdfUlVMRSBwaG9uZT0rMTU1NTU1NTAxMjMgaGFzaD1zeW50aGV0aWMtaGFzaCBvdHA9MTIzNDU2IiksCiAgICAgIHsgZXJyb3JNZXNzYWdlOiAiU09NRV9ORVdfUlVMRSIsIGNvZGU6IDQwMCB9LAogICAgKTsKICAgIGV4cGVjdCh0ZWxlZ3JhbUF1dGhEaWFnbm9zdGljKHJhdywgImF1dGhlbnRpY2F0aW9uIikpLnRvQmUoCiAgICAgICJzdGFnZT1hdXRoZW50aWNhdGlvbiB0eXBlPVJQQ0Vycm9yIGNvZGU9U09NRV9ORVdfUlVMRSBzdGF0dXM9NDAwIiwKICAgICk7CiAgICBjb25zdCBzZWNyZXQgPSBPYmplY3QuYXNzaWduKG5ldyBFcnJvcigic2Vzc2lvbj1zeW50aGV0aWMtc2Vzc2lvbiArMTU1NTU1NTAxMjMiKSwgewogICAgICBlcnJvck1lc3NhZ2U6ICJQSE9ORV8xNTU1NTU1MDEyMyIsCiAgICAgIGNvZGU6IDE1NTU1NTUwMTIzLAogICAgfSk7CiAgICBleHBlY3QodGVsZWdyYW1BdXRoRGlhZ25vc3RpYyhzZWNyZXQsICJhdXRoZW50aWNhdGlvbiIpKS50b0JlKAogICAgICAic3RhZ2U9YXV0aGVudGljYXRpb24gdHlwZT1FcnJvciIsCiAgICApOwogICAgZXhwZWN0KHRlbGVncmFtQXV0aERpYWdub3N0aWMobmV3IEVycm9yKCJOb3QgY29ubmVjdGVkIiksICJhdXRoZW50aWNhdGlvbiIpKS50b0JlKAogICAgICAic3RhZ2U9YXV0aGVudGljYXRpb24gdHlwZT1FcnJvciByZWFzb249Q09OTkVDVElPTl9MT1NUIiwKICAgICk7CiAgICBjb25zdCBmYXVsdCA9IG5ldyBUeXBlRXJyb3IoIkNhbm5vdCByZWFkICsxNTU1NTU1MDEyMyBzZXNzaW9uPXN5bnRoZXRpYy1zZXNzaW9uIik7CiAgICBmYXVsdC5zdGFjayA9IFsKICAgICAgIlR5cGVFcnJvcjogQ2Fubm90IHJlYWQgKzE1NTU1NTUwMTIzIHNlc3Npb249c3ludGhldGljLXNlc3Npb24iLAogICAgICAiICAgIGF0IE1UUHJvdG9TZW5kZXIuX2Nvbm5lY3QgKGh0dHBzOi8vZXhhbXBsZS50ZXN0L2EuanM/cGhvbmU9KzE1NTU1NTUwMTIzOjEwOjUpIiwKICAgICAgIiAgICBhdCBhc3luYyBUZWxlZ3JhbUNsaWVudC5jb25uZWN0IChodHRwczovL2V4YW1wbGUudGVzdC9hLmpzOjIwOjcpIiwKICAgICAgIiAgICBhdCBodHRwczovL2V4YW1wbGUudGVzdC9hLmpzP3Nlc3Npb249c3ludGhldGljLXNlc3Npb246MzA6MSIsCiAgICAgICIgICAgYXQgKzE1NTU1NTUwMTIzIChodHRwczovL2V4YW1wbGUudGVzdC9hLmpzOjQwOjEpIiwKICAgIF0uam9pbigiXG4iKTsKICAgIGV4cGVjdCh0ZWxlZ3JhbUF1dGhEaWFnbm9zdGljKGZhdWx0LCAiYXV0aGVudGljYXRpb24iKSkudG9CZSgKICAgICAgInN0YWdlPWF1dGhlbnRpY2F0aW9uIHR5cGU9VHlwZUVycm9yIHJlYXNvbj1CUk9XU0VSX1JVTlRJTUUgYXQ9TVRQcm90b1NlbmRlci5fY29ubmVjdD5UZWxlZ3JhbUNsaWVudC5jb25uZWN0IiwKICAgICk7CiAgICBjb25zdCB3YXJuID0gdmkuc3B5T24oY29uc29sZSwgIndhcm4iKS5tb2NrSW1wbGVtZW50YXRpb24oKCkgPT4ge30pOwogICAgdHJ5IHsKICAgICAgcmVwb3J0VGVsZWdyYW1BdXRoRXJyb3IocmF3KTsKICAgICAgZXhwZWN0KHdhcm4pLnRvSGF2ZUJlZW5DYWxsZWRXaXRoKAogICAgICAgICJbdGVsZWdyYW0tYXV0aF0gc3RhZ2U9YXV0aGVudGljYXRpb24gdHlwZT1SUENFcnJvciBjb2RlPVNPTUVfTkVXX1JVTEUgc3RhdHVzPTQwMCIsCiAgICAgICk7CiAgICB9IGZpbmFsbHkgewogICAgICB3YXJuLm1vY2tSZXN0b3JlKCk7CiAgICB9CiAgfSk7CiAgaXQoImlkZW50aWZpZXMgcmVqZWN0ZWQgQVBJIGNyZWRlbnRpYWxzIHdpdGhvdXQgZGlzY2xvc2luZyB0aGVtIiwgKCkgPT4gewogICAgZXhwZWN0KHNhZmVUZWxlZ3JhbUF1dGhFcnJvcihuZXcgRXJyb3IoIkFQSV9JRF9JTlZBTElEIHN5bnRoZXRpYy1oYXNoIikpKS50b0JlKAogICAgICAiVGVsZWdyYW0gcmVqZWN0ZWQgdGhlIEFQSSBJRCBvciBBUEkgSGFzaC4gQ29weSBib3RoIGZyb20gdGhlIHNhbWUgYXBwbGljYXRpb24gaW4gVGVsZWdyYW3igJlzIEFQSSBzZXR0aW5ncy4iLAogICAgKTsKICB9KTsKICBpdCgiZGlzdGluZ3Vpc2hlcyBtb2R1bGUgbG9hZGluZyBmYWlsdXJlcyB3aXRob3V0IHNob3dpbmcgdGhlaXIgcGF5bG9hZHMiLCAoKSA9PiB7CiAgICBleHBlY3Qoc2FmZVRlbGVncmFtQXV0aEVycm9yKG5ldyBFcnJvcigidW5rbm93biBzeW50aGV0aWMtc2Vzc2lvbiIpLCAibW9kdWxlIikpLnRvQmUoCiAgICAgICJDb3VsZCBub3QgbG9hZCBUZWxlZ3JhbSBzZXR1cC4gQ2xvc2UgYW5kIHJlb3BlbiB0aGlzIHBhZ2UsIHRoZW4gdHJ5IGFnYWluLiIsCiAgICApOwogIH0pOwogIGl0KCJkaXN0aW5ndWlzaGVzIGEgZmFpbGVkIGNvbm5lY3Rpb24gZnJvbSByZWplY3RlZCBsb2dpbiBjcmVkZW50aWFscyIsICgpID0+IHsKICAgIGV4cGVjdChzYWZlVGVsZWdyYW1BdXRoRXJyb3IobmV3IEVycm9yKCJURUxFR1JBTV9DT05ORUNUSU9OX0ZBSUxFRCIpKSkudG9CZSgKICAgICAgIkNvdWxkIG5vdCBlc3RhYmxpc2ggYSBUZWxlZ3JhbSBjb25uZWN0aW9uLiBDaGVjayB5b3VyIG5ldHdvcmsgb3IgdHJ5IGFub3RoZXIgY29ubmVjdGlvbi4iLAogICAgKTsKICB9KTsKICBpdCgicmVjb3ZlcnMgZnJvbSBhbiB1bnJlc3BvbnNpdmUgYXV0aG9yaXphdGlvbiByZXF1ZXN0IHdpdGhvdXQgZXhwb3NpbmcgaW5wdXQiLCAoKSA9PiB7CiAgICBjb25zdCByZXN1bHQgPSBzYWZlVGVsZWdyYW1BdXRoRXJyb3IoCiAgICAgIG5ldyBFcnJvcigiVEVMRUdSQU1fQVVUSE9SSVpBVElPTl9USU1FT1VUIHBob25lPSsxNTU1NTU1MDEyMyIpLAogICAgKTsKICAgIGV4cGVjdChyZXN1bHQpLnRvQmUoCiAgICAgICJUZWxlZ3JhbSBkaWQgbm90IGFuc3dlciB0aGUgc2lnbi1pbiByZXF1ZXN0LiBDaGVjayB5b3VyIG5ldHdvcmssIHRoZW4gdHJ5IG9uY2UgbW9yZS4iLAogICAgKTsKICAgIGV4cGVjdChyZXN1bHQpLm5vdC50b0NvbnRhaW4oIisxNTU1NTU1MDEyMyIpOwogIH0pOwogIGl0KCJibG9ja3MgVGVsZWdyYW0gc2V0dXAgaW4gYW4gaW5zZWN1cmUgYnJvd3NlciBjb250ZXh0IiwgKCkgPT4gewogICAgZXhwZWN0KCgpID0+IHJlcXVpcmVTZWN1cmVUZWxlZ3JhbUJyb3dzZXIoZmFsc2UsIHRydWUpKS50b1Rocm93KCJTRUNVUkVfQlJPV1NFUl9SRVFVSVJFRCIpOwogICAgZXhwZWN0KCgpID0+IHJlcXVpcmVTZWN1cmVUZWxlZ3JhbUJyb3dzZXIodHJ1ZSwgdHJ1ZSkpLm5vdC50b1Rocm93KCk7CiAgfSk7CiAgaXQoImJsb2NrcyBzaWduLWluIHdoaWxlIG9mZmxpbmUiLCAoKSA9PiB7CiAgICBleHBlY3QoKCkgPT4gcmVxdWlyZVNlY3VyZVRlbGVncmFtQnJvd3Nlcih0cnVlLCBmYWxzZSkpLnRvVGhyb3coIkJST1dTRVJfT0ZGTElORSIpOwogIH0pOwogIGl0KCJuZXZlciBpbmNsdWRlcyBwaG9uZSBudW1iZXJzIGZyb20gYXV0aGVudGljYXRpb24gZXhjZXB0aW9ucyIsICgpID0+IHsKICAgIGNvbnN0IHBob25lID0gIisxNTU1NTU1MDEyMyI7CiAgICBjb25zdCByZXN1bHQgPSBzYWZlVGVsZWdyYW1BdXRoRXJyb3IobmV3IEVycm9yKGBQSE9ORV9OVU1CRVJfSU5WQUxJRCAke3Bob25lfWApKTsKICAgIGV4cGVjdChyZXN1bHQpLnRvQmUoIkNoZWNrIHlvdXIgcGhvbmUgbnVtYmVyIGFuZCBjb3VudHJ5IGNvZGUuIik7CiAgICBleHBlY3QocmVzdWx0KS5ub3QudG9Db250YWluKHBob25lKTsKICB9KTsKICBpdCgiZG9lcyBub3QgZXhwb3NlIHVua25vd24gZXhjZXB0aW9uIHBheWxvYWRzIGNvbnRhaW5pbmcgY3JlZGVudGlhbHMiLCAoKSA9PiB7CiAgICBjb25zdCByZXN1bHQgPSBzYWZlVGVsZWdyYW1BdXRoRXJyb3IoCiAgICAgIG5ldyBFcnJvcigKICAgICAgICAidW5rbm93biBlcnJvciBwaG9uZT0rMTU1NTU1NTAxMjMgaGFzaD1zeW50aGV0aWMtaGFzaCBvdHA9MTIzNDU2IHNlc3Npb249c3ludGhldGljLXNlc3Npb24iLAogICAgICApLAogICAgKTsKICAgIGV4cGVjdChyZXN1bHQpLnRvQmUoCiAgICAgICJUZWxlZ3JhbSBzaWduLWluIGZhaWxlZC4gQ2hlY2sgeW91ciBjb25uZWN0aW9uIGFuZCBzZXR1cCwgdGhlbiB0cnkgYWdhaW4uIiwKICAgICk7CiAgfSk7CiAgaXQoInByb3ZpZGVzIHJlY292ZXJ5IGZvciByZXZva2VkIHNlc3Npb25zIHdpdGhvdXQgZWNob2luZyB0aGVpciB2YWx1ZXMiLCAoKSA9PiB7CiAgICBleHBlY3Qoc2FmZVRlbGVncmFtQXV0aEVycm9yKG5ldyBFcnJvcigiU0VTU0lPTl9SRVZPS0VEIHN5bnRoZXRpYy1zZXNzaW9uIikpKS50b0JlKAogICAgICAiVGVsZWdyYW0gbm8gbG9uZ2VyIGFjY2VwdHMgdGhpcyBzZXNzaW9uLiBGb3JnZXQgdGhlIHNhdmVkIHNlc3Npb24gYW5kIHNpZ24gaW4gYWdhaW4uIiwKICAgICk7CiAgfSk7CiAgaXQoInJlY29nbml6ZXMgb25seSB0aGUgZml4ZWQgc2FmZSBtZXNzYWdlIGZvciBhIFRlbGVncmFtLXJlamVjdGVkIHNhdmVkIGxvZ2luIiwgKCkgPT4gewogICAgZXhwZWN0KHRlbGVncmFtU2Vzc2lvblJlamVjdGVkKG5ldyBFcnJvcigiVGVsZWdyYW0gbm8gbG9uZ2VyIGFjY2VwdHMgdGhpcyBzZXNzaW9uLiBEaXNjb25uZWN0IGFuZCBzaWduIGluIGFnYWluLiIpKSkudG9CZSh0cnVlKTsKICAgIGV4cGVjdCh0ZWxlZ3JhbVNlc3Npb25SZWplY3RlZChuZXcgRXJyb3IoIlRlbGVncmFtIGNvdWxkIG5vdCBjb21wbGV0ZSB0aGlzIGFjdGlvbi4gQ2hlY2sgeW91ciBjb25uZWN0aW9uIGFuZCBjaGFubmVsIHBlcm1pc3Npb25zLCB0aGVuIHRyeSBhZ2Fpbi4iKSkpLnRvQmUoZmFsc2UpOwogIH0pOwogIGl0KCJyZW1vdmVzIHBob25lIG51bWJlcnMgYW5kIGNyZWRlbnRpYWxzIGZyb20gZXJyb3JzIG91dHNpZGUgc2lnbi1pbiIsIGFzeW5jICgpID0+IHsKICAgIGNvbnN0IHJhdyA9IG5ldyBFcnJvcigKICAgICAgInJlcXVlc3QgcGhvbmU9KzE1NTU1NTUwMTIzIGhhc2g9c3ludGhldGljLWhhc2ggc2Vzc2lvbj1zeW50aGV0aWMtc2Vzc2lvbiIsCiAgICApOwogICAgYXdhaXQgZXhwZWN0KHNhZmVUZWxlZ3JhbVJlcXVlc3QoKCkgPT4gUHJvbWlzZS5yZWplY3QocmF3KSkpLnJlamVjdHMudG9UaHJvdygKICAgICAgIlRlbGVncmFtIGNvdWxkIG5vdCBjb21wbGV0ZSB0aGlzIGFjdGlvbi4gQ2hlY2sgeW91ciBjb25uZWN0aW9uIGFuZCBjaGFubmVsIHBlcm1pc3Npb25zLCB0aGVuIHRyeSBhZ2Fpbi4iLAogICAgKTsKICAgIHRyeSB7CiAgICAgIGF3YWl0IHNhZmVUZWxlZ3JhbVJlcXVlc3QoKCkgPT4gUHJvbWlzZS5yZWplY3QocmF3KSk7CiAgICB9IGNhdGNoIChlcnJvcikgewogICAgICBleHBlY3QoZXJyb3IpLnRvQmVJbnN0YW5jZU9mKEVycm9yKTsKICAgICAgaWYgKCEoZXJyb3IgaW5zdGFuY2VvZiBFcnJvcikpIHRocm93IGVycm9yOwogICAgICBleHBlY3QoZXJyb3IuY2F1c2UpLnRvQmVVbmRlZmluZWQoKTsKICAgICAgZXhwZWN0KGVycm9yLnN0YWNrKS5ub3QudG9Db250YWluKCIrMTU1NTU1NTAxMjMiKTsKICAgICAgZXhwZWN0KGVycm9yLnN0YWNrKS5ub3QudG9Db250YWluKCJzeW50aGV0aWMtc2Vzc2lvbiIpOwogICAgfQogIH0pOwogIGl0KCJkb2VzIG5vdCBhbGxvdyBhcHBlbmRlZCBjcmVkZW50aWFscyB0aHJvdWdoIGEgcmVjb2duaXplZCBzYWZlIG1lc3NhZ2UiLCAoKSA9PiB7CiAgICBleHBlY3QoCiAgICAgIHNhZmVUZWxlZ3JhbU9wZXJhdGlvbkVycm9yKAogICAgICAgIG5ldyBFcnJvcigiVGVsZWdyYW0gZGlkIG5vdCByZXR1cm4gdGhlIG1lZGlhIGJ5dGVzLiBwaG9uZT0rMTU1NTU1NTAxMjMiKSwKICAgICAgKSwKICAgICkudG9CZSgKICAgICAgIlRlbGVncmFtIGNvdWxkIG5vdCBjb21wbGV0ZSB0aGlzIGFjdGlvbi4gQ2hlY2sgeW91ciBjb25uZWN0aW9uIGFuZCBjaGFubmVsIHBlcm1pc3Npb25zLCB0aGVuIHRyeSBhZ2Fpbi4iLAogICAgKTsKICB9KTsKICBpdCgicHJlc2VydmVzIHRoZSBzYWZlIGxhcmdlLW1lZGlhIGluc3RydWN0aW9uIHdpdGhvdXQgcHJvdmlkZXIgZGV0YWlscyIsICgpID0+IHsKICAgIGNvbnN0IGRldGFpbCA9CiAgICAgICJGb3IgbGFyZ2UgbWVkaWEsIHVzZSBEb3dubG9hZCAmIG9wZW4gdG8gc2F2ZSBkaXJlY3RseSB0byBkaXNrIHdpdGhvdXQgZmlsbGluZyBicm93c2VyIG1lbW9yeS4iOwogICAgZXhwZWN0KHNhZmVUZWxlZ3JhbU9wZXJhdGlvbkVycm9yKG5ldyBFcnJvcihkZXRhaWwpKSkudG9CZShkZXRhaWwpOwogIH0pOwogIGl0KCJyZXR1cm5zIHN1Y2Nlc3NmdWwgVGVsZWdyYW0gcmVzdWx0cyB1bmNoYW5nZWQiLCBhc3luYyAoKSA9PiB7CiAgICBhd2FpdCBleHBlY3Qoc2FmZVRlbGVncmFtUmVxdWVzdCgoKSA9PiBQcm9taXNlLnJlc29sdmUoeyBtZXNzYWdlSWQ6IDQyIH0pKSkucmVzb2x2ZXMudG9FcXVhbCh7CiAgICAgIG1lc3NhZ2VJZDogNDIsCiAgICB9KTsKICB9KTsKfSk7Cg==
+import { describe, expect, it, vi } from "vitest";
+import {
+  safeTelegramAuthError,
+  telegramAuthDiagnostic,
+  reportTelegramAuthError,
+  safeTelegramOperationError,
+  safeTelegramRequest,
+  requireSecureTelegramBrowser,
+  telegramSessionRejected,
+  withTelegramConnectionDeadline,
+} from "@/lib/telegram-security";
+
+describe("Telegram credential privacy", () => {
+  it("bounds an unresponsive connection to 30 seconds", async () => {
+    vi.useFakeTimers();
+    try {
+      const pending = withTelegramConnectionDeadline(() => new Promise<never>(() => {}));
+      const rejection = expect(pending).rejects.toThrow("TELEGRAM_CONNECTION_TIMEOUT");
+      await vi.advanceTimersByTimeAsync(30_000);
+      await rejection;
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("clears the connection deadline after success", async () => {
+    vi.useFakeTimers();
+    try {
+      await expect(withTelegramConnectionDeadline(() => Promise.resolve(true))).resolves.toBe(true);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("tells the user how long Telegram's sign-in limit lasts", () => {
+    const flood = Object.assign(
+      new Error("A wait of 3540 seconds is required (caused by auth.SendCode)"),
+      { seconds: 3540, errorMessage: "FLOOD" },
+    );
+    expect(safeTelegramAuthError(flood)).toBe(
+      "Telegram is limiting sign-in attempts after repeated tries. Wait about 59 minutes without retrying, then sign in once.",
+    );
+    expect(safeTelegramOperationError(flood)).toBe(
+      "Telegram is limiting requests. Wait about 59 minutes before trying again.",
+    );
+  });
+  it("shows Telegram's fixed error code but never a code carrying digits", () => {
+    const known = Object.assign(new Error("400: SOME_NEW_RULE (caused by auth.SendCode)"), {
+      errorMessage: "SOME_NEW_RULE",
+    });
+    expect(safeTelegramAuthError(known)).toBe(
+      "Telegram refused this sign-in (SOME_NEW_RULE). Do not retry repeatedly.",
+    );
+    const digits = Object.assign(new Error("failed for +919876543210"), {
+      errorMessage: "PHONE_919876543210",
+    });
+    expect(safeTelegramAuthError(digits)).toBe(
+      "Telegram sign-in failed. Check your connection and setup, then try again.",
+    );
+  });
+  it("names a dropped connection instead of the generic sign-in failure", () => {
+    for (const raw of [
+      "Cannot send requests while disconnected. Please reconnect.",
+      "Not connected",
+      "WebSocket was closed",
+      "Request was unsuccessful 5 time(s)",
+    ])
+      expect(safeTelegramAuthError(new Error(raw))).toBe(
+        "The Telegram connection dropped during sign-in. Switch between Wi-Fi and mobile data or turn off any VPN or ad blocker, then sign in once more.",
+      );
+  });
+  it("explains reconnecting and warns before repeating writes", () => {
+    expect(safeTelegramOperationError(new Error("Cannot send requests while disconnected"))).toBe(
+      "Telegram is reconnecting. Wait for it to recover. Before retrying an upload, forward, or delete, check Telegram to see whether it already completed.",
+    );
+  });
+  it("names an empty code, an unsent code and a browser fault", () => {
+    expect(safeTelegramAuthError(new Error("Code is empty"))).toBe(
+      "Enter the Telegram verification code.",
+    );
+    expect(safeTelegramAuthError(new Error("Failed to retrieve phone code hash"))).toBe(
+      "Telegram did not send a verification code. Wait a few minutes, then try once.",
+    );
+    expect(safeTelegramAuthError(new TypeError("x is not a function +15555550123"))).toBe(
+      "This browser could not run Telegram sign-in. Update it or open the app in Chrome, then try again.",
+    );
+  });
+  it("shows a single-word Telegram code", () => {
+    const forbidden = Object.assign(new Error("403: FORBIDDEN"), { errorMessage: "FORBIDDEN" });
+    expect(safeTelegramAuthError(forbidden)).toBe(
+      "Telegram refused this sign-in (FORBIDDEN). Do not retry repeatedly.",
+    );
+  });
+  it("logs only fixed tokens, never the phone, hash, OTP or session", () => {
+    class RPCError extends Error {}
+    const raw = Object.assign(
+      new RPCError("400: SOME_NEW_RULE phone=+15555550123 hash=synthetic-hash otp=123456"),
+      { errorMessage: "SOME_NEW_RULE", code: 400 },
+    );
+    expect(telegramAuthDiagnostic(raw, "authentication")).toBe(
+      "stage=authentication type=RPCError code=SOME_NEW_RULE status=400",
+    );
+    const secret = Object.assign(new Error("session=synthetic-session +15555550123"), {
+      errorMessage: "PHONE_15555550123",
+      code: 15555550123,
+    });
+    expect(telegramAuthDiagnostic(secret, "authentication")).toBe(
+      "stage=authentication type=Error",
+    );
+    expect(telegramAuthDiagnostic(new Error("Not connected"), "authentication")).toBe(
+      "stage=authentication type=Error reason=CONNECTION_LOST",
+    );
+    const fault = new TypeError("Cannot read +15555550123 session=synthetic-session");
+    fault.stack = [
+      "TypeError: Cannot read +15555550123 session=synthetic-session",
+      "    at MTProtoSender._connect (https://example.test/a.js?phone=+15555550123:10:5)",
+      "    at async TelegramClient.connect (https://example.test/a.js:20:7)",
+      "    at https://example.test/a.js?session=synthetic-session:30:1",
+      "    at +15555550123 (https://example.test/a.js:40:1)",
+    ].join("\n");
+    expect(telegramAuthDiagnostic(fault, "authentication")).toBe(
+      "stage=authentication type=TypeError reason=BROWSER_RUNTIME at=MTProtoSender._connect>TelegramClient.connect",
+    );
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      reportTelegramAuthError(raw);
+      expect(warn).toHaveBeenCalledWith(
+        "[telegram-auth] stage=authentication type=RPCError code=SOME_NEW_RULE status=400",
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+  it("identifies rejected API credentials without disclosing them", () => {
+    expect(safeTelegramAuthError(new Error("API_ID_INVALID synthetic-hash"))).toBe(
+      "Telegram rejected the API ID or API Hash. Copy both from the same application in Telegram’s API settings.",
+    );
+  });
+  it("distinguishes module loading failures without showing their payloads", () => {
+    expect(safeTelegramAuthError(new Error("unknown synthetic-session"), "module")).toBe(
+      "Could not load Telegram setup. Close and reopen this page, then try again.",
+    );
+  });
+  it("distinguishes a failed connection from rejected login credentials", () => {
+    expect(safeTelegramAuthError(new Error("TELEGRAM_CONNECTION_FAILED"))).toBe(
+      "Could not establish a Telegram connection. Check your network or try another connection.",
+    );
+  });
+  it("recovers from an unresponsive authorization request without exposing input", () => {
+    const result = safeTelegramAuthError(
+      new Error("TELEGRAM_AUTHORIZATION_TIMEOUT phone=+15555550123"),
+    );
+    expect(result).toBe(
+      "Telegram did not answer the sign-in request. Check your network, then try once more.",
+    );
+    expect(result).not.toContain("+15555550123");
+  });
+  it("blocks Telegram setup in an insecure browser context", () => {
+    expect(() => requireSecureTelegramBrowser(false, true)).toThrow("SECURE_BROWSER_REQUIRED");
+    expect(() => requireSecureTelegramBrowser(true, true)).not.toThrow();
+  });
+  it("blocks sign-in while offline", () => {
+    expect(() => requireSecureTelegramBrowser(true, false)).toThrow("BROWSER_OFFLINE");
+  });
+  it("never includes phone numbers from authentication exceptions", () => {
+    const phone = "+15555550123";
+    const result = safeTelegramAuthError(new Error(`PHONE_NUMBER_INVALID ${phone}`));
+    expect(result).toBe("Check your phone number and country code.");
+    expect(result).not.toContain(phone);
+  });
+  it("does not expose unknown exception payloads containing credentials", () => {
+    const result = safeTelegramAuthError(
+      new Error(
+        "unknown error phone=+15555550123 hash=synthetic-hash otp=123456 session=synthetic-session",
+      ),
+    );
+    expect(result).toBe(
+      "Telegram sign-in failed. Check your connection and setup, then try again.",
+    );
+  });
+  it("provides recovery for revoked sessions without echoing their values", () => {
+    expect(safeTelegramAuthError(new Error("SESSION_REVOKED synthetic-session"))).toBe(
+      "Telegram no longer accepts this session. Forget the saved session and sign in again.",
+    );
+  });
+  it("recognizes only the fixed safe message for a Telegram-rejected saved login", () => {
+    expect(telegramSessionRejected(new Error("Telegram no longer accepts this session. Disconnect and sign in again."))).toBe(true);
+    expect(telegramSessionRejected(new Error("Telegram could not complete this action. Check your connection and channel permissions, then try again."))).toBe(false);
+  });
+  it("removes phone numbers and credentials from errors outside sign-in", async () => {
+    const raw = new Error(
+      "request phone=+15555550123 hash=synthetic-hash session=synthetic-session",
+    );
+    await expect(safeTelegramRequest(() => Promise.reject(raw))).rejects.toThrow(
+      "Telegram could not complete this action. Check your connection and channel permissions, then try again.",
+    );
+    try {
+      await safeTelegramRequest(() => Promise.reject(raw));
+    } catch (error) {
+      expect(error).toBeInstanceOf(Error);
+      if (!(error instanceof Error)) throw error;
+      expect(error.cause).toBeUndefined();
+      expect(error.stack).not.toContain("+15555550123");
+      expect(error.stack).not.toContain("synthetic-session");
+    }
+  });
+  it("does not allow appended credentials through a recognized safe message", () => {
+    expect(
+      safeTelegramOperationError(
+        new Error("Telegram did not return the media bytes. phone=+15555550123"),
+      ),
+    ).toBe(
+      "Telegram could not complete this action. Check your connection and channel permissions, then try again.",
+    );
+  });
+  it("preserves the safe large-media instruction without provider details", () => {
+    const detail =
+      "For large media, use Download & open to save directly to disk without filling browser memory.";
+    expect(safeTelegramOperationError(new Error(detail))).toBe(detail);
+  });
+  it("returns successful Telegram results unchanged", async () => {
+    await expect(safeTelegramRequest(() => Promise.resolve({ messageId: 42 }))).resolves.toEqual({
+      messageId: 42,
+    });
+  });
+});
