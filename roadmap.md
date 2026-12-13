@@ -23,5 +23,5 @@
 
 # Verification request
 - [ ] Measure what browser checks can show for PDF opening and storage; report unlimited storage, 2-second phone opening and zero crashes as unproven without device evidence.
-- [ ] Save current code to MrAnujBabu/Yourstorage without exposing secrets and confirm the commit on GitHub.
+- [x] Save current code to MrAnujBabu/Yourstorage without exposing secrets and confirm the commit on GitHub: bf10f52 on lovable-studywithanuj-restore (not main).
 - [ ] Start the APK build from that code if GitHub permissions allow it.
