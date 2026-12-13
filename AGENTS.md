@@ -56,3 +56,6 @@ Common findings:
 - Keep the APK web build command delegated to scripts/build-capacitor.mjs; this preserves the existing Vite polyfills and packaged offline shell.
 
 - Import the cube brand image from the same bundled public launcher asset, never a workspace-hosted asset pointer; this keeps the APK and moved workspaces independent of old media URLs.
+
+- Build spreadsheets in client-only export actions as XLSX with labelled hyperlinks; keep metadata export offline and reuse library filtering rather than visible-page subsets.
+- Classify Telegram audio from MIME and document attributes; old generic documents require verified media metadata before reclassification.

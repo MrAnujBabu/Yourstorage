@@ -282,7 +282,7 @@ const search = useSearch({ from: "__root__" });
 const pathname = useLocation({ select: (location) => location.pathname });
 const currentPage = pathname === "/space" || pathname === "/channels" || pathname === "/upload" || pathname === "/settings" ? pathname : "/";
 const navigate = useNavigate({ from: currentPage });
-const kind = ["all", "pdf", "image", "video", "document"].includes(search.kind) ? search.kind : "all";
+const kind = ["all", "pdf", "image", "video", "audio", "document"].includes(search.kind) ? search.kind : "all";
 const query = search.q;
 const tag = search.tag ?? "";
 const sort = ["custom", "name", "newest", "largest"].includes(search.sort) ? search.sort : "custom";

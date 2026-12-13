@@ -1,3 +1,4 @@
+import { mediaKind } from "@/lib/study-library";
 import { withTransferAbort, cancellableChunks } from "@/lib/cancelled-transfer";
 
 import { getPdfFile, saveMediaToDisk, canSaveMediaToDisk, requestMediaSaveHandle, getOfflineMedia, saveOfflineMedia } from "@/lib/local-pdf-store";
@@ -61,7 +62,7 @@ export async function downloadToMemory(ctx: Context,
       const blob = new Blob(parts);
       ctx.mediaMemory.current.put(item.id, blob);
       let opened = false;
-      if (previewInApp || (item.remote && item.kind === "video")) {
+      if (previewInApp || (item.remote && (item.kind === "video" || item.kind === "audio"))) {
         ctx.setViewer({ id: item.id, blob });
         opened = true;
       }
@@ -193,7 +194,7 @@ export async function openItem(ctx: Context,
               mediaTab.close();
               mediaTab = null;
             }
-          } else if (item.kind === "video") {
+          } else if ((item.kind === "video" || item.kind === "audio")) {
             ctx.setViewer({ id: item.id, blob: savedFile });
             opened = true;
           }
@@ -232,11 +233,16 @@ export async function openItem(ctx: Context,
       }
       if (!blob) throw new Error("This catalog entry has no available local file or Telegram message. Reselect the file or scan its Telegram channel.");
       if (controller?.signal.aborted) throw new DOMException("Opening canceled.", "AbortError");
+      // Correct old Telegram entries only when the downloaded MIME proves they are audio.
+      if (item.kind === "document" && mediaKind(item.name, blob.type) === "audio") {
+        ctx.patchItem(item.id, { kind: "audio" });
+        item = { ...item, kind: "audio" };
+      }
       if (saveOffline) {
         await saveOfflineMedia(item.id, blob);
         ctx.setOfflineIds((ids) => ids.includes(item.id) ? ids : [...ids, item.id]);
         ctx.setPdfOpening(null);
-        ctx.setNotice("Downloaded. This PDF now shows a green dot and opens without internet; clearing app storage may remove it.");
+        ctx.setNotice("Downloaded. This file now shows a green dot and opens without internet; clearing app storage may remove it.");
         return;
       }
       if (!record) ctx.mediaMemory.current.put(item.id, blob);
@@ -252,7 +258,7 @@ export async function openItem(ctx: Context,
               mediaTab.close();
               mediaTab = null;
             }
-          } else if (item.remote && item.kind === "video") {
+          } else if (item.remote && (item.kind === "video" || item.kind === "audio")) {
             ctx.setViewer({ id: item.id, blob: savedFile });
             opened = true;
           }
@@ -282,7 +288,7 @@ export async function openItem(ctx: Context,
               mediaTab.close();
               mediaTab = null;
             }
-          } else if (item.remote && item.kind === "video") {
+          } else if (item.remote && (item.kind === "video" || item.kind === "audio")) {
             ctx.setViewer({ id: item.id, blob });
             opened = true;
           }
@@ -333,7 +339,7 @@ const { pendingDownload } = ctx;
       if (pending.item.kind === "pdf" || pending.item.kind === "image") {
         const tab = reserveMediaTab();
         tab.show(pending.blob, pending.item.kind, pending.filename);
-      } else if (pending.item.kind === "video") {
+      } else if ((pending.item.kind === "video" || pending.item.kind === "audio")) {
         ctx.setViewer({ id: pending.item.id, blob: pending.blob });
       }
       ctx.setPendingDownload({ ...pending, opened: true });

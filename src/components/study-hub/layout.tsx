@@ -214,7 +214,7 @@ const { pdfOpening, editing, pendingDownload, largeItem } = ctx;
         ref={ctx.filesInput}
         type="file"
         multiple
-        accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mkv,.mov,.doc,.docx,.ppt,.pptx,.txt,.epub"
+        accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mkv,.mov,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.doc,.docx,.ppt,.pptx,.txt,.epub"
         hidden
         onChange={(event) => void ctx.addSelection(event)}
       />

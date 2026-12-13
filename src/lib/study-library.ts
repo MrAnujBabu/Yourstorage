@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export type MediaKind = "pdf" | "image" | "video" | "document";
+export type MediaKind = "pdf" | "image" | "video" | "audio" | "document";
 export type StudyStatus = "not-started" | "in-progress" | "completed";
 export const UPLOAD_LIMIT = 2 * 1024 ** 3;
 export const PREVIEW_LIMIT = 100 * 1024 ** 2;
@@ -45,7 +45,7 @@ const remoteSchema = z.object({
 export const itemSchema = z.object({
   id: z.string(),
   name: z.string(),
-  kind: z.enum(["pdf", "image", "video", "document"]),
+  kind: z.enum(["pdf", "image", "video", "audio", "document"]),
   size: z.number().nonnegative(),
   date: z.number(),
   caption: z.string().default(""),
@@ -386,6 +386,7 @@ export function mediaKind(name: string, mime = ""): MediaKind | null {
   if (/\.pdf$/i.test(name) || mime === "application/pdf") return "pdf";
   if (/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(name) || mime.startsWith("image/")) return "image";
   if (/\.(mp4|webm|mkv|mov|m4v|avi)$/i.test(name) || mime.startsWith("video/")) return "video";
+  if (/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(name) || mime.startsWith("audio/")) return "audio";
   if (/\.(docx?|pptx?|xlsx?|txt|epub)$/i.test(name)) return "document";
   return null;
 }

@@ -1,3 +1,4 @@
+import { telegramMediaInfo } from "./telegram-media";
 import { throwPublicError } from "@/lib/public-error";
 import { withTransferAbort, cancellableChunks } from "@/lib/cancelled-transfer";
 import { LogLevel } from "telegram/extensions/Logger";
@@ -10,7 +11,7 @@ import { Buffer } from "buffer";
 import { encryptSession, sealSession, type DeviceVault, type SessionVault } from "@/lib/session-vault";
 import { BACKUP_MAX_BYTES, BACKUP_TAG, backupsToPrune, isBackupFileName, type BackupRef } from "@/lib/workspace-backup";
 import { safeTelegramRequest, safeTelegramOperationError, telegramWaitSeconds, telegramConnectionInterrupted, withTelegramConnectionDeadline, withTelegramAuthorizationDeadline } from "@/lib/telegram-security";
-import { canUpload, mediaKind, PREVIEW_LIMIT, type StudyItem, type StudyChannel, type ChannelSyncFilters, syncDateBounds, matchesChannelSync } from "@/lib/study-library";
+import { canUpload, PREVIEW_LIMIT, type StudyItem, type StudyChannel, type ChannelSyncFilters, syncDateBounds, matchesChannelSync } from "@/lib/study-library";
 
 export interface TelegramDestination {
   id: string;
@@ -395,10 +396,7 @@ export class TelegramBridge {
       const document = message.document;
       const photo = message.photo;
       if (!document && !photo) continue;
-      const filename = String(
-        message.file?.name || (document ? `Document-${message.id}` : `Image-${message.id}.jpg`),
-      );
-      const kind = photo ? "image" : (mediaKind(filename, document?.mimeType) ?? "document");
+      const { name: filename, kind } = telegramMediaInfo(message.id, message.file?.name, document, Boolean(photo));
       const caption = message.message || "";
       if (!matchesChannelSync({ date: message.date * 1000, kind, name: filename, caption }, filters)) continue;
       items.push({
@@ -449,7 +447,7 @@ export class TelegramBridge {
     const bytes = new Uint8Array(buffer);
     return new Blob([bytes], {
       type:
-        message.document?.mimeType || (item.kind === "image" ? "image/jpeg" : "application/pdf"),
+        telegramMediaInfo(message.id, message.file?.name, message.document, Boolean(message.photo)).mime,
     });
   }
 

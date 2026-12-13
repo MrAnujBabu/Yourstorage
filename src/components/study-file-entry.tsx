@@ -1,5 +1,5 @@
 import { createContext, memo, useContext, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
-import { ArrowDown, ArrowUp, Bookmark, Download, ExternalLink, FileText, Image, Info, Link, MoreHorizontal, Play, Trash2, FolderPlus, FolderMinus, CheckSquare } from "lucide-react";
+import { ArrowDown, ArrowUp, Bookmark, Download, ExternalLink, FileText, Image, Info, Link, MoreHorizontal, Mic, Play, Trash2, FolderPlus, FolderMinus, CheckSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
@@ -140,6 +140,8 @@ const StudyFileEntryRow = memo(function StudyFileEntryRow({
   const icon =
     item.kind === "image" ? (
       <Image className="size-5" />
+    ) : item.kind === "audio" ? (
+      <Mic className="size-5" />
     ) : item.kind === "video" ? (
       <Play className="size-5" />
     ) : (
@@ -258,7 +260,7 @@ const StudyFileEntryRow = memo(function StudyFileEntryRow({
             <DropdownMenuContent align="end" className="w-56 rounded-lg p-2">
               <OpenMenuItem onSelect={onOpen} locked={disabled} className="gap-3 py-2.5">
                 <FileText />
-                {item.kind === "video" ? "Watch video" : "Open file"}
+                {item.kind === "video" ? "Watch video" : item.kind === "audio" ? "Play audio" : "Open file"}
               </OpenMenuItem>
               {telegramLink && (
                 <DropdownMenuItem asChild className="gap-3 py-2.5">

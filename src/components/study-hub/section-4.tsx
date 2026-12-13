@@ -1,3 +1,4 @@
+import { StudySpreadsheetExport } from "@/components/study-spreadsheet-export";
 import { isMediaKind } from "@/lib/value-guards";
 
 import { ArrowDown, List, Check, Folder, FolderPlus, LayoutGrid, Search, Trash2 } from "lucide-react";
@@ -90,7 +91,7 @@ export function renderSection4(ctx: Context) { return (<>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
-                {["all", "pdf", "image", "video", "document"].map((type) => (
+                {["all", "pdf", "image", "video", "audio", "document"].map((type) => (
                   <DropdownMenuItem key={type} onSelect={() => ctx.setKind(type)}>
                     {ctx.kind === type && <Check className="size-4" />}
                     {type === "all" ? "All files" : (isMediaKind(type) ? labels[type] : "All types")}
@@ -266,6 +267,7 @@ export function renderSection4(ctx: Context) { return (<>
               />
               {ctx.filtered.length} results
             </label>
+            <StudySpreadsheetExport ctx={ctx} />
           </div>
           {!ctx.ready ? (
             <div className="py-16 text-center text-muted-foreground">Loading library…</div>
