@@ -179,6 +179,14 @@ reconnectTimer: RefObject<number | null>;
 authAttempt: RefObject<number>;
 offlineIds: string[];
 setOfflineIds: Dispatch<SetStateAction<string[]>>;
+/** Same ids as a set, for per-row lookups and the Downloaded filter. */
+offlineSet: ReadonlySet<string>;
+downloadedCount: number;
+saved: "all" | "downloaded";
+setSaved: (value: string) => void;
+keepOpened: boolean;
+setKeepOpened: Dispatch<SetStateAction<boolean>>;
+changeKeepOpened: (enabled: boolean) => void;
 apiId: string;
 setApiId: Dispatch<SetStateAction<string>>;
 apiHash: string;

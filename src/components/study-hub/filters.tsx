@@ -12,6 +12,7 @@ const labels = Shared.labels;
 
 const FilterControl = Shared.FilterControl;
 export function renderfilters(ctx: Context) { return (<div className="workspace-filters" aria-label="Quick library filters">
+    <Button variant="outline" size="sm" className="filter-chip" aria-pressed={ctx.saved === "downloaded"} title="Show only files saved in this app" onClick={() => ctx.setSaved(ctx.saved === "downloaded" ? "all" : "downloaded")}><span aria-hidden="true" className="downloaded-dot" />Downloaded<span className="tabular-nums opacity-70">{ctx.downloadedCount}</span></Button>
     <FilterControl icon="people" label={ctx.selectedChannel?.name ?? (ctx.sourceFilter === "local" ? "Local files" : "Source")}>
       <label className="text-xs font-medium">Channel<select aria-label="Quick channel filter" className={`${field} mt-2`} value={ctx.selectedChannel?.id ?? ctx.sourceFilter} onChange={(event) => { void ctx.navigate({ to: ".", search: (prev) => ({ ...prev, folder: "all", source: event.target.value, page: 1 }) }); }}><option value="all">All sources · {ctx.catalog.items.length}</option>{ctx.channelOptions.map((entry) => <option key={entry.id} value={entry.id}>{entry.name} · {entry.count}</option>)}<option value="local">Local files</option>{ctx.sourceFilter !== "all" && ctx.sourceFilter !== "local" && !ctx.selectedChannel && <option value={ctx.sourceFilter}>{ctx.sourceFilter}</option>}</select></label>
     </FilterControl>

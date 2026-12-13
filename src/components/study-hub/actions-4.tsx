@@ -15,6 +15,7 @@ import { canUpload, moveStudyItems, mergeItems, reorderItem, moveStudyFolder, st
 
 import type { Context } from "./context";
 import * as Shared from "./shared";
+import { forgetDownloads } from "./actions-1";
 
 const message = Shared.message;
 
@@ -252,8 +253,9 @@ const { pdfOpening } = ctx;
                   grid={asGrid}
                   readThumbnail={ctx.readThumbnail}
                   selected={ctx.selected.includes(item.id)}
-                  offline={ctx.offlineIds.includes(item.id)}
-                  disabled={Boolean(ctx.busy) || ctx.uploading}
+                  offline={ctx.offlineSet.has(item.id)}
+                  // Busy state reaches the open controls through EntryBusyContext, not through every row.
+                  disabled={false}
                   {...(pdfOpening?.id === item.id ? {
                     openingPercent: pdfOpening.percent,
                     ...(ctx.downloadActive && !pdfOpening.ready ? { onCancelOpening: () => ctx.downloadControl.current?.abort() } : {}),
@@ -277,7 +279,7 @@ const { pdfOpening } = ctx;
                   onPreview={() => void ctx.openItem(item, false, false, true)}
                   onDownload={() => void ctx.openItem(item, true)}
                   onOffline={() => {
-                    if (!ctx.offlineIds.includes(item.id)) {
+                    if (!ctx.offlineSet.has(item.id)) {
                       void ctx.openItem(item, false, false, false, true);
                       return;
                     }
@@ -305,10 +307,13 @@ const { pdfOpening } = ctx;
                   onRemove={() => {
                     if (
                       window.confirm(
-                        "Remove this entry from the app? Original files and Telegram messages stay unchanged.",
+                        ctx.offlineSet.has(item.id)
+                          ? "Remove this entry from the app? Its downloaded copy in this app is removed too. Original files and Telegram messages stay unchanged."
+                          : "Remove this entry from the app? Original files and Telegram messages stay unchanged.",
                       )
                     ) {
                       ctx.mediaMemory.current.delete(item.id);
+                      forgetDownloads(ctx, [item.id]);
                       if (pdfOpening?.id === item.id) ctx.setPdfOpening(null);
                       ctx.update({
                         ...ctx.current.current,

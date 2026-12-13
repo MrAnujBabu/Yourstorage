@@ -28,3 +28,14 @@
 - [x] Complete APK build 11 from 9fad59d on the safe branch; GitHub run succeeded and artifact was verified.
 
 - [x] Verify independent saved PDF/image handoffs and chooser bypass with seven additional tests; inspect compatible-app filtering and Android default non-mutation in native source. 320/320 tests pass; physical-device verification remains open above.
+
+# Downloaded PDFs, speed and polish (APK 11 checklist follow-up)
+- [ ] Mark items whose bytes are saved in the app with a labelled green "Downloaded" dot in list and grid.
+- [ ] Add a "Downloaded" filter (My Library and My Space) that counts as an active filter and resets with the others.
+- [ ] Speed up PDF opening without raising memory/offline limits: reuse ready copies, avoid whole-list re-renders on progress, skip redundant device writes.
+- [ ] Senior architect + design audit of the open/offline/filter surface; apply low-risk fixes, record the rest.
+- [ ] Test the Default PDF reader setting text and behaviour ("Saved for this app: Drive PDF Viewer…"), including restart persistence and compatible-app-only listing, in a simulated Android shell; real phone remains unverified.
+- [ ] Re-run tests/lint/build, push to the safe GitHub branch and rebuild the APK so the phone checklist (written for APK 10, now APK 11+) can be run on the new build.
+- [x] Connect GitHub API afresh after the second workspace move; access to MrAnujBabu/Yourstorage and branch lovable-studywithanuj-restore (head 91000e8) verified. Not linked to the app.
+- [ ] Save the work to MrAnujBabu/Yourstorage (branch lovable-studywithanuj-restore) as soon as tests pass, as the user asked mid-run; push again when the remaining polish is done.
+- [ ] Urgent commit requested: commit the passing state now and push it to the safe GitHub branch before further polish.

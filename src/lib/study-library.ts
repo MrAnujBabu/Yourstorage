@@ -415,6 +415,9 @@ export function filterStudyItems(
     tag?: string;
     source?: string;
     channels?: StudyChannel[];
+    /** "downloaded" keeps only items listed in `downloaded`. */
+    saved?: string;
+    downloaded?: ReadonlySet<string>;
   },
 ): StudyItem[] {
   const tag = filters.tag?.trim().toLowerCase() ?? "";
@@ -433,13 +436,14 @@ export function filterStudyItems(
       item.size <= max &&
       item.date >= bounds.start &&
       item.date < bounds.end &&
+      (filters.saved !== "downloaded" || Boolean(filters.downloaded?.has(item.id))) &&
       (!filters.source || filters.source === "all" || (filters.source === "local" ? !item.remote :
         Boolean(item.remote && (item.remote.channel === filters.source || filters.channels?.some((channel) => channelMatchesSource(channel, filters.source ?? "") && channelMatchesSource(channel, item.remote?.channel ?? "")))))),
   );
   if (filters.sort === "name")
-    result.toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  if (filters.sort === "newest") result.toSorted((a, b) => b.date - a.date);
-  if (filters.sort === "largest") result.toSorted((a, b) => b.size - a.size);
+    return result.toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  if (filters.sort === "newest") return result.toSorted((a, b) => b.date - a.date);
+  if (filters.sort === "largest") return result.toSorted((a, b) => b.size - a.size);
   return result;
 }
 

@@ -1,3 +1,4 @@
+import { createContext, memo, useContext, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { ArrowDown, ArrowUp, Bookmark, Download, ExternalLink, FileText, Image, Info, Link, MoreHorizontal, Play, Trash2, FolderPlus, FolderMinus, CheckSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -10,34 +11,19 @@ import { StudyImageThumbnail } from "@/components/study-image-thumbnail";
 import outlineTelegramPdfIcon from "@/assets/svg-30.png.asset.json";
 import filledTelegramPdfIcon from "@/assets/svg-19.png.asset.json";
 
-export function StudyFileEntry({
-  item,
-  grid,
-  selected,
-  disabled,
-  offline,
-  draggable,
-  canUp,
-  canDown,
-  onSelect,
-  onOpen,
-  onDownload,
-  onOrganize,
-  onMoveTo,
-  onToggleMySpace,
-  inMySpace,
-  onStar,
-  onMove,
-  onRemove,
-  onCopy,
-  onDrop,
-  openingPercent,
-  onOpenReady,
-  onCancelOpening,
-  onOffline,
-  onOpenWith,
-  readThumbnail,
-}: {
+/** True while a transfer is running. Read by the open controls only, so a busy change never redraws every row. */
+export const EntryBusyContext = createContext(false);
+
+function OpenButton({ locked, ...props }: ComponentProps<typeof Button> & { locked: boolean }) {
+  const busy = useContext(EntryBusyContext);
+  return <Button {...props} disabled={locked || busy} />;
+}
+function OpenMenuItem({ locked, ...props }: ComponentProps<typeof DropdownMenuItem> & { locked: boolean }) {
+  const busy = useContext(EntryBusyContext);
+  return <DropdownMenuItem {...props} disabled={locked || busy} />;
+}
+
+export interface StudyFileEntryProps {
   item: StudyItem;
   offline: boolean;
   draggable: boolean;
@@ -66,7 +52,86 @@ export function StudyFileEntry({
   onOffline?: () => void;
   onOpenWith?: () => void;
   readThumbnail?: (item: StudyItem) => Promise<Blob | null>;
-}) {
+}
+
+/**
+ * A long library re-renders on every progress tick. The row itself is memoized; this thin
+ * wrapper hands it handlers that never change identity and always call the newest ones.
+ */
+export function StudyFileEntry(props: StudyFileEntryProps) {
+  const latest = useRef(props);
+  useLayoutEffect(() => { latest.current = props; });
+  const [stable] = useState(() => ({
+    onSelect: () => latest.current.onSelect(),
+    onOpen: () => latest.current.onOpen(),
+    onPreview: () => latest.current.onPreview(),
+    onDownload: () => latest.current.onDownload(),
+    onPrepareForLovable: () => latest.current.onPrepareForLovable(),
+    onOrganize: () => latest.current.onOrganize(),
+    onToggleMySpace: () => latest.current.onToggleMySpace(),
+    onStar: () => latest.current.onStar(),
+    onMove: (direction: -1 | 1) => latest.current.onMove(direction),
+    onRemove: () => latest.current.onRemove(),
+    onCopy: () => latest.current.onCopy(),
+    onDrop: (id: string) => latest.current.onDrop(id),
+    onMoveTo: () => latest.current.onMoveTo?.(),
+    onOpenReady: () => latest.current.onOpenReady?.(),
+    onCancelOpening: () => latest.current.onCancelOpening?.(),
+    onOffline: () => latest.current.onOffline?.(),
+    onOpenWith: () => latest.current.onOpenWith?.(),
+  }));
+  const { onMoveTo, onOpenReady, onCancelOpening, onOffline, onOpenWith, ...always } = stable;
+  return (
+    <StudyFileEntryRow
+      item={props.item}
+      grid={props.grid}
+      selected={props.selected}
+      disabled={props.disabled}
+      offline={props.offline}
+      draggable={props.draggable}
+      canUp={props.canUp}
+      canDown={props.canDown}
+      inMySpace={props.inMySpace}
+      {...always}
+      {...(props.onMoveTo ? { onMoveTo } : {})}
+      {...(props.onOpenReady ? { onOpenReady } : {})}
+      {...(props.onCancelOpening ? { onCancelOpening } : {})}
+      {...(props.onOffline ? { onOffline } : {})}
+      {...(props.onOpenWith ? { onOpenWith } : {})}
+      {...(props.openingPercent !== undefined ? { openingPercent: props.openingPercent } : {})}
+      {...(props.readThumbnail ? { readThumbnail: props.readThumbnail } : {})}
+    />
+  );
+}
+
+const StudyFileEntryRow = memo(function StudyFileEntryRow({
+  item,
+  grid,
+  selected,
+  disabled,
+  offline,
+  draggable,
+  canUp,
+  canDown,
+  onSelect,
+  onOpen,
+  onDownload,
+  onOrganize,
+  onMoveTo,
+  onToggleMySpace,
+  inMySpace,
+  onStar,
+  onMove,
+  onRemove,
+  onCopy,
+  onDrop,
+  openingPercent,
+  onOpenReady,
+  onCancelOpening,
+  onOffline,
+  onOpenWith,
+  readThumbnail,
+}: StudyFileEntryProps) {
   const telegramLink = telegramMessageLink(item.remote);
   const telegramPdfShortcut = telegramPdfQuickOpen(item);
   const telegramPdfIconUrl = telegramPdfShortcut?.icon === "filled"
@@ -95,17 +160,18 @@ export function StudyFileEntry({
         event.preventDefault();
         onDrop(event.dataTransfer.getData("text/plain"));
       }}
+      data-grid={grid}
       className={
         grid
-          ? "group min-w-0"
-          : "group grid min-w-0 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-3"
+          ? "study-entry group min-w-0"
+          : "study-entry group grid min-w-0 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-3"
       }
     >
       {grid ? (
-        <Button
+        <OpenButton
           variant="ghost"
           aria-label={`Open ${item.name}`}
-          disabled={disabled}
+          locked={disabled}
           onClick={onOpen}
           className="relative mb-2 flex aspect-square h-auto w-full items-center justify-center rounded-md bg-muted hover:bg-secondary"
         >
@@ -116,24 +182,25 @@ export function StudyFileEntry({
           {item.kind === "video" && (
             <span className="absolute bottom-3 left-3 text-xs text-muted-foreground">Video</span>
           )}
+          {offline && <span aria-hidden="true" className="downloaded-badge downloaded-badge-floating"><span className="downloaded-dot" />Downloaded</span>}
           {selected && <CheckSquare className="absolute top-3 right-3 text-primary" />}
-        </Button>
+        </OpenButton>
       ) : (
         <div className={`flex size-10 items-center justify-center rounded-lg ${tint}`}>{icon}</div>
       )}
       <div className={grid ? "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-1" : "contents"}>
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-1">
-            <Button
+            <OpenButton
               variant="ghost"
               className="h-auto min-w-0 flex-1 justify-start p-0 text-left font-medium hover:bg-transparent"
               onClick={onOpen}
-              disabled={disabled}
+              locked={disabled}
               title={item.name}
             >
-              {item.remote && item.localId && <span aria-hidden="true" className="mr-1.5 inline-block size-2 shrink-0 rounded-full bg-green-500" />}
+              {item.remote && item.localId && <span aria-hidden="true" className="downloaded-dot mr-1.5" />}
               <h3 className="min-w-0 truncate text-sm leading-6">{item.name}</h3>
-            </Button>
+            </OpenButton>
             {telegramPdfShortcut && <Button asChild variant="ghost" size="icon" className="size-8 shrink-0">
               <TelegramMessageAnchor
                 href={telegramPdfShortcut.href}
@@ -152,10 +219,12 @@ export function StudyFileEntry({
             </Button>}
           </div>
           <p className="truncate text-[11px] leading-5 text-muted-foreground">
+            {offline && (grid
+              ? <span className="sr-only">Downloaded · </span>
+              : <><span className="downloaded-badge"><span aria-hidden="true" className="downloaded-dot" />Downloaded</span>{" · "}</>)}
             {item.kind.toUpperCase()} · {formatBytes(item.size)} ·{" "}
             {new Date(item.date).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
             {item.status === "completed" ? " · Completed" : ""}
-            {offline ? " · Offline copy" : ""}
             {item.remote && item.localId ? " · Uploaded to Telegram" : ""}
           </p>
         </div>
@@ -187,10 +256,10 @@ export function StudyFileEntry({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 rounded-lg p-2">
-              <DropdownMenuItem onSelect={onOpen} disabled={disabled} className="gap-3 py-2.5">
+              <OpenMenuItem onSelect={onOpen} locked={disabled} className="gap-3 py-2.5">
                 <FileText />
                 {item.kind === "video" ? "Watch video" : "Open file"}
-              </DropdownMenuItem>
+              </OpenMenuItem>
               {telegramLink && (
                 <DropdownMenuItem asChild className="gap-3 py-2.5">
                   <TelegramMessageAnchor href={telegramLink}>
@@ -199,9 +268,9 @@ export function StudyFileEntry({
                   </TelegramMessageAnchor>
                 </DropdownMenuItem>
               )}
-              {onOpenWith && (item.kind === "pdf" || item.kind === "image") && <DropdownMenuItem onSelect={onOpenWith} disabled={disabled} className="gap-3 py-2.5">
+              {onOpenWith && (item.kind === "pdf" || item.kind === "image") && <OpenMenuItem onSelect={onOpenWith} locked={disabled} className="gap-3 py-2.5">
                 <ExternalLink />Open with…
-              </DropdownMenuItem>}
+              </OpenMenuItem>}
               <DropdownMenuItem onSelect={onOrganize} className="gap-3 py-2.5">
                 <FolderPlus />
                 {onMoveTo ? "File details & notes" : "Add to collection"}
@@ -215,14 +284,14 @@ export function StudyFileEntry({
                 <Bookmark />
                 {item.starred ? "Remove bookmark" : "Bookmark"}
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={onDownload} disabled={disabled} className="gap-3 py-2.5">
+              <OpenMenuItem onSelect={onDownload} locked={disabled} className="gap-3 py-2.5">
                 <Download />
                 Download
-              </DropdownMenuItem>
-              {onOffline && item.kind === "pdf" && <DropdownMenuItem onSelect={onOffline} disabled={disabled} className="gap-3 py-2.5">
+              </OpenMenuItem>
+              {onOffline && item.kind === "pdf" && <OpenMenuItem onSelect={onOffline} locked={disabled} className="gap-3 py-2.5">
                 {offline ? <Trash2 /> : <Download />}
                 {offline ? "Remove offline copy" : "Save offline copy"}
-              </DropdownMenuItem>}
+              </OpenMenuItem>}
               <DropdownMenuItem onSelect={onCopy} disabled={!item.remote} className="gap-3 py-2.5">
                 <Link />
                 Copy Telegram link
@@ -273,4 +342,4 @@ export function StudyFileEntry({
       )}
     </div>
   );
-}
+});

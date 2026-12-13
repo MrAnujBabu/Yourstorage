@@ -1,7 +1,8 @@
 
 import { type ChangeEvent } from "react";
 
-import { createSessionPdfLibrary, regrantFolderAccess, pickPdfFolder, saveLibrary, saveTelegramVault, saveDeviceSession, saveBackupState, supportsDirectoryPicker } from "@/lib/local-pdf-store";
+import { createSessionPdfLibrary, regrantFolderAccess, pickPdfFolder, saveLibrary, saveTelegramVault, saveDeviceSession, saveBackupState, supportsDirectoryPicker, removeOfflineMedia } from "@/lib/local-pdf-store";
+import { saveKeepOpenedPdfs } from "@/lib/offline-preference";
 import { downloadBlob } from "@/lib/deliver-file";
 
 import { type PdfFolder, type PdfRecord } from "@/lib/pdf-utils";
@@ -27,7 +28,28 @@ export function setDateBounds(ctx: Context, start: string, end: string) {
     void ctx.navigate({ to: ".", search: (prev) => ({ ...prev, range: start || end ? "custom" : "all", after: start, before: end, page: 1 }) });
   }
 export function resetFilters(ctx: Context) {
-    void ctx.navigate({ to: ".", search: (prev) => ({ ...prev, source: "all", kind: "all", folder: "all", minMB: "", maxMB: "", range: "all", after: "", before: "", q: "", tag: "", page: 1 }) });
+    void ctx.navigate({ to: ".", search: (prev) => ({ ...prev, source: "all", kind: "all", folder: "all", minMB: "", maxMB: "", range: "all", after: "", before: "", q: "", tag: "", saved: "all", page: 1 }) });
+  }
+export function setSaved(ctx: Context, value: string) { void ctx.navigate({ to: ".", search: (prev) => ({ ...prev, saved: value === "downloaded" ? "downloaded" : "all", page: 1 }) }); }
+export function changeKeepOpened(ctx: Context, enabled: boolean) {
+    try {
+      saveKeepOpenedPdfs(enabled);
+      ctx.setKeepOpened(enabled);
+      ctx.setNotice(enabled
+        ? "Telegram PDFs you open will now be kept on this device, up to 100 MB each and 500 MB in total."
+        : "Opened PDFs are no longer kept automatically. Copies already downloaded stay until you remove them.");
+    } catch {
+      ctx.setError("Could not save this setting. Check that browser storage is allowed.");
+    }
+  }
+/** Drop saved copies of entries that left the catalog, so they stop using the offline budget unseen. */
+export function forgetDownloads(ctx: Context, ids: Iterable<string>) {
+    const gone = [...ids].filter((id) => ctx.offlineSet.has(id));
+    if (!gone.length) return;
+    void Promise.allSettled(gone.map((id) => removeOfflineMedia(id))).then((results) => {
+      const removed = new Set(gone.filter((_, index) => results[index]?.status === "fulfilled"));
+      ctx.setOfflineIds((current) => current.filter((id) => !removed.has(id)));
+    });
   }
 export function setFolder(ctx: Context, value: string) { void ctx.navigate({ to: ".", search: (prev) => ({ ...prev, folder: value, page: 1 }) }); }
 export function setMinMB(ctx: Context, value: string) { void ctx.navigate({ to: ".", search: (prev) => ({ ...prev, minMB: value, page: 1 }) }); }
@@ -192,6 +214,7 @@ const { pdfOpening, pendingDownload } = ctx;
     const affected = new Set(ctx.current.current.items.filter((item) => item.remote && channelMatchesSource(source, item.remote.channel)).map((item) => item.id));
     const next = removeCatalogChannel(ctx.current.current, source);
     affected.forEach((id) => ctx.mediaMemory.current.delete(id));
+    forgetDownloads(ctx, affected);
     if (pdfOpening && affected.has(pdfOpening.id)) ctx.setPdfOpening(null);
     if (ctx.viewer && affected.has(ctx.viewer.id)) ctx.setViewer(null);
     if (pendingDownload && affected.has(pendingDownload.item.id)) ctx.setPendingDownload(null);

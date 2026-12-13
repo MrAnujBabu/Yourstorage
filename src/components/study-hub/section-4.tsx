@@ -27,7 +27,7 @@ export function renderSection4(ctx: Context) { return (<>
       {ctx.catalog.folders.some((entry) => entry.id === ctx.folder) && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Folder options" title="Folder options"><StudyGlyph name="dots" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => { ctx.setRenameFolder(ctx.folder); ctx.setRenameName(ctx.catalog.folders.find((entry) => entry.id === ctx.folder)?.name ?? ""); ctx.setRenameError(""); }}>Rename folder</DropdownMenuItem><DropdownMenuItem onSelect={() => ctx.startMovingFolder(ctx.folder)}>Move folder…</DropdownMenuItem><DropdownMenuItem onSelect={() => ctx.removeFolder(ctx.folder)}><Trash2 />Remove folder</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
       <Button variant="outline" size="sm" onClick={() => { ctx.setParent(ctx.catalog.folders.some((entry) => entry.id === ctx.folder) ? ctx.folder : ""); ctx.setNewFolder(true); }}><FolderPlus />New folder</Button>{ctx.importActions}
     </PageHeading>
-    <StudyQuickFilters activeCount={quickLibraryFilterCount({ source: ctx.sourceFilter, kind: ctx.kind, range: ctx.period, folder: ctx.folder, tag: ctx.tag, minMB: ctx.minMB, maxMB: ctx.maxMB })}>{ctx.filters}</StudyQuickFilters>
+    <StudyQuickFilters activeCount={quickLibraryFilterCount({ source: ctx.sourceFilter, kind: ctx.kind, range: ctx.period, folder: ctx.folder, tag: ctx.tag, minMB: ctx.minMB, maxMB: ctx.maxMB, saved: ctx.saved })}>{ctx.filters}</StudyQuickFilters>
           {ctx.catalog.folders.length > 0 && (
             <StudyQuickFilters activeCount={0} label="Collection" sectionLabel="Library collection controls" regionLabel="Library collection folders" panelId="library-collection-panel" storageKey="study-library-collection-expanded">
             <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
@@ -273,14 +273,17 @@ export function renderSection4(ctx: Context) { return (<>
             <div className="flex min-h-[40dvh] flex-col items-center justify-center gap-4 py-12 text-center">
               <LovableIcon name="file" className="size-10 opacity-60" />
               <h2 className="text-xl font-medium">
-                {ctx.catalog.items.length ? "No matching files" : "No files yet"}
+                {!ctx.catalog.items.length ? "No files yet" : ctx.saved === "downloaded" ? "No downloaded files here" : "No matching files"}
               </h2>
               <p className="max-w-sm text-sm text-muted-foreground">
-                {ctx.catalog.items.length
-                  ? "Try another search or filter."
-                  : "Add study files or group them into collections."}
+                {!ctx.catalog.items.length
+                  ? "Add study files or group them into collections."
+                  : ctx.saved === "downloaded"
+                    ? "Open a PDF’s menu and choose Save offline copy. Downloaded files show a green dot and open without internet."
+                    : "Try another search or filter."}
               </p>
               <div className="flex flex-wrap justify-center gap-2">
+                {ctx.saved === "downloaded" && ctx.catalog.items.length > 0 && <Button variant="outline" onClick={() => ctx.setSaved("all")}>Show all files</Button>}
                 <Button
                   variant="ghost"
                   onClick={() => {

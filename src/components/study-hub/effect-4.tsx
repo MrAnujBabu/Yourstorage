@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { loadLibrary, loadStudyCatalog, loadTelegramVault, loadDeviceSession, loadBackupState, listOfflineMediaIds, browserStorageUsage } from "@/lib/local-pdf-store";
 
 import { mergeItems } from "@/lib/study-library";
+import { loadKeepOpenedPdfs } from "@/lib/offline-preference";
 
 import type { Context } from "./context";
 import * as Shared from "./shared";
@@ -13,6 +14,7 @@ const fromLocal = Shared.fromLocal;
 import { useEffectEvent } from "react";
 export function useWorkspaceEffect4(ctx: Context) { const runEffect = useEffectEvent(() => {
     ctx.folderInput.current?.setAttribute("webkitdirectory", "");
+    ctx.setKeepOpened(loadKeepOpenedPdfs());
     let active = true;
     Promise.all([
       loadStudyCatalog(),

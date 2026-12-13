@@ -31,7 +31,7 @@ export function StudyPdfReaderSettings({ kind = "pdf", native = true }: { kind?:
   }
   if (!native) return <div className="settings-row"><div><h3>Default {title}</h3><p>Installed-app selection is available in the Android APK. This website uses your browser to open files; download a file and use your phone’s Open with option to choose another app.</p></div></div>;
   return <div className="settings-row"><div><h3>Default {title}</h3>
-    <p>{saved ? `Saved for this app: ${saved.name}` : "Using Android default"}. Only installed compatible apps appear. This does not change Android’s system default.</p>
+    <p>{saved ? `Saved for this app: ${saved.name}` : "Using Android default"}. Only installed {kind === "pdf" ? "PDF" : "image"}-compatible apps appear. This does not change Android’s system default.</p>
     <label className="mt-3 block text-sm" htmlFor={controlId}>{label}</label>
     <select id={controlId} className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-base" disabled={loading} value={id} onChange={(event) => setId(event.target.value)}>
       <option value="">Android default</option>

@@ -4,6 +4,7 @@ import { getPdfFile, saveMediaToDisk, canSaveMediaToDisk, requestMediaSaveHandle
 
 import { reserveMediaTab } from "@/lib/open-media-tab";
 import { isNativeApp } from "@/lib/native-file-open";
+import { OFFLINE_COPY_LIMIT } from "@/lib/offline-preference";
 
 import { PREVIEW_LIMIT, MEMORY_DOWNLOAD_LIMIT, type StudyItem } from "@/lib/study-library";
 
@@ -11,6 +12,16 @@ import type { Context } from "./context";
 import * as Shared from "./shared";
 
 const message = Shared.message;
+
+/** Opt-in only: keep a Telegram PDF the user just opened, inside the existing offline copy limits. */
+function keepOpenedCopy(ctx: Context, item: StudyItem, blob: Blob) {
+    if (!ctx.keepOpened || item.kind !== "pdf" || ctx.offlineSet.has(item.id) || blob.size > OFFLINE_COPY_LIMIT) return;
+    void saveOfflineMedia(item.id, blob).then(() => {
+      ctx.setOfflineIds((ids) => ids.includes(item.id) ? ids : [...ids, item.id]);
+    }).catch(() => {
+      ctx.setNotice("Opened, but not kept on this device: the 500 MB offline space is full or storage is unavailable. Remove downloaded files to make room.");
+    });
+  }
 
 export async function downloadToMemory(ctx: Context, 
     item: StudyItem,
@@ -138,9 +149,10 @@ export async function openItem(ctx: Context,
         mediaTab = reserveMediaTab(forceChooser);
       }
       let blob: Blob | null = ctx.mediaMemory.current.get(item.id);
+      let fromTelegram = false;
       const record = ctx.localFiles.find((file) => file.id === item.localId);
       // A session-picked File can be gone after reload; saved offline bytes take priority.
-      if (!blob && ctx.offlineIds.includes(item.id)) blob = await getOfflineMedia(item.id);
+      if (!blob && ctx.offlineSet.has(item.id)) blob = await getOfflineMedia(item.id);
       if (!blob && record) {
         try {
           blob = await getPdfFile(
@@ -210,6 +222,7 @@ export async function openItem(ctx: Context,
             blob = new Blob(parts);
           } else {
             blob = await withTransferAbort(ctx.bridge.current.preview(item, openingProgress, controller?.signal), controller?.signal);
+            fromTelegram = true;
           }
         }
       }
@@ -219,7 +232,7 @@ export async function openItem(ctx: Context,
         await saveOfflineMedia(item.id, blob);
         ctx.setOfflineIds((ids) => ids.includes(item.id) ? ids : [...ids, item.id]);
         ctx.setPdfOpening(null);
-        ctx.setNotice("Offline PDF copy saved. You can open it again without internet; clearing app storage may remove it.");
+        ctx.setNotice("Downloaded. This PDF now shows a green dot and opens without internet; clearing app storage may remove it.");
         return;
       }
       if (!record) ctx.mediaMemory.current.put(item.id, blob);
@@ -273,6 +286,7 @@ export async function openItem(ctx: Context,
         }
       } else if (deferredPdf) {
         ctx.showReadyPdf(item, blob, forceChooser);
+        if (fromTelegram) keepOpenedCopy(ctx, item, blob);
       } else if (mediaTab && (item.kind === "pdf" || item.kind === "image")) {
         mediaTab.show(blob, item.kind, item.name);
         ctx.setNotice("Opened in a new tab.");

@@ -15,12 +15,14 @@ export const studySearchSchema = z.object({
   minMB: z.string().default("").catch(""),
   maxMB: z.string().default("").catch(""),
   view: z.string().default("grid").catch("grid"),
+  // "downloaded" keeps only files whose bytes are saved in this app.
+  saved: z.string().default("all").catch("all"),
 });
 
 /** Default filter values; stripped from URLs so pages open on a clean address. */
 export const studySearchDefaults = studySearchSchema.parse({});
 
-/** Count active groups in the six-control strip, not search, sort or view. */
+/** Count active groups in the filter strip, not search, sort or view. */
 export function quickLibraryFilterCount(filters: {
   source: string;
   kind: string;
@@ -29,6 +31,7 @@ export function quickLibraryFilterCount(filters: {
   tag: string;
   minMB: string;
   maxMB: string;
+  saved?: string;
 }): number {
   return [
     filters.source !== "all",
@@ -37,6 +40,7 @@ export function quickLibraryFilterCount(filters: {
     filters.folder !== "all",
     Boolean(filters.tag),
     Boolean(filters.minMB || filters.maxMB),
+    filters.saved === "downloaded",
   ].filter(Boolean).length;
 }
 

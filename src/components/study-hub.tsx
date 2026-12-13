@@ -158,6 +158,9 @@ get priorBackupFingerprint() { return priorBackupFingerprint; },
 get reconnectTimer() { return reconnectTimer; },
 get authAttempt() { return authAttempt; },
 get offlineIds() { return offlineIds; }, get setOfflineIds() { return setOfflineIds; },
+get offlineSet() { return offlineSet; }, get downloadedCount() { return downloadedCount; },
+get saved() { return saved; }, get setSaved() { return setSaved; },
+get keepOpened() { return keepOpened; }, get setKeepOpened() { return setKeepOpened; }, get changeKeepOpened() { return changeKeepOpened; },
 get apiId() { return apiId; }, get setApiId() { return setApiId; },
 get apiHash() { return apiHash; }, get setApiHash() { return setApiHash; },
 get phone() { return phone; }, get setPhone() { return setPhone; },
@@ -258,6 +261,7 @@ get upload() { return upload; }, get settings() { return settings; },
 get children() { return children; },
 };
 const {
+setSaved, changeKeepOpened,
 setKind, setQuery, setTag, setSort,
 setSourceFilter, setAfter, setBefore, setDateBounds,
 resetFilters, setFolder, setMinMB, setMaxMB,
@@ -299,6 +303,7 @@ const folder = search.folder ?? "all";
 const minMB = search.minMB ?? "";
 const maxMB = search.maxMB ?? "";
 const grid = (search.view ?? "grid") !== "list";
+const saved = search.saved === "downloaded" ? "downloaded" : "all";
 const mediaMemory = useRef(new MediaMemoryCache());
 const [renameFolder, setRenameFolder] = useState("");
 const [renameName, setRenameName] = useState("");
@@ -374,6 +379,8 @@ const priorBackupFingerprint = useRef("");
 const reconnectTimer = useRef<number | null>(null);
 const authAttempt = useRef(0);
 const [offlineIds, setOfflineIds] = useState<string[]>([]);
+const offlineSet = useMemo(() => new Set(offlineIds), [offlineIds]);
+const [keepOpened, setKeepOpened] = useState(false);
 const [apiId, setApiId] = useState("");
 const [apiHash, setApiHash] = useState("");
 const [phone, setPhone] = useState("");
@@ -432,17 +439,18 @@ const spacePickerCandidates = useMemo(() => {
   }, [catalog.items, spacePickerQuery]);
 const filtered = useMemo(
     () =>
-      filterStudyItems(catalog.items, { query, tag, kind, folder, sort, minMB, maxMB, after, before, source: sourceFilter, channels: catalog.channels }),
-    [catalog.items, catalog.channels, query, tag, kind, folder, sort, minMB, maxMB, after, before, sourceFilter],
+      filterStudyItems(catalog.items, { query, tag, kind, folder, sort, minMB, maxMB, after, before, source: sourceFilter, channels: catalog.channels, saved, downloaded: offlineSet }),
+    [catalog.items, catalog.channels, query, tag, kind, folder, sort, minMB, maxMB, after, before, sourceFilter, saved, offlineSet],
   );
 const visible = filtered;
 const spaceItems = useMemo(() => {
     const items = filterStudyItems(spaceCatalogItems, {
-      query, tag, kind, folder, sort, minMB, maxMB, after, before, source: "all", channels: catalog.channels,
+      query, tag, kind, folder, sort, minMB, maxMB, after, before, source: "all", channels: catalog.channels, saved, downloaded: offlineSet,
     });
     // A tag or a search reaches every My Space file at once, whatever folder it is in.
     return folder === "all" && !tag && !query.trim() ? items.filter((item) => !item.folderId) : items;
-  }, [spaceCatalogItems, catalog.channels, query, tag, kind, folder, sort, minMB, maxMB, after, before]);
+  }, [spaceCatalogItems, catalog.channels, query, tag, kind, folder, sort, minMB, maxMB, after, before, saved, offlineSet]);
+const downloadedCount = useMemo(() => catalog.items.reduce((count, item) => count + (offlineSet.has(item.id) ? 1 : 0), 0), [catalog.items, offlineSet]);
 const spaceFolderIds = useMemo(() => mySpaceFolderIds(catalog), [catalog]);
 const spaceFolders = useMemo(() => {
     if (folder === "starred" || tag) return [];
@@ -485,7 +493,7 @@ const editing = catalog.items.find((item) => item.id === editItem);
 const readThumbnail = useCallback(async (item: StudyItem): Promise<Blob | null> => {
     const cached = mediaMemory.current.get(item.id);
     if (cached) return cached;
-    if (offlineIds.includes(item.id)) {
+    if (offlineSet.has(item.id)) {
       const saved = await getOfflineMedia(item.id);
       if (saved) return saved;
     }
@@ -493,7 +501,7 @@ const readThumbnail = useCallback(async (item: StudyItem): Promise<Blob | null> 
     // Never request folder permission or download remote bytes for a thumbnail.
     if (!record) return null;
     return getAvailableLocalFile(record);
-  }, [localFiles, offlineIds]);
+  }, [localFiles, offlineSet]);
 const localQueue = catalog.items.filter((item) => item.localId && !item.remote);
 const confirmedPdfUploads = catalog.items.filter(
     (item) => item.kind === "pdf" && item.localId && item.remote,
@@ -501,7 +509,7 @@ const confirmedPdfUploads = catalog.items.filter(
 const queue = selected.length ? localQueue.filter((item) => selected.includes(item.id)) : localQueue;
 const queueSize = queue.reduce((sum, item) => sum + item.size, 0);
 const invalidQueue = queue.filter((item) => !canUpload(item.size)).length;
-const filterCount = [kind !== "all", sourceFilter !== "all", period !== "all", folder !== "all", Boolean(minMB || maxMB), Boolean(query), Boolean(tag)].filter(Boolean).length;
+const filterCount = [kind !== "all", sourceFilter !== "all", period !== "all", folder !== "all", Boolean(minMB || maxMB), Boolean(query), Boolean(tag), saved !== "all"].filter(Boolean).length;
 const importActions = renderimportActions(ctx);
 const telegramStatus = telegramConnectionState({ connected, online, reconnecting: reconnectStatus === "reconnecting", rejected: loginRejected });
 const connectionLabel = telegramStatus.label

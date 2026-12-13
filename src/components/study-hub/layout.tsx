@@ -11,6 +11,7 @@ import { StudyNavigation } from "@/components/study-navigation";
 import { StudyGlyph } from "@/components/study-glyph";
 
 import { StudyWorkspaceContext } from "@/components/study-workspace-context";
+import { EntryBusyContext } from "@/components/study-file-entry";
 
 import { StudyViewer } from "@/components/study-viewer";
 import { canSaveMediaToDisk, saveOfflineMedia, removeOfflineMedia } from "@/lib/local-pdf-store";
@@ -36,6 +37,7 @@ const { activeItem, viewer } = ctx;
 const { pdfOpening, editing, pendingDownload, largeItem } = ctx;
  return (
     <StudyWorkspaceContext.Provider value={{ library: ctx.library, space: ctx.space, channels: ctx.channels, upload: ctx.upload, settings: ctx.settings }}>
+    <EntryBusyContext.Provider value={Boolean(ctx.busy) || ctx.uploading}>
       <div className={`files-workspace min-h-screen bg-background text-foreground ${ctx.sidebarHidden ? "workspace-sidebar-hidden" : ""}`}>
       <header className="workspace-header">
         <Button className="sidebar-toggle" variant="ghost" size="icon" aria-label={ctx.sidebarHidden ? "Show navigation sidebar" : "Hide navigation sidebar"} title={ctx.sidebarHidden ? "Show navigation sidebar" : "Hide navigation sidebar"} aria-expanded={!ctx.sidebarHidden} aria-controls="workspace-sidebar" onClick={() => ctx.setSidebarHidden((hidden) => !hidden)}>
@@ -539,9 +541,9 @@ const { pdfOpening, editing, pendingDownload, largeItem } = ctx;
       </Dialog>
       {activeItem && viewer && (
         <StudyViewer
-          offline={ctx.offlineIds.includes(activeItem.id)}
+          offline={ctx.offlineSet.has(activeItem.id)}
           onOffline={() => {
-            const task = ctx.offlineIds.includes(activeItem.id)
+            const task = ctx.offlineSet.has(activeItem.id)
               ? removeOfflineMedia(activeItem.id).then(() =>
                   ctx.setOfflineIds((ids) => ids.filter((id) => id !== activeItem.id)),
                 )
@@ -562,5 +564,6 @@ const { pdfOpening, editing, pendingDownload, largeItem } = ctx;
         />
       )}
     </div>
+    </EntryBusyContext.Provider>
     </StudyWorkspaceContext.Provider>
   ); }

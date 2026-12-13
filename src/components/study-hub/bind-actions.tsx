@@ -22,6 +22,8 @@ function setAfter(value: string) { return Actions1.setAfter(ctx, value); }
 function setBefore(value: string) { return Actions1.setBefore(ctx, value); }
 function setDateBounds(start: string, end: string) { return Actions1.setDateBounds(ctx, start, end); }
 function resetFilters() { return Actions1.resetFilters(ctx); }
+function setSaved(value: string) { return Actions1.setSaved(ctx, value); }
+function changeKeepOpened(enabled: boolean) { return Actions1.changeKeepOpened(ctx, enabled); }
 function setFolder(value: string) { return Actions1.setFolder(ctx, value); }
 function setMinMB(value: string) { return Actions1.setMinMB(ctx, value); }
 function setMaxMB(value: string) { return Actions1.setMaxMB(ctx, value); }
@@ -70,5 +72,5 @@ function folderPath(id: string) { return Actions4.folderPath(ctx, id); }
 function folderBreadcrumbs(rootLabel: string, showRoot = false, folderCount?: number) { return Actions4.folderBreadcrumbs(ctx, rootLabel, showRoot, folderCount); }
 function importCatalog(event: ChangeEvent<HTMLInputElement>) { return Actions4.importCatalog(ctx, event); }
 function renderEntry(item: StudyItem, asGrid = ctx.grid, orderedItems: StudyItem[] = ctx.filtered) { return Actions4.renderEntry(ctx, item, asGrid, orderedItems); }
-return { setKind, setQuery, setTag, setSort, setSourceFilter, setAfter, setBefore, setDateBounds, resetFilters, setFolder, setMinMB, setMaxMB, setGrid, manageChannels, exportCatalog, rememberBackupState, allowFolderAccess, tagSelected, addSelectionToMySpace, offerAvailableBackups, forgetStoredLogins, createLibraryBackup, restoreLibraryBackup, setAutomaticBackup, searchChannels, addChannel, removeChannel, update, patchItem, toggleBookmark, toggleMySpace, addSelectedToSpace, addLocal, linkFolder, addSelection, addDroppedFiles, login, saveConnectedLogin, saveConnectedDeviceLogin, unlock, closeAuth, scan, downloadToMemory, openItem, showReadyPdf, openReadyDownload, uploadQueue, forward, createFolder, startMovingFolder, startMovingItems, saveFolderMove, removeFolder, folderPath, folderBreadcrumbs, importCatalog, renderEntry };
+return { setSaved, changeKeepOpened, setKind, setQuery, setTag, setSort, setSourceFilter, setAfter, setBefore, setDateBounds, resetFilters, setFolder, setMinMB, setMaxMB, setGrid, manageChannels, exportCatalog, rememberBackupState, allowFolderAccess, tagSelected, addSelectionToMySpace, offerAvailableBackups, forgetStoredLogins, createLibraryBackup, restoreLibraryBackup, setAutomaticBackup, searchChannels, addChannel, removeChannel, update, patchItem, toggleBookmark, toggleMySpace, addSelectedToSpace, addLocal, linkFolder, addSelection, addDroppedFiles, login, saveConnectedLogin, saveConnectedDeviceLogin, unlock, closeAuth, scan, downloadToMemory, openItem, showReadyPdf, openReadyDownload, uploadQueue, forward, createFolder, startMovingFolder, startMovingItems, saveFolderMove, removeFolder, folderPath, folderBreadcrumbs, importCatalog, renderEntry };
 }
