@@ -131,11 +131,11 @@ export function catalogChannels(catalog: StudyCatalog): (StudyChannel & { count:
 }
 export function catalogDateRange(range: string, after: string, before: string, now = new Date()): { after: string; before: string } {
   if (range === "custom") return { after, before };
-  if (!["7", "30", "month"].includes(range)) return { after: "", before: "" };
+  if (!["today", "7", "30", "month"].includes(range)) return { after: "", before: "" };
   const dateString = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   const start = new Date(now);
   if (range === "month") start.setDate(1);
-  else start.setDate(start.getDate() - Number(range) + 1);
+  else if (range !== "today") start.setDate(start.getDate() - Number(range) + 1);
   return { after: dateString(start), before: dateString(now) };
 }
 export function filterChannels(

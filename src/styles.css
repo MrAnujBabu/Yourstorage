@@ -406,3 +406,8 @@
 .workspace-transfer-banner { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--workspace-active-soft); font-size: 12px; }
 
 .telegram-pdf-link-icon { mask-position: center; mask-repeat: no-repeat; mask-size: contain; }
+
+@theme inline {
+  --color-filter-action: #3496e8;
+  --color-filter-indicator: #d78335;
+}

@@ -28,6 +28,7 @@ import { formatBytes } from "@/lib/pdf-utils";
 import { telegramMessageLink, telegramPdfQuickOpen, type StudyItem } from "@/lib/study-library";
 import { LovableIcon } from "@/components/lovable-icon";
 import { TelegramMessageAnchor } from "@/components/telegram-message-anchor";
+import { StudyImageThumbnail } from "@/components/study-image-thumbnail";
 import outlineTelegramPdfIcon from "@/assets/svg-30.png.asset.json";
 import filledTelegramPdfIcon from "@/assets/svg-19.png.asset.json";
 
@@ -57,6 +58,7 @@ export function StudyFileEntry({
   onCancelOpening,
   onOffline,
   onOpenWith,
+  readThumbnail,
 }: {
   item: StudyItem;
   offline: boolean;
@@ -85,6 +87,7 @@ export function StudyFileEntry({
   onCancelOpening?: () => void;
   onOffline?: () => void;
   onOpenWith?: () => void;
+  readThumbnail?: (item: StudyItem) => Promise<Blob | null>;
 }) {
   const telegramLink = telegramMessageLink(item.remote);
   const telegramPdfShortcut = telegramPdfQuickOpen(item);
@@ -128,9 +131,10 @@ export function StudyFileEntry({
           onClick={onOpen}
           className="relative mb-2 flex aspect-square h-auto w-full items-center justify-center rounded-md bg-muted hover:bg-secondary"
         >
-          <span className={`flex size-12 items-center justify-center rounded-md ${tint}`}>
-            {icon}
-          </span>
+          {item.kind === "image" && readThumbnail ? <StudyImageThumbnail item={item} read={readThumbnail}
+            fallback={<span className={`flex size-12 items-center justify-center rounded-md ${tint}`}>{icon}</span>} /> :
+            <span className={`flex size-12 items-center justify-center rounded-md ${tint}`}>{icon}</span>}
+          {item.kind === "image" && <span className="absolute bottom-2 left-2 rounded-md bg-background/90 px-2 py-1 text-[11px] font-medium text-foreground shadow-sm">{formatBytes(item.size)}</span>}
           {item.kind === "video" && (
             <span className="absolute bottom-3 left-3 text-xs text-muted-foreground">Video</span>
           )}

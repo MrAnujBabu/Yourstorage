@@ -1,21 +1,47 @@
 # Study library
 
-## Remix next step (13 December 2026)
+## Image previews and compact clear control
+- [x] Activated the four existing safer project-adapted skills at the user’s explicit request; no deep links or native behavior added.
+- [x] Replace Clear text with reference-style blue filter lines and orange active dot; preserve reset behavior.
+- [x] Show bounded visible image thumbnails from local/offline/already-loaded bytes only; no automatic Telegram downloads.
+- [x] 303/303 tests pass; phone/desktop preview verifies real synthetic image preview, size badge and filter reset. Recovery docs updated; commit before closing.
+- [ ] Deliver latest verified changes through GitHub PR, merge and build a signed APK; physical Android checks remain user-device dependent.
 
-- [x] Confirmed remix retained native PDF/Open with/default-reader and Telegram shortcut source; fresh 296/296 tests pass. Existing content routes have app-specific head metadata.
-- [ ] Deliver the latest default-reader/Open with correction to the original GitHub APK workflow; run 7 contains the earlier forced-chooser version, not this latest correction.
-- [ ] Import the user's catalog and regrant file permissions/sign in on the new origin; needs user's files/device/account. Validate the rebuilt APK offline, default-reader selection and Telegram shortcut on the phone before calling the crash resolved.
+
+## Single-page list and release (13 December 2026)
+- [x] Removed Library/Space pagination and added local-calendar Today; existing media limits and Telegram logic unchanged.
+- [x] Moved transient success notice to the top with safe-area spacing; placement not browser-exercised.
+- [x] Tests: 299 before, 300 after; build OK. Browser at 411×745 and 1280×1800 verifies 30 synthetic PDFs in one page, no Previous/Next and Today surviving refresh.
+- [ ] GitHub PR/merge and new APK: resumed with explicit user approval at 04:40 UTC to waive the 2-credit stop rule for this release only. Fresh remote main is c3752e6 and no PR is open; 300/300 tests and fresh APK web packaging (22 icons) pass. Deliver only the existing Collection/Move/Eye/single-page/Today/top-notice changes, preserving signing and Telegram logic.
+- [x] Real local/offline/already-loaded image thumbnails added in the later approved task; remote-only images remain icons until explicitly downloaded.
+
+
+## My Space heading visibility (13 December 2026)
+- [x] User requested Git commit and stopping with 2 credits remaining; observed balance 4.80 before final verification. No additional scope started.
+- [x] Added upper-right eye control for only the marked heading/counts/actions; folders/PDF access unchanged and choice remembered locally.
+- [x] Browser verified hide/show, upward content flow, refresh of both choices and no overflow at 411×721 and 1280×1800. Tests: 296 before, 299 after; build OK. Physical APK not rebuilt/tested for this change.
+- [x] Same-chat final summary prepared; image thumbnails and top notice placement remain unimplemented, as their earlier approval was declined.
+
+
+## Folder controls review (13 December 2026)
+- [x] Fixed narrow-screen Move dialog clipping with long PDF names; existing Create/Rename/Move and virtual-only operations unchanged.
+- [x] Running app verified create, rename, PDF move and reload at 411×721 and 1280×1800 using synthetic PDF metadata; Move dialog has no horizontal overflow. Real Telegram PDFs and Android reader checks need device/account access.
+- [x] Added and browser-verified Collection disclosure for My Library folder cards at 411×721 and 1280×1800, with independent saved preference after reload; PDF list remains visible. All 296/296 tests pass before and after.
+- [x] Confirmed existing native PDF Open file/default external reader and Open with menu; Android controls defaults and installed compatible readers, not an in-app reader list.
 
 ## Native opening and Telegram redirects (13 December 2026)
 
 - [x] User requested explicit PDF Open with and default reader selection. Normal opens use Android's default-aware ACTION_VIEW; native-only PDF menu Open with forces chooser without overwriting defaults. 296/296 tests pass. Default choice/Always UI is owned by Android, not copied into app storage.
+- [x] Saved strict constraint: normal APK PDF taps must use Android's external default reader, never the app's internal reader. Existing normal PDF branch hands bytes to openOnDevice; no internal-reader fallback.
+- [x] User clarified “Android”, not “AI”: PDFs should open in installed PDF-compatible Android apps such as Drive, Files by Google or scanner/readers. No AI feature requested or added.
+- [x] Restored GitHub connection and verified default-aware reader delta already delivered as c3752e6; run 8 (49064536486) is running. Run 7 completed successfully; no duplicate push needed.
 
 - [x] Reviewed uploaded screenshot and 7.5-second recording: PDF progress appears (43% sampled), then Android shows “Studywithanuj keeps stopping”; exact native cause cannot be established without phone crash log.
 - [x] Replaced native file-copy local-server dependency with sequential 384 KiB filesystem writes, byte-count verification, incomplete-copy cleanup and simultaneous hand-off guard. Installed-reader chooser and ready PDF retry retain existing offline/cache limits.
 - [x] All four validated Telegram message-opening surfaces use Android AppLauncher with tg://resolve/privatepost, no WebView/browser fallback; website/copy HTTPS links unchanged. No MTProto login or transfer changes.
 - [x] 295/295 tests pass, including bounded native writes, chooser, incomplete-copy cleanup, concurrency guard, valid/invalid Telegram links and unavailable-app error. Running web preview passed PDF/offline save/reload on 1280×1800 and 411×721. Fresh APK web bundle includes 22 icons.
 - [x] Delivered 14 source/config/test/documentation files to GitHub as 4fae45a without force; Android APK run 7 (49064214961) started. No signing or personal credential changes.
-- [ ] Verify run 7 completion/artifact; actual Android crash, reader chooser and Telegram hand-off remain phone-dependent.
+- [x] Verified run 8 (49064536486, c3752e6) completed successfully at 04:05:03 UTC, 13 December. Non-expired studywithanuj-apk-8 artifact (4,334,014 bytes) available: https://github.com/MrAnujBabu/Yourstorage/actions/runs/49064536486/artifacts/16654934752. Includes default external reader and explicit Open with; actual Android crash, reader selection and Telegram hand-off remain phone-dependent.
 - [ ] Actual crash resolution, external reader and Telegram app hand-off require phone verification; user has no crash log, so exact native crash cause remains unknown.
 
 ## Offline-first skills and baseline verification (13 December 2026)

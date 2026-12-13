@@ -40,6 +40,10 @@ PDF के सामान्य Open file action में library में pe
 काम के बाद roadmap.md में वास्तविक स्थिति, PROJECT_RECOVERY.md में बदली हुई सीमाएँ/समाधान और AGENTS.md में बदले architecture rules अपडेट करो; इस prompt को उनसे consistent रखो। Secrets/media/browser data repository में न जोड़ो। Diff और tests जाँचकर बदलाव commit करो। GitHub connection या remote sync बिना प्रमाण verified मत कहो; publish अलग कार्रवाई है।
 ```
 
+## My Space heading eye control
+
+My Space का ऊपरी दाएँ Eye नियंत्रण केवल heading/counts/create-add actions hide/show करे। नियंत्रण छिपे हुए state में भी रहे, folders/PDFs/search सुरक्षित रहें और पसंद केवल existing browser-local helpers से hydration के बाद restore हो। Telegram और external Android reader logic न बदलें।
+
 ## प्रत्येक update पर छोटा prompt
 
 Chapter/resource खोज में scan और catalog के shared normalized all-keyword metadata matcher को बचाएँ; underscores, punctuation, line breaks और case से परिणाम न छूटें। PDF के अंदर का OCR, MBI/DPP synonyms या पूरे unscanned channel की गिनती verified मत बताओ।
@@ -98,6 +102,8 @@ Attached repository snapshot को restore करो, नया सिस्ट
 
 ## दस्तावेज़ों की जिम्मेदारी
 
+My Library Collection toggle uses the existing disclosure with an independent preference key; folder cards alone collapse, never PDF results or filters. Keep long Move dialog titles wrapping within the phone viewport and all destination/submit controls reachable.
+
 Normal native PDF opens respect Android's chosen default reader via ACTION_VIEW; the explicit Open with menu forces the chooser only on demand. Never force a chooser on every open or claim the app can silently set OS defaults. Android owns its Just once/Always selection UI.
 
 Native PDF/image copies use bounded sequential Capacitor Filesystem slices and the installed-reader chooser, not capacitor-blob-writer/local HTTP or full-file base64. Keep ready PDF retries and unchanged offline limits. All Telegram message actions use TelegramMessageAnchor to launch the Telegram application inside Android without a browser fallback; website/copy links remain canonical HTTPS. Device crash resolution requires actual phone evidence, not a passing web test.
@@ -130,3 +136,8 @@ Preserve explicit PDF menu offline saving/removal within the existing Cache Stor
 ## Release / recovery acceptance
 
 `PROJECT_RECOVERY.md` की पूरी checklist authoritative है। कम-से-कम source/lockfile/assets, tests, local import/export read-back, direct media opening, download-completion opening, mobile का अलग Save tap, video fullscreen, auth timeout/cancel, encrypted refresh restore, filtered scan और authorized transfer जाँचें। Published HTTPS origin पर फिर परीक्षण करें। पहले दर्ज 86 passing tests और 1,714-item scan historical evidence हैं, हर नई release का fresh proof नहीं। Biology merge/pin, real 40 GB transfer और बाकी blocked काम पूर्ण घोषित न करें।
+## Single-page catalog and Today
+My Library and My Space render all filtered metadata on one scrollable page without Previous/Next controls; legacy page URL values never hide results. Today uses the local calendar day with inclusive start and exclusive next-day end. No file bytes load from listing alone, and existing media limits remain unchanged. Success notices appear at the top with safe-area spacing.
+
+## Bounded image grid and clear icon
+Visible image cards show 256px-wide session thumbnails from already-authorized local files, explicit offline copies or loaded preview bytes only. Two decodes run at once; sources over 10 MiB and extreme resized heights are skipped. URLs release on scroll-out/replacement/unmount; no Telegram requests, permission prompts or persistent thumbnail cache. Size badges remain visible even with the fallback icon. The blue filter-lines/orange-dot icon replaces Clear text while retaining the existing reset action and accessible label.

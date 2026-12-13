@@ -477,6 +477,14 @@ export async function removeOfflineMedia(id: string): Promise<void> {
   await cache.delete(offlineUrl(id));
 }
 
+/** Reads an already-authorized local image without showing a permission prompt. */
+export async function getAvailableLocalFile(record: PdfRecord): Promise<File | null> {
+  if (record.file) return record.file;
+  const handle = record.handle as PermissionCapableHandle | undefined;
+  if (!handle?.queryPermission || (await handle.queryPermission({ mode: "read" })) !== "granted") return null;
+  return record.handle ? record.handle.getFile() : null;
+}
+
 export async function getPdfFile(record: PdfRecord, folder?: PdfFolder): Promise<File> {
   if (record.file) return record.file;
   if (!record.handle) {

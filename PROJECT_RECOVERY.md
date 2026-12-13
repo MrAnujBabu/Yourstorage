@@ -1,5 +1,9 @@
 # Studywithanuj — सिस्टम समझने और वापस लाने की गाइड
 
+## Collection और Move नियंत्रण
+My Space में ऊपरी दाएँ Eye बटन केवल शीर्षक, counts और add/create actions छिपाता/दिखाता है। बटन हमेशा उपलब्ध रहे; नीचे search, folders और PDFs नहीं छिपें। पसंद hydration के बाद existing local preference helpers से पढ़ी जाती है; Telegram/catalog में बदलाव न हो।
+My Library में Collection, Filters जैसा अलग remembered toggle है; केवल folder cards छिपते हैं, PDF list और लागू filters नहीं बदलते। Move खिड़की लंबे नाम wrap करती है और छोटे फ़ोन पर पूरा Move here बटन दिखाती है। Create, Rename और virtual PDF moves दोनों screen sizes पर synthetic metadata से verified हैं; वास्तविक Telegram account/Android checks अलग हैं।
+
 यह फ़ाइल भविष्य के Lovable को मौजूदा प्रोजेक्ट समझाने के लिए है। पहले `AGENTS.md`, यह गाइड और `roadmap.md` पढ़ें; फिर संबंधित वास्तविक कोड और परीक्षण पढ़ें। किसी पुराने चैट के आश्वासन को सत्यापित परिणाम न मानें।
 
 Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में हैं; हर बदलाव और import से पहले उसे भी पढ़ें। सभी संदर्भ repository में code के साथ रखें और बदले व्यवहार के साथ अद्यतन करें।
@@ -302,3 +306,9 @@ The phone recording shows Android “keeps stopping” during PDF loading, not a
 - The offline worker is not registered inside the app. The app's storage is separate from the website's: import the catalog and sign in to Telegram again there. Folder linking is not available in the Android app view; files are picked instead.
 - GitHub snapshot recovery: the imported repository contained base64 text instead of actual source/configuration and encoded image bytes. Restore the verified decoded snapshot, including bunfig.toml, without altering Vite polyfills. Release signing uses one stable identity stored only as encrypted GitHub Actions secrets; do not rotate it for later builds. New signing cannot update an older differently signed or differently named package.
 - Verified in the sandbox: tests, the packaged pages offline in a browser, YAML syntax. Not verified: the Gradle build, installation, viewer hand-off, Telegram inside the app, Back button and external links; these need a GitHub run and a phone.
+
+## Single-page catalog and Today
+My Library and My Space render all filtered metadata on one scrollable page without Previous/Next controls; legacy page URL values never hide results. Today uses the local calendar day with inclusive start and exclusive next-day end. No file bytes load from listing alone, and existing media limits remain unchanged. Success notices appear at the top with safe-area spacing.
+
+## Bounded image grid and clear icon
+Visible image cards show 256px-wide session thumbnails from already-authorized local files, explicit offline copies or loaded preview bytes only. Two decodes run at once; sources over 10 MiB and extreme resized heights are skipped. URLs release on scroll-out/replacement/unmount; no Telegram requests, permission prompts or persistent thumbnail cache. Size badges remain visible even with the fallback icon. The blue filter-lines/orange-dot icon replaces Clear text while retaining the existing reset action and accessible label.
