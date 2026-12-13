@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "organization": "Capgo",
   "date": "January 2026",
-  "abstract": "Complete guide to implementing deep links in Capacitor apps. Covers iOS Universal Links, Android App Links, custom URL schemes, OAuth callbacks, and advanced routing patterns.",
+  "abstract": "Studywithanuj Android deep-link guidance: TanStack routing, validated inputs, native listener cleanup, real release association and packaged offline pages; no OAuth or backend.",
   "triggers": [
     "deep link",
     "universal link",

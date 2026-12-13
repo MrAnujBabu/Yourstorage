@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "organization": "Capgo",
   "date": "January 2026",
-  "abstract": "Guide to building offline-first Capacitor apps with data synchronization, caching strategies, conflict resolution, SQLite storage, and service workers.",
+  "abstract": "Studywithanuj offline use: packaged Capacitor pages, IndexedDB catalog metadata, explicit Cache Storage media copies, bounded native viewer copies, no backend or sync manager.",
   "triggers": [
     "offline",
     "offline first",

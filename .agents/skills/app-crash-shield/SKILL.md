@@ -40,6 +40,10 @@ description: Diagnose and prevent crashes, freezes and unresponsive screens in t
 ## Anti-patterns
 
 - `useEffect` listeners or intervals without cleanup.
-- Storing media Blobs in IndexedDB or React Query (only handles and metadata persist).
+- Storing linked-folder File blobs in IndexedDB or React Query. Explicit offline media saves in Cache Storage are allowed; do not delete them as a crash workaround.
 - `window.location.reload()` in an error boundary without a retry limit.
 - Adding a crash-reporting service or backend: the app has none by rule.
+
+## Build failures are separate from runtime crashes
+
+Read the exact failing workflow step first. A missing `_shell.html` is a packaging-layout failure; missing `mipmap/ic_launcher_background` is Android resource linking, not Telegram or a memory crash. Both launcher variants must resolve resources through `scripts/fix-android-icons.mjs`. Do not alter Telegram, raise memory limits or rotate signing keys to fix either failure.

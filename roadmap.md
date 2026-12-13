@@ -336,7 +336,14 @@ Work was stopped early at the user's request to save credits; the unchecked item
 - [x] Replaced encoded GitHub source/configuration and four images with the verified decoded snapshot in commit f561e86 (166 files), main updated without force. Telegram and Vite logic unchanged.
 - [x] Generated one stable release signing identity and saved all four values encrypted in GitHub Actions secrets (HTTP 201 each); no private material in source or logs. Existing secrets were checked and none existed.
 - [x] Fixed run 49058587556's packaging failure: standard Nitro outputs to .output/public, while the sandbox uses dist/client. Fresh outputs are selected by their SPA shell; missing shells fail explicitly. 264/264 tests pass, both real web-build layouts package 22 icons, and the standard-build package passed Library → Space → refresh at 1280×1800 and 411×750 with outside requests blocked and zero service workers. Telegram/Vite/signing logic unchanged.
-- [ ] Deliver the packaging correction to GitHub and check the next Android workflow. Actual APK installation, Telegram login/refresh and native reader hand-off still require the user’s phone.
+- [x] Delivered the packaging correction and tests to GitHub main as a10c20b, without force; Android APK run 49059083225 started (queued at the last check).
+- [x] Corrected run 49059083225's missing background resource for both normal and round adaptive launcher icons via scripts/fix-android-icons.mjs after mandatory icon generation. Cube foreground and signing unchanged; 268/268 tests pass including four new icon regressions.
+- [ ] Deliver the icon-resource correction to GitHub and check the next workflow; APK compilation and phone installation remain unverified.
 - [x] Existing Telegram MTProto dependencies and browser preparation verified by 261 passing tests and successful build:apk-web (22 icons); GramJS and refresh/reconnect logic unchanged. Real APK login/refresh remains phone/account-dependent.
 - [ ] Preserve Telegram MTProto refresh/reconnect behavior on the phone; code unchanged, awaiting device verification.
 - [x] Saved the signing identity backup to Google Drive as Studywithanuj-private-APK-signing-backup.zip (file ID 18_z-J6bBRFHOct5dlt_RdFynYWaWkrAi). The archive includes the same signing key protected with its backup password and restoration instructions; no private values in code/logs.
+
+## Uploaded skills polish (13 December 2026)
+
+- [x] Inspected all four uploaded archives; their skill files match existing project copies.
+- [x] Polished and activated all four workspace skills. Removed conflicting router/OAuth/analytics examples, corrected explicit media Cache Storage versus catalog IndexedDB and native viewer-cache rules, added current packaging/icon safeguards and evidence requirements. No app redesign, deep-link feature, Telegram changes or backend added; full suite passes 268/268.

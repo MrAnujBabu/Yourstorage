@@ -102,6 +102,8 @@ The Capacitor Android app (`com.studywithanuj.app`) is built only by `.github/wo
 
 APK packaging must use the fresh `_shell.html` and assets together: standard Nitro outputs `.output/public`, Lovable uses `dist/client`; both become `dist/capacitor`. Preserve `scripts/capacitor-output.mjs` and its layout regression tests. Never replace a missing SPA shell with a website index.
 
+Keep icon generation mandatory and run `scripts/fix-android-icons.mjs` afterward: normal and round adaptive launcher backgrounds must resolve to the defined Android color, not missing mipmap resources. Preserve the cube foreground and existing signing identity. The four polished workspace skills guide audits, deep links, crash checks and offline use; adding a skill does not enable a new app feature.
+
 | दस्तावेज़ | भूमिका |
 |---|---|
 | `AGENTS.md` | भविष्य के agents के architecture नियम और अनिवार्य reading |

@@ -47,12 +47,14 @@ jobs:
           npx cap sync android
 
       - name: App icon from the cube logo
-        continue-on-error: true
         run: |
           mkdir -p assets
           cp public/icon-512.png assets/icon-only.png
           cp public/icon-512.png assets/icon-foreground.png
           npx --yes @capacitor/assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#111111'
+
+      - name: Fix adaptive icon background resources
+        run: node scripts/fix-android-icons.mjs
 
       - name: Set the app version from the run number
         shell: bash
