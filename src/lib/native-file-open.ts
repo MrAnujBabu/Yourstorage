@@ -1,3 +1,5 @@
+import { loadPdfReaderChoice } from "@/lib/local-pdf-store";
+import { selectedPdfReader, openWithSavedPdfReader } from "@/lib/pdf-reader-preference";
 // Android app (Capacitor) only. A packaged app has no browser tab or built-in PDF
 // viewer, so a ready file is written to the app's cache and handed to the phone's
 // own apps (Drive PDF viewer, Docs, Files). Nothing is sent over the internet.
@@ -111,7 +113,9 @@ export async function openOnDevice(
     throw new Error("Could not copy the file. Check device storage and try again.");
   }
   const { uri } = await Filesystem.getUri({ path, directory: Directory.Cache });
-  await FileOpener.open({ filePath: uri, contentType: type, openWithDefault: !forceChooser });
+  const reader = selectedPdfReader(loadPdfReaderChoice(), forceChooser, kind);
+  if (reader) await openWithSavedPdfReader(reader, uri);
+  else await FileOpener.open({ filePath: uri, contentType: type, openWithDefault: !forceChooser });
   } finally {
     opening = false;
   }

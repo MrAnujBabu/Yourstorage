@@ -312,3 +312,6 @@ My Library and My Space render all filtered metadata on one scrollable page with
 
 ## Bounded image grid and clear icon
 Visible image cards show 256px-wide session thumbnails from already-authorized local files, explicit offline copies or loaded preview bytes only. Two decodes run at once; sources over 10 MiB and extreme resized heights are skipped. URLs release on scroll-out/replacement/unmount; no Telegram requests, permission prompts or persistent thumbnail cache. Size badges remain visible even with the fallback icon. The blue filter-lines/orange-dot icon replaces Clear text while retaining the existing reset action and accessible label.
+
+## Explicit saved PDF reader
+Native Settings lists only installed PDF-compatible exported activities through StudyPdfReader. An explicitly saved per-app choice persists in the existing browser-local preference helpers; normal PDF hand-off targets it without a chooser. Change/Remove is available; removal returns to Android default and Open with always bypasses the saved choice. No system-default change, installed-package-wide permission, backend or internal PDF reader. Missing/uninstalled readers show a fixed actionable error. The generated Android project receives the plugin and narrow PDF intent query through scripts/setup-pdf-reader.mjs. Actual installed-reader launch needs a phone.

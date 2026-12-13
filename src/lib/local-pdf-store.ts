@@ -1,3 +1,4 @@
+import { validatePdfReader, type PdfReaderChoice } from "@/lib/pdf-reader-preference";
 import { isPdfName, type PdfFolder, type PdfRecord } from "@/lib/pdf-utils";
 import { catalogSchema, emptyCatalog, mediaKind, type StudyCatalog } from "@/lib/study-library";
 import {
@@ -570,4 +571,18 @@ export async function saveLibrary(folders: PdfFolder[], files: PdfRecord[]): Pro
   } finally {
     database.close();
   }
+}
+
+const PDF_READER_KEY = "study-pdf-reader-choice";
+export function loadPdfReaderChoice(): PdfReaderChoice | null {
+  if (typeof window === "undefined") return null;
+  try { return validatePdfReader(JSON.parse(window.localStorage.getItem(PDF_READER_KEY) ?? "null")); }
+  catch { return null; }
+}
+export function savePdfReaderChoice(choice: PdfReaderChoice | null): void {
+  if (choice) {
+    const valid = validatePdfReader(choice);
+    if (!valid) throw new Error("Choose an installed PDF reader.");
+    window.localStorage.setItem(PDF_READER_KEY, JSON.stringify(valid));
+  } else window.localStorage.removeItem(PDF_READER_KEY);
 }

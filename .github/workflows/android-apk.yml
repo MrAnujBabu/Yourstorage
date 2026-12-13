@@ -46,6 +46,9 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Install saved PDF reader support
+        run: node scripts/setup-pdf-reader.mjs
+
       - name: App icon from the cube logo
         run: |
           mkdir -p assets
