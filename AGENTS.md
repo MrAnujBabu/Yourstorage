@@ -59,3 +59,6 @@ Common findings:
 
 - Build spreadsheets in client-only export actions as XLSX with labelled hyperlinks; keep metadata export offline and reuse library filtering rather than visible-page subsets.
 - Classify Telegram audio from MIME and document attributes; old generic documents require verified media metadata before reclassification.
+
+- Adapt offline capacity to browser/WebView quota with a 10% reserve, serial checks/writes and no automatic eviction; keep preview memory limits separate.
+- Selected spreadsheet exports include the exact chosen files regardless of saved export filters; all-file exports bypass filters, while filtered exports retain them.

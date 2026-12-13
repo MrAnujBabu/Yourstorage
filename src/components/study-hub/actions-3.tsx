@@ -20,7 +20,7 @@ function keepOpenedCopy(ctx: Context, item: StudyItem, blob: Blob) {
     void saveOfflineMedia(item.id, blob).then(() => {
       ctx.setOfflineIds((ids) => ids.includes(item.id) ? ids : [...ids, item.id]);
     }).catch(() => {
-      ctx.setNotice("Opened, but not kept on this device: the 500 MB offline space is full or storage is unavailable. Remove downloaded files to make room.");
+      ctx.setNotice("Opened, but not kept on this device: safe app storage is full or storage is unavailable. Remove downloaded files to make room.");
     });
   }
 

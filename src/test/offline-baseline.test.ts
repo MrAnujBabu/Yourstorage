@@ -33,6 +33,7 @@ describe("offline-first baseline limits", () => {
   let put: ReturnType<typeof vi.fn>;
   beforeEach(() => {
     vi.stubGlobal("Response", BlobResponse);
+    vi.stubGlobal("navigator", { storage: { estimate: vi.fn(async () => ({ quota: 2 * 1024 ** 3, usage: 0 })) } });
     entries = new Map();
     match = vi.fn(async (request: string | Request) => entries.get(typeof request === "string" ? request : request.url)?.clone());
     put = vi.fn(async (url: string, response: Response) => { const browserBytes = await response.text();
@@ -80,16 +81,37 @@ describe("offline-first baseline limits", () => {
     expect(put).not.toHaveBeenCalled();
   });
 
-  it("rejects total storage above 500 MiB without reading saved bodies", async () => {
-    entries.set(`${location.origin}/__study_offline/existing`, new Response(null, { headers: { "content-length": String(500 * MiB) } }));
-    await expect(saveOfflineMedia("incoming", await browserBlob(new NodeBlob(["x"])))).rejects.toThrow("500 MB");
-    expect(put).not.toHaveBeenCalled();
+  it("allows downloaded totals above the old 500 MiB cap without reading saved bodies", async () => {
+    entries.set(`${location.origin}/__study_offline/existing`, new Response(null, { headers: { "content-length": String(600 * MiB) } }));
+    await saveOfflineMedia("incoming", await browserBlob(new NodeBlob(["x"])));
+    expect(put).toHaveBeenCalledOnce();
   });
-
-  it("allows exactly the total baseline and does not count the replaced copy twice", async () => {
-    entries.set(`${location.origin}/__study_offline/other`, new Response(null, { headers: { "content-length": String(500 * MiB - 1) } }));
+  it("rejects a new copy when fresh storage estimates leave no safe space", async () => {
+    vi.stubGlobal("navigator", { storage: { estimate: async () => ({ quota: 600 * MiB, usage: 600 * MiB }) } });
+    entries.set(`${location.origin}/__study_offline/existing`, new Response(null, { headers: { "content-length": String(500 * MiB) } }));
+    await expect(saveOfflineMedia("incoming", await browserBlob(new NodeBlob(["x"])))).rejects.toThrow("Not enough safe storage");
+    expect(put).not.toHaveBeenCalled();
+    expect(entries.size).toBe(1);
+  });
+  it("allows a smaller replacement even when storage is full", async () => {
+    vi.stubGlobal("navigator", { storage: { estimate: async () => ({ quota: 600 * MiB, usage: 600 * MiB }) } });
     entries.set(`${location.origin}/__study_offline/incoming`, new Response(null, { headers: { "content-length": String(100 * MiB) } }));
     await saveOfflineMedia("incoming", await browserBlob(new NodeBlob(["x"])));
+    expect(put).toHaveBeenCalledOnce();
+  });
+  it("reports actual quota failure without deleting existing downloads", async () => {
+    vi.stubGlobal("navigator", { storage: { estimate: async () => { throw new Error("Unavailable"); } } });
+    entries.set(`${location.origin}/__study_offline/existing`, new Response("original"));
+    put.mockRejectedValueOnce(new DOMException("Full", "QuotaExceededError"));
+    await expect(saveOfflineMedia("incoming", await browserBlob(new NodeBlob(["x"])))).rejects.toThrow("storage is full");
+    expect(await entries.get(`${location.origin}/__study_offline/existing`)?.clone().text()).toBe("original");
+    await saveOfflineMedia("retry", await browserBlob(new NodeBlob(["x"])));
+    expect(entries.has(`${location.origin}/__study_offline/retry`)).toBe(true);
+  });
+  it("serializes simultaneous saves before checking their remaining space", async () => {
+    vi.stubGlobal("navigator", { storage: { estimate: async () => ({ quota: 100, usage: 0 }) } });
+    const results = await Promise.allSettled([saveOfflineMedia("one", await browserBlob(new NodeBlob(["x".repeat(60)]))), saveOfflineMedia("two", await browserBlob(new NodeBlob(["x".repeat(60)])))]);
+    expect(results.map((result) => result.status)).toEqual(["fulfilled", "rejected"]);
     expect(put).toHaveBeenCalledOnce();
   });
 

@@ -36,7 +36,7 @@ export function changeKeepOpened(ctx: Context, enabled: boolean) {
       saveKeepOpenedPdfs(enabled);
       ctx.setKeepOpened(enabled);
       ctx.setNotice(enabled
-        ? "Telegram PDFs you open will now be kept on this device, up to 100 MB each and 500 MB in total."
+        ? "Telegram PDFs you open will now be kept on this device, up to 100 MB each, with a total budget that adapts to available app storage."
         : "Opened PDFs are no longer kept automatically. Copies already downloaded stay until you remove them.");
     } catch {
       ctx.setError("Could not save this setting. Check that browser storage is allowed.");

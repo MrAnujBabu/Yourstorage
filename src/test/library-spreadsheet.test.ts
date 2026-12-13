@@ -9,6 +9,8 @@ const downloaded = new Set(["one"]);
 const preferences: SpreadsheetPreferences = { ...defaultSpreadsheetPreferences, scope: "all" };
 describe("Library spreadsheet export rules", () => {
   it("exports only selected files when requested, never an unrelated file", () => { expect(selectSpreadsheetItems(catalog, items, ["one"], downloaded, { ...preferences, scope: "selected" }).map((item) => item.id)).toEqual(["one"]); });
+  it("exports explicitly selected files even when saved content/channel filters conflict", () => { expect(selectSpreadsheetItems(catalog, [], ["one"], downloaded, { ...preferences, scope: "selected", channel: "physics", kind: "audio", query: "Name ,Link" }).map((item) => item.id)).toEqual(["one"]); });
+  it("keeps literal column labels out of content search results until the search is cleared", () => { expect(selectSpreadsheetItems(catalog, items, [], downloaded, { ...preferences, query: "Name ,Link" })).toHaveLength(0); expect(selectSpreadsheetItems(catalog, items, [], downloaded, { ...preferences, query: "" })).toHaveLength(3); });
   it("combines channel, PDF type and content search", () => { expect(selectSpreadsheetItems(catalog, items, [], downloaded, { ...preferences, channel: "biology", kind: "pdf", query: "Cell" }).map((item) => item.id)).toEqual(["one"]); });
   it("exports all files independently of visible results", () => { expect(selectSpreadsheetItems(catalog, [base], [], downloaded, preferences)).toHaveLength(3); });
   it("exports current filtered results rather than a visible page", () => { expect(selectSpreadsheetItems(catalog, [items[1]!, items[2]!], [], downloaded, { ...preferences, scope: "filtered" }).map((item) => item.id)).toEqual(["two", "three"]); });
@@ -19,11 +21,13 @@ describe("Library spreadsheet export rules", () => {
     const workbook = new Workbook(); await workbook.xlsx.load(bytes);
     const sheet = workbook.getWorksheet("My Library");
     expect(workbook.worksheets.map((worksheet) => worksheet.name)).toEqual(["Summary", "My Library"]);
+    expect(sheet?.getCell("A5").value).toBe("Index");
+    expect(sheet?.getCell("U6").value).toBe("https://t.me/biology/42");
     expect(sheet?.getCell("D6").value).toBe("Biology Notes");
     expect(sheet?.getCell("N6").value).toBe("Revise cell");
     expect(sheet?.getCell("R6").value).toMatchObject({ text: "View Notes", hyperlink: "https://t.me/biology/42" });
     expect(sheet?.getCell("I6").value).toBe("Yes");
-    expect(sheet?.columnCount).toBe(20);
+    expect(sheet?.columnCount).toBe(21);
     expect(sheet?.views[0]).toMatchObject({ state: "frozen", ySplit: 5 });
   });
 });

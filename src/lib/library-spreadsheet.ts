@@ -15,6 +15,7 @@ export const defaultSpreadsheetPreferences = spreadsheetPreferencesSchema.parse(
 
 export function selectSpreadsheetItems(catalog: StudyCatalog, filtered: StudyItem[], selected: string[], downloaded: ReadonlySet<string>, preferences: SpreadsheetPreferences): StudyItem[] {
   const base = preferences.scope === "filtered" ? filtered : preferences.scope === "selected" ? catalog.items.filter((item) => selected.includes(item.id)) : catalog.items;
+  if (preferences.scope === "selected") return base;
   return base.filter((item) => (preferences.scope !== "downloaded" || downloaded.has(item.id)) &&
     (preferences.channel === "all" || (preferences.channel === "local" ? !item.remote : Boolean(item.remote && (catalog.channels.find((channel) => channelMatchesSource(channel, preferences.channel)) ? catalog.channels.some((channel) => channelMatchesSource(channel, preferences.channel) && channelMatchesSource(channel, item.remote?.channel ?? "")) : item.remote.channel === preferences.channel)))) &&
     (preferences.kind === "all" || item.kind === preferences.kind) &&
@@ -34,9 +35,9 @@ export async function createLibrarySpreadsheet(catalog: StudyCatalog, items: Stu
   for (const item of items) counts.set(sourceName(item), (counts.get(sourceName(item)) ?? 0) + 1);
   for (const row of counts) summary.addRow(row);
   const sheet = workbook.addWorksheet("My Library", { views: [{ state: "frozen", ySplit: 5 }] });
-  const headers = ["No.", "File Name", "Type", "Channel", "Folder", "Size (MB)", "Size (Bytes)", "Modified On", "Downloaded", "Study Status", "Starred", "My Space", "Tags / Chapters", "Notes", "Caption", "Source", "Telegram Message ID", "Telegram Link", "Last PDF Page", "Library ID"];
+  const headers = ["Index", "File Name", "Type", "Channel", "Folder", "Size (MB)", "Size (Bytes)", "Modified On", "Downloaded", "Study Status", "Starred", "My Space", "Tags / Chapters", "Notes", "Caption", "Source", "Telegram Message ID", "Telegram Link", "Last PDF Page", "Library ID", "Telegram URL"];
   sheet.columns = headers.map((header) => ({ width: header === "File Name" || header === "Notes" || header === "Caption" ? 42 : 22 }));
-  sheet.mergeCells("A1:T1");
+  sheet.mergeCells("A1:U1");
   sheet.getCell("A1").value = preferences.name;
   sheet.getCell("A1").font = { size: 18, bold: true, color: { argb: "FF17365D" } };
   sheet.addRow(["Exported on", now.toISOString()]);
@@ -52,12 +53,12 @@ export async function createLibrarySpreadsheet(catalog: StudyCatalog, items: Stu
   };
   items.forEach((item, index) => {
     const link = telegramMessageLink(item.remote);
-    const row = sheet.addRow([index + 1, item.name, item.kind.toUpperCase(), sourceName(item), folderPath(item.folderId), item.size / 1024 ** 2, item.size, new Date(item.date).toISOString(), downloaded.has(item.id) ? "Yes" : "No", item.status, item.starred ? "Yes" : "No", item.inMySpace ? "Yes" : "No", item.tags, item.notes, item.caption, item.remote ? "Telegram" : "Local", item.remote?.messageId ?? "", link ? { text: "View Notes", hyperlink: link, tooltip: "Open original Telegram message" } : "", item.kind === "pdf" ? item.lastPage ?? "" : "", item.id]);
+    const row = sheet.addRow([index + 1, item.name, item.kind.toUpperCase(), sourceName(item), folderPath(item.folderId), item.size / 1024 ** 2, item.size, new Date(item.date).toISOString(), downloaded.has(item.id) ? "Yes" : "No", item.status, item.starred ? "Yes" : "No", item.inMySpace ? "Yes" : "No", item.tags, item.notes, item.caption, item.remote ? "Telegram" : "Local", item.remote?.messageId ?? "", link ? { text: "View Notes", hyperlink: link, tooltip: "Open original Telegram message" } : "", item.kind === "pdf" ? item.lastPage ?? "" : "", item.id, link ?? ""]);
     row.alignment = { vertical: "top", wrapText: true };
     row.getCell(6).numFmt = "0.00";
     if (link) row.getCell(18).font = { color: { argb: "FF0563C1" }, underline: true };
   });
-  sheet.autoFilter = { from: "A5", to: `T${Math.max(5, items.length + 5)}` };
+  sheet.autoFilter = { from: "A5", to: `U${Math.max(5, items.length + 5)}` };
   for (const worksheet of [sheet, summary]) {
     const header = worksheet.getRow(worksheet === sheet ? 5 : 1);
     header.font = { bold: true, color: { argb: "FFFFFFFF" } };

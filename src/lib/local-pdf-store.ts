@@ -1,3 +1,5 @@
+import { offlineStorageBudget, readOfflineStorageEstimate } from "./offline-storage-budget";
+import { OFFLINE_COPY_LIMIT } from "./offline-preference";
 import { isRecord } from "@/lib/value-guards";
 import { validatePdfReader, type PdfReaderChoice } from "@/lib/pdf-reader-preference";
 import { isPdfName, type PdfFolder, type PdfRecord } from "@/lib/pdf-utils";
@@ -441,26 +443,43 @@ export async function getOfflineMedia(id: string): Promise<Blob | null> {
   const response = await cache.match(offlineUrl(id));
   return response ? response.blob() : null;
 }
-export async function saveOfflineMedia(id: string, blob: Blob): Promise<void> {
-  if (blob.size > 100 * 1024 ** 2)
-    throw new Error(
-      "Offline browser copies are limited to 100 MB per item. Download larger files to disk.",
-    );
-  const cache = await caches.open(OFFLINE_CACHE);
-  let total = blob.size;
+/** Metadata only; never load all saved PDF bodies to total storage. */
+async function offlineMediaSizes(cache: Cache): Promise<Map<string, number>> {
+  const sizes = new Map<string, number>();
   for (const request of await cache.keys()) {
-    if (request.url === offlineUrl(id)) continue;
     const response = await cache.match(request);
-    total += Number(response?.headers.get("content-length") ?? 0);
+    const size = Number(response?.headers.get("content-length") ?? 0);
+    sizes.set(request.url, Number.isFinite(size) && size > 0 ? size : 0);
   }
-  if (total > 500 * 1024 ** 2)
-    throw new Error("Offline cache budget is 500 MB. Remove saved copies or download to disk.");
-  await cache.put(
-    offlineUrl(id),
-    new Response(blob, {
-      headers: { "content-type": blob.type, "content-length": String(blob.size) },
-    }),
-  );
+  return sizes;
+}
+export async function offlineStorageStatus() {
+  const sizes = await offlineMediaSizes(await caches.open(OFFLINE_CACHE));
+  return offlineStorageBudget(await readOfflineStorageEstimate(), [...sizes.values()].reduce((sum, size) => sum + size, 0));
+}
+let offlineWriteQueue = Promise.resolve();
+/** Serialize checks and writes so concurrent saves cannot reuse the same capacity. */
+export function saveOfflineMedia(id: string, blob: Blob): Promise<void> {
+  const saving = offlineWriteQueue.then(() => saveOfflineMediaNow(id, blob));
+  offlineWriteQueue = saving.catch(() => undefined);
+  return saving;
+}
+async function saveOfflineMediaNow(id: string, blob: Blob): Promise<void> {
+  if (blob.size > OFFLINE_COPY_LIMIT) throw new Error("Offline browser copies are limited to 100 MB per item. Download larger files to disk.");
+  const cache = await caches.open(OFFLINE_CACHE);
+  const sizes = await offlineMediaSizes(cache);
+  const used = [...sizes.values()].reduce((sum, size) => sum + size, 0);
+  const additional = Math.max(0, blob.size - (sizes.get(offlineUrl(id)) ?? 0));
+  const status = offlineStorageBudget(await readOfflineStorageEstimate(), used);
+  if (status.available !== null && additional > status.available)
+    throw new Error("Not enough safe storage for this offline copy. Free space or download to a device folder. Existing copies are unchanged.");
+  try {
+    await cache.put(offlineUrl(id), new Response(blob, { headers: { "content-type": blob.type, "content-length": String(blob.size) } }));
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "QuotaExceededError")
+      throw new Error("Device storage is full or the app storage limit was reached. Free space or save to a device folder. Existing copies are unchanged.", { cause: error });
+    throw error;
+  }
 }
 export async function removeOfflineMedia(id: string): Promise<void> {
   const cache = await caches.open(OFFLINE_CACHE);
