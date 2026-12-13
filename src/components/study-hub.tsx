@@ -72,7 +72,9 @@ import {
 } from "@/lib/local-pdf-store";
 import { downloadBlob } from "@/lib/deliver-file";
 import { reserveMediaTab } from "@/lib/open-media-tab";
-import { NATIVE_OPEN_ERROR } from "@/lib/native-file-open";
+import { NATIVE_OPEN_ERROR, isNativeApp } from "@/lib/native-file-open";
+import { TELEGRAM_APP_OPEN_ERROR } from "@/lib/telegram-app-link";
+import { TelegramMessageAnchor } from "@/components/telegram-message-anchor";
 import { formatBytes, type PdfFolder, type PdfRecord } from "@/lib/pdf-utils";
 import {
   canUpload,
@@ -407,12 +409,22 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   const [loginRejected, setLoginRejected] = useState(false);
   useEffect(() => {
     // Android app only: the phone had no app able to open the file, or the copy failed.
-    const onDeviceOpenError = () =>
+    const onDeviceOpenError = (event: Event) => {
+      const detail = (event as CustomEvent<{ blob: Blob; kind: string; filename: string }>).detail;
+      if (detail?.kind === "pdf" && detail.blob instanceof Blob) {
+        setPdfOpening((previous) => previous ? { ...previous, percent: 100, ready: detail.blob } : previous);
+      }
       setError(
         "This phone could not open the file. Install a PDF reader such as Google Drive, free some storage, then try again.",
       );
+    };
+    const onTelegramOpenError = () => setError("Could not open Telegram app. Install or enable Telegram on this phone, then try again.");
     window.addEventListener(NATIVE_OPEN_ERROR, onDeviceOpenError);
-    return () => window.removeEventListener(NATIVE_OPEN_ERROR, onDeviceOpenError);
+    window.addEventListener(TELEGRAM_APP_OPEN_ERROR, onTelegramOpenError);
+    return () => {
+      window.removeEventListener(NATIVE_OPEN_ERROR, onDeviceOpenError);
+      window.removeEventListener(TELEGRAM_APP_OPEN_ERROR, onTelegramOpenError);
+    };
   }, []);
   useEffect(() => {
     const sync = () => setOnline(navigator.onLine);
@@ -1490,8 +1502,8 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     try {
       tab = reserveMediaTab();
       tab.show(blob, "pdf", item.name);
-      setPdfOpening(null);
-      setNotice("Opened in a new tab.");
+      setPdfOpening(isNativeApp() ? { id: item.id, percent: 100, ready: blob } : null);
+      setNotice(isNativeApp() ? "Choose a PDF reader on your phone. If it does not open, tap Open PDF to retry." : "Opened in a new tab.");
       return true;
     } catch {
       tab?.close();
@@ -2452,9 +2464,9 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                 </div>
                 {telegramLink ? (
                   <Button asChild size="sm" variant="outline" className="shrink-0">
-                    <a href={telegramLink} target="_blank" rel="noopener noreferrer" aria-label={`Open ${item.name} in Telegram`}>
+                    <TelegramMessageAnchor href={telegramLink} aria-label={`Open ${item.name} in Telegram`}>
                       <StudyGlyph name="telegram" />Open in Telegram
-                    </a>
+                    </TelegramMessageAnchor>
                   </Button>
                 ) : (
                   <span className="shrink-0 text-xs text-muted-foreground">Telegram link unavailable</span>
@@ -3036,7 +3048,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   <div className="grid gap-2">
                     {options.telegramLink && (
                       <Button asChild>
-                        <a
+                        <TelegramMessageAnchor
                           href={options.telegramLink}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -3044,7 +3056,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                         >
                           <StudyGlyph name="telegram" />
                           Open in Telegram
-                        </a>
+                        </TelegramMessageAnchor>
                       </Button>
                     )}
                     {options.saveToDisk && (

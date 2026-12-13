@@ -5,6 +5,21 @@ export const NATIVE_OPEN_ERROR = "study-native-open-error";
 const OPEN_FOLDER = "opened";
 /** Copies kept for the phone's viewers; older ones are removed before a new write. */
 export const DEVICE_COPIES_KEPT = 3;
+export const DEVICE_WRITE_CHUNK = 384 * 1024;
+let opening = false;
+
+function chunkBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not prepare file copy."));
+    reader.onload = () => {
+      const result = reader.result;
+      if (typeof result !== "string" || !result.includes(",")) reject(new Error("Could not prepare file copy."));
+      else resolve(result.slice(result.indexOf(",") + 1));
+    };
+    reader.readAsDataURL(blob);
+  });
+}
 
 const MIME: Record<string, string> = {
   pdf: "application/pdf",
@@ -59,10 +74,12 @@ export async function openOnDevice(
   kind: "pdf" | "image",
   filename: string,
 ): Promise<void> {
-  const [{ Filesystem, Directory }, { FileOpener }, { default: writeBlob }] = await Promise.all([
+  if (opening) throw new Error("A file is already opening. Please wait.");
+  opening = true;
+  try {
+  const [{ Filesystem, Directory }, { FileOpener }] = await Promise.all([
     import("@capacitor/filesystem"),
     import("@capacitor-community/file-opener"),
-    import("capacitor-blob-writer"),
   ]);
   const name = deviceFileName(filename, kind);
   const type = deviceMimeType(name, kind, blob.type);
@@ -79,12 +96,22 @@ export async function openOnDevice(
       directory: Directory.Cache,
     }).catch(() => undefined);
   }
-  const filePath = await writeBlob({
-    path: `${OPEN_FOLDER}/${name}`,
-    directory: Directory.Cache,
-    blob: blob.slice(0, blob.size, type),
-    fast_mode: true,
-    recursive: true,
-  });
-  await FileOpener.open({ filePath, contentType: type, openWithDefault: true });
+  const path = `${OPEN_FOLDER}/${name}`;
+  try {
+    await Filesystem.writeFile({ path, directory: Directory.Cache, data: "", recursive: true });
+    for (let offset = 0; offset < blob.size; offset += DEVICE_WRITE_CHUNK) {
+      const data = await chunkBase64(blob.slice(offset, offset + DEVICE_WRITE_CHUNK));
+      await Filesystem.appendFile({ path, directory: Directory.Cache, data });
+    }
+    const stat = await Filesystem.stat({ path, directory: Directory.Cache });
+    if (stat.size !== blob.size) throw new Error("Incomplete file copy.");
+  } catch {
+    await Filesystem.deleteFile({ path, directory: Directory.Cache }).catch(() => undefined);
+    throw new Error("Could not copy the file. Check device storage and try again.");
+  }
+  const { uri } = await Filesystem.getUri({ path, directory: Directory.Cache });
+  await FileOpener.open({ filePath: uri, contentType: type, openWithDefault: false });
+  } finally {
+    opening = false;
+  }
 }

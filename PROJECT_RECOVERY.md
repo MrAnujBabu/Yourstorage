@@ -6,6 +6,10 @@ Reusable master/import/update prompts `LOVABLE_SYSTEM_PROMPT.md` में ह�
 
 ## 1. बिल्कुल यही सिस्टम वापस कैसे आएगा?
 
+### Native hand-off safety (13 December 2026)
+
+The phone recording shows Android “keeps stopping” during PDF loading, not a confirmed JS error; native cause is unknown without logcat. `native-file-open.ts` no longer uses capacitor-blob-writer or its local HTTP server. It copies 384 KiB slices sequentially with Capacitor Filesystem, verifies final byte count, discards incomplete temporary copies, blocks simultaneous hand-offs and opens the installed-reader chooser. Existing offline copies and memory limits remain unchanged. Ready native PDF bytes remain available for an explicit retry; browser PDF tabs are unchanged. All message-opening paths use TelegramMessageAnchor: canonical HTTPS catalog links become `tg://resolve` or `tg://privatepost` through AppLauncher inside the APK, never an embedded-browser fallback. No file upload, auto-join, incoming app-link scheme, new backend or MTProto authentication change. A rebuilt APK and actual phone verification are required; these precautions do not establish the cause or prove the recorded crash resolved.
+
 - **सटीक कोड का स्रोत GitHub का सुरक्षित repository और उसका commit है, केवल prompt नहीं।** उसी snapshot में source, `public/` के assets, `package.json`, `bun.lock`, configuration और tests रखें। दोबारा शून्य से लिखने पर वही कोड या व्यवहार मिलने की गारंटी नहीं है।
 - Lovable की **Project settings → Git** में GitHub जोड़ना उपयोगकर्ता का काम है। इससे नया private repository बनता है; यह गाइड लिखना GitHub connection का प्रमाण नहीं है। Sync स्थिति और नवीनतम commit GitHub पर स्वयं जाँचें।
 - GitHub से **Code → Download ZIP** लें। Lovable dashboard में **+ → Import project to Lovable → Upload code**, यदि यह विकल्प खाते में उपलब्ध हो, से आयात करें। Import सुविधा का rollout सभी खातों में एक साथ उपलब्ध नहीं है।

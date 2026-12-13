@@ -27,6 +27,7 @@ import {
 import { formatBytes } from "@/lib/pdf-utils";
 import { telegramMessageLink, telegramPdfQuickOpen, type StudyItem } from "@/lib/study-library";
 import { LovableIcon } from "@/components/lovable-icon";
+import { TelegramMessageAnchor } from "@/components/telegram-message-anchor";
 import outlineTelegramPdfIcon from "@/assets/svg-30.png.asset.json";
 import filledTelegramPdfIcon from "@/assets/svg-19.png.asset.json";
 
@@ -150,7 +151,7 @@ export function StudyFileEntry({
               <h3 className="min-w-0 truncate text-sm leading-6">{item.name}</h3>
             </Button>
             {telegramPdfShortcut && <Button asChild variant="ghost" size="icon" className="size-8 shrink-0">
-              <a
+              <TelegramMessageAnchor
                 href={telegramPdfShortcut.href}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -163,7 +164,7 @@ export function StudyFileEntry({
                   className="telegram-pdf-link-icon block size-4 shrink-0 bg-foreground"
                   style={{ maskImage: `url("${telegramPdfIconUrl}")`, WebkitMaskImage: `url("${telegramPdfIconUrl}")` }}
                 />
-              </a>
+              </TelegramMessageAnchor>
             </Button>}
           </div>
           <p className="truncate text-[11px] leading-5 text-muted-foreground">
@@ -208,10 +209,10 @@ export function StudyFileEntry({
               </DropdownMenuItem>
               {telegramLink && (
                 <DropdownMenuItem asChild className="gap-3 py-2.5">
-                  <a href={telegramLink} target="_blank" rel="noopener noreferrer">
+                  <TelegramMessageAnchor href={telegramLink}>
                     <ExternalLink />
                     Open in Telegram
-                  </a>
+                  </TelegramMessageAnchor>
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onSelect={onOrganize} className="gap-3 py-2.5">

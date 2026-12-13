@@ -7,7 +7,7 @@ export function reserveMediaTab() {
     return {
       show(blob: Blob, kind: "pdf" | "image", filename: string) {
         void openOnDevice(blob, kind, filename).catch(() => {
-          window.dispatchEvent(new Event(NATIVE_OPEN_ERROR));
+          window.dispatchEvent(new CustomEvent(NATIVE_OPEN_ERROR, { detail: { blob, kind, filename } }));
         });
       },
       close() {},

@@ -1,5 +1,14 @@
 # Study library
 
+## Native opening and Telegram redirects (13 December 2026)
+
+- [x] Reviewed uploaded screenshot and 7.5-second recording: PDF progress appears (43% sampled), then Android shows “Studywithanuj keeps stopping”; exact native cause cannot be established without phone crash log.
+- [x] Replaced native file-copy local-server dependency with sequential 384 KiB filesystem writes, byte-count verification, incomplete-copy cleanup and simultaneous hand-off guard. Installed-reader chooser and ready PDF retry retain existing offline/cache limits.
+- [x] All four validated Telegram message-opening surfaces use Android AppLauncher with tg://resolve/privatepost, no WebView/browser fallback; website/copy HTTPS links unchanged. No MTProto login or transfer changes.
+- [x] 295/295 tests pass, including bounded native writes, chooser, incomplete-copy cleanup, concurrency guard, valid/invalid Telegram links and unavailable-app error. Running web preview passed PDF/offline save/reload on 1280×1800 and 411×721. Fresh APK web bundle includes 22 icons.
+- [ ] Deliver corrected APK through GitHub and verify workflow/artifact; actual Android crash, reader chooser and Telegram hand-off remain phone-dependent.
+- [ ] Actual crash resolution, external reader and Telegram app hand-off require phone verification; user has no crash log, so exact native crash cause remains unknown.
+
 ## Offline-first skills and baseline verification (13 December 2026)
 
 - [x] Fixed screenshot's contradictory Channels/Upload status with shared live labels. A fresh connected event clears only a recorded reconnect warning and retains write-retry precautions; mocked integration test verifies no replay. Original phone reconnect still needs device/account verification.
@@ -13,7 +22,8 @@
 - [ ] Actual APK heavy-use, native PDF hand-off and device-memory stability require a phone; never promise zero crashes from browser/unit tests.
 - [x] Delivered 12 source/test/documentation files to GitHub main as b4de6c5 without force; no personal Telegram credentials included. Replacement Android APK workflow 49062682281 (version 5) started. Installed APKs do not update themselves.
 - [x] Checked version 5: failed before packaging in offline-baseline.test.ts because GitHub Response returns a Node Blob not accepted by jsdom FileReader. Test reader now supports both realms with a regression; no app/Telegram changes needed.
-- [ ] Deliver the Blob test compatibility correction and verify the replacement APK workflow/artifact; original phone reconnect and native reader checks remain device/account-dependent.
+- [x] Verified the user's supplied log matches the Blob realm failure; 283/283 local tests pass including Node/browser Blob read-back. Delivered the test-only correction as 36e4c4c without force; Android APK workflow 49062923337 (run 6) started.
+- [x] Verified run 6 (49062923337, commit 36e4c4c) completed successfully at 03:45:57 UTC on 13 December. Non-expired `studywithanuj-apk-6` artifact is available (4,351,958 bytes): https://github.com/MrAnujBabu/Yourstorage/actions/runs/49062923337/artifacts/16654453186. Original phone reconnect, offline native reader and heavy-use checks remain device/account-dependent.
 
 ## Website unpublished / APK independence check (13 December 2026)
 

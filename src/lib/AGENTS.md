@@ -6,3 +6,5 @@
 - Bookmarking adds an item to My Space through study-library.ts; removing the bookmark never removes My Space membership.
 - Register the offline worker only in register-sw.ts, never in dev/previews; VitePWA in vite.config.ts is user-approved, never touch the polyfill/crypto override.
 - Detect the Android app only through `isNativeApp` in native-file-open.ts and hand PDFs/images to phone apps there; the website keeps browser tabs, because a packaged app has no tab or PDF viewer.
+- Copy native reader files sequentially in bounded chunks through Capacitor Filesystem, verify final length and reject concurrent hand-offs; never use a local HTTP writer or whole-file base64 conversion, to limit transient memory.
+- Convert canonical catalog message URLs to Telegram schemes only in telegram-app-link.ts; TelegramMessageAnchor prevents Android WebView navigation with no browser fallback, while website/copy links remain HTTPS.

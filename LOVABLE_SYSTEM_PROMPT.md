@@ -98,6 +98,8 @@ Attached repository snapshot को restore करो, नया सिस्ट
 
 ## दस्तावेज़ों की जिम्मेदारी
 
+Native PDF/image copies use bounded sequential Capacitor Filesystem slices and the installed-reader chooser, not capacitor-blob-writer/local HTTP or full-file base64. Keep ready PDF retries and unchanged offline limits. All Telegram message actions use TelegramMessageAnchor to launch the Telegram application inside Android without a browser fallback; website/copy links remain canonical HTTPS. Device crash resolution requires actual phone evidence, not a passing web test.
+
 The Capacitor Android app (`com.studywithanuj.app`) is built only by `.github/workflows/android-apk.yml` from `bun run build:apk-web`; pages are packaged inside the APK, no backend or remote server URL, `vite.config.ts` untouched, icon copies in `capacitor/icons`. Inside that app PDFs/images are handed to the phone's own apps through `native-file-open.ts`; the website keeps the browser PDF tab. Signing uses GitHub secrets only. The older website-wrapper APK updates are packaged outside the repository and signed locally with the existing identity. Never put keystores or passwords in app source, replace native browser PDF behavior, or claim fullscreen/trust checks prove the reported Android browser toolbar is gone; that requires device evidence.
 
 APK packaging must use the fresh `_shell.html` and assets together: standard Nitro outputs `.output/public`, Lovable uses `dist/client`; both become `dist/capacitor`. Preserve `scripts/capacitor-output.mjs` and its layout regression tests. Never replace a missing SPA shell with a website index.
