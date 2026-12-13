@@ -33,6 +33,8 @@ description: Diagnose and prevent crashes, freezes and unresponsive screens in t
 
 ## Verify a fix
 
+Keep baseline parameters unchanged. Run the bounded-memory and repeated offline-read regressions in `src/test/offline-baseline.test.ts`; never allocate giant test Blobs, add hidden preloads, erase explicit offline PDFs, or claim zero crashes from synthetic/browser evidence. Actual APK RAM, external PDF reader and Android lifecycle checks require a phone.
+
 1. Open a PDF, a video, go Back, repeat 20 times: the app stays responsive and memory returns to baseline.
 2. Background the app for 10 minutes, resume: taps work within 2 s and Telegram shows connected or reconnecting, not a dead state.
 3. `bun run test --maxWorkers=2` passes. Phone-only behaviour is reported as unverified unless the user confirms it on a device.

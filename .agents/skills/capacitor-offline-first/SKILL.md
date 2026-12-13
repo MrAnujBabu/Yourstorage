@@ -47,6 +47,8 @@ The APK's storage is separate from the website's: the catalog must be imported o
 
 ## Checks
 
+- Keep baseline parameters unchanged: 100 MiB per explicit copy, 500 MiB total, 3 items/100 MiB session memory and 3 native viewer copies. Use `src/test/offline-baseline.test.ts` for byte read-back, ID-only startup, size boundaries and repeated reads; synthetic size fixtures must not allocate hundreds of MiB.
+- Verify a saved PDF survives refresh with every external request blocked. Distinguish an explicit offline copy from Download to device or a temporary viewer copy; only saved bytes remain accessible through the app after session memory resets.
 - `bun run build:apk-web`, then serve `dist/capacitor` with outside requests blocked: My Library must render, icons must load, no worker registered.
 - `src/test/native-file-open.test.ts` and `src/test/register-sw.test.ts` pass.
 - Anything that needs a phone (viewer hand-off, storage clearing, Back button) is reported as unverified until the user confirms it.

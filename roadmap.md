@@ -1,5 +1,23 @@
 # Study library
 
+## Offline-first skills and baseline verification (13 December 2026)
+
+- [ ] Fix screenshot's contradictory Channels status: use shared live connection labels and clear only the stale reconnect error on a new connected event, keeping retry-write precautions and all transport logic unchanged.
+- [x] Saved the user's standing prohibition: personal API key, Telegram API ID, API Hash and mobile number never go to GitHub source, logs or secrets. Tests use fictitious fixtures only.
+- [x] Explained authorized Telegram access, automatic device-saved reconnect versus passphrase unlock, data deletion and possible provider expiry/revocation; reconnect behavior unchanged.
+- [ ] Add and verify explicit Refresh app in Settings: save catalog before reload, preserve offline copies and saved login, disable during active work or unsaved downloads. Telegram refresh/reconnect implementation remains unchanged.
+- [ ] Apply the selected offline/deep-link/audit skills to this scoped review; verify saved offline PDFs are checked before expired session-selected local files. No new URL scheme or website association without an explicit link requirement.
+- [ ] Restore the four uploaded skills using the safer project-adapted copies; deduplicate the two identical offline archives and preserve no-backend, Telegram and baseline-limit rules.
+- [ ] Add and run baseline regressions for explicit offline media, ID-only startup, 100 MiB/item and 500 MiB total, bounded reading memory and native copy cleanup; exercise saved PDF reopen after refresh without network.
+- [ ] Add user-approved Save offline copy / Remove offline copy to PDF menus; reuse bounded existing reads and explicit Cache Storage without opening a viewer or changing Telegram refresh logic.
+- [ ] Actual APK heavy-use, native PDF hand-off and device-memory stability require a phone; never promise zero crashes from browser/unit tests.
+
+## Website unpublished / APK independence check (13 December 2026)
+
+- [x] Verified Capacitor configuration has local `webDir` and no remote server URL. Fresh `build:apk-web` packaged 22 icons. At 411×721 all five packaged pages, refresh and images passed with every external request blocked and no page errors. This verifies packaged web content, not native Android execution. Do not republish: the user clarified the website was intentionally unpublished. Older TWA website wrappers still require their website.
+- [x] Current web preview: all five pages, `/index` redirect, refresh, image loading, no horizontal overflow and Telegram dialog passed at 1280×1800 and 411×721; all 268 tests pass. This is not actual APK/device verification.
+- [ ] Confirm installation, offline launch and Telegram sign-in/refresh on the user's phone; no physical device or authorized account is available here.
+
 ## Import into project bb074b0c (13 December 2026)
 
 - [x] Restored `Yourstorage-main_1.zip` unchanged (its files were base64-encoded and decoded first): source, tests, docs and `vite.config.ts` match the archive. No Lovable Cloud, database, auth or AI Gateway. Only compatibility fix: the 22 icon asset pointers were re-registered for this project (same bytes fetched from project be8f9af0). `bunx vitest run`: 254/254. All five pages render on desktop and phone sizes without page errors.
@@ -326,7 +344,8 @@ Work was stopped early at the user's request to save credits; the unchecked item
 - [x] Add the user's 11 uploaded skills and rewrite them for Studywithanuj (they were written for another app, "Naveen Bharat"): app-crash-shield, asset-optimization, capacitor-deep-linking, capacitor-offline-first, capacitor-video-player-master, ci-e2e-error-monitor, history-observer, perf-exam-ready, red-team-security-audit, senior-architect-audit, soft-touch. Saved as workspace skills, with copies under `.agents/skills` so they travel with the code.
 - [x] Capacitor Android app setup without a backend: `capacitor.config.ts` (`com.studywithanuj.app`), `bun run build:apk-web` builds the pages packaged in the APK into `dist/capacitor` without editing `vite.config.ts`, icon copies in `capacitor/icons`, and `.github/workflows/android-apk.yml` builds and uploads the APK on GitHub. `bun run test`: 254/254 before, 261/261 after. The packaged pages were opened at 412×915 with every outside request blocked: My Library and My Space render, icons load, `/space` survives a reload, no offline worker registers.
 - [x] Inside the APK, PDFs and images are handed to the phone's own apps (Drive PDF viewer, Docs, Files) through `src/lib/native-file-open.ts`; the website keeps opening them in a browser tab. Rules covered by `src/test/native-file-open.test.ts`.
-- [ ] Run the workflow on GitHub and install the APK on a phone. First run (13 December, run 1 on commit `f845ddd`) did not start: GitHub reported "recent account payments have failed or your spending limit needs to be increased" for this private repository; the user must fix GitHub Billing & plans (or make the repository public), then re-run "Android APK" from the Actions tab. Not done here: the APK itself was never compiled or run (no Android build tools or device in the sandbox), so the Gradle build, the hand-off to Drive/Docs, Telegram sign-in inside the app, Back button and "Open in Telegram" links are unverified.
+- [x] GitHub APK compilation and upload verified successful on 13 December: workflow 49059705047, commit `4936110`, completed at 03:07:59 UTC. The repository is public; the earlier billing, encoded-source, packaging and icon failures no longer block this run.
+- [ ] Install the APK on a phone and verify the hand-off to Drive/Docs, Telegram sign-in and refresh, Back button and "Open in Telegram" links; needs the user's device/account.
 - [x] Delivered to GitHub `MrAnujBabu/Yourstorage` `main` through the user's GitHub connection: 49 files as one commit `f845ddd` on top of `cfcfd8b`, no force push. One-off delivery, not a live sync: later changes here do not reach that repository on their own, and Lovable's own Git sync cannot attach to an existing repository.
 - [x] All four signing secrets configured through GitHub API on 13 December (encrypted values, HTTP 201); stable release identity also backed up privately to Google Drive. New release APKs reuse this key; older differently signed packages cannot update directly.
 - [ ] User asked to "improve the card on screen"; which card is not yet known (question closed without an answer).
@@ -338,7 +357,8 @@ Work was stopped early at the user's request to save credits; the unchecked item
 - [x] Fixed run 49058587556's packaging failure: standard Nitro outputs to .output/public, while the sandbox uses dist/client. Fresh outputs are selected by their SPA shell; missing shells fail explicitly. 264/264 tests pass, both real web-build layouts package 22 icons, and the standard-build package passed Library → Space → refresh at 1280×1800 and 411×750 with outside requests blocked and zero service workers. Telegram/Vite/signing logic unchanged.
 - [x] Delivered the packaging correction and tests to GitHub main as a10c20b, without force; Android APK run 49059083225 started (queued at the last check).
 - [x] Corrected run 49059083225's missing background resource for both normal and round adaptive launcher icons via scripts/fix-android-icons.mjs after mandatory icon generation. Cube foreground and signing unchanged; 268/268 tests pass including four new icon regressions.
-- [ ] Deliver the icon-resource correction to GitHub and check the next workflow; APK compilation and phone installation remain unverified.
+- [x] Delivered the icon-resource fix, tests and polished skill copies to GitHub main as 4936110 without force. Android APK workflow 49059705047 completed successfully; every job step, including APK compilation and upload, passed.
+- [x] Monitored through successful completion and verified the non-expired `studywithanuj-apk-4` artifact (4,351,641 bytes), downloadable at https://github.com/MrAnujBabu/Yourstorage/actions/runs/49059705047/artifacts/16653650953. Phone installation remains unverified.
 - [x] Existing Telegram MTProto dependencies and browser preparation verified by 261 passing tests and successful build:apk-web (22 icons); GramJS and refresh/reconnect logic unchanged. Real APK login/refresh remains phone/account-dependent.
 - [ ] Preserve Telegram MTProto refresh/reconnect behavior on the phone; code unchanged, awaiting device verification.
 - [x] Saved the signing identity backup to Google Drive as Studywithanuj-private-APK-signing-backup.zip (file ID 18_z-J6bBRFHOct5dlt_RdFynYWaWkrAi). The archive includes the same signing key protected with its backup password and restoration instructions; no private values in code/logs.

@@ -364,6 +364,9 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   const [spacePickerQuery, setSpacePickerQuery] = useState("");
   const [spacePickerSelected, setSpacePickerSelected] = useState<string[]>([]);
   const [error, setError] = useState("");
+  const interruptedWarning = useRef(false);
+  const reconnectWarning = "Telegram is reconnecting. Wait for it to recover. Before retrying an upload, forward, or delete, check Telegram to see whether it already completed.";
+  useEffect(() => { interruptedWarning.current = error === reconnectWarning; }, [error]);
   const [notice, setNotice] = useState("");
   const [pendingDownload, setPendingDownload] = useState<{
     blob: Blob;
@@ -712,6 +715,11 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         clearFallback();
         setReconnectStatus("idle");
         setConnected(true);
+        if (interruptedWarning.current) {
+          interruptedWarning.current = false;
+          setError((previous) => previous === reconnectWarning ? "" : previous);
+          setNotice("Telegram reconnected. Before repeating an upload, forward, or delete, check Telegram to avoid duplicates.");
+        }
         return;
       }
       if (transportState === "broken") {
@@ -1260,9 +1268,14 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     download = false,
     forLovableChat = false,
     inAppPreview = false,
+    saveOffline = false,
   ) {
     setError("");
     setNotice("");
+    if (saveOffline && item.size > PREVIEW_LIMIT) {
+      setError("Offline copies are limited to 100 MB per item. Download larger files to your device.");
+      return;
+    }
     const diskPicker = canSaveMediaToDisk();
     const useDiskPicker = diskPicker && download && (!item.remote || item.size > PREVIEW_LIMIT);
     const tooLarge = Boolean(item.remote) && item.size > PREVIEW_LIMIT;
@@ -1316,11 +1329,13 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     setBusy(`${download ? "Downloading" : "Opening"} ${item.name}`);
     try {
       const saveHandle = saveHandlePromise ? await saveHandlePromise : null;
-      if (!download && !inAppPreview && !deferredPdf && (item.kind === "pdf" || item.kind === "image")) {
+      if (!saveOffline && !download && !inAppPreview && !deferredPdf && (item.kind === "pdf" || item.kind === "image")) {
         mediaTab = reserveMediaTab();
       }
       let blob: Blob | null = mediaMemory.current.get(item.id);
       const record = localFiles.find((file) => file.id === item.localId);
+      // A session-picked File can be gone after reload; saved offline bytes take priority.
+      if (!blob && offlineIds.includes(item.id)) blob = await getOfflineMedia(item.id);
       if (!blob && record) {
         try {
           blob = await getPdfFile(
@@ -1334,7 +1349,6 @@ export function StudyHub({ children }: { children?: ReactNode }) {
             );
         }
       }
-      if (!blob && offlineIds.includes(item.id)) blob = await getOfflineMedia(item.id);
       if (!blob && item.remote) {
         if (!connected || !bridge.current)
           throw new Error("Connect Telegram to open this remote file.");
@@ -1396,6 +1410,13 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       }
       if (!blob) throw new Error("This catalog entry has no available local file or Telegram message. Reselect the file or scan its Telegram channel.");
       if (controller?.signal.aborted) throw new DOMException("Opening canceled.", "AbortError");
+      if (saveOffline) {
+        await saveOfflineMedia(item.id, blob);
+        setOfflineIds((ids) => ids.includes(item.id) ? ids : [...ids, item.id]);
+        setPdfOpening(null);
+        setNotice("Offline PDF copy saved. You can open it again without internet; clearing app storage may remove it.");
+        return;
+      }
       if (!record) mediaMemory.current.put(item.id, blob);
       if (download) {
         if (saveHandle) {
@@ -1748,6 +1769,16 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                   onOpen={() => void openItem(item)}
                   onPreview={() => void openItem(item, false, false, true)}
                   onDownload={() => void openItem(item, true)}
+                  onOffline={() => {
+                    if (!offlineIds.includes(item.id)) {
+                      void openItem(item, false, false, false, true);
+                      return;
+                    }
+                    void removeOfflineMedia(item.id).then(() => {
+                      setOfflineIds((ids) => ids.filter((id) => id !== item.id));
+                      setNotice("Offline copy removed. Your catalog and original file are unchanged.");
+                    }).catch(() => setError("Could not remove this offline copy."));
+                  }}
                   onPrepareForLovable={() => void openItem(item, true, true)}
                   onOrganize={() => setEditItem(item.id)}
                   {...(currentPage === "/space" ? { onMoveTo: () => startMovingItems([item.id]) } : {})}
@@ -2219,7 +2250,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   </>;
   const channels = <>
     <PageHeading icon="people" title="Channels" subtitle="Your Telegram sources, all in one place."><Button variant="outline" size="sm" onClick={() => setAuthOpen(true)}><StudyGlyph name="telegram" />{connected ? "Manage connection" : "Connect Telegram"}</Button></PageHeading>
-    <div className="workspace-stats"><div><span>Added channels</span><strong>{catalog.channels.length}</strong></div><div><span>Indexed media</span><strong>{catalog.items.filter((item) => item.remote).length}</strong></div><div><span>Connection</span><strong className="text-base">{connected ? "Connected" : vault ? "Saved · locked" : "Not connected"}</strong></div></div>
+    <div className="workspace-stats"><div><span>Added channels</span><strong>{catalog.channels.length}</strong></div><div><span>Indexed media</span><strong>{catalog.items.filter((item) => item.remote).length}</strong></div><div><span>Connection</span><strong className="text-base">{telegramStatus.label || (vault ? "Saved · locked" : "Not connected")}</strong></div></div>
     {channelOptions.length > 0 && <section className="mb-8"><div className="section-heading"><h2>My sources</h2><span>{channelOptions.length} sources</span></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{channelOptions.map((entry) => <article className="channel-tile" key={entry.id}><div className="channel-avatar"><LovableIcon name="people" className="size-6" /></div><div className="min-w-0"><h3 className="truncate text-sm font-semibold" title={entry.name}>{entry.name}</h3><p className="mt-1 text-xs text-muted-foreground">{entry.private ? "Private" : "Public"} · {entry.count} indexed files</p></div><div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => { setChannel(entry.id); setScanOffset(0); setScanDone(false); }}><Search />Select</Button><Button variant="ghost" size="sm" onClick={() => { void navigate({ to: "/", search: (prev) => ({ ...prev, source: entry.id, folder: "all", page: 1 }) }); }}>View files</Button><Button variant="ghost" size="icon" className="text-destructive" title={`Remove channel ${entry.name}`} aria-label={`Remove channel ${entry.name}`} disabled={Boolean(busy) || uploading || backupBusy} onClick={() => removeChannel(entry)}><Trash2 /></Button></div></article>)}</div></section>}
             <section className="channel-workbench border-t border-border pt-6">
               <h2 className="mb-3 text-base font-semibold">Telegram channels</h2>
@@ -2436,7 +2467,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
         <p className="text-sm text-muted-foreground">Confirmed PDF uploads will appear here.</p>
       )}
     </section>
-    <section className="mb-7 border-y border-border py-5"><div className="section-heading"><h2>Send to Telegram</h2><span>{connected ? "Connected" : "Connection required"}</span></div>
+    <section className="mb-7 border-y border-border py-5"><div className="section-heading"><h2>Send to Telegram</h2><span>{telegramStatus.label || "Connection required"}</span></div>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <label className="text-xs font-semibold">Telegram destination</label>
                   <select
@@ -2536,6 +2567,16 @@ export function StudyHub({ children }: { children?: ReactNode }) {
   </>;
   const settings = <>
     <PageHeading icon="settings" title="Settings" subtitle="Your connections, storage and library backup." />
+    <section className="settings-section"><div className="settings-row">
+      <div><h3>Refresh app</h3><p>Reload the app without clearing saved offline copies or saved logins. Active transfers and unsaved downloads must finish first.</p></div>
+      <Button variant="outline" size="sm" disabled={!ready || Boolean(busy) || uploading || backupBusy || downloadActive || Boolean(pendingDownload && !pendingDownload.saved)} onClick={() => {
+        setBusy("Refreshing app");
+        void saveStudyCatalog(current.current).then(() => window.location.reload()).catch(() => {
+          setBusy("");
+          setError("Could not save the catalog before refreshing. Please try again.");
+        });
+      }}><LovableIcon name="history" />Refresh app</Button>
+    </div></section>
     <section className="settings-section">
       <div className="settings-section-title"><LovableIcon name="key" className="size-5" /><h2>Telegram connection</h2></div>
       <div className="settings-row">

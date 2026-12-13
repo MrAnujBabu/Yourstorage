@@ -54,6 +54,7 @@ export function StudyFileEntry({
   openingPercent,
   onOpenReady,
   onCancelOpening,
+  onOffline,
 }: {
   item: StudyItem;
   offline: boolean;
@@ -80,6 +81,7 @@ export function StudyFileEntry({
   openingPercent?: number;
   onOpenReady?: () => void;
   onCancelOpening?: () => void;
+  onOffline?: () => void;
 }) {
   const telegramLink = telegramMessageLink(item.remote);
   const telegramPdfShortcut = telegramPdfQuickOpen(item);
@@ -229,6 +231,10 @@ export function StudyFileEntry({
                 <Download />
                 Download
               </DropdownMenuItem>
+              {onOffline && item.kind === "pdf" && <DropdownMenuItem onSelect={onOffline} disabled={disabled} className="gap-3 py-2.5">
+                {offline ? <Trash2 /> : <Download />}
+                {offline ? "Remove offline copy" : "Save offline copy"}
+              </DropdownMenuItem>}
               <DropdownMenuItem onSelect={onCopy} disabled={!item.remote} className="gap-3 py-2.5">
                 <Link />
                 Copy Telegram link

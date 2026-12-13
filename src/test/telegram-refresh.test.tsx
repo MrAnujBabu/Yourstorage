@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeviceKey, encryptSession, decryptSession, sealSession, type DeviceSession, type SessionVault } from "@/lib/session-vault";
 import type { StudyItem } from "@/lib/study-library";
+import type { PdfRecord } from "@/lib/pdf-utils";
 import { useStudyWorkspace } from "@/components/study-workspace-context";
 import { serializeBackup, type BackupRef, type BackupState } from "@/lib/workspace-backup";
 
@@ -34,12 +35,20 @@ const state = vi.hoisted(() => ({
   items: [] as StudyItem[],
   preview: vi.fn(),
   downloadChunks: vi.fn(),
+  offline: new Map<string, Blob>(),
+  saveOffline: vi.fn(),
+  readOffline: vi.fn(),
+  localFiles: [] as PdfRecord[],
+  saveCatalog: vi.fn(),
 }));
 vi.mock("@/lib/local-pdf-store", async (original) => ({
   ...(await original<typeof import("@/lib/local-pdf-store")>()),
   loadStudyCatalog: async () => ({ version: 1, folders: [], items: state.items, channels: [] }),
-  loadLibrary: async () => ({ files: [], folders: [] }),
-  getOfflineMedia: async () => null,
+  loadLibrary: async () => ({ files: state.localFiles, folders: [] }),
+  listOfflineMediaIds: async () => [...state.offline.keys()],
+  getOfflineMedia: async (id: string) => { state.readOffline(id); return state.offline.get(id) ?? null; },
+  saveOfflineMedia: async (id: string, blob: Blob) => { await state.saveOffline(id, blob); state.offline.set(id, blob); },
+  removeOfflineMedia: async (id: string) => { state.offline.delete(id); },
   loadTelegramVault: async () => state.vault,
   saveTelegramVault: async (vault: SessionVault | null) => {
     await state.save(vault);
@@ -56,7 +65,7 @@ vi.mock("@/lib/local-pdf-store", async (original) => ({
     state.backupState = backupState;
   },
   requestPersistentStorage: async () => true,
-  saveStudyCatalog: async () => undefined,
+  saveStudyCatalog: async () => state.saveCatalog(),
 }));
 vi.mock("@/lib/browser-runtime", () => ({ prepareTelegramBrowser() {} }));
 vi.mock("@/lib/telegram-bridge", () => ({
@@ -170,6 +179,10 @@ describe("Telegram login across refresh", () => {
     state.pruneBackups.mockResolvedValue(0);
     state.transportState = null;
     state.items = [];
+    state.localFiles = [];
+    state.saveCatalog.mockResolvedValue(undefined);
+    state.offline.clear();
+    state.saveOffline.mockResolvedValue(undefined);
     state.preview.mockResolvedValue(new Blob(["%PDF-1.7"]));
   });
   afterEach(() => {
@@ -188,6 +201,90 @@ describe("Telegram login across refresh", () => {
     expect(state.restore).not.toHaveBeenCalled();
     fireEvent.click(button);
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("explicitly saves a PDF without opening a tab and reopens the saved copy after refresh without Telegram", async () => {
+    state.items = [{ id: "tg:study:offline", name: "offline-chapter.pdf", kind: "pdf", size: 128,
+      date: 1, caption: "", folderId: "", tags: "", notes: "", status: "not-started", starred: false,
+      remote: { channel: "biology", messageId: 14, protected: false } }];
+    const tab = { opener: null, document: { title: "", body: { textContent: "" } },
+      location: { replace: vi.fn() }, closed: false, close: vi.fn() };
+    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:offline-pdf"), revokeObjectURL: vi.fn() });
+    await signIn();
+    fireEvent.click(screen.getByRole("button", { name: /^Close$/ }));
+    fireEvent.keyDown(await screen.findByRole("button", { name: "File actions for offline-chapter.pdf" }), { key: "Enter", code: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: /^Save offline copy$/ }));
+    await waitFor(() => expect(state.saveOffline).toHaveBeenCalledOnce());
+    expect(window.open).not.toHaveBeenCalled();
+    expect(state.preview).toHaveBeenCalledOnce();
+    cleanup();
+    state.preview.mockClear();
+    render(<StudyHub />);
+    await screen.findByRole("button", { name: /^Connect Telegram$/ });
+    fireEvent.click(await screen.findByRole("button", { name: /^offline-chapter\.pdf$/ }));
+    await waitFor(() => expect(tab.location.replace).toHaveBeenCalledWith("blob:offline-pdf"));
+    expect(state.readOffline).toHaveBeenCalledWith("tg:study:offline");
+    expect(state.preview).not.toHaveBeenCalled();
+    cleanup();
+  });
+
+  it("rejects an oversized offline PDF before any Telegram read", async () => {
+    state.items = [{ id: "tg:study:oversize", name: "oversize.pdf", kind: "pdf", size: 100 * 1024 ** 2 + 1,
+      date: 1, caption: "", folderId: "", tags: "", notes: "", status: "not-started", starred: false,
+      remote: { channel: "biology", messageId: 14, protected: false } }];
+    render(<StudyHub />);
+    fireEvent.keyDown(await screen.findByRole("button", { name: "File actions for oversize.pdf" }), { key: "Enter", code: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: /^Save offline copy$/ }));
+    expect(await screen.findByText("Offline copies are limited to 100 MB per item. Download larger files to your device.")).toBeInTheDocument();
+    expect(state.preview).not.toHaveBeenCalled();
+    expect(state.saveOffline).not.toHaveBeenCalled();
+  });
+
+  it("reads a saved local PDF before an unavailable session file after refresh", async () => {
+    state.localFiles = [{ id: "local-file", rootId: "picked", rootName: "Picked files", name: "local.pdf",
+      relativePath: "local.pdf", size: 4, lastModified: 1, source: "session" }];
+    state.items = [{ id: "local:local-file", localId: "local-file", name: "local.pdf", kind: "pdf", size: 4,
+      date: 1, caption: "", folderId: "", tags: "", notes: "", status: "not-started", starred: false }];
+    state.offline.set("local:local-file", new Blob(["%PDF"]));
+    const tab = { opener: null, document: { title: "", body: { textContent: "" } },
+      location: { replace: vi.fn() }, closed: false, close: vi.fn() };
+    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:local-offline"), revokeObjectURL: vi.fn() });
+    render(<StudyHub />);
+    fireEvent.click(await screen.findByRole("button", { name: /^local\.pdf$/ }));
+    await waitFor(() => expect(tab.location.replace).toHaveBeenCalledWith("blob:local-offline"));
+    expect(state.readOffline).toHaveBeenCalledWith("local:local-file");
+    expect(state.preview).not.toHaveBeenCalled();
+    cleanup();
+  });
+
+  it("does not refresh when the current catalog cannot be saved", async () => {
+    render(<StudyHub><SettingsView /></StudyHub>);
+    const refresh = await screen.findByRole("button", { name: /^Refresh app$/ });
+    await waitFor(() => expect(refresh).toBeEnabled());
+    state.saveCatalog.mockRejectedValue(new Error("storage full"));
+    fireEvent.click(refresh);
+    expect(await screen.findByText("Could not save the catalog before refreshing. Please try again.")).toBeInTheDocument();
+    expect(refresh).toBeEnabled();
+  });
+
+  it("disables refresh while a PDF transfer is active", async () => {
+    state.items = [{ id: "tg:study:working", name: "working.pdf", kind: "pdf", size: 128,
+      date: 1, caption: "", folderId: "", tags: "", notes: "", status: "not-started", starred: false,
+      remote: { channel: "biology", messageId: 14, protected: false } }];
+    const key = await createDeviceKey();
+    state.deviceSession = { key, vault: await sealSession({ apiId: 12345, apiHash: "a".repeat(32), session: "test-session" }, key) };
+    let finish!: (blob: Blob) => void;
+    state.preview.mockImplementation(() => new Promise<Blob>((resolve) => { finish = resolve; }));
+    function BothViews() { const pages = useStudyWorkspace(); return <>{pages.library}{pages.settings}</>; }
+    render(<StudyHub><BothViews /></StudyHub>);
+    await screen.findByRole("button", { name: "Telegram connected" });
+    fireEvent.click(await screen.findByRole("button", { name: /^working\.pdf$/ }));
+    await waitFor(() => expect(state.preview).toHaveBeenCalledOnce());
+    expect(screen.getByRole("button", { name: /^Refresh app$/ })).toBeDisabled();
+    vi.spyOn(window, "open").mockReturnValue(null);
+    await act(async () => finish(new Blob(["%PDF"])));
   });
 
   it("lists confirmed uploaded PDFs with safe Telegram links from the saved catalog", async () => {
@@ -295,6 +392,31 @@ describe("Telegram login across refresh", () => {
     expect(state.restore).toHaveBeenCalledOnce();
   });
 
+  it("keeps Channels status consistent and clears the reconnect warning only after a fresh connected event", async () => {
+    const warning = "Telegram is reconnecting. Wait for it to recover. Before retrying an upload, forward, or delete, check Telegram to see whether it already completed.";
+    const key = await createDeviceKey();
+    state.deviceSession = { key, vault: await sealSession({ apiId: 12345, apiHash: "a".repeat(32), session: "test-session" }, key) };
+    state.items = [{ id: "tg:study:interrupted", name: "interrupted.pdf", kind: "pdf", size: 128,
+      date: 1, caption: "", folderId: "", tags: "", notes: "", status: "not-started", starred: false,
+      remote: { channel: "biology", messageId: 14, protected: false } }];
+    state.preview.mockImplementation(async () => {
+      state.transportState?.("reconnecting");
+      throw new Error(warning);
+    });
+    function BothViews() { const pages = useStudyWorkspace(); return <>{pages.library}{pages.channels}</>; }
+    render(<StudyHub><BothViews /></StudyHub>);
+    await screen.findByRole("button", { name: "Telegram connected" });
+    fireEvent.click(await screen.findByRole("button", { name: /^interrupted\.pdf$/ }));
+    expect(await screen.findByText(warning)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reconnecting Telegram…" })).toBeDisabled();
+    expect(screen.getByText("Reconnecting Telegram…", { selector: "strong" })).toBeInTheDocument();
+    act(() => state.transportState?.("connected"));
+    await waitFor(() => expect(screen.queryByText(warning)).not.toBeInTheDocument());
+    expect(screen.getByText("Telegram connected", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByText("Telegram reconnected. Before repeating an upload, forward, or delete, check Telegram to avoid duplicates.")).toBeInTheDocument();
+    expect(state.preview).toHaveBeenCalledOnce();
+  });
+
   it("restarts a stalled transport from the saved login after one minute", async () => {
     const key = await createDeviceKey();
     state.deviceSession = {
@@ -307,6 +429,7 @@ describe("Telegram login across refresh", () => {
     render(<StudyHub />);
 
     await screen.findByRole("button", { name: "Telegram connected" });
+    await waitFor(() => expect(state.transportState).not.toBeNull());
     vi.useFakeTimers();
     act(() => state.transportState?.("reconnecting"));
     try {

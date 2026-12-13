@@ -1,2 +1,5 @@
 - Keep the size-specific Telegram PDF shortcut on StudyFileEntry: validated Telegram-linked PDFs up to PREVIEW_LIMIT use the supplied outline icon, larger PDFs use the filled icon; local-only PDFs and non-PDFs have no shortcut.
 - Keep My Library's date selection in StudyDateFilter using the shared Calendar, Sunday-first weekdays and month/year dropdowns; specific days and editable From–To ranges use the existing URL bounds, preserving presets and pagination resets.
+- Keep PDF offline saves explicit in StudyFileEntry/StudyHub using existing Cache Storage limits; read saved bytes before expired local session files so refresh preserves offline reading.
+- Save catalog before explicit Settings refresh and disable it during active work or unsaved downloads, so refreshing never silently discards a transfer result.
+- Use shared Telegram connection labels across screens and clear only a recorded reconnect warning on a fresh connected event; retain write-retry precautions without replaying transfers.
