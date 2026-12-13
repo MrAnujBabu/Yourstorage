@@ -1,18 +1,29 @@
 # Study library
 
+## Missing-file message
+- [x] Confirmed the reported text is the no-available-bytes guard after cached/offline/local/remote reads. Explained reselect/rescan; actual phone catalog/bytes unavailable here. No fabricated media or metadata changes.
+
+## Saved external PDF reader
+- [x] Settings: list installed PDF-compatible Android activities; explicitly save, change or remove this app’s reader choice without repeated prompts.
+- [x] Native selected-reader hand-off uses existing bounded cache copies and no in-app reader; Android system default remains untouched.
+- [x] 306/306 tests and controlled native-bridge browser checks at 411×721/1280×1800 verify save, restore and removal; actual phone activity discovery/launch remains unverified.
+- [ ] Deliver reader Settings changes and verify new Android compilation/artifact.
+
+
 ## Image previews and compact clear control
 - [x] Activated the four existing safer project-adapted skills at the user’s explicit request; no deep links or native behavior added.
 - [x] Replace Clear text with reference-style blue filter lines and orange active dot; preserve reset behavior.
 - [x] Show bounded visible image thumbnails from local/offline/already-loaded bytes only; no automatic Telegram downloads.
 - [x] 303/303 tests pass; phone/desktop preview verifies real synthetic image preview, size badge and filter reset. Recovery docs updated; commit before closing.
-- [ ] Deliver latest verified changes through GitHub PR, merge and build a signed APK; physical Android checks remain user-device dependent.
+- [x] GitHub PR #4 merged as 9746f8f6505610dfd886a144563dbd6d17f68dd2; delivered 17 scoped files without changing signing or MTProto.
+- [x] APK run 9 (49069065083) completed successfully. Reader Settings was requested afterward and needs a newer APK. Physical Android checks remain user-device dependent.
 
 
 ## Single-page list and release (13 December 2026)
 - [x] Removed Library/Space pagination and added local-calendar Today; existing media limits and Telegram logic unchanged.
 - [x] Moved transient success notice to the top with safe-area spacing; placement not browser-exercised.
 - [x] Tests: 299 before, 300 after; build OK. Browser at 411×745 and 1280×1800 verifies 30 synthetic PDFs in one page, no Previous/Next and Today surviving refresh.
-- [ ] GitHub PR/merge and new APK: resumed with explicit user approval at 04:40 UTC to waive the 2-credit stop rule for this release only. Fresh remote main is c3752e6 and no PR is open; 300/300 tests and fresh APK web packaging (22 icons) pass. Deliver only the existing Collection/Move/Eye/single-page/Today/top-notice changes, preserving signing and Telegram logic.
+- [x] GitHub PR #4 merged and run 9 triggered in the later approved task. Earlier release checkpoint: resumed with explicit user approval at 04:40 UTC to waive the 2-credit stop rule for this release only. Fresh remote main is c3752e6 and no PR is open; 300/300 tests and fresh APK web packaging (22 icons) pass. Deliver only the existing Collection/Move/Eye/single-page/Today/top-notice changes, preserving signing and Telegram logic.
 - [x] Real local/offline/already-loaded image thumbnails added in the later approved task; remote-only images remain icons until explicitly downloaded.
 
 

@@ -7,3 +7,5 @@
 - Offer Open with only for native PDF menus after hydration; normal open and ready retry respect Android defaults, and explicit selection never changes website behavior.
 - Keep My Space heading visibility in StudySpaceHeading with hydration-safe local preference helpers; hide only heading/actions and retain the eye control, so folders, file access and filters remain unchanged.
 - Keep image thumbnails in StudyImageThumbnail, visibility-gated with bounded decode concurrency and URL cleanup; read only authorized local/offline/loaded bytes so catalog browsing never downloads Telegram media.
+
+- Keep native PDF reader choice in StudyPdfReaderSettings with installed-compatible choices and explicit Save/Remove; the website remains unchanged and unavailable readers never silently overwrite preferences.
