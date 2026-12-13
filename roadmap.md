@@ -22,6 +22,8 @@
 - [x] Clarify browser storage quota versus device storage without raising existing offline/memory limits.
 
 # Verification request
-- [ ] Measure what browser checks can show for PDF opening and storage; report unlimited storage, 2-second phone opening and zero crashes as unproven without device evidence.
+- [x] Measure browser PDF handoff and storage: synthetic local 1/30/75 MiB PDFs handed off in 0.145–0.234 seconds without page errors; document scope in PROJECT_VERIFICATION.md. Unlimited storage, two-second phone opening and zero crashes remain unproven.
 - [x] Save current code to MrAnujBabu/Yourstorage without exposing secrets and confirm the commit on GitHub: bf10f52 on lovable-studywithanuj-restore (not main).
-- [ ] Start the APK build from that code if GitHub permissions allow it.
+- [x] Start APK build 11 from 9fad59d on the safe branch; GitHub tests, web packaging and native plugin setup passed, Android compilation still running at last check.
+
+- [x] Verify independent saved PDF/image handoffs and chooser bypass with seven additional tests; inspect compatible-app filtering and Android default non-mutation in native source. 320/320 tests pass; physical-device verification remains open above.
