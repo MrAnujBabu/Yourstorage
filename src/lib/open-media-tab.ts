@@ -1,1 +1,57 @@
-LyoqIFJlc2VydmUgc3luY2hyb25vdXNseSBkdXJpbmcgdGhlIGNsaWNrLCBiZWZvcmUgbG9jYWwgcmVhZHMgb3IgVGVsZWdyYW0gcmVxdWVzdHMuICovCmV4cG9ydCBmdW5jdGlvbiByZXNlcnZlTWVkaWFUYWIoKSB7CiAgY29uc3QgdGFiID0gd2luZG93Lm9wZW4oImFib3V0OmJsYW5rIiwgIl9ibGFuayIpOwogIGlmICghdGFiKSB0aHJvdyBuZXcgRXJyb3IoIkFsbG93IHBvcC11cHMgZm9yIHRoaXMgc2l0ZSwgdGhlbiBvcGVuIHRoZSBmaWxlIGFnYWluLiIpOwogIHRhYi5vcGVuZXIgPSBudWxsOwogIHRhYi5kb2N1bWVudC50aXRsZSA9ICJPcGVuaW5nIGZpbGXigKYiOwogIHRhYi5kb2N1bWVudC5ib2R5LnRleHRDb250ZW50ID0gIk9wZW5pbmcgZmlsZeKApiI7CiAgbGV0IGFjdGl2ZVVybDogc3RyaW5nIHwgbnVsbCA9IG51bGw7CiAgbGV0IHRpbWVyOiBudW1iZXIgfCBudWxsID0gbnVsbDsKICBmdW5jdGlvbiByZWxlYXNlKCkgewogICAgaWYgKHRpbWVyICE9PSBudWxsKSB3aW5kb3cuY2xlYXJJbnRlcnZhbCh0aW1lcik7CiAgICB0aW1lciA9IG51bGw7CiAgICBpZiAoYWN0aXZlVXJsICE9PSBudWxsKSBVUkwucmV2b2tlT2JqZWN0VVJMKGFjdGl2ZVVybCk7CiAgICBhY3RpdmVVcmwgPSBudWxsOwogIH0KICByZXR1cm4gewogICAgc2hvdyhibG9iOiBCbG9iLCBraW5kOiAicGRmIiB8ICJpbWFnZSIsIGZpbGVuYW1lOiBzdHJpbmcpIHsKICAgICAgaWYgKHRhYi5jbG9zZWQpIHRocm93IG5ldyBFcnJvcigiVGhlIGZpbGUgdGFiIHdhcyBjbG9zZWQuIE9wZW4gdGhlIGZpbGUgYWdhaW4uIik7CiAgICAgIGNvbnN0IGltYWdlVHlwZXM6IFJlY29yZDxzdHJpbmcsIHN0cmluZz4gPSB7CiAgICAgICAganBnOiAiaW1hZ2UvanBlZyIsIGpwZWc6ICJpbWFnZS9qcGVnIiwgcG5nOiAiaW1hZ2UvcG5nIiwKICAgICAgICB3ZWJwOiAiaW1hZ2Uvd2VicCIsIGdpZjogImltYWdlL2dpZiIsIGF2aWY6ICJpbWFnZS9hdmlmIiwgYm1wOiAiaW1hZ2UvYm1wIiwKICAgICAgfTsKICAgICAgY29uc3QgZXh0ZW5zaW9uID0gZmlsZW5hbWUuc3BsaXQoIi4iKS5wb3AoKT8udG9Mb3dlckNhc2UoKSA/PyAiIjsKICAgICAgY29uc3QgdHlwZSA9IGtpbmQgPT09ICJwZGYiID8gImFwcGxpY2F0aW9uL3BkZiIgOiBpbWFnZVR5cGVzW2V4dGVuc2lvbl0gPz8gYmxvYi50eXBlOwogICAgICBjb25zdCB1cmwgPSBVUkwuY3JlYXRlT2JqZWN0VVJMKGJsb2Iuc2xpY2UoMCwgYmxvYi5zaXplLCB0eXBlKSk7CiAgICAgIHRyeSB7CiAgICAgICAgdGFiLmxvY2F0aW9uLnJlcGxhY2UodXJsKTsKICAgICAgfSBjYXRjaCAoZXJyb3IpIHsKICAgICAgICBVUkwucmV2b2tlT2JqZWN0VVJMKHVybCk7CiAgICAgICAgdGhyb3cgZXJyb3I7CiAgICAgIH0KICAgICAgcmVsZWFzZSgpOwogICAgICBhY3RpdmVVcmwgPSB1cmw7CiAgICAgIC8vIEtlZXAgdGhlIGJ5dGVzIGF2YWlsYWJsZSBmb3IgUERGIGxhenkgbG9hZGluZyBhbmQgbmF0aXZlIHZpZXdlciBkb3dubG9hZHMuCiAgICAgIHRpbWVyID0gd2luZG93LnNldEludGVydmFsKCgpID0+IHsKICAgICAgICBpZiAodGFiLmNsb3NlZCkgcmVsZWFzZSgpOwogICAgICB9LCAxMDAwKTsKICAgIH0sCiAgICBjbG9zZSgpIHsKICAgICAgdGFiLmNsb3NlKCk7CiAgICAgIHJlbGVhc2UoKTsKICAgIH0sCiAgfTsKfQ==
+import { NATIVE_OPEN_ERROR, isNativeApp, openOnDevice } from "@/lib/native-file-open";
+
+/** Reserve synchronously during the click, before local reads or Telegram requests. */
+export function reserveMediaTab() {
+  // The Android app has no browser tab: ready bytes go to the phone's own viewer apps.
+  if (isNativeApp()) {
+    return {
+      show(blob: Blob, kind: "pdf" | "image", filename: string) {
+        void openOnDevice(blob, kind, filename).catch(() => {
+          window.dispatchEvent(new Event(NATIVE_OPEN_ERROR));
+        });
+      },
+      close() {},
+    };
+  }
+  const tab = window.open("about:blank", "_blank");
+  if (!tab) throw new Error("Allow pop-ups for this site, then open the file again.");
+  tab.opener = null;
+  tab.document.title = "Opening file…";
+  tab.document.body.textContent = "Opening file…";
+  let activeUrl: string | null = null;
+  let timer: number | null = null;
+  function release() {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    if (activeUrl !== null) URL.revokeObjectURL(activeUrl);
+    activeUrl = null;
+  }
+  return {
+    show(blob: Blob, kind: "pdf" | "image", filename: string) {
+      if (tab.closed) throw new Error("The file tab was closed. Open the file again.");
+      const imageTypes: Record<string, string> = {
+        jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png",
+        webp: "image/webp", gif: "image/gif", avif: "image/avif", bmp: "image/bmp",
+      };
+      const extension = filename.split(".").pop()?.toLowerCase() ?? "";
+      const type = kind === "pdf" ? "application/pdf" : imageTypes[extension] ?? blob.type;
+      const url = URL.createObjectURL(blob.slice(0, blob.size, type));
+      try {
+        tab.location.replace(url);
+      } catch (error) {
+        URL.revokeObjectURL(url);
+        throw error;
+      }
+      release();
+      activeUrl = url;
+      // Keep the bytes available for PDF lazy loading and native viewer downloads.
+      timer = window.setInterval(() => {
+        if (tab.closed) release();
+      }, 1000);
+    },
+    close() {
+      tab.close();
+      release();
+    },
+  };
+}

@@ -1,1 +1,42 @@
-Ly8gVGhlIG9ubHkgc2VydmljZS13b3JrZXIgcmVnaXN0cmFyLiBOZXZlciByZWdpc3RlcnMgaW4gZGV2LCBpZnJhbWVzIG9yIExvdmFibGUgcHJldmlld3MuCmNvbnN0IFNXID0gIi9zdy5qcyI7CmNvbnN0IFBSRVZJRVcgPSAvXig/OmlkLXByZXZpZXd8cHJldmlldykoPzotW2EtejAtOV0rKT8tLS4rJC87CmNvbnN0IExPVkFCTEVfSE9TVFMgPSBbIi5sb3ZhYmxlLmFwcCIsICIuZ3B0LWVuZy5jb20iLCAiLmdwdGVuZ2luZWVyLnJ1biJdOwoKZXhwb3J0IGZ1bmN0aW9uIGlzT2ZmbGluZVdvcmtlckFsbG93ZWQoaG9zdDogc3RyaW5nLCBzZWFyY2g6IHN0cmluZywgcHJvZDogYm9vbGVhbiwgZnJhbWVkOiBib29sZWFuKTogYm9vbGVhbiB7CiAgY29uc3QgaCA9IGhvc3QudG9Mb3dlckNhc2UoKTsKICBjb25zdCBsYWJlbCA9IGguc3BsaXQoIi4iKVswXSA/PyAiIjsKICBjb25zdCBsb3ZhYmxlID0gTE9WQUJMRV9IT1NUUy5zb21lKChkKSA9PiBoLmVuZHNXaXRoKGQpKTsKICBpZiAoIXByb2QgfHwgZnJhbWVkIHx8IG5ldyBVUkxTZWFyY2hQYXJhbXMoc2VhcmNoKS5nZXQoInN3IikgPT09ICJvZmYiKSByZXR1cm4gZmFsc2U7CiAgaWYgKGxvdmFibGUgJiYgKFBSRVZJRVcudGVzdChsYWJlbCkgfHwgL15wcm9qZWN0LS0uKy1kZXYkLy50ZXN0KGxhYmVsKSkpIHJldHVybiBmYWxzZTsKICBpZiAoLyhefFwuKWxvdmFibGVwcm9qZWN0KC1kZXYpP1wuY29tJC8udGVzdChoKSB8fCAvKF58XC4pYmV0YVwubG92YWJsZVwuZGV2JC8udGVzdChoKSkgcmV0dXJuIGZhbHNlOwogIHJldHVybiB0cnVlOwp9Cgphc3luYyBmdW5jdGlvbiB1bnJlZ2lzdGVyQXBwV29ya2VycygpOiBQcm9taXNlPHZvaWQ+IHsKICBjb25zdCByZWdzID0gYXdhaXQgbmF2aWdhdG9yLnNlcnZpY2VXb3JrZXIuZ2V0UmVnaXN0cmF0aW9ucygpOwogIGF3YWl0IFByb21pc2UuYWxsU2V0dGxlZCgKICAgIHJlZ3MuZmlsdGVyKChyKSA9PiByLmFjdGl2ZT8uc2NyaXB0VVJMLmVuZHNXaXRoKFNXKSB8fCByLmluc3RhbGxpbmc/LnNjcmlwdFVSTC5lbmRzV2l0aChTVykgfHwgci53YWl0aW5nPy5zY3JpcHRVUkwuZW5kc1dpdGgoU1cpKS5tYXAoKHIpID0+IHIudW5yZWdpc3RlcigpKSwKICApOwp9CgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gcmVnaXN0ZXJPZmZsaW5lV29ya2VyKCk6IFByb21pc2U8dm9pZD4gewogIGlmICh0eXBlb2Ygd2luZG93ID09PSAidW5kZWZpbmVkIiB8fCAhKCJzZXJ2aWNlV29ya2VyIiBpbiBuYXZpZ2F0b3IpKSByZXR1cm47CiAgbGV0IGZyYW1lZCA9IHRydWU7CiAgdHJ5IHsgZnJhbWVkID0gd2luZG93LnNlbGYgIT09IHdpbmRvdy50b3A7IH0gY2F0Y2ggeyBmcmFtZWQgPSB0cnVlOyB9CiAgdHJ5IHsKICAgIGlmICghaXNPZmZsaW5lV29ya2VyQWxsb3dlZChsb2NhdGlvbi5ob3N0bmFtZSwgbG9jYXRpb24uc2VhcmNoLCBpbXBvcnQubWV0YS5lbnYuUFJPRCwgZnJhbWVkKSkgewogICAgICBhd2FpdCB1bnJlZ2lzdGVyQXBwV29ya2VycygpOwogICAgICByZXR1cm47CiAgICB9CiAgICBjb25zdCByZWdpc3RyYXRpb24gPSBhd2FpdCBuYXZpZ2F0b3Iuc2VydmljZVdvcmtlci5yZWdpc3RlcihTVywgeyBzY29wZTogIi8iIH0pOwogICAgdHJ5IHsKICAgICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3Blbihgd29ya2JveC1ydW50aW1lLSR7cmVnaXN0cmF0aW9uLnNjb3BlfWApOwogICAgICBpZiAoIShhd2FpdCBjYWNoZS5tYXRjaChsb2NhdGlvbi5wYXRobmFtZSkpKSBhd2FpdCBjYWNoZS5hZGQobG9jYXRpb24ucGF0aG5hbWUpOwogICAgfSBjYXRjaCB7IC8qIGZpcnN0LXBhZ2UgY2FjaGluZyBpcyBiZXN0IGVmZm9ydCAqLyB9CiAgfSBjYXRjaCB7IC8qIG9mZmxpbmUgc3VwcG9ydCBpcyBvcHRpb25hbCAqLyB9Cn0K
+// The only service-worker registrar. Never registers in dev, iframes or Lovable previews.
+import { isNativeApp } from "@/lib/native-file-open";
+
+const SW = "/sw.js";
+const PREVIEW = /^(?:id-preview|preview)(?:-[a-z0-9]+)?--.+$/;
+const LOVABLE_HOSTS = [".lovable.app", ".gpt-eng.com", ".gptengineer.run"];
+
+export function isOfflineWorkerAllowed(host: string, search: string, prod: boolean, framed: boolean): boolean {
+  const h = host.toLowerCase();
+  const label = h.split(".")[0] ?? "";
+  const lovable = LOVABLE_HOSTS.some((d) => h.endsWith(d));
+  if (!prod || framed || new URLSearchParams(search).get("sw") === "off") return false;
+  if (lovable && (PREVIEW.test(label) || /^project--.+-dev$/.test(label))) return false;
+  if (/(^|\.)lovableproject(-dev)?\.com$/.test(h) || /(^|\.)beta\.lovable\.dev$/.test(h)) return false;
+  return true;
+}
+
+async function unregisterAppWorkers(): Promise<void> {
+  const regs = await navigator.serviceWorker.getRegistrations();
+  await Promise.allSettled(
+    regs.filter((r) => r.active?.scriptURL.endsWith(SW) || r.installing?.scriptURL.endsWith(SW) || r.waiting?.scriptURL.endsWith(SW)).map((r) => r.unregister()),
+  );
+}
+
+export async function registerOfflineWorker(): Promise<void> {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+  // The Android app carries its pages inside the APK; it needs no offline worker.
+  if (isNativeApp()) return;
+  let framed = true;
+  try { framed = window.self !== window.top; } catch { framed = true; }
+  try {
+    if (!isOfflineWorkerAllowed(location.hostname, location.search, import.meta.env.PROD, framed)) {
+      await unregisterAppWorkers();
+      return;
+    }
+    const registration = await navigator.serviceWorker.register(SW, { scope: "/" });
+    try {
+      const cache = await caches.open(`workbox-runtime-${registration.scope}`);
+      if (!(await cache.match(location.pathname))) await cache.add(location.pathname);
+    } catch { /* first-page caching is best effort */ }
+  } catch { /* offline support is optional */ }
+}
