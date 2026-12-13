@@ -6,6 +6,17 @@ import { staleDeviceCopies } from "@/lib/native-file-open";
 
 const MiB = 1024 ** 2;
 
+// GitHub's Response returns Node Blobs; the sandbox can return jsdom Blobs.
+async function readBlobText(blob: Blob): Promise<string> {
+  if (typeof blob.text === "function") return blob.text();
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsText(blob);
+  });
+}
+
 describe("offline-first baseline limits", () => {
   let entries: Map<string, Response>;
   let match: ReturnType<typeof vi.fn>;
@@ -30,18 +41,19 @@ describe("offline-first baseline limits", () => {
     for (let index = 0; index < 20; index++) {
       const reopened = await getOfflineMedia("saved/pdf");
       expect(reopened).not.toBeNull();
-      const contents = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(reader.error);
-        reader.readAsText(reopened!);
-      });
+      if (!reopened) throw new Error("Saved PDF was missing");
+      const contents = await readBlobText(reopened);
       expect(contents).toBe(await pdf.text());
       expect(reopened?.type).toBe("application/pdf");
     }
     expect(fetch).not.toHaveBeenCalled();
     await removeOfflineMedia("saved/pdf");
     expect(await getOfflineMedia("saved/pdf")).toBeNull();
+  });
+
+  it("reads both Node and browser test Blobs without crossing FileReader realms", async () => {
+    expect(await readBlobText(new NodeBlob(["node pdf"]) as unknown as Blob)).toBe("node pdf");
+    expect(await readBlobText(new Blob(["browser pdf"]))).toBe("browser pdf");
   });
 
   it("loads only saved IDs at startup, not PDF bodies", async () => {

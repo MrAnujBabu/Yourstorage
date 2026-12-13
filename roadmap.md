@@ -2,15 +2,18 @@
 
 ## Offline-first skills and baseline verification (13 December 2026)
 
-- [ ] Fix screenshot's contradictory Channels status: use shared live connection labels and clear only the stale reconnect error on a new connected event, keeping retry-write precautions and all transport logic unchanged.
+- [x] Fixed screenshot's contradictory Channels/Upload status with shared live labels. A fresh connected event clears only a recorded reconnect warning and retains write-retry precautions; mocked integration test verifies no replay. Original phone reconnect still needs device/account verification.
 - [x] Saved the user's standing prohibition: personal API key, Telegram API ID, API Hash and mobile number never go to GitHub source, logs or secrets. Tests use fictitious fixtures only.
 - [x] Explained authorized Telegram access, automatic device-saved reconnect versus passphrase unlock, data deletion and possible provider expiry/revocation; reconnect behavior unchanged.
-- [ ] Add and verify explicit Refresh app in Settings: save catalog before reload, preserve offline copies and saved login, disable during active work or unsaved downloads. Telegram refresh/reconnect implementation remains unchanged.
-- [ ] Apply the selected offline/deep-link/audit skills to this scoped review; verify saved offline PDFs are checked before expired session-selected local files. No new URL scheme or website association without an explicit link requirement.
-- [ ] Restore the four uploaded skills using the safer project-adapted copies; deduplicate the two identical offline archives and preserve no-backend, Telegram and baseline-limit rules.
-- [ ] Add and run baseline regressions for explicit offline media, ID-only startup, 100 MiB/item and 500 MiB total, bounded reading memory and native copy cleanup; exercise saved PDF reopen after refresh without network.
-- [ ] Add user-approved Save offline copy / Remove offline copy to PDF menus; reuse bounded existing reads and explicit Cache Storage without opening a viewer or changing Telegram refresh logic.
+- [x] Added Settings Refresh app: saves catalog before reload and disables during active work/unsaved downloads. Storage failure and active-transfer tests pass; packaged browser check verifies offline copy survives refresh. Telegram refresh/reconnect implementation unchanged.
+- [x] Used selected offline/deep-link/audit skills for scoped review. Saved PDFs now take priority over expired session-selected files; regression passes. No new URL schemes, backend, website associations or Vite changes.
+- [x] Deduplicated identical offline archives and activated the four safer project-adapted skills. User later removed those workspace skills; do not silently re-add. Project copies remain saved under .agents/skills.
+- [x] All 282 tests pass, including 20 repeat offline reads, ID-only startup, unchanged 100 MiB/item and 500 MiB total budgets, 3 items/100 MiB reading memory and native-copy cleanup. At 1280×1800 and 411×721 packaged pages passed save, Refresh app, byte-identical PDF reopen and removal with every external request blocked. These checks do not measure physical Android RAM or render native PDF tools.
+- [x] Added explicit Save offline copy / Remove offline copy to PDF menus without opening a viewer during saving. Fresh APK web packaging succeeds with 22 icons.
 - [ ] Actual APK heavy-use, native PDF hand-off and device-memory stability require a phone; never promise zero crashes from browser/unit tests.
+- [x] Delivered 12 source/test/documentation files to GitHub main as b4de6c5 without force; no personal Telegram credentials included. Replacement Android APK workflow 49062682281 (version 5) started. Installed APKs do not update themselves.
+- [x] Checked version 5: failed before packaging in offline-baseline.test.ts because GitHub Response returns a Node Blob not accepted by jsdom FileReader. Test reader now supports both realms with a regression; no app/Telegram changes needed.
+- [ ] Deliver the Blob test compatibility correction and verify the replacement APK workflow/artifact; original phone reconnect and native reader checks remain device/account-dependent.
 
 ## Website unpublished / APK independence check (13 December 2026)
 
