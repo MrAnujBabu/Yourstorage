@@ -4,3 +4,4 @@
 - Save catalog before explicit Settings refresh and disable it during active work or unsaved downloads, so refreshing never silently discards a transfer result.
 - Use shared Telegram connection labels across screens and clear only a recorded reconnect warning on a fresh connected event; retain write-retry precautions without replaying transfers.
 - Use TelegramMessageAnchor for all message-opening actions; it preserves normal website links but explicitly launches Telegram inside Android, without downloading or uploading media.
+- Offer Open with only for native PDF menus after hydration; normal open and ready retry respect Android defaults, and explicit selection never changes website behavior.

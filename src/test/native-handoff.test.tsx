@@ -29,13 +29,18 @@ function android() {
   (window as unknown as { Capacitor: unknown }).Capacitor = { isNativePlatform: () => true };
 }
 describe("bounded Android file hand-off", () => {
-  it("writes sequential small chunks, verifies bytes, and opens the installed-reader chooser", async () => {
+  it("writes sequential small chunks and uses Android's default-aware PDF resolver", async () => {
     const blob = new Blob([new Uint8Array(DEVICE_WRITE_CHUNK * 2 + 7)]);
     native.stat.mockResolvedValue({ size: blob.size });
     await openOnDevice(blob, "pdf", "notes");
     expect(native.writeFile).toHaveBeenCalledWith({ path: "opened/notes.pdf", directory: "CACHE", data: "", recursive: true });
     expect(native.appendFile).toHaveBeenCalledTimes(3);
     for (const [options] of native.appendFile.mock.calls) expect(options.data.length).toBeLessThanOrEqual(DEVICE_WRITE_CHUNK / 3 * 4);
+    expect(native.open).toHaveBeenCalledWith({ filePath: "file:///cache/opened/notes.pdf", contentType: "application/pdf", openWithDefault: true });
+  });
+  it("explicit Open with bypasses the existing default and offers the reader chooser", async () => {
+    native.stat.mockResolvedValue({ size: 4 });
+    await openOnDevice(new Blob(["%PDF"]), "pdf", "notes.pdf", true);
     expect(native.open).toHaveBeenCalledWith({ filePath: "file:///cache/opened/notes.pdf", contentType: "application/pdf", openWithDefault: false });
   });
   it("removes incomplete temporary copies without opening a viewer", async () => {

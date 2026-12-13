@@ -1281,6 +1281,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     forLovableChat = false,
     inAppPreview = false,
     saveOffline = false,
+    forceChooser = false,
   ) {
     setError("");
     setNotice("");
@@ -1333,7 +1334,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       (item.kind === "pdf" || item.kind === "image")
     ) {
       try {
-        mediaTab = reserveMediaTab();
+        mediaTab = reserveMediaTab(forceChooser);
       } catch {
         // The download can still finish; a fresh Open file tap will be offered afterward.
       }
@@ -1342,7 +1343,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
     try {
       const saveHandle = saveHandlePromise ? await saveHandlePromise : null;
       if (!saveOffline && !download && !inAppPreview && !deferredPdf && (item.kind === "pdf" || item.kind === "image")) {
-        mediaTab = reserveMediaTab();
+        mediaTab = reserveMediaTab(forceChooser);
       }
       let blob: Blob | null = mediaMemory.current.get(item.id);
       const record = localFiles.find((file) => file.id === item.localId);
@@ -1463,7 +1464,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
           }
         } else {
           let opened = false;
-          if (deferredPdf) opened = showReadyPdf(item, blob);
+          if (deferredPdf) opened = showReadyPdf(item, blob, forceChooser);
           if (mediaTab && item.remote && (item.kind === "pdf" || item.kind === "image")) {
             try {
               mediaTab.show(blob, item.kind, item.name);
@@ -1479,7 +1480,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
           setPendingDownload({ blob, filename: item.name, forLovableChat, item, opened, saved: false });
         }
       } else if (deferredPdf) {
-        showReadyPdf(item, blob);
+        showReadyPdf(item, blob, forceChooser);
       } else if (mediaTab && (item.kind === "pdf" || item.kind === "image")) {
         mediaTab.show(blob, item.kind, item.name);
         setNotice("Opened in a new tab.");
@@ -1495,12 +1496,12 @@ export function StudyHub({ children }: { children?: ReactNode }) {
       setBusy("");
     }
   }
-  function showReadyPdf(item: StudyItem, blob: Blob): boolean {
+  function showReadyPdf(item: StudyItem, blob: Blob, forceChooser = false): boolean {
     // Native browser PDF tools are intentional; never substitute the in-app reader.
     // If the async open is blocked, retain ready bytes for a fresh user gesture.
     let tab: ReturnType<typeof reserveMediaTab> | null = null;
     try {
-      tab = reserveMediaTab();
+      tab = reserveMediaTab(forceChooser);
       tab.show(blob, "pdf", item.name);
       setPdfOpening(isNativeApp() ? { id: item.id, percent: 100, ready: blob } : null);
       setNotice(isNativeApp() ? "Choose a PDF reader on your phone. If it does not open, tap Open PDF to retry." : "Opened in a new tab.");
@@ -1779,6 +1780,7 @@ export function StudyHub({ children }: { children?: ReactNode }) {
                     )
                   }
                   onOpen={() => void openItem(item)}
+                  {...(ready && isNativeApp() && item.kind === "pdf" ? { onOpenWith: () => void openItem(item, false, false, false, false, true) } : {})}
                   onPreview={() => void openItem(item, false, false, true)}
                   onDownload={() => void openItem(item, true)}
                   onOffline={() => {

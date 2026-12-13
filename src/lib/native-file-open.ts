@@ -73,6 +73,7 @@ export async function openOnDevice(
   blob: Blob,
   kind: "pdf" | "image",
   filename: string,
+  forceChooser = false,
 ): Promise<void> {
   if (opening) throw new Error("A file is already opening. Please wait.");
   opening = true;
@@ -110,7 +111,7 @@ export async function openOnDevice(
     throw new Error("Could not copy the file. Check device storage and try again.");
   }
   const { uri } = await Filesystem.getUri({ path, directory: Directory.Cache });
-  await FileOpener.open({ filePath: uri, contentType: type, openWithDefault: false });
+  await FileOpener.open({ filePath: uri, contentType: type, openWithDefault: !forceChooser });
   } finally {
     opening = false;
   }

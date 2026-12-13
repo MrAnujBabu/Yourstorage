@@ -1,12 +1,12 @@
 import { NATIVE_OPEN_ERROR, isNativeApp, openOnDevice } from "@/lib/native-file-open";
 
 /** Reserve synchronously during the click, before local reads or Telegram requests. */
-export function reserveMediaTab() {
+export function reserveMediaTab(forceChooser = false) {
   // The Android app has no browser tab: ready bytes go to the phone's own viewer apps.
   if (isNativeApp()) {
     return {
       show(blob: Blob, kind: "pdf" | "image", filename: string) {
-        void openOnDevice(blob, kind, filename).catch(() => {
+        void openOnDevice(blob, kind, filename, forceChooser).catch(() => {
           window.dispatchEvent(new CustomEvent(NATIVE_OPEN_ERROR, { detail: { blob, kind, filename } }));
         });
       },

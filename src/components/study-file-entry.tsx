@@ -56,6 +56,7 @@ export function StudyFileEntry({
   onOpenReady,
   onCancelOpening,
   onOffline,
+  onOpenWith,
 }: {
   item: StudyItem;
   offline: boolean;
@@ -83,6 +84,7 @@ export function StudyFileEntry({
   onOpenReady?: () => void;
   onCancelOpening?: () => void;
   onOffline?: () => void;
+  onOpenWith?: () => void;
 }) {
   const telegramLink = telegramMessageLink(item.remote);
   const telegramPdfShortcut = telegramPdfQuickOpen(item);
@@ -215,6 +217,9 @@ export function StudyFileEntry({
                   </TelegramMessageAnchor>
                 </DropdownMenuItem>
               )}
+              {onOpenWith && item.kind === "pdf" && <DropdownMenuItem onSelect={onOpenWith} disabled={disabled} className="gap-3 py-2.5">
+                <ExternalLink />Open with…
+              </DropdownMenuItem>}
               <DropdownMenuItem onSelect={onOrganize} className="gap-3 py-2.5">
                 <FolderPlus />
                 {onMoveTo ? "File details & notes" : "Add to collection"}

@@ -1,12 +1,21 @@
 # Study library
 
+## Remix next step (13 December 2026)
+
+- [x] Confirmed remix retained native PDF/Open with/default-reader and Telegram shortcut source; fresh 296/296 tests pass. Existing content routes have app-specific head metadata.
+- [ ] Deliver the latest default-reader/Open with correction to the original GitHub APK workflow; run 7 contains the earlier forced-chooser version, not this latest correction.
+- [ ] Import the user's catalog and regrant file permissions/sign in on the new origin; needs user's files/device/account. Validate the rebuilt APK offline, default-reader selection and Telegram shortcut on the phone before calling the crash resolved.
+
 ## Native opening and Telegram redirects (13 December 2026)
+
+- [x] User requested explicit PDF Open with and default reader selection. Normal opens use Android's default-aware ACTION_VIEW; native-only PDF menu Open with forces chooser without overwriting defaults. 296/296 tests pass. Default choice/Always UI is owned by Android, not copied into app storage.
 
 - [x] Reviewed uploaded screenshot and 7.5-second recording: PDF progress appears (43% sampled), then Android shows “Studywithanuj keeps stopping”; exact native cause cannot be established without phone crash log.
 - [x] Replaced native file-copy local-server dependency with sequential 384 KiB filesystem writes, byte-count verification, incomplete-copy cleanup and simultaneous hand-off guard. Installed-reader chooser and ready PDF retry retain existing offline/cache limits.
 - [x] All four validated Telegram message-opening surfaces use Android AppLauncher with tg://resolve/privatepost, no WebView/browser fallback; website/copy HTTPS links unchanged. No MTProto login or transfer changes.
 - [x] 295/295 tests pass, including bounded native writes, chooser, incomplete-copy cleanup, concurrency guard, valid/invalid Telegram links and unavailable-app error. Running web preview passed PDF/offline save/reload on 1280×1800 and 411×721. Fresh APK web bundle includes 22 icons.
-- [ ] Deliver corrected APK through GitHub and verify workflow/artifact; actual Android crash, reader chooser and Telegram hand-off remain phone-dependent.
+- [x] Delivered 14 source/config/test/documentation files to GitHub as 4fae45a without force; Android APK run 7 (49064214961) started. No signing or personal credential changes.
+- [ ] Verify run 7 completion/artifact; actual Android crash, reader chooser and Telegram hand-off remain phone-dependent.
 - [ ] Actual crash resolution, external reader and Telegram app hand-off require phone verification; user has no crash log, so exact native crash cause remains unknown.
 
 ## Offline-first skills and baseline verification (13 December 2026)
