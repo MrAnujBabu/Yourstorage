@@ -112,6 +112,8 @@ spacePickerQuery: string;
 setSpacePickerQuery: Dispatch<SetStateAction<string>>;
 spacePickerSelected: string[];
 setSpacePickerSelected: Dispatch<SetStateAction<string[]>>;
+spacePickerFolder: string;
+setSpacePickerFolder: Dispatch<SetStateAction<string>>;
 error: string;
 setError: Dispatch<SetStateAction<string>>;
 interruptedWarning: RefObject<boolean>;

@@ -245,7 +245,7 @@ export function renderSection4(ctx: Context) { return (<>
                 ))}
               </select>
               <Button variant="outline" size="sm" onClick={ctx.addSelectionToMySpace}><FolderPlus />Add to My Space</Button>
-              <span className="flex items-center gap-2"><input aria-label="Tag for selected files" className={`${field} max-w-40`} placeholder="Tag" value={ctx.bulkTag} maxLength={40} onChange={(event) => ctx.setBulkTag(event.target.value)} /><Button variant="outline" size="sm" disabled={!ctx.bulkTag.trim()} onClick={() => ctx.tagSelected(ctx.selected)}>Add tag</Button></span>
+              <span className="flex items-center gap-2"><input aria-label="Tag for selected files" className={`${field} max-w-40`} placeholder="Tag" value={ctx.bulkTag} maxLength={40} onChange={(event) => ctx.setBulkTag(event.target.value)} /><Button variant="outline" size="sm" disabled={!ctx.bulkTag.trim()} onClick={() => ctx.tagSelected(ctx.selected)}>Add group tag</Button></span>
               <Button variant="ghost" size="sm" onClick={() => ctx.setSelected([])}>
                 Clear selection
               </Button>

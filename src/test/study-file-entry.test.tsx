@@ -22,7 +22,8 @@ function renderEntry(overrides: Partial<StudyItem> = {}, offline = false, grid =
     ...overrides,
   };
 
-  return render(
+  const onSelect = vi.fn();
+  const view = render(
     <StudyFileEntry
       item={item}
       grid={grid}
@@ -32,7 +33,7 @@ function renderEntry(overrides: Partial<StudyItem> = {}, offline = false, grid =
       draggable={false}
       canUp={false}
       canDown={false}
-      onSelect={vi.fn()}
+      onSelect={onSelect}
       onOpen={vi.fn()}
       onPreview={vi.fn()}
       onDownload={vi.fn()}
@@ -47,7 +48,18 @@ function renderEntry(overrides: Partial<StudyItem> = {}, offline = false, grid =
       onDrop={vi.fn()}
     />,
   );
+  return { ...view, onSelect };
 }
+
+describe("File selection", () => {
+  it.each([true, false])("selects a file directly in %s view without opening the long menu", (grid) => {
+    const view = renderEntry({}, false, grid);
+    const select = screen.getByRole("button", { name: "Select Plant respiration.pdf" });
+    expect(select).toHaveAttribute("aria-pressed", "false");
+    select.click();
+    expect(view.onSelect).toHaveBeenCalledOnce();
+  });
+});
 
 describe("Telegram PDF shortcuts in file cards", () => {
   it("shows the supplied outline icon through 100 MiB with a direct Telegram link", () => {

@@ -313,16 +313,19 @@ export function addItemsToMySpace(
   catalog: StudyCatalog,
   itemIds: string[],
   newGeneralFolderId: string,
+  destinationFolderId = "",
 ): StudyCatalog {
   const selectedIds = new Set(itemIds);
   const selectedItems = catalog.items.filter((item) => selectedIds.has(item.id));
   if (!selectedItems.length) return catalog;
+  if (destinationFolderId && !catalog.folders.some((folder) => folder.id === destinationFolderId))
+    throw new Error("Choose an available destination folder.");
 
   const spaceFolders = mySpaceFolderIds(catalog);
   const existingGeneral = catalog.folders.find(
     (folder) => folder.name.trim().toLowerCase() === "general" && spaceFolders.has(folder.id),
   );
-  const needsGeneral = selectedItems.some((item) => !item.folderId);
+  const needsGeneral = !destinationFolderId && selectedItems.some((item) => !item.folderId);
   const generalId = existingGeneral?.id ?? (needsGeneral ? newGeneralFolderId : "");
   const createGeneral = needsGeneral && !existingGeneral;
   if (createGeneral && catalog.folders.some((folder) => folder.id === newGeneralFolderId))
@@ -335,7 +338,7 @@ export function addItemsToMySpace(
       : catalog.folders,
     items: catalog.items.map((item) =>
       selectedIds.has(item.id)
-        ? { ...item, inMySpace: true, folderId: item.folderId || generalId }
+        ? { ...item, inMySpace: true, folderId: destinationFolderId || item.folderId || generalId }
         : item,
     ),
   };

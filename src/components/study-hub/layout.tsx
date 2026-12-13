@@ -242,8 +242,12 @@ const { pdfOpening, editing, pendingDownload, largeItem } = ctx;
             <DialogTitle>Add to My Space</DialogTitle>
             <DialogDescription>Select files from My Library. Your originals stay unchanged.</DialogDescription>
           </div>
+          <label className="block shrink-0 text-sm">Destination folder<select aria-label="My Space destination folder" className={`${field} mt-2 rounded-xl`} value={ctx.spacePickerFolder} onChange={(event) => ctx.setSpacePickerFolder(event.target.value)}>
+            <option value="">Keep current folder (General if unfiled)</option>
+            {ctx.catalog.folders.map((entry) => <option key={entry.id} value={entry.id}>{ctx.folderPath(entry.id)}</option>)}
+          </select></label>
           <label className="block shrink-0 text-sm">Search My Library<input aria-label="Search items to add to My Space" className={`${field} mt-2 rounded-xl`} value={ctx.spacePickerQuery} onChange={(event) => ctx.setSpacePickerQuery(event.target.value)} placeholder="Search files, notes, or channels" /></label>
-          <div className="max-h-[45dvh] min-h-24 overflow-y-auto rounded-xl border border-border" aria-label="Library items available to add">
+          <div className="max-h-[35dvh] min-h-24 overflow-y-auto rounded-xl border border-border" aria-label="Library items available to add">
             {ctx.spacePickerCandidates.length ? ctx.spacePickerCandidates.map((item) => <label aria-label={item.name} key={item.id} className="flex cursor-pointer items-center gap-3 border-b border-border p-3 last:border-b-0">
               <input type="checkbox" className="size-4 accent-primary" checked={ctx.spacePickerSelected.includes(item.id)} onChange={(event) => ctx.setSpacePickerSelected((ids) => event.target.checked ? [...new Set([...ids, item.id])] : ids.filter((id) => id !== item.id))} />
               <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{item.name}</span><span className="block text-xs text-muted-foreground">{item.kind.toUpperCase()} · {formatBytes(item.size)}{item.remote ? ` · ${item.remote.channel}` : " · Local file"}</span></span>
