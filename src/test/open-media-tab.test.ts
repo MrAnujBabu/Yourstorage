@@ -8,8 +8,8 @@ describe("Direct media tabs", () => {
     vi.useFakeTimers();
     const replace = vi.fn();
     const tab = { opener: window, document: { title: "", body: { textContent: "" } }, location: { replace }, closed: false, close: vi.fn() };
-    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
-    const create = vi.fn((_blob: Blob) => "blob:pdf");
+    vi.stubGlobal("open", vi.fn(() => tab));
+    const create = vi.fn<(blob: Blob) => string>(() => "blob:pdf");
     const revoke = vi.fn();
     vi.stubGlobal("URL", { createObjectURL: create, revokeObjectURL: revoke });
     const reserved = reserveMediaTab();
@@ -34,12 +34,12 @@ describe("Direct media tabs", () => {
   it("opens image bytes directly and closes the reserved tab on cancellation", () => {
     vi.useFakeTimers();
     const tab = { opener: window, document: { title: "", body: { textContent: "" } }, location: { replace: vi.fn() }, closed: false, close: vi.fn() };
-    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
-    const create = vi.fn((_blob: Blob) => "blob:image");
+    vi.stubGlobal("open", vi.fn(() => tab));
+    const create = vi.fn<(blob: Blob) => string>(() => "blob:image");
     vi.stubGlobal("URL", { createObjectURL: create, revokeObjectURL: vi.fn() });
     const reserved = reserveMediaTab();
     reserved.show(new Blob(["image"]), "image", "photo.png");
-    expect(create.mock.calls[0]?.[0].type).toBe("image/png");
+    expect(create.mock.calls[0]?.[0]?.type).toBe("image/png");
     expect(tab.location.replace).toHaveBeenCalledWith("blob:image");
     reserved.close();
     expect(tab.close).toHaveBeenCalledOnce();
@@ -48,7 +48,7 @@ describe("Direct media tabs", () => {
   it("releases bytes and polling immediately on explicit close, even when closed is not updated yet", () => {
     vi.useFakeTimers();
     const tab = { opener: null, document: { title: "", body: { textContent: "" } }, location: { replace: vi.fn() }, closed: false, close: vi.fn() };
-    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    vi.stubGlobal("open", vi.fn(() => tab));
     const revoke = vi.fn();
     vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:closing"), revokeObjectURL: revoke });
     const reserved = reserveMediaTab();
@@ -62,7 +62,7 @@ describe("Direct media tabs", () => {
   it("releases replaced bytes while preserving the current reader until it closes", () => {
     vi.useFakeTimers();
     const tab = { opener: null, document: { title: "", body: { textContent: "" } }, location: { replace: vi.fn() }, closed: false, close: vi.fn() };
-    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    vi.stubGlobal("open", vi.fn(() => tab));
     const revoke = vi.fn();
     vi.stubGlobal("URL", { createObjectURL: vi.fn().mockReturnValueOnce("blob:first").mockReturnValueOnce("blob:second"), revokeObjectURL: revoke });
     const reserved = reserveMediaTab();
@@ -81,7 +81,7 @@ describe("Direct media tabs", () => {
   it("releases a failed navigation's bytes without starting polling", () => {
     vi.useFakeTimers();
     const tab = { opener: null, document: { title: "", body: { textContent: "" } }, location: { replace: vi.fn(() => { throw new Error("Navigation failed"); }) }, closed: false, close: vi.fn() };
-    vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    vi.stubGlobal("open", vi.fn(() => tab));
     const revoke = vi.fn();
     vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:failed"), revokeObjectURL: revoke });
     const reserved = reserveMediaTab();

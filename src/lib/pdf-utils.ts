@@ -60,7 +60,7 @@ export function filterAndSortPdfs(
       )
     : [...files];
 
-  return filtered.sort((left, right) => {
+  return filtered.toSorted((left, right) => {
     if (sort === "largest") {
       return right.size - left.size || left.name.localeCompare(right.name);
     }

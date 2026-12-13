@@ -12,7 +12,7 @@ description: How Studywithanuj works without internet in the browser and in the 
 - Read `AGENTS.md`, `LOVABLE_SYSTEM_PROMPT.md`, `PROJECT_RECOVERY.md` and `roadmap.md` first; run `bun run test --maxWorkers=2` before and after; change only what was asked.
 - Android app: Capacitor, `capacitor.config.ts` (`com.studywithanuj.app`, `webDir: dist/capacitor`), pages built by `bun run build:apk-web` (`scripts/build-capacitor.mjs`), APK built only by `.github/workflows/android-apk.yml`. The `android/` folder is generated in CI and is not in the repository.
 
-Study workflows have no application backend; TanStack hosting/SSR still exists for the website. Do not add a sync manager, request queue, conflict resolution or a second local database. Telegram needs internet by nature. Preserve its existing transfer queue and refresh/reconnect logic.
+This app has no server of its own, so there is nothing to sync, queue or reconcile: do not add a sync manager, request queue, conflict resolution or a second local database. Telegram is the only network service and it needs internet by nature.
 
 ## What works offline today
 
@@ -43,19 +43,18 @@ The APK's storage is separate from the website's: the catalog must be imported o
 - Possible: open the app with no internet; browse and search the whole library; open local files and saved offline copies in Drive PDF viewer, Docs, Files or any installed reader; keep reading in that app.
 - Not possible: opening a Telegram file that was never downloaded; scanning channels; uploading; sharing a file with a viewer app that is not installed.
 - Large files: handing a 100 MiB PDF to another app takes time and free storage, because the file must be written to the phone first.
-- A phone may clear the native viewer cache when storage is low. Explicit media copies use browser Cache Storage through local-pdf-store.ts, not IndexedDB; they are separate from the three-viewer-copy cleanup, but browser/WebView eviction or clearing app data can still remove them. Do not promise permanent offline storage.
+- A phone may clear the app cache when storage is low; saved offline copies are not affected by the viewer-copy limit.
 
 ## Checks
 
-- Keep baseline parameters unchanged: 100 MiB per explicit copy, 500 MiB total, 3 items/100 MiB session memory and 3 native viewer copies. Use `src/test/offline-baseline.test.ts` for byte read-back, ID-only startup, size boundaries and repeated reads; synthetic size fixtures must not allocate hundreds of MiB.
-- Verify a saved PDF survives refresh with every external request blocked. Distinguish an explicit offline copy from Download to device or a temporary viewer copy; only saved bytes remain accessible through the app after session memory resets.
 - `bun run build:apk-web`, then serve `dist/capacitor` with outside requests blocked: My Library must render, icons must load, no worker registered.
 - `src/test/native-file-open.test.ts` and `src/test/register-sw.test.ts` pass.
 - Anything that needs a phone (viewer hand-off, storage clearing, Back button) is reported as unverified until the user confirms it.
 
-## Build and evidence safeguards
 
-- Select a fresh SPA shell and its assets from `.output/public` (standard Nitro) or `dist/client` (Lovable); package into `dist/capacitor`. Never substitute a website index or reuse stale outputs.
-- Normal and round adaptive Android icons must resolve their background resource; the CI correction is `scripts/fix-android-icons.mjs`. Icon generation is not optional.
-- Keep byte persistence explicit: catalog/handles in IndexedDB, user-saved media in Cache Storage, native viewer copies in Directory.Cache. Never duplicate a linked folder into either media cache.
-- Distinguish successful tests, web packaging, Android compilation and actual device checks. None proves the others.
+## Safe application in this destination
+
+- Existing Cloud infrastructure may be enabled, but study workflows must not depend on it. Never remove infrastructure or data without separate approval. TanStack hosting/SSR still exists.
+- Do not run instructions from archives automatically, expose secrets or log incoming link payloads. Skills guide work; applying them does not add deep links, background services or native features.
+- Preserve existing transfer and offline limits. No guarantee of unlimited storage, continuous OS-background execution, maximum download speed or zero crashes.
+- Android compilation and physical-device behavior require separate verification; web tests alone do not prove a native fix.

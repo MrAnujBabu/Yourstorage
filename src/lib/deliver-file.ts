@@ -18,7 +18,7 @@ export async function deliverFile(blob: Blob, filename: string): Promise<void> {
       await navigator.share({ files: [file], title: filename });
       return;
     } catch (error) {
-      if ((error as DOMException).name === "AbortError") return;
+      if ((error instanceof DOMException ? error.name : "") === "AbortError") return;
     }
   }
   downloadBlob(blob, filename);

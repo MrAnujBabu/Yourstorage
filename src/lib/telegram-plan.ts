@@ -22,7 +22,7 @@ function compareNaturally(left: string, right: string): number {
 }
 
 export function arrangePdfsForTransfer(files: PdfRecord[]): PdfRecord[] {
-  return [...files].sort((left, right) => {
+  return [...files].toSorted((left, right) => {
     return (
       compareNaturally(left.rootName, right.rootName) ||
       compareNaturally(left.relativePath, right.relativePath)
@@ -76,15 +76,7 @@ export function createTelegramPlan(
 }
 
 export function createTelegramManifest(plan: TelegramPlan, createdAt: string) {
-  function manifestFile(file: PdfRecord) {
-    return {
-      name: file.name,
-      rootName: file.rootName,
-      relativePath: file.relativePath,
-      size: file.size,
-      lastModified: file.lastModified,
-    };
-  }
+  
 
   return {
     version: 1,
@@ -97,8 +89,18 @@ export function createTelegramManifest(plan: TelegramPlan, createdAt: string) {
     batches: plan.batches.map((batch) => ({
       number: batch.number,
       totalBytes: batch.totalBytes,
-      files: batch.files.map(manifestFile),
+      files: batch.files.map(scopedManifestFile9),
     })),
-    oversizedFiles: plan.oversizedFiles.map(manifestFile),
+    oversizedFiles: plan.oversizedFiles.map(scopedManifestFile9),
   };
 }
+
+function scopedManifestFile9(file: PdfRecord) {
+    return {
+      name: file.name,
+      rootName: file.rootName,
+      relativePath: file.relativePath,
+      size: file.size,
+      lastModified: file.lastModified,
+    };
+  }

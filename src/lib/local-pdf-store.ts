@@ -1,13 +1,8 @@
+import { isRecord } from "@/lib/value-guards";
 import { validatePdfReader, type PdfReaderChoice } from "@/lib/pdf-reader-preference";
 import { isPdfName, type PdfFolder, type PdfRecord } from "@/lib/pdf-utils";
 import { catalogSchema, emptyCatalog, mediaKind, type StudyCatalog } from "@/lib/study-library";
-import {
-  deviceVaultSchema,
-  isDeviceKey,
-  vaultSchema,
-  type DeviceSession,
-  type SessionVault,
-} from "@/lib/session-vault";
+import { deviceVaultSchema, isDeviceKey, vaultSchema, type DeviceSession, type SessionVault } from "@/lib/session-vault";
 import { backupStateSchema, emptyBackupState, type BackupState } from "@/lib/workspace-backup";
 
 const DATABASE_NAME = "pdf-receiver-local";
@@ -45,16 +40,9 @@ interface StoredSnapshot extends LibrarySnapshot {
   id: typeof SNAPSHOT_ID;
 }
 
-type PermissionCapableHandle = FileSystemHandle & {
-  queryPermission?: (descriptor: { mode: "read" }) => Promise<PermissionState>;
-  requestPermission?: (descriptor: { mode: "read" }) => Promise<PermissionState>;
-};
-
 type IterableDirectoryHandle = FileSystemDirectoryHandle & {
   values: () => AsyncIterableIterator<FileSystemHandle>;
 };
-
-type DirectoryPicker = (options: { mode: "read" }) => Promise<FileSystemDirectoryHandle>;
 
 function createLocalId(): string {
   return globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}`;
@@ -65,13 +53,13 @@ export function supportsDirectoryPicker(): boolean {
   // showDirectoryPicker is rejected by browsers when the app is inside a cross-origin preview frame.
   if (window.self !== window.top) return false;
   return (
-    typeof (window as unknown as { showDirectoryPicker?: DirectoryPicker }).showDirectoryPicker ===
+    typeof window.showDirectoryPicker ===
     "function"
   );
 }
 
 export async function ensureReadPermission(handle: FileSystemHandle): Promise<boolean> {
-  const permissionHandle = handle as PermissionCapableHandle;
+  const permissionHandle = handle;
   if (!permissionHandle.queryPermission || !permissionHandle.requestPermission) {
     return true;
   }
@@ -89,7 +77,7 @@ export async function ensureReadPermission(handle: FileSystemHandle): Promise<bo
 export async function foldersNeedingAccess(folders: PdfFolder[]): Promise<string[]> {
   const waiting: string[] = [];
   for (const folder of folders) {
-    const handle = folder.handle as PermissionCapableHandle | undefined;
+    const handle = folder.handle;
     if (!handle?.queryPermission) continue;
     try {
       if ((await handle.queryPermission({ mode: "read" })) === "prompt") waiting.push(folder.id);
@@ -139,9 +127,9 @@ export async function scanDirectory(
       entries += 1;
 
       if (entry.kind === "directory") {
-        await walk(entry as FileSystemDirectoryHandle, [...parentPath, entry.name]);
+        await walk(entry, [...parentPath, entry.name]);
       } else if (includeMedia ? mediaKind(entry.name) !== null : isPdfName(entry.name)) {
-        const fileHandle = entry as FileSystemFileHandle;
+        const fileHandle = entry;
         // getFile() exposes local metadata and a disk-backed File. No bytes are sent anywhere.
         const file = await fileHandle.getFile();
         const relativePath = [...parentPath, entry.name].join("/");
@@ -175,8 +163,8 @@ export async function pickPdfFolder(
     throw new Error("Folder linking is not supported in this browser.");
   }
 
-  const picker = (window as unknown as { showDirectoryPicker: DirectoryPicker })
-    .showDirectoryPicker;
+  const picker = window.showDirectoryPicker;
+  if (!picker) throw new Error("Folder linking is not supported in this browser.");
   const handle = await picker.call(window, { mode: "read" });
   const rootId = createLocalId();
   const files = await scanDirectory(handle, rootId, onProgress, includeMedia);
@@ -249,11 +237,11 @@ export async function loadStudyCatalog(): Promise<StudyCatalog> {
         .transaction(STORE_NAME, "readonly")
         .objectStore(STORE_NAME)
         .get("study-catalog");
-      request.onsuccess = () => {
+      request.addEventListener("success", () => {
         const parsed = catalogSchema.safeParse(request.result?.catalog);
         resolve(parsed.success ? parsed.data : emptyCatalog());
-      };
-      request.onerror = () => reject(new Error("Could not restore study folders."));
+      });
+      request.addEventListener("error", () => reject(new Error("Could not restore study folders.")));
     });
   } finally {
     database.close();
@@ -266,10 +254,11 @@ export async function saveStudyCatalog(catalog: StudyCatalog): Promise<void> {
   try {
     await new Promise<void>((resolve, reject) => {
       const transaction = database.transaction(STORE_NAME, "readwrite");
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () =>
-        reject(new Error("Could not save study folders. Export your catalog as a backup."));
-      transaction.onabort = transaction.onerror;
+      transaction.addEventListener("complete", () => resolve());
+      transaction.addEventListener("error", () =>
+        reject(new Error("Could not save study folders. Export your catalog as a backup.")));
+      transaction.addEventListener("abort", () =>
+        reject(new Error("Could not save study folders. Export your catalog as a backup.")));
       transaction.objectStore(STORE_NAME).put({ id: "study-catalog", catalog: safe });
     });
   } finally {
@@ -288,8 +277,8 @@ export function canSaveMediaToDisk(): boolean {
 }
 
 export function requestMediaSaveHandle(name: string): Promise<FileSystemFileHandle> {
-  type SavePicker = (options: { suggestedName: string }) => Promise<FileSystemFileHandle>;
-  const picker = (window as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
+  
+  const picker = window.showSaveFilePicker;
   if (!picker)
     throw new Error("This browser cannot choose a save location. Use the save button after the download finishes.");
   return picker.call(window, { suggestedName: name });
@@ -320,11 +309,11 @@ export async function loadTelegramVault(): Promise<SessionVault | null> {
         .transaction(STORE_NAME, "readonly")
         .objectStore(STORE_NAME)
         .get("telegram-vault");
-      request.onsuccess = () => {
+      request.addEventListener("success", () => {
         const safe = vaultSchema.safeParse(request.result?.vault);
         resolve(safe.success ? safe.data : null);
-      };
-      request.onerror = () => reject(new Error("Could not read the saved Telegram session."));
+      });
+      request.addEventListener("error", () => reject(new Error("Could not read the saved Telegram session.")));
     });
   } finally {
     database.close();
@@ -338,9 +327,9 @@ export async function saveTelegramVault(vault: SessionVault | null): Promise<voi
       const store = transaction.objectStore(STORE_NAME);
       if (vault) store.put({ id: "telegram-vault", vault: vaultSchema.parse(vault) });
       else store.delete("telegram-vault");
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () =>
-        reject(new Error("Could not save the encrypted Telegram session."));
+      transaction.addEventListener("complete", () => resolve());
+      transaction.addEventListener("error", () =>
+        reject(new Error("Could not save the encrypted Telegram session.")));
     });
   } finally {
     database.close();
@@ -352,8 +341,8 @@ async function readRecord(id: string, failure: string): Promise<Record<string, u
   try {
     return await new Promise((resolve, reject) => {
       const request = database.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(id);
-      request.onsuccess = () => resolve(request.result as Record<string, unknown> | undefined);
-      request.onerror = () => reject(new Error(failure));
+      request.addEventListener("success", () => resolve(isRecord(request.result) ? request.result : undefined));
+      request.addEventListener("error", () => reject(new Error(failure)));
     });
   } finally {
     database.close();
@@ -371,9 +360,9 @@ async function writeRecord(
       const store = transaction.objectStore(STORE_NAME);
       if (value) store.put({ ...value, id });
       else store.delete(id);
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(new Error(failure));
-      transaction.onabort = transaction.onerror;
+      transaction.addEventListener("complete", () => resolve());
+      transaction.addEventListener("error", () => reject(new Error(failure)));
+      transaction.addEventListener("abort", () => reject(new Error(failure)));
     });
   } finally {
     database.close();
@@ -481,7 +470,7 @@ export async function removeOfflineMedia(id: string): Promise<void> {
 /** Reads an already-authorized local image without showing a permission prompt. */
 export async function getAvailableLocalFile(record: PdfRecord): Promise<File | null> {
   if (record.file) return record.file;
-  const handle = record.handle as PermissionCapableHandle | undefined;
+  const handle = record.handle;
   if (!handle?.queryPermission || (await handle.queryPermission({ mode: "read" })) !== "granted") return null;
   return record.handle ? record.handle.getFile() : null;
 }
@@ -505,16 +494,16 @@ function openDatabase(): Promise<IDBDatabase> {
     }
 
     const request = indexedDB.open(DATABASE_NAME, 1);
-    request.onupgradeneeded = () => {
+    request.addEventListener("upgradeneeded", () => {
       const database = request.result;
       if (!database.objectStoreNames.contains(STORE_NAME)) {
         database.createObjectStore(STORE_NAME, { keyPath: "id" });
       }
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () =>
-      reject(request.error ?? new Error("Could not open local library storage."));
-    request.onblocked = () => reject(new Error("Local library storage is blocked by another tab."));
+    });
+    request.addEventListener("success", () => resolve(request.result));
+    request.addEventListener("error", () =>
+      reject(request.error ?? new Error("Could not open local library storage.")));
+    request.addEventListener("blocked", () => reject(new Error("Local library storage is blocked by another tab.")));
   });
 }
 
@@ -524,15 +513,16 @@ export async function loadLibrary(): Promise<LibrarySnapshot> {
     return await new Promise<LibrarySnapshot>((resolve, reject) => {
       const transaction = database.transaction(STORE_NAME, "readonly");
       const request = transaction.objectStore(STORE_NAME).get(SNAPSHOT_ID);
-      request.onsuccess = () => {
-        const snapshot = request.result as StoredSnapshot | undefined;
+      request.addEventListener("success", () => {
+        const raw: unknown = request.result;
+        const snapshot = isRecord(raw) ? raw : {};
         resolve({
-          folders: snapshot?.folders ?? [],
-          files: snapshot?.files ?? [],
+          folders: Array.isArray(snapshot["folders"]) ? snapshot["folders"].filter(isPdfFolder) : [],
+          files: Array.isArray(snapshot["files"]) ? snapshot["files"].filter(isPdfRecord) : [],
         });
-      };
-      request.onerror = () =>
-        reject(request.error ?? new Error("Could not restore the local library."));
+      });
+      request.addEventListener("error", () =>
+        reject(request.error ?? new Error("Could not restore the local library.")));
     });
   } finally {
     database.close();
@@ -545,8 +535,7 @@ export async function saveLibrary(folders: PdfFolder[], files: PdfRecord[]): Pro
   const directoryFiles = files
     .filter((file) => file.source === "directory" && directoryIds.has(file.rootId))
     .map((file) => {
-      const { file: runtimeFile, ...storableFile } = file;
-      void runtimeFile;
+      const { file: _runtimeFile, ...storableFile } = file;
       return storableFile;
     });
 
@@ -554,11 +543,11 @@ export async function saveLibrary(folders: PdfFolder[], files: PdfRecord[]): Pro
   try {
     const transaction = database.transaction(STORE_NAME, "readwrite");
     const completed = new Promise<void>((resolve, reject) => {
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () =>
-        reject(transaction.error ?? new Error("Could not remember the local library."));
-      transaction.onabort = () =>
-        reject(transaction.error ?? new Error("Could not remember the local library."));
+      transaction.addEventListener("complete", () => resolve());
+      transaction.addEventListener("error", () =>
+        reject(transaction.error ?? new Error("Could not remember the local library.")));
+      transaction.addEventListener("abort", () =>
+        reject(transaction.error ?? new Error("Could not remember the local library.")));
     });
 
     const snapshot: StoredSnapshot = {
@@ -586,3 +575,20 @@ export function savePdfReaderChoice(choice: PdfReaderChoice | null): void {
     window.localStorage.setItem(PDF_READER_KEY, JSON.stringify(valid));
   } else window.localStorage.removeItem(PDF_READER_KEY);
 }
+
+const IMAGE_READER_KEY = "study-image-reader-choice";
+export function loadImageReaderChoice(): PdfReaderChoice | null {
+  if (typeof window === "undefined") return null;
+  try { return validatePdfReader(JSON.parse(window.localStorage.getItem(IMAGE_READER_KEY) ?? "null")); }
+  catch { return null; }
+}
+export function saveImageReaderChoice(choice: PdfReaderChoice | null): void {
+  if (choice) {
+    const valid = validatePdfReader(choice);
+    if (!valid) throw new Error("Choose an installed image viewer.");
+    window.localStorage.setItem(IMAGE_READER_KEY, JSON.stringify(valid));
+  } else window.localStorage.removeItem(IMAGE_READER_KEY);
+}
+
+function isPdfFolder(value: unknown): value is PdfFolder { return isRecord(value) && typeof value["id"] === "string" && typeof value["name"] === "string" && typeof value["addedAt"] === "number" && (value["source"] === "directory" || value["source"] === "session"); }
+function isPdfRecord(value: unknown): value is PdfRecord { return isRecord(value) && typeof value["id"] === "string" && typeof value["rootId"] === "string" && typeof value["rootName"] === "string" && typeof value["name"] === "string" && typeof value["relativePath"] === "string" && typeof value["size"] === "number" && typeof value["lastModified"] === "number" && (value["source"] === "directory" || value["source"] === "session"); }

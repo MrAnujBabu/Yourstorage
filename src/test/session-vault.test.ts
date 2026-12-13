@@ -14,7 +14,7 @@ describe("encrypted Telegram session", () => {
       };
       const vault = await encryptSession(credentials, "synthetic-passphrase");
       const restored = await decryptSession(vault, "synthetic-passphrase");
-      expect(Object.keys(restored).sort()).toEqual(["apiHash", "apiId", "session"]);
+      expect(Object.keys(restored).toSorted()).toEqual(["apiHash", "apiId", "session"]);
       expect(JSON.stringify(restored)).not.toContain(credentials.phone);
     } finally {
       vi.unstubAllGlobals();

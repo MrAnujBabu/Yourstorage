@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  arrangePdfsForTransfer,
-  createTelegramManifest,
-  createTelegramPlan,
-  DEFAULT_TELEGRAM_TARGET_BYTES,
-} from "@/lib/telegram-plan";
+import { arrangePdfsForTransfer, createTelegramManifest, createTelegramPlan, DEFAULT_TELEGRAM_TARGET_BYTES } from "@/lib/telegram-plan";
 import type { PdfRecord } from "@/lib/pdf-utils";
 
 const TWO_GB = 2 * 1024 ** 3;

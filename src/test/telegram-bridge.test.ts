@@ -10,26 +10,24 @@ const transport = vi.hoisted(() => ({
   callback: null as ((event: unknown) => void) | null,
 }));
 vi.mock("telegram", () => {
-  const fail = async () => {
-    throw new Error(providerFailure);
-  };
+  
   return {
     TelegramClient: class {
       connected = true;
       setLogLevel() {}
       getDialogs = provider.getDialogs;
       getInputEntity = provider.getInputEntity;
-      invoke = fail;
-      disconnect = fail;
+      invoke = scopedFail16;
+      disconnect = scopedFail16;
       addEventHandler(callback: (event: unknown) => void) {
         transport.callback = callback;
       }
       removeEventHandler() {}
     },
-    Api: { auth: { LogOut: class {} } },
+    Api: { auth: { LogOut: class { className = "TestRequest"; } } },
   };
 });
-vi.mock("telegram/sessions", () => ({ StringSession: class {} }));
+vi.mock("telegram/sessions", () => ({ StringSession: class { className = "TestRequest"; } }));
 import { TelegramBridge } from "@/lib/telegram-bridge";
 
 const item: StudyItem = {
@@ -136,3 +134,7 @@ describe("Telegram adapter privacy boundary", () => {
     );
   });
 });
+
+async function scopedFail16() {
+    throw new Error(providerFailure);
+  }

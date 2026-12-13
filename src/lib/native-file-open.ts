@@ -1,4 +1,4 @@
-import { loadPdfReaderChoice } from "@/lib/local-pdf-store";
+import { loadPdfReaderChoice, loadImageReaderChoice } from "@/lib/local-pdf-store";
 import { selectedPdfReader, openWithSavedPdfReader } from "@/lib/pdf-reader-preference";
 // Android app (Capacitor) only. A packaged app has no browser tab or built-in PDF
 // viewer, so a ready file is written to the app's cache and handed to the phone's
@@ -13,12 +13,12 @@ let opening = false;
 function chunkBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Could not prepare file copy."));
-    reader.onload = () => {
+    reader.addEventListener("error", () => reject(new Error("Could not prepare file copy.")));
+    reader.addEventListener("load", () => {
       const result = reader.result;
       if (typeof result !== "string" || !result.includes(",")) reject(new Error("Could not prepare file copy."));
       else resolve(result.slice(result.indexOf(",") + 1));
-    };
+    });
     reader.readAsDataURL(blob);
   });
 }
@@ -36,7 +36,7 @@ const MIME: Record<string, string> = {
 
 export function isNativeApp(): boolean {
   if (typeof window === "undefined") return false;
-  const bridge = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } })
+  const bridge = window
     .Capacitor;
   return bridge?.isNativePlatform?.() === true;
 }
@@ -44,7 +44,7 @@ export function isNativeApp(): boolean {
 /** A single safe file name: no folders, no control characters, PDFs always end in .pdf. */
 export function deviceFileName(name: string, kind: "pdf" | "image"): string {
   const base = (name.split(/[\\/]/).pop() ?? "")
-    .replace(/[\u0000-\u001f<>:"|?*]/g, "_")
+    .replace(/[<>:"|?*]/g, "_").split("").map(character => character.charCodeAt(0) < 32 ? "_" : character).join("")
     .replace(/^\.+/, "")
     .trim();
   let safe = base || (kind === "pdf" ? "document.pdf" : "image");
@@ -67,7 +67,7 @@ export function staleDeviceCopies(
   incoming: string,
   keep = DEVICE_COPIES_KEPT,
 ): string[] {
-  const others = files.filter((file) => file.name !== incoming).sort((a, b) => b.mtime - a.mtime);
+  const others = files.filter((file) => file.name !== incoming).toSorted((a, b) => b.mtime - a.mtime);
   return others.slice(Math.max(0, keep - 1)).map((file) => file.name);
 }
 
@@ -113,8 +113,8 @@ export async function openOnDevice(
     throw new Error("Could not copy the file. Check device storage and try again.");
   }
   const { uri } = await Filesystem.getUri({ path, directory: Directory.Cache });
-  const reader = selectedPdfReader(loadPdfReaderChoice(), forceChooser, kind);
-  if (reader) await openWithSavedPdfReader(reader, uri);
+  const reader = selectedPdfReader(kind === "pdf" ? loadPdfReaderChoice() : loadImageReaderChoice(), forceChooser, kind);
+  if (reader) await openWithSavedPdfReader(reader, uri, kind, type);
   else await FileOpener.open({ filePath: uri, contentType: type, openWithDefault: !forceChooser });
   } finally {
     opening = false;

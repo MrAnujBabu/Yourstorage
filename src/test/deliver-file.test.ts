@@ -15,7 +15,9 @@ describe("device downloads", () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     vi.stubGlobal("URL", { createObjectURL: create, revokeObjectURL: revoke });
 
-    downloadBlob({ size: 100 * 1024 ** 2 + 1 } as Blob, "chapter.pdf");
+    const large = new Blob([]);
+    Object.defineProperty(large, "size", { value: 100 * 1024 ** 2 + 1 });
+    downloadBlob(large, "chapter.pdf");
 
     expect(create).toHaveBeenCalledOnce();
     expect(click).toHaveBeenCalledOnce();

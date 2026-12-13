@@ -24,9 +24,9 @@ vi.mock("telegram", () => ({
     addEventHandler() {}
     removeEventHandler() {}
   },
-  Api: { updates: { GetState: class {} } },
+  Api: { updates: { GetState: class { className = "TestRequest"; } } },
 }));
-vi.mock("telegram/sessions", () => ({ StringSession: class {} }));
+vi.mock("telegram/sessions", () => ({ StringSession: class { className = "TestRequest"; } }));
 import { TelegramBridge } from "@/lib/telegram-bridge";
 import { safeTelegramAuthError } from "@/lib/telegram-security";
 

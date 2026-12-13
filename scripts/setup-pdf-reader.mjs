@@ -15,8 +15,9 @@ if (!source.includes('registerPlugin(StudyPdfReaderPlugin.class)')) {
 }
 const manifest = 'android/app/src/main/AndroidManifest.xml';
 let xml = await readFile(manifest, 'utf8');
-if (!xml.includes('<!-- study-pdf-reader -->')) {
-  const query = `<!-- study-pdf-reader --><intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/pdf" android:scheme="content" /></intent>`;
+if (!xml.includes('<!-- study-image-reader -->')) {
+  let query = '<!-- study-image-reader --><intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="image/*" android:scheme="content" /></intent>';
+  if (!xml.includes('<!-- study-pdf-reader -->')) query += '<!-- study-pdf-reader --><intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/pdf" android:scheme="content" /></intent>';
   xml = xml.includes('<queries>') ? xml.replace('<queries>', `<queries>${query}`) : xml.replace('<application', `<queries>${query}</queries>\n    <application`);
   await writeFile(manifest, xml);
 }

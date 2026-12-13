@@ -88,7 +88,7 @@ export interface BackupRef {
 }
 
 function newestFirst(list: BackupRef[]): BackupRef[] {
-  return [...list].sort((a, b) => b.date - a.date || b.messageId - a.messageId);
+  return [...list].toSorted((a, b) => b.date - a.date || b.messageId - a.messageId);
 }
 
 export function newestBackup(list: BackupRef[]): BackupRef | null {

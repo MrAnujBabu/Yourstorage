@@ -64,7 +64,7 @@ describe("channel-wise library categorization", () => {
     const bounds = catalogDateRange("today", "old", "old", new Date("2026-12-13T12:00:00"));
     expect(bounds).toEqual({ after: "2026-12-13", before: "2026-12-13" });
     const rows = [item("yesterday", "biology_notes", "pdf", "2026-12-12T23:59:59"), item("midnight", "biology_notes", "pdf", "2026-12-13T00:00:00"), item("late", "biology_notes", "pdf", "2026-12-13T23:59:59"), item("tomorrow", "biology_notes", "pdf", "2026-12-14T00:00:00")];
-    expect(filterStudyItems(rows, { ...filters, ...bounds }).map((entry) => entry.id).sort()).toEqual(["late", "midnight"]);
+    expect(filterStudyItems(rows, { ...filters, ...bounds }).map((entry) => entry.id).toSorted()).toEqual(["late", "midnight"]);
   });
   it("uses 30 inclusive days and the current local calendar month", () => {
     const now = new Date("2026-12-11T12:00:00");

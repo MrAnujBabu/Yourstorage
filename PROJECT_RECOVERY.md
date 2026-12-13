@@ -49,7 +49,7 @@ The phone recording shows Android “keeps stopping” during PDF loading, not a
 ### Backend का सही अर्थ
 
 - **स्थायी architecture नियम:** Lovable Cloud या app database/auth/storage backend स्वतः enable/add नहीं करना है। मौजूदा local-first/direct Telegram workflow बचाएँ; भविष्य में इसकी जरूरत पड़े तो पहले अलग स्पष्ट अनुमति लें।
-- अभी कोई connected Lovable Cloud database, app account backend या cross-device catalog sync नहीं है। Study data और Telegram operations browser में हैं; Telegram स्वयं बाहरी server सेवा है।
+- इस destination में Lovable Cloud infrastructure पहले से enabled है, लेकिन application उसका database/auth/storage उपयोग नहीं करती। Cloud को disable/delete नहीं किया गया; live table state उपलब्ध tools से verify नहीं हुई। Study data और Telegram operations browser में हैं; Telegram स्वयं बाहरी server सेवा है।
 - Framework **TanStack Start** है और hosting/SSR server runtime मौजूद है; इसलिए “किसी भी प्रकार का server बिल्कुल नहीं है” कहना सही नहीं। Study files के लिए custom intermediary storage/API आवश्यक नहीं है।
 - Catalog metadata IndexedDB में **सामान्य validated metadata** है, उसका पूरा catalog AES-encrypted नहीं है। **केवल opt-in Telegram credential/session vault encrypted है।**
 - API Hash और session सक्रिय उपयोग के दौरान memory में आवश्यक हैं। फोन/OTP/2FA/passphrase को persist/export/log नहीं करना है; Telegram को sign-in हेतु फोन देना आवश्यक है।
@@ -315,3 +315,16 @@ Visible image cards show 256px-wide session thumbnails from already-authorized l
 
 ## Explicit saved PDF reader
 Native Settings lists only installed PDF-compatible exported activities through StudyPdfReader. An explicitly saved per-app choice persists in the existing browser-local preference helpers; normal PDF hand-off targets it without a chooser. Change/Remove is available; removal returns to Android default and Open with always bypasses the saved choice. No system-default change, installed-package-wide permission, backend or internal PDF reader. Missing/uninstalled readers show a fixed actionable error. The generated Android project receives the plugin and narrow PDF intent query through scripts/setup-pdf-reader.mjs. Actual installed-reader launch needs a phone.
+
+## Latest restoration checks — 13 December 2026
+
+- Current suite after reader update: 313/313 tests in 39 files; lint: 0 warnings, 0 errors; platform build OK.
+- Desktop 1280×1800 and phone-size 411×721 Chromium checks: My Library, fully loaded original cube image and Create Folder dialog pass.
+- Stalled-read Cancel tests now assert cancellation before the provider resolves; late completion cleanup is tested. Actual Telegram speed and Android background/default-reader operation remain unverified.
+- PROJECT_HANDOFF.md records the project-move status and new-origin catalog/folder/login requirements.
+
+## PDF and image viewer selection — latest update
+
+Settings now shows both Default PDF reader and Default image viewer. In the website, these explain that installed-app selection requires the Android APK. The existing Android plugin supports separate saved PDF/image choices; normal taps select the matching viewer, while explicit Open with bypasses it for both kinds. The original PDF preference key remains compatible. The setup script adds image intent visibility without removing PDF visibility; a rebuilt APK and real-phone checks are still required.
+
+Website storage is a browser quota estimate, not all free device space. Temporary preview RAM stays bounded, and the existing 100 MiB/item and 500 MiB offline budgets remain unchanged. No unlimited-storage or two-second-opening guarantee is made. GitHub API connection can read MrAnujBabu/Yourstorage; no code was written to that repository and automatic Git sync was not verified.

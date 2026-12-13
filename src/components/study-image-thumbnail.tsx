@@ -51,7 +51,7 @@ export function StudyImageThumbnail({ item, read, fallback }: {
     });
     observer.observe(element);
     return () => { generation++; observer.disconnect(); release(); };
-  }, [item.id, item.size, read]);
+  }, [item, read]);
   return <span ref={box} className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-md">
     {url ? <img src={url} alt={`Preview of ${item.name}`} width={256} height={256} loading="lazy" className="size-full object-cover" /> : fallback}
   </span>;

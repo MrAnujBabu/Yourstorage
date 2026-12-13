@@ -4,7 +4,7 @@ const MARK = "studyViewerOpen";
 
 function marked(): boolean {
   const state: unknown = window.history.state;
-  return typeof state === "object" && state !== null && (state as Record<string, unknown>)[MARK] === true;
+  return typeof state === "object" && state !== null && (MARK in state ? state[MARK] : undefined) === true;
 }
 
 /**
@@ -14,7 +14,7 @@ function marked(): boolean {
  */
 export function useCloseOnBack(onClose: () => void): () => void {
   const latest = useRef(onClose);
-  latest.current = onClose;
+  useEffect(() => { latest.current = onClose; }, [onClose]);
 
   useEffect(() => {
     if (!marked()) {

@@ -1,100 +1,114 @@
 [
   {
     "capability": "code",
-    "source": "Lovable TanStack Start code archive (Yourstorage-main_1.zip, every file base64-encoded)",
-    "outcome": "migrate",
-    "status": "verified",
-    "next_action": "none; imported 2026-12-13 (archive files were base64-encoded and decoded first); build OK, 254/254 tests pass, all 5 pages and /index redirect render on desktop and phone sizes without page errors; a hydration attribute-mismatch console warning carried over from the source remains"
+    "source": "Attached Studywithanuj snapshot",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Restore and test"
   },
   {
     "capability": "schema",
-    "source": "none (browser IndexedDB only, src/lib/local-pdf-store.ts)",
-    "outcome": "not_applicable",
-    "status": "verified",
-    "next_action": "none; no server database in source"
+    "source": "No application database; device metadata",
+    "outcome": "preserve",
+    "status": "not_applicable",
+    "next_action": "No Cloud app dependency"
   },
   {
     "capability": "records",
-    "source": "none server-side; catalog lives in each browser's IndexedDB",
-    "outcome": "not_applicable",
-    "status": "pending_user",
-    "next_action": "user imports their catalog export and reselects folders on the new address"
+    "source": "No catalog export attached",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Import catalog at new origin"
   },
   {
     "capability": "auth identities",
-    "source": "none (no app accounts; Telegram login is per-browser with user-entered API ID/Hash)",
-    "outcome": "not_applicable",
-    "status": "verified",
-    "next_action": "none"
+    "source": "Direct Telegram MTProto only",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "User login/unlock"
   },
   {
     "capability": "authorization",
-    "source": "none",
-    "outcome": "not_applicable",
-    "status": "verified",
-    "next_action": "none"
+    "source": "Local permissions and Telegram account access",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Retain source guards"
   },
   {
     "capability": "uploaded file bytes",
-    "source": "22 icon PNGs referenced by src/assets/*.asset.json pointers owned by project be8f9af0; bytes not in archive",
-    "outcome": "migrate",
-    "status": "verified",
-    "next_action": "none; 22 icons fetched from project be8f9af0 and re-registered as assets of this project; no broken images or 404s in the browser"
+    "source": "Device and Telegram originals not bundled",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Relink files"
   },
   {
     "capability": "external providers",
-    "source": "Telegram MTProto via gramjs in the browser (src/lib/telegram-bridge.ts)",
+    "source": "Direct browser Telegram",
     "outcome": "preserve",
-    "status": "pending_user",
-    "next_action": "live sign-in, channel scan, upload and download need the user's own Telegram account on the new address"
+    "status": "pending",
+    "next_action": "Real account test"
   },
   {
     "capability": "public endpoints",
-    "source": "public/.well-known/assetlinks.json (Android TWA link) and manifest.webmanifest",
+    "source": "None found",
     "outcome": "preserve",
-    "status": "verified",
-    "next_action": "none; manifest and assetlinks.json copied unchanged; the Android TWA link only applies on the domain that app targets"
+    "status": "not_applicable",
+    "next_action": "None"
   },
   {
     "capability": "callbacks",
-    "source": "none",
-    "outcome": "not_applicable",
-    "status": "verified",
-    "next_action": "none"
+    "source": "No app callbacks found",
+    "outcome": "preserve",
+    "status": "not_applicable",
+    "next_action": "None"
   },
   {
     "capability": "webhooks",
-    "source": "none",
-    "outcome": "not_applicable",
-    "status": "verified",
-    "next_action": "none"
+    "source": "None found",
+    "outcome": "preserve",
+    "status": "not_applicable",
+    "next_action": "None"
   },
   {
     "capability": "schedules",
-    "source": "none",
-    "outcome": "not_applicable",
-    "status": "verified",
-    "next_action": "none"
+    "source": "Browser backup timers",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Tests"
   },
   {
     "capability": "secrets",
-    "source": "none (no env vars; Telegram credentials typed by the user in the browser)",
-    "outcome": "not_applicable",
-    "status": "verified",
-    "next_action": "none"
+    "source": "User-entered private connection fields",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Existing app form only"
+  },
+  {
+    "capability": "Cloud infrastructure",
+    "source": "Enabled earlier in session, unused by source study app",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "No removal or data changes without approval"
+  },
+  {
+    "capability": "native source",
+    "source": "Existing Capacitor shell and external PDF reader",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Physical Android verification unavailable"
   },
   {
     "capability": "cutover",
-    "source": "new address means empty browser storage",
-    "outcome": "user action",
-    "status": "pending_user",
-    "next_action": "import catalog export, reselect local folder, sign in to Telegram again"
+    "source": "New origin",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Catalog import, permissions, login"
   },
   {
     "capability": "verification",
-    "source": "source test suite (src/test) + browser check",
-    "outcome": "run",
-    "status": "partial",
-    "next_action": "live Telegram flows and real local-folder linking remain for the user to try"
+    "source": "Original tests and browser flows",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Run fresh suite"
   }
 ]

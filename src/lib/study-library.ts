@@ -15,9 +15,9 @@ export interface ChannelSyncFilters {
 }
 /** Match all entered words across metadata, independent of separators or word order. */
 export function matchesStudyKeywords(text: string, query: string): boolean {
-  const normalize = (value: string) => value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const haystack = normalize(text);
-  const words = normalize(query).split(/\s+/).filter(Boolean);
+  
+  const haystack = scopedNormalize10(text);
+  const words = scopedNormalize10(query).split(/\s+/).filter(Boolean);
   return words.every((word) => haystack.includes(word));
 }
 // Date inputs represent calendar days in the user's local timezone.
@@ -132,11 +132,11 @@ export function catalogChannels(catalog: StudyCatalog): (StudyChannel & { count:
 export function catalogDateRange(range: string, after: string, before: string, now = new Date()): { after: string; before: string } {
   if (range === "custom") return { after, before };
   if (!["today", "7", "30", "month"].includes(range)) return { after: "", before: "" };
-  const dateString = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  
   const start = new Date(now);
   if (range === "month") start.setDate(1);
   else if (range !== "today") start.setDate(start.getDate() - Number(range) + 1);
-  return { after: dateString(start), before: dateString(now) };
+  return { after: scopedDateString11(start), before: scopedDateString11(now) };
 }
 export function filterChannels(
   channels: StudyChannel[],
@@ -437,9 +437,9 @@ export function filterStudyItems(
         Boolean(item.remote && (item.remote.channel === filters.source || filters.channels?.some((channel) => channelMatchesSource(channel, filters.source ?? "") && channelMatchesSource(channel, item.remote?.channel ?? "")))))),
   );
   if (filters.sort === "name")
-    result.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  if (filters.sort === "newest") result.sort((a, b) => b.date - a.date);
-  if (filters.sort === "largest") result.sort((a, b) => b.size - a.size);
+    result.toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  if (filters.sort === "newest") result.toSorted((a, b) => b.date - a.date);
+  if (filters.sort === "largest") result.toSorted((a, b) => b.size - a.size);
   return result;
 }
 
@@ -519,10 +519,14 @@ export async function scanChannelPages<T>({
     exhausted = page.exhausted;
     pages++;
     onPage?.(page);
-  } while (all && !exhausted);
+    if (!all) break;
+  } while (!exhausted);
   return { items, nextOffset: offset, exhausted, pages };
 }
 
 export function canUpload(size: number): boolean {
   return size > 0 && size <= UPLOAD_LIMIT;
 }
+
+function scopedNormalize10(value: string) { return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim(); }
+function scopedDateString11(date: Date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`; }

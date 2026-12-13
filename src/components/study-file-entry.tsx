@@ -1,29 +1,7 @@
-import {
-  ArrowDown,
-  ArrowUp,
-  Bookmark,
-  Download,
-  ExternalLink,
-  FileText,
-  Image,
-  Info,
-  Link,
-  MoreHorizontal,
-  Play,
-  Trash2,
-  FolderPlus,
-  FolderMinus,
-  CheckSquare,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, Bookmark, Download, ExternalLink, FileText, Image, Info, Link, MoreHorizontal, Play, Trash2, FolderPlus, FolderMinus, CheckSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { formatBytes } from "@/lib/pdf-utils";
 import { telegramMessageLink, telegramPdfQuickOpen, type StudyItem } from "@/lib/study-library";
 import { LovableIcon } from "@/components/lovable-icon";
@@ -109,7 +87,7 @@ export function StudyFileEntry({
         ? "bg-file-video text-file-video-foreground"
         : "bg-file-image text-file-image-foreground";
   return (
-    <article
+    <div
       draggable={draggable && !disabled}
       onDragStart={(event) => event.dataTransfer.setData("text/plain", item.id)}
       onDragOver={(event) => event.preventDefault()}
@@ -221,7 +199,7 @@ export function StudyFileEntry({
                   </TelegramMessageAnchor>
                 </DropdownMenuItem>
               )}
-              {onOpenWith && item.kind === "pdf" && <DropdownMenuItem onSelect={onOpenWith} disabled={disabled} className="gap-3 py-2.5">
+              {onOpenWith && (item.kind === "pdf" || item.kind === "image") && <DropdownMenuItem onSelect={onOpenWith} disabled={disabled} className="gap-3 py-2.5">
                 <ExternalLink />Open with…
               </DropdownMenuItem>}
               <DropdownMenuItem onSelect={onOrganize} className="gap-3 py-2.5">
@@ -293,6 +271,6 @@ export function StudyFileEntry({
           {onOpenReady && <Button variant="outline" size="sm" onClick={onOpenReady}><FileText />Open PDF</Button>}
         </div>
       )}
-    </article>
+    </div>
   );
 }

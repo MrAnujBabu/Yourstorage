@@ -1,29 +1,8 @@
 import { webcrypto } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  emptyCatalog,
-  isInMySpace,
-  itemsInMySpace,
-  mergeCatalogs,
-  mergeItems,
-  mySpaceFolderIds,
-  retagStudyItem,
-  type StudyCatalog,
-  type StudyItem,
-} from "@/lib/study-library";
+import { emptyCatalog, isInMySpace, itemsInMySpace, mergeCatalogs, mergeItems, mySpaceFolderIds, retagStudyItem, type StudyCatalog, type StudyItem } from "@/lib/study-library";
 import { isHomeAlias } from "@/lib/study-search";
-import {
-  AUTO_BACKUP_MIN_INTERVAL_MS,
-  AUTO_BACKUP_QUIET_MS,
-  autoBackupWait,
-  backupFileName,
-  backupsToPrune,
-  catalogFingerprint,
-  isBackupFileName,
-  newestBackup,
-  parseBackup,
-  serializeBackup,
-} from "@/lib/workspace-backup";
+import { AUTO_BACKUP_MIN_INTERVAL_MS, AUTO_BACKUP_QUIET_MS, autoBackupWait, backupFileName, backupsToPrune, catalogFingerprint, isBackupFileName, newestBackup, parseBackup, serializeBackup } from "@/lib/workspace-backup";
 import { createDeviceKey, openSession, sealSession } from "@/lib/session-vault";
 import { telegramReconnectDelay, telegramSessionRejected } from "@/lib/telegram-security";
 
@@ -66,7 +45,7 @@ describe("My Space holds only what the user added or tagged", () => {
         file("b", { folderId: "chemistry" }),
       ],
     };
-    expect([...mySpaceFolderIds(catalog)].sort()).toEqual(["mechanics", "mine", "physics"]);
+    expect([...mySpaceFolderIds(catalog)].toSorted()).toEqual(["mechanics", "mine", "physics"]);
   });
   it("adds a restored catalog without removing or re-organizing current files", () => {
     const current: StudyCatalog = { ...emptyCatalog(), items: [file("a", { tags: "Mine", folderId: "x" })] };
@@ -152,7 +131,7 @@ describe("login kept on this device", () => {
   it("refuses an exportable key and cannot be opened with another key", async () => {
     vi.stubGlobal("crypto", webcrypto);
     const exportable = await webcrypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
-    await expect(sealSession(credentials, exportable as unknown as CryptoKey)).rejects.toThrow("cannot keep the login");
+    await expect(sealSession(credentials, exportable)).rejects.toThrow("cannot keep the login");
     const vault = await sealSession(credentials, await createDeviceKey());
     await expect(openSession(vault, await createDeviceKey())).rejects.toThrow("DEVICE_LOGIN_UNREADABLE");
   });
