@@ -2,7 +2,7 @@
 
 ## Current verified status
 - Existing local-first application restored; do not replace the design or rewrite Telegram MTProto.
-- Latest test run: `bun run test --maxWorkers=2` — 313 passed in 39 files (2026-12-13).
+- Latest test run: `bun run test --maxWorkers=2` — 320 passed in 40 files (2026-12-13). See PROJECT_VERIFICATION.md for scoped measurements and native handoff tests.
 - `bun run lint` — 0 errors and 0 warnings. Latest platform build entry: build OK.
 - Desktop 1280x1800 and mobile 411x721: library, loaded cube brand image and Create Folder dialog checked in Chromium.
 - Cancel tests assert cancellation before a stalled provider promise settles; late completion cannot replace a newer opening.
@@ -27,4 +27,4 @@ The running application uses browser state, IndexedDB metadata, explicitly saved
 Read AGENTS.md, LOVABLE_SYSTEM_PROMPT.md, PROJECT_RECOVERY.md, roadmap.md and this handoff before changes. Run the current tests again after import. No infrastructure changes or new Cloud dependency without separate approval.
 
 ## Subsequent reader update
-Separate PDF/image saved viewer choices and image Open with support added to the existing Android shell. Website settings now explains native-only selection and browser quota. This update requires rebuilding the APK; real phone operation remains unverified. GitHub API connected and repository read verified; no repository writes or Git sync changes were made.
+Separate PDF/image saved viewer choices and image Open with support added to the existing Android shell. Website settings explains native-only selection and browser quota. APK 11 built successfully and its GitHub artifact was verified; real phone operation remains unverified. A fresh GitHub API connection is linked in the new workspace. Current source and verification tests are saved to MrAnujBabu/Yourstorage on lovable-studywithanuj-restore. Main and automatic Git sync were not changed.

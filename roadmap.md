@@ -17,13 +17,14 @@
 - [x] Show PDF and image viewer settings; preserve existing PDF choice and explicit chooser behavior.
 - [x] Extend existing Android reader plugin/setup for image viewers; retain native file safety.
 - [x] Verify 313 tests in 39 files, clean lint/build, and desktop/mobile website settings.
-- [ ] Rebuild APK and check installed viewers, restart persistence, large PDF/image opening and explicit chooser on a real phone; requires Android build/device.
+- [x] Rebuild APK 11 on GitHub; studywithanuj-apk-11 artifact exists and run succeeded.
+- [ ] Check installed viewers, restart persistence, large PDF/image opening and explicit chooser on a real phone; requires user's physical device.
 - [x] Connect GitHub API afresh in the new workspace and verify access to MrAnujBabu/Yourstorage; previous workspace connections no longer apply.
 - [x] Clarify browser storage quota versus device storage without raising existing offline/memory limits.
 
 # Verification request
 - [x] Measure browser PDF handoff and storage: synthetic local 1/30/75 MiB PDFs handed off in 0.145–0.234 seconds without page errors; document scope in PROJECT_VERIFICATION.md. Unlimited storage, two-second phone opening and zero crashes remain unproven.
 - [x] Save current code to MrAnujBabu/Yourstorage without exposing secrets and confirm the commit on GitHub: bf10f52 on lovable-studywithanuj-restore (not main).
-- [x] Start APK build 11 from 9fad59d on the safe branch; GitHub tests, web packaging and native plugin setup passed, Android compilation still running at last check.
+- [x] Complete APK build 11 from 9fad59d on the safe branch; GitHub run succeeded and artifact was verified.
 
 - [x] Verify independent saved PDF/image handoffs and chooser bypass with seven additional tests; inspect compatible-app filtering and Android default non-mutation in native source. 320/320 tests pass; physical-device verification remains open above.

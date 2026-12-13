@@ -35,7 +35,7 @@ The browser reported 73,728 bytes of IndexedDB usage and a quota estimate of 10,
 - APK-command fix commit: 9fad59d8de2f572836b765efbb7cddcc1c43c7ff.
 - Both are on `lovable-studywithanuj-restore`; main was not changed and automatic Git sync was not configured.
 - Environment settings and unused Cloud-specific files were excluded from the source snapshot.
-- Android APK run 11 was dispatched from the APK-command fix. Its tests, packaged web build and plugin setup passed; Android compilation was still in progress at the last check. The seven new tests were added afterwards and do not change the packaged application logic.
+- Android APK run 11 completed successfully from the APK-command fix. GitHub confirmed the non-expired `studywithanuj-apk-11` artifact (4,326,576 bytes). The seven new tests were added afterwards and do not change the packaged application logic.
 - Run: https://github.com/MrAnujBabu/Yourstorage/actions/runs/49086137252
 
 ## Still needed
