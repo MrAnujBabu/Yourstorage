@@ -4,6 +4,7 @@
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { capacitorClientOutput } from "./capacitor-output.mjs";
 
 const root = process.cwd();
 const anchor = 'server: { entry: "server" },';
@@ -12,6 +13,10 @@ if (!source.includes(anchor)) {
   throw new Error("vite.config.ts no longer contains the server entry line this script extends.");
 }
 const temporary = join(root, "vite.capacitor.generated.config.ts");
+// Each build must choose only fresh output, never an old sandbox shell.
+for (const path of [join(root, "dist", "client"), join(root, ".output", "public")]) {
+  rmSync(path, { recursive: true, force: true });
+}
 writeFileSync(temporary, source.replace(anchor, `${anchor} spa: { enabled: true },`));
 try {
   const build = spawnSync("bunx", ["vite", "build", "--config", temporary], { cwd: root, stdio: "inherit" });
@@ -20,9 +25,9 @@ try {
   rmSync(temporary, { force: true });
 }
 
-const client = join(root, "dist", "client");
+const client = capacitorClientOutput(root);
 const out = join(root, "dist", "capacitor");
-if (!existsSync(join(client, "_shell.html"))) throw new Error("The build produced no app shell page.");
+console.log(`Packaging Android app shell from ${client}`);
 rmSync(out, { recursive: true, force: true });
 cpSync(client, out, { recursive: true });
 renameSync(join(out, "_shell.html"), join(out, "index.html"));

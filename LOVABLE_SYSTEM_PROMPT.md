@@ -100,6 +100,8 @@ Attached repository snapshot को restore करो, नया सिस्ट
 
 The Capacitor Android app (`com.studywithanuj.app`) is built only by `.github/workflows/android-apk.yml` from `bun run build:apk-web`; pages are packaged inside the APK, no backend or remote server URL, `vite.config.ts` untouched, icon copies in `capacitor/icons`. Inside that app PDFs/images are handed to the phone's own apps through `native-file-open.ts`; the website keeps the browser PDF tab. Signing uses GitHub secrets only. The older website-wrapper APK updates are packaged outside the repository and signed locally with the existing identity. Never put keystores or passwords in app source, replace native browser PDF behavior, or claim fullscreen/trust checks prove the reported Android browser toolbar is gone; that requires device evidence.
 
+APK packaging must use the fresh `_shell.html` and assets together: standard Nitro outputs `.output/public`, Lovable uses `dist/client`; both become `dist/capacitor`. Preserve `scripts/capacitor-output.mjs` and its layout regression tests. Never replace a missing SPA shell with a website index.
+
 | दस्तावेज़ | भूमिका |
 |---|---|
 | `AGENTS.md` | भविष्य के agents के architecture नियम और अनिवार्य reading |
