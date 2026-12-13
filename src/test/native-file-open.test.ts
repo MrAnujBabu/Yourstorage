@@ -1,28 +1,22 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  NATIVE_OPEN_ERROR,
-  deviceFileName,
-  deviceMimeType,
-  isNativeApp,
-  staleDeviceCopies,
-} from "@/lib/native-file-open";
+import { NATIVE_OPEN_ERROR, deviceFileName, deviceMimeType, isNativeApp, staleDeviceCopies } from "@/lib/native-file-open";
 import { reserveMediaTab } from "@/lib/open-media-tab";
 import { registerOfflineWorker } from "@/lib/register-sw";
 
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+  Reflect.deleteProperty(window, "Capacitor");
 });
 
 function runAsAndroidApp() {
-  (window as unknown as { Capacitor: unknown }).Capacitor = { isNativePlatform: () => true };
+  window.Capacitor = { isNativePlatform: () => true };
 }
 
 describe("Android app file opening", () => {
   it("is off in a normal browser and on only inside the packaged app", () => {
     expect(isNativeApp()).toBe(false);
-    (window as unknown as { Capacitor: unknown }).Capacitor = { isNativePlatform: () => false };
+    window.Capacitor = { isNativePlatform: () => false };
     expect(isNativeApp()).toBe(false);
     runAsAndroidApp();
     expect(isNativeApp()).toBe(true);

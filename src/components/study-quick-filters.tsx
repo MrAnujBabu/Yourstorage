@@ -9,7 +9,7 @@ export function StudyQuickFilters({ activeCount, children, panelId = "quick-libr
   useEffect(() => {
     setExpanded(loadLibraryFiltersExpanded(storageKey));
     setPreferenceReady(true);
-  }, []);
+  }, [storageKey]);
 
   function toggle() {
     const next = !expanded;

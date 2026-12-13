@@ -23,10 +23,10 @@ vi.mock("telegram", () => ({
   },
   Api: {},
 }));
-vi.mock("telegram/sessions", () => ({ StringSession: class {} }));
+vi.mock("telegram/sessions", () => ({ StringSession: class { className = "TestRequest"; } }));
 import { TelegramBridge } from "@/lib/telegram-bridge";
 
-const emptyPage = async function* () {};
+const emptyPage = async function* () { yield* [];};
 function scan(bridge = new TelegramBridge(12345, "a".repeat(32)), signal = new AbortController().signal) {
   return bridge.scan("-1001234567890", 0, signal, () => {});
 }
@@ -62,7 +62,7 @@ describe("Channel scan recovery", () => {
     expect(transport.iterMessages).not.toHaveBeenCalled();
   });
   it("retries a read-only scan page once after an interrupted socket", async () => {
-    transport.iterMessages.mockImplementationOnce(async function* () {
+    transport.iterMessages.mockImplementationOnce(async function* () { yield* [];
       throw new Error("Cannot send requests while disconnected");
     });
     await expect(scan()).resolves.toMatchObject({ exhausted: true });
@@ -70,13 +70,13 @@ describe("Channel scan recovery", () => {
     expect(transport.iterMessages).toHaveBeenCalledTimes(2);
   });
   it("stops after the second interrupted page instead of looping", async () => {
-    transport.iterMessages.mockImplementation(async function* () { throw new Error("WebSocket was closed"); });
+    transport.iterMessages.mockImplementation(async function* () { yield* []; throw new Error("WebSocket was closed"); });
     await expect(scan()).rejects.toThrow("Telegram is reconnecting.");
     expect(transport.connect).toHaveBeenCalledTimes(1);
     expect(transport.iterMessages).toHaveBeenCalledTimes(2);
   });
   it.each(["CHANNEL_PRIVATE", "FLOOD_WAIT", "unknown failure"])("does not retry %s", async (code) => {
-    transport.iterMessages.mockImplementation(async function* () { throw new Error(code); });
+    transport.iterMessages.mockImplementation(async function* () { yield* []; throw new Error(code); });
     await expect(scan()).rejects.toThrow();
     expect(transport.connect).not.toHaveBeenCalled();
     expect(transport.iterMessages).toHaveBeenCalledTimes(1);

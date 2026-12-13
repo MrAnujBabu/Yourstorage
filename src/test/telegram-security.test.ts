@@ -1,14 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  safeTelegramAuthError,
-  telegramAuthDiagnostic,
-  reportTelegramAuthError,
-  safeTelegramOperationError,
-  safeTelegramRequest,
-  requireSecureTelegramBrowser,
-  telegramSessionRejected,
-  withTelegramConnectionDeadline,
-} from "@/lib/telegram-security";
+import { safeTelegramAuthError, telegramAuthDiagnostic, reportTelegramAuthError, safeTelegramOperationError, safeTelegramRequest, requireSecureTelegramBrowser, telegramSessionRejected, withTelegramConnectionDeadline } from "@/lib/telegram-security";
 
 describe("Telegram credential privacy", () => {
   it("bounds an unresponsive connection to 30 seconds", async () => {

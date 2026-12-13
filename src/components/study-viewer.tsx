@@ -1,14 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  BookmarkPlus,
-  Maximize,
-  Minimize,
-  RotateCw,
-  SkipBack,
-  SkipForward,
-  ZoomIn,
-  ZoomOut,
-} from "lucide-react";
+import { BookmarkPlus, Maximize, Minimize, RotateCw, SkipBack, SkipForward, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { resumePdfPage, type StudyItem } from "@/lib/study-library";

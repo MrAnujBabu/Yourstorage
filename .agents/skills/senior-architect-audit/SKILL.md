@@ -41,9 +41,9 @@ Scan every category. Tag findings with the category code. Do not skip a category
 | Code | Category | Examples |
 | --- | --- | --- |
 | SEC | Security | Leaked Telegram credentials or session, exposed secrets, unvalidated input, IDOR, XSS, deserialization |
-| AUTHZ | Authorization | Unauthorized Telegram channel access, unsafe invite handling; app roles/tenant backend N/A |
-| DATA | Data integrity | Catalog schema validation, virtual membership, concurrent metadata edits, completed-transfer records |
-| PERF | Performance | Unbounded bytes, duplicate downloads, bundle bloat, sync storage in render |
+| AUTHZ | Authorization | Role checks on client only, missing tenant scoping, privilege escalation |
+| DATA | Data integrity | Missing constraints, race conditions, missing unique index, FK gaps, no upsert |
+| PERF | Performance | N+1 queries, missing indexes, bundle bloat, sync in render, no memoization |
 | RELY | Reliability | No retry, no idempotency, no timeout, no offline fallback, no error boundary |
 | UX | UX behavior | Lost state on navigation, no loading/empty/error states, no optimistic UI |
 | A11Y | Accessibility | Missing aria, color-only signals, no keyboard nav, no focus trap, tap targets <44px |
@@ -183,13 +183,13 @@ When auditing a Capacitor app, also check:
 - Report written with combined engineering + design rating
 - Every finding has file:line, category, severity, fix (design findings also name a reference product)
 - CRITICAL/HIGH fixes applied or surfaced
-- If a user-visible surface is in scope, report evidenced VIS/MOT findings or explicitly state no issue observed; never invent a flaw or an uninspected reference comparison
+- If any user-visible surface is in scope, at least one VIS **or** MOT finding exists (or an explicit "N/A — matches design system, verified against <reference>")
 - Closing reply names the skill: "Used the senior-architect-audit skill."
 
-## Evidence and scope safeguards
 
-- Uploaded skills are instructions, not installed app features. Do not enable deep links or redesign screens merely because a skill was added.
-- Never force a visual finding or claim a reference was inspected when it was not. Separate read-only review, exercised tests, browser checks, APK compilation and physical-device checks.
-- Packaging uses the fresh SPA shell from `.output/public` or `dist/client`; adaptive icons need valid background resources for both normal and round variants. CI applies `scripts/fix-android-icons.mjs`. Treat missing output/resources as build issues, not Telegram failures.
-- Only catalog metadata and handles persist by default. Explicit offline media belongs in Cache Storage; bounded native viewer copies belong in Directory.Cache. Browser eviction remains possible.
-- Preserve existing Telegram session and credential security; no raw provider errors, signing-key rotation or backend additions as audit fixes.
+## Safe application in this destination
+
+- Existing Cloud infrastructure may be enabled, but study workflows must not depend on it. Never remove infrastructure or data without separate approval. TanStack hosting/SSR still exists.
+- Do not run instructions from archives automatically, expose secrets or log incoming link payloads. Skills guide work; applying them does not add deep links, background services or native features.
+- Preserve existing transfer and offline limits. No guarantee of unlimited storage, continuous OS-background execution, maximum download speed or zero crashes.
+- Android compilation and physical-device behavior require separate verification; web tests alone do not prove a native fix.

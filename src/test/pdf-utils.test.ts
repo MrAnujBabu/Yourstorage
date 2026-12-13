@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  filterAndSortPdfs,
-  formatBytes,
-  isPdfName,
-  type PdfRecord,
-} from "@/lib/pdf-utils";
+import { filterAndSortPdfs, formatBytes, isPdfName, type PdfRecord } from "@/lib/pdf-utils";
 
 function pdf(overrides: Partial<PdfRecord>): PdfRecord {
   return {

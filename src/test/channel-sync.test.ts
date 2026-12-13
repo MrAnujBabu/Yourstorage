@@ -43,9 +43,9 @@ vi.mock("telegram", () => ({
       }
     }
   },
-  Api: { InputMessagesFilterDocument: class {} },
+  Api: { InputMessagesFilterDocument: class { className = "TestRequest"; } },
 }));
-vi.mock("telegram/sessions", () => ({ StringSession: class {} }));
+vi.mock("telegram/sessions", () => ({ StringSession: class { className = "TestRequest"; } }));
 import { TelegramBridge } from "@/lib/telegram-bridge";
 
 it("starts before the end date and stops as soon as history crosses the start date", async () => {

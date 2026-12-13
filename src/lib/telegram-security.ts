@@ -1,3 +1,4 @@
+import { throwPublicError } from "@/lib/public-error";
 // Never echo Telegram exceptions: they can include login input or session material.
 const safeOperationMessages = new Set([
   "No Telegram copy is recorded for this item.",
@@ -58,7 +59,7 @@ export async function safeTelegramRequest<T>(request: () => Promise<T>): Promise
     return await request();
   } catch (error) {
     // Do not attach the original exception as a cause or log it.
-    throw new Error(safeTelegramOperationError(error));
+    throwPublicError(safeTelegramOperationError(error));
   }
 }
 
@@ -95,7 +96,7 @@ export function requireSecureTelegramBrowser(secure: boolean, online: boolean): 
 // `seconds`; they never contain the FLOOD_WAIT token Telegram sent.
 export function telegramWaitSeconds(error: unknown): number | null {
   if (!(error instanceof Error)) return null;
-  const seconds = (error as { seconds?: unknown }).seconds;
+  const seconds = ("seconds" in error ? error.seconds : undefined);
   if (typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0)
     return Math.ceil(seconds);
   const match = /A wait of (\d{1,7}) seconds is required/.exec(error.message);
@@ -112,7 +113,7 @@ function waitText(seconds: number): string {
 // so a phone number, API ID or hash can never pass as a code.
 function telegramErrorCode(error: unknown): string | null {
   if (!(error instanceof Error)) return null;
-  const code = (error as { errorMessage?: unknown }).errorMessage;
+  const code = ("errorMessage" in error ? error.errorMessage : undefined);
   return typeof code === "string" && /^[A-Z]{3,}(_[A-Z]+){0,6}$/.test(code) ? code : null;
 }
 
@@ -183,7 +184,7 @@ export function telegramAuthDiagnostic(error: unknown, stage: TelegramAuthStage)
     if (/^[A-Za-z]{1,40}$/.test(type)) parts.push(`type=${type}`);
     const code = telegramErrorCode(error);
     if (code) parts.push(`code=${code}`);
-    const status = (error as { code?: unknown }).code;
+    const status = ("code" in error ? error.code : undefined);
     if (typeof status === "number" && Number.isInteger(status) && status >= 100 && status <= 599)
       parts.push(`status=${status}`);
     if (telegramWaitSeconds(error) !== null) parts.push("reason=FLOOD_WAIT");

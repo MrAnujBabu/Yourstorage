@@ -33,11 +33,12 @@ vi.mock("telegram", () => ({
   },
   Api: {
     InputDocumentFileLocation: class {
-      constructor(_input: unknown) {}
+      value: unknown;
+      constructor(input: unknown) { this.value = input; }
     },
   },
 }));
-vi.mock("telegram/sessions", () => ({ StringSession: class {} }));
+vi.mock("telegram/sessions", () => ({ StringSession: class { className = "TestRequest"; } }));
 
 import { TelegramBridge } from "@/lib/telegram-bridge";
 

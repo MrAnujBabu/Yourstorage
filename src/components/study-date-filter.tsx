@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { format, isValid, parseISO } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 
@@ -17,12 +17,15 @@ export function StudyDateFilter({ period, after, before, onPeriod, onBounds }: {
   onBounds: (after: string, before: string) => void;
 }) {
   const [mode, setMode] = useState<"single" | "range">(after && after === before ? "single" : "range");
+  const [today, setToday] = useState<Date | undefined>(undefined);
+  useEffect(() => { setToday(new Date()); }, []);
   const from = calendarDate(after);
   const to = calendarDate(before);
   const single = period === "custom" && after === before ? from : undefined;
+  const month = from ?? today;
   const calendarProps = {
     captionLayout: "dropdown" as const,
-    defaultMonth: from ?? new Date(),
+    ...(month ? { defaultMonth: month } : {}),
     weekStartsOn: 0 as const,
     className: "mx-auto",
     formatters: { formatWeekdayName: (date: Date) => format(date, "EEE") },

@@ -1,27 +1,5 @@
 import cube from "@/assets/study-cube.png.asset.json";
-import {
-  BookOpen,
-  Box,
-  Database,
-  File,
-  Filter,
-  Globe,
-  HardDrive,
-  History,
-  KeyRound,
-  Library,
-  List,
-  LockKeyhole,
-  Plus,
-  Search,
-  Settings2,
-  Shield,
-  TableProperties,
-  Upload,
-  UsersRound,
-  Inbox,
-  type LucideIcon,
-} from "lucide-react";
+import { BookOpen, Box, Database, File, Filter, Globe, HardDrive, History, KeyRound, Library, List, LockKeyhole, Plus, Search, Settings2, Shield, TableProperties, Upload, UsersRound, Inbox, type LucideIcon } from "lucide-react";
 
 const icons = {
   file: File,

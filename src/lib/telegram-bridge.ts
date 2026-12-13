@@ -1,40 +1,16 @@
+import { throwPublicError } from "@/lib/public-error";
+import { withTransferAbort, cancellableChunks } from "@/lib/cancelled-transfer";
+import { LogLevel } from "telegram/extensions/Logger";
 import { TelegramClient, Api } from "telegram";
 import { StringSession } from "telegram/sessions";
 import { Raw } from "telegram/events/Raw";
 import { UpdateConnectionState } from "telegram/network";
 import bigInt from "big-integer";
 import { Buffer } from "buffer";
-import {
-  encryptSession,
-  sealSession,
-  type DeviceVault,
-  type SessionVault,
-} from "@/lib/session-vault";
-import {
-  BACKUP_MAX_BYTES,
-  BACKUP_TAG,
-  backupsToPrune,
-  isBackupFileName,
-  type BackupRef,
-} from "@/lib/workspace-backup";
-import {
-  safeTelegramRequest,
-  safeTelegramOperationError,
-  telegramWaitSeconds,
-  telegramConnectionInterrupted,
-  withTelegramConnectionDeadline,
-  withTelegramAuthorizationDeadline,
-} from "@/lib/telegram-security";
-import {
-  canUpload,
-  mediaKind,
-  PREVIEW_LIMIT,
-  type StudyItem,
-  type StudyChannel,
-  type ChannelSyncFilters,
-  syncDateBounds,
-  matchesChannelSync,
-} from "@/lib/study-library";
+import { encryptSession, sealSession, type DeviceVault, type SessionVault } from "@/lib/session-vault";
+import { BACKUP_MAX_BYTES, BACKUP_TAG, backupsToPrune, isBackupFileName, type BackupRef } from "@/lib/workspace-backup";
+import { safeTelegramRequest, safeTelegramOperationError, telegramWaitSeconds, telegramConnectionInterrupted, withTelegramConnectionDeadline, withTelegramAuthorizationDeadline } from "@/lib/telegram-security";
+import { canUpload, mediaKind, PREVIEW_LIMIT, type StudyItem, type StudyChannel, type ChannelSyncFilters, syncDateBounds, matchesChannelSync } from "@/lib/study-library";
 
 export interface TelegramDestination {
   id: string;
@@ -130,7 +106,7 @@ export class TelegramBridge {
     try {
       yield* this.downloadChunksRaw(item, progress, signal);
     } catch (error) {
-      throw new Error(safeTelegramOperationError(error));
+      throwPublicError(safeTelegramOperationError(error));
     }
   }
   async upload(
@@ -171,7 +147,7 @@ export class TelegramBridge {
       useWSS: true,
       floodSleepThreshold: 60,
     });
-    this.client.setLogLevel("none" as Parameters<TelegramClient["setLogLevel"]>[0]);
+    this.client.setLogLevel(LogLevel.NONE);
     this.connectionEvent = new Raw({ types: [UpdateConnectionState] });
     this.connectionHandler = (update) => {
       this.transportState = update.state === UpdateConnectionState.connected
@@ -183,7 +159,6 @@ export class TelegramBridge {
     };
     this.client.addEventHandler(this.connectionHandler, this.connectionEvent);
   }
-
 
   private async waitForTransportRecovery(signal?: AbortSignal): Promise<void> {
     if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
@@ -233,17 +208,17 @@ export class TelegramBridge {
 
   private async retryReadOnly<T>(request: () => Promise<T>, signal?: AbortSignal): Promise<T> {
     try {
-      return await request();
+      return await withTransferAbort(request(), signal);
     } catch (error) {
       if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
       if (!telegramConnectionInterrupted(error))
-        throw new Error(safeTelegramOperationError(error));
+        throwPublicError(safeTelegramOperationError(error));
       try {
         await this.waitForTransportRecovery(signal);
-        return await request();
+        return await withTransferAbort(request(), signal);
       } catch (retryError) {
         if (retryError instanceof DOMException && retryError.name === "AbortError") throw retryError;
-        throw new Error(safeTelegramOperationError(retryError));
+        throwPublicError(safeTelegramOperationError(retryError));
       }
     }
   }
@@ -348,7 +323,7 @@ export class TelegramBridge {
       // only from this account's own dialogs; never join or guess private peers.
       const dialogs = await this.client.getDialogs({ limit: 1000 });
       const dialog = dialogs.find((entry) => String(entry.id) === channel);
-      if (!dialog?.entity) throw new Error("This channel is not available in your Telegram account’s channel list. Search and select it again before scanning.");
+      if (!dialog?.entity) throwPublicError("This channel is not available in your Telegram account’s channel list. Search and select it again before scanning.");
       return this.client.getInputEntity(dialog.entity);
     }
   }
@@ -456,15 +431,18 @@ export class TelegramBridge {
 
   private async previewRaw(item: StudyItem, progress: (fraction: number) => void, signal?: AbortSignal): Promise<Blob> {
     if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
-    const { message } = await this.message(item);
+    const { message } = await withTransferAbort(this.message(item), signal);
     const actualSize = Number(message.file?.size ?? item.size);
     if (!actualSize || actualSize > PREVIEW_LIMIT)
       throw new Error(
         "For large media, use Download & open to save directly to disk without filling browser memory.",
       );
-    const buffer = await this.client.downloadMedia(message, {
-      progressCallback: (received, total) => progress(Number(received) / Number(total)),
-    });
+    const buffer = await withTransferAbort(this.client.downloadMedia(message, {
+      progressCallback: (received, total) => {
+        if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
+        progress(Number(received) / Number(total));
+      },
+    }), signal);
     if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
     if (!buffer || typeof buffer === "string")
       throw new Error("Telegram did not return the media bytes.");
@@ -495,13 +473,13 @@ export class TelegramBridge {
       fileReference: document.fileReference,
       thumbSize: "",
     });
-    for await (const chunk of this.client.iterDownload({
+    for await (const chunk of cancellableChunks(this.client.iterDownload({
       file: location,
       requestSize: 512 * 1024,
       fileSize: document.size,
       dcId: document.dcId,
       msgData: [entity, message.id],
-    })) {
+    }), signal)) {
       if (signal?.aborted) throw new DOMException("Download canceled.", "AbortError");
       received += chunk.length;
       progress(received / Number(document.size));
@@ -603,7 +581,7 @@ export class TelegramBridge {
           filter: new Api.InputMessagesFilterDocument(),
         }),
       );
-    return [...found.values()].sort((a, b) => b.date - a.date || b.messageId - a.messageId);
+    return [...found.values()].toSorted((a, b) => b.date - a.date || b.messageId - a.messageId);
   }
 
   private async readBackupRaw(messageId: number): Promise<string> {

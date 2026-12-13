@@ -2,17 +2,20 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEVICE_WRITE_CHUNK, openOnDevice } from "@/lib/native-file-open";
 import { openTelegramApp, telegramAppUrl, TELEGRAM_APP_OPEN_ERROR } from "@/lib/telegram-app-link";
+import { saveImageReaderChoice, savePdfReaderChoice } from "@/lib/local-pdf-store";
 import { TelegramMessageAnchor } from "@/components/telegram-message-anchor";
 
 const native = vi.hoisted(() => ({
   writeFile: vi.fn(), appendFile: vi.fn(), stat: vi.fn(), readdir: vi.fn(),
-  deleteFile: vi.fn(), getUri: vi.fn(), open: vi.fn(), openUrl: vi.fn(),
+  savedOpen: vi.fn(), deleteFile: vi.fn(), getUri: vi.fn(), open: vi.fn(), openUrl: vi.fn(),
 }));
+vi.mock("@capacitor/core", () => ({ registerPlugin: () => ({ open: native.savedOpen }) }));
 vi.mock("@capacitor/filesystem", () => ({ Filesystem: native, Directory: { Cache: "CACHE" } }));
 vi.mock("@capacitor-community/file-opener", () => ({ FileOpener: { open: native.open } }));
 vi.mock("@capacitor/app-launcher", () => ({ AppLauncher: { openUrl: native.openUrl } }));
 beforeEach(() => {
   vi.resetAllMocks();
+  localStorage.clear();
   native.readdir.mockResolvedValue({ files: [] });
   native.writeFile.mockResolvedValue({});
   native.appendFile.mockResolvedValue(undefined);
@@ -23,10 +26,10 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+  Reflect.deleteProperty(window, "Capacitor");
 });
 function android() {
-  (window as unknown as { Capacitor: unknown }).Capacitor = { isNativePlatform: () => true };
+  window.Capacitor = { isNativePlatform: () => true };
 }
 describe("bounded Android file hand-off", () => {
   it("writes sequential small chunks and uses Android's default-aware PDF resolver", async () => {
@@ -42,6 +45,25 @@ describe("bounded Android file hand-off", () => {
     native.stat.mockResolvedValue({ size: 4 });
     await openOnDevice(new Blob(["%PDF"]), "pdf", "notes.pdf", true);
     expect(native.open).toHaveBeenCalledWith({ filePath: "file:///cache/opened/notes.pdf", contentType: "application/pdf", openWithDefault: false });
+  });
+  it("keeps the saved PDF reader independent from the image viewer", async () => {
+    savePdfReaderChoice({ id: "com.example.pdf/.Reader", name: "PDF reader" });
+    saveImageReaderChoice({ id: "com.example.gallery/.Viewer", name: "Gallery" });
+    native.stat.mockResolvedValue({ size: 4 });
+    await openOnDevice(new Blob(["%PDF"]), "pdf", "notes.pdf");
+    expect(native.savedOpen).toHaveBeenCalledWith({ readerId: "com.example.pdf/.Reader", filePath: "file:///cache/opened/notes.pdf", kind: "pdf", mimeType: "application/pdf" });
+    expect(native.open).not.toHaveBeenCalled();
+  });
+  it("uses the saved image viewer for normal opens and bypasses it for Open with", async () => {
+    saveImageReaderChoice({ id: "com.example.gallery/.Viewer", name: "Gallery" });
+    native.stat.mockResolvedValue({ size: 3 });
+    await openOnDevice(new Blob(["img"], { type: "image/png" }), "image", "photo.png");
+    expect(native.savedOpen).toHaveBeenCalledWith({ readerId: "com.example.gallery/.Viewer", filePath: "file:///cache/opened/notes.pdf", kind: "image", mimeType: "image/png" });
+    expect(native.open).not.toHaveBeenCalled();
+    native.savedOpen.mockClear();
+    await openOnDevice(new Blob(["img"]), "image", "photo.png", true);
+    expect(native.savedOpen).not.toHaveBeenCalled();
+    expect(native.open).toHaveBeenCalledWith({ filePath: "file:///cache/opened/notes.pdf", contentType: "image/png", openWithDefault: false });
   });
   it("removes incomplete temporary copies without opening a viewer", async () => {
     native.stat.mockResolvedValue({ size: 2 });

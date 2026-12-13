@@ -1,12 +1,7 @@
+import { fileHandle, directoryHandle } from "./file-fixtures";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  createSessionPdfLibrary,
-  requestMediaSaveHandle,
-  saveMediaToDisk,
-  scanDirectory,
-  supportsDirectoryPicker,
-} from "@/lib/local-pdf-store";
+import { createSessionPdfLibrary, requestMediaSaveHandle, saveMediaToDisk, scanDirectory, supportsDirectoryPicker } from "@/lib/local-pdf-store";
 
 describe("local PDF selection", () => {
   it("avoids showDirectoryPicker inside an embedded preview even when the API exists", () => {
@@ -29,7 +24,7 @@ describe("local PDF selection", () => {
     const upload = vi.fn();
     vi.stubGlobal("fetch", upload);
     try {
-      const directory = {
+      const directory = directoryHandle({
         kind: "directory",
         name: "Study",
         values: async function* () {
@@ -45,7 +40,7 @@ describe("local PDF selection", () => {
             };
           }
         },
-      } as unknown as FileSystemDirectoryHandle;
+      });
       const records = await scanDirectory(directory, "study-root");
       expect(records.reduce((total, record) => total + record.size, 0)).toBe(40 * 1024 ** 3);
       expect(records).toHaveLength(20);
@@ -106,13 +101,13 @@ describe("local PDF selection", () => {
         yield textHandle;
       },
     };
-    const rootDirectory = {
+    const rootDirectory = directoryHandle({
       kind: "directory",
       name: "Physics",
       values: async function* () {
         yield nestedDirectory;
       },
-    } as unknown as FileSystemDirectoryHandle;
+    });
 
     const result = await scanDirectory(rootDirectory, "physics-root");
 
@@ -124,7 +119,7 @@ describe("local PDF selection", () => {
   });
 
   it("opens the device save picker immediately when requested from a user action", async () => {
-    const handle = { createWritable: vi.fn() } as unknown as FileSystemFileHandle;
+    const handle = fileHandle({ createWritable: vi.fn() });
     const picker = vi.fn().mockResolvedValue(handle);
     const previous = Object.getOwnPropertyDescriptor(window, "showSaveFilePicker");
     Object.defineProperty(window, "showSaveFilePicker", {
@@ -149,10 +144,10 @@ describe("local PDF selection", () => {
       close: vi.fn().mockResolvedValue(undefined),
       abort: vi.fn().mockResolvedValue(undefined),
     };
-    const handle = {
+    const handle = fileHandle({
       createWritable: vi.fn().mockResolvedValue(writable),
       getFile: vi.fn().mockResolvedValue(new File([new Uint8Array([1, 2, 3])], "chapter.pdf")),
-    } as unknown as FileSystemFileHandle;
+    });
     async function* chunks() {
       yield first;
       yield second;

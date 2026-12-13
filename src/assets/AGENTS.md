@@ -1,1 +1,0 @@
-- After a new-project import, re-register these pointers with the same bytes; they are project-scoped and 404 elsewhere.
