@@ -54,3 +54,5 @@ Common findings:
 
 - Keep independent PDF/image viewer preferences behind the existing Android plugin; validate chosen exported activities and cache-contained files, while the website explains rather than simulates native app selection.
 - Keep the APK web build command delegated to scripts/build-capacitor.mjs; this preserves the existing Vite polyfills and packaged offline shell.
+
+- Import the cube brand image from the same bundled public launcher asset, never a workspace-hosted asset pointer; this keeps the APK and moved workspaces independent of old media URLs.

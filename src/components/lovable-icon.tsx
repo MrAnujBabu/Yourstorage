@@ -1,4 +1,4 @@
-import cube from "@/assets/study-cube.png.asset.json";
+import cube from "../../public/icon-512.png";
 import { BookOpen, Box, Database, File, Filter, Globe, HardDrive, History, KeyRound, Library, List, LockKeyhole, Plus, Search, Settings2, Shield, TableProperties, Upload, UsersRound, Inbox, type LucideIcon } from "lucide-react";
 
 const icons = {
@@ -34,7 +34,7 @@ export function LovableIcon({
   className?: string;
 }) {
   if (name === "cube")
-    return <img src={cube.url} alt="" aria-hidden="true" className={`size-4 shrink-0 object-contain ${className}`} />;
+    return <img src={cube} alt="" aria-hidden="true" className={`size-4 shrink-0 object-contain ${className}`} />;
   const Icon = icons[name];
   return <Icon aria-hidden="true" className={`size-4 shrink-0 ${className}`} />;
 }
