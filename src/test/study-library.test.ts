@@ -86,6 +86,22 @@ describe("study library rules", () => {
     ]);
     expect(added.items[0]).toMatchObject({ inMySpace: true, folderId: "general-space" });
   });
+  it("adds every selected file to the chosen My Study folder instead of General", () => {
+    const catalog = {
+      version: 1 as const,
+      folders: [{ id: "study", name: "My Study", parentId: "", inMySpace: true }],
+      items: [{ ...item("new", "pdf"), tags: "" }, { ...item("filed", "pdf", "library"), tags: "" }],
+      channels: [],
+    };
+    const added = addItemsToMySpace(catalog, ["new", "filed"], "unused-general", "study");
+    expect(added.items.map((entry) => entry.folderId)).toEqual(["study", "study"]);
+    expect(added.folders).toHaveLength(1);
+  });
+  it("rejects a missing destination without moving selected files", () => {
+    const catalog = { version: 1 as const, folders: [], items: [{ ...item("new", "pdf"), tags: "" }], channels: [] };
+    expect(() => addItemsToMySpace(catalog, ["new"], "general", "missing")).toThrow("available destination");
+    expect(catalog.items[0]?.folderId).toBe("");
+  });
   it("bookmarks into General and keeps the file in My Space when the bookmark is removed", () => {
     const catalog = { version: 1 as const, folders: [], items: [{ ...item("saved", "pdf"), tags: "" }], channels: [] };
     const bookmarked = toggleStudyBookmark(catalog, "saved", "general-space");

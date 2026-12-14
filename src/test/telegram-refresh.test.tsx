@@ -195,6 +195,7 @@ it("shows GramJS reconnecting state, then returns to connected", async () => {
     render(<StudyHub />);
 
     await screen.findByRole("button", { name: "Telegram connected" });
+    await waitFor(() => expect(state.transportState).toBeTypeOf("function"));
     act(() => state.transportState?.("reconnecting"));
     expect(screen.getByRole("button", { name: "Reconnecting Telegram…" })).toBeDisabled();
     act(() => state.transportState?.("connected"));

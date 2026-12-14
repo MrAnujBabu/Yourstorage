@@ -54,3 +54,14 @@ Common findings:
 
 - Keep independent PDF/image viewer preferences behind the existing Android plugin; validate chosen exported activities and cache-contained files, while the website explains rather than simulates native app selection.
 - Keep the APK web build command delegated to scripts/build-capacitor.mjs; this preserves the existing Vite polyfills and packaged offline shell.
+
+- Import the cube brand image from the same bundled public launcher asset, never a workspace-hosted asset pointer; this keeps the APK and moved workspaces independent of old media URLs.
+
+- Build spreadsheets in client-only export actions as XLSX with labelled hyperlinks; keep metadata export offline and reuse library filtering rather than visible-page subsets.
+- Classify Telegram audio from MIME and document attributes; old generic documents require verified media metadata before reclassification.
+
+- Adapt offline capacity to browser/WebView quota with a 10% reserve, serial checks/writes and no automatic eviction; keep preview memory limits separate.
+- Selected spreadsheet exports include the exact chosen files regardless of saved export filters; all-file exports bypass filters, while filtered exports retain them.
+
+- Store personal channel labels, tags and order as optional catalog channel metadata; preserve it on re-add and restore, and never change Telegram identifiers.
+- Keep channel organization controls in a separate view and pure helper module; use touch-accessible move buttons without interfering with scrolling.

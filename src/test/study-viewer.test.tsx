@@ -52,6 +52,13 @@ describe("Study media viewer", () => {
     vi.unstubAllGlobals();
   });
 
+  it("plays old generic Document entries as audio when MIME confirms a voice message", async () => {
+    render(<StudyViewer item={{ ...item, kind: "document", name: "Document-3773" }} blob={new Blob(["audio"], { type: "audio/ogg" })} offline={false} onOffline={() => undefined} onClose={() => undefined} onNotes={() => undefined} />);
+    const player = await screen.findByLabelText("Audio player");
+    fireEvent.change(screen.getByRole("combobox", { name: "Audio playback speed" }), { target: { value: "1.5" } });
+    expect(player).toHaveProperty("playbackRate", 1.5);
+  });
+
   it("opens an in-app full view when native fullscreen is rejected", async () => {
     Object.defineProperty(HTMLElement.prototype, "requestFullscreen", {
       configurable: true,

@@ -5,7 +5,7 @@ import { PREVIEW_LIMIT, type StudyItem } from "@/lib/study-library";
 
 afterEach(cleanup);
 
-function renderEntry(overrides: Partial<StudyItem> = {}) {
+function renderEntry(overrides: Partial<StudyItem> = {}, offline = false, grid = true) {
   const item: StudyItem = {
     id: "pdf-1",
     name: "Plant respiration.pdf",
@@ -22,17 +22,18 @@ function renderEntry(overrides: Partial<StudyItem> = {}) {
     ...overrides,
   };
 
-  return render(
+  const onSelect = vi.fn();
+  const view = render(
     <StudyFileEntry
       item={item}
-      grid
+      grid={grid}
       selected={false}
       disabled={false}
-      offline={false}
+      offline={offline}
       draggable={false}
       canUp={false}
       canDown={false}
-      onSelect={vi.fn()}
+      onSelect={onSelect}
       onOpen={vi.fn()}
       onPreview={vi.fn()}
       onDownload={vi.fn()}
@@ -47,7 +48,18 @@ function renderEntry(overrides: Partial<StudyItem> = {}) {
       onDrop={vi.fn()}
     />,
   );
+  return { ...view, onSelect };
 }
+
+describe("File selection", () => {
+  it.each([true, false])("selects a file directly in %s view without opening the long menu", (grid) => {
+    const view = renderEntry({}, false, grid);
+    const select = screen.getByRole("button", { name: "Select Plant respiration.pdf" });
+    expect(select).toHaveAttribute("aria-pressed", "false");
+    select.click();
+    expect(view.onSelect).toHaveBeenCalledOnce();
+  });
+});
 
 describe("Telegram PDF shortcuts in file cards", () => {
   it("shows the supplied outline icon through 100 MiB with a direct Telegram link", () => {
@@ -71,5 +83,20 @@ describe("Telegram PDF shortcuts in file cards", () => {
     cleanup();
     renderEntry({ kind: "video" });
     expect(screen.queryByRole("link", { name: /Open .* in Telegram/ })).not.toBeInTheDocument();
+  });
+});
+describe("Downloaded green dot", () => {
+  it("labels saved items as Downloaded in grid and list, and not otherwise", () => {
+    const grid = renderEntry({}, true);
+    expect(grid.container.querySelector(".downloaded-dot")).toBeInTheDocument();
+    expect(screen.getByText("Downloaded ·")).toBeInTheDocument();
+    cleanup();
+    const list = renderEntry({}, true, false);
+    expect(list.container.querySelector(".downloaded-badge .downloaded-dot")).toBeInTheDocument();
+    expect(screen.getByText("Downloaded")).toBeInTheDocument();
+    cleanup();
+    const plain = renderEntry({}, false);
+    expect(plain.container.querySelector(".downloaded-dot")).toBeNull();
+    expect(screen.queryByText(/Downloaded/)).toBeNull();
   });
 });

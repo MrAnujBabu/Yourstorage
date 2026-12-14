@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export type MediaKind = "pdf" | "image" | "video" | "document";
+export type MediaKind = "pdf" | "image" | "video" | "audio" | "document";
 export type StudyStatus = "not-started" | "in-progress" | "completed";
 export const UPLOAD_LIMIT = 2 * 1024 ** 3;
 export const PREVIEW_LIMIT = 100 * 1024 ** 2;
@@ -45,7 +45,7 @@ const remoteSchema = z.object({
 export const itemSchema = z.object({
   id: z.string(),
   name: z.string(),
-  kind: z.enum(["pdf", "image", "video", "document"]),
+  kind: z.enum(["pdf", "image", "video", "audio", "document"]),
   size: z.number().nonnegative(),
   date: z.number(),
   caption: z.string().default(""),
@@ -115,8 +115,21 @@ export const channelSchema = z.object({
   username: z.string().default(""),
   private: z.boolean(),
   owned: z.boolean(),
+  label: z.string().trim().max(80).optional(),
+  channelTags: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+  order: z.number().int().nonnegative().optional(),
 });
 export type StudyChannel = z.infer<typeof channelSchema>;
+export function channelDisplayName(channel: StudyChannel): string {
+  return channel.label?.trim() || channel.name;
+}
+export function preserveChannelOrganization(current: StudyChannel | undefined, incoming: StudyChannel): StudyChannel {
+  return { ...incoming,
+    ...(current?.label !== undefined ? { label: current.label } : {}),
+    ...(current?.channelTags !== undefined ? { channelTags: current.channelTags } : {}),
+    ...(current?.order !== undefined ? { order: current.order } : {}),
+  };
+}
 export function channelMatchesSource(channel: StudyChannel, source: string): boolean {
   return channel.id === source || Boolean(channel.username && channel.username.toLowerCase() === source.replace(/^@/, "").toLowerCase());
 }
@@ -127,7 +140,7 @@ export function catalogChannels(catalog: StudyCatalog): (StudyChannel & { count:
     if (source && !sources.some((entry) => channelMatchesSource(entry, source)))
       sources.push({ id: source, name: source, username: "", private: /^-?\d+$/.test(source), owned: false });
   }
-  return sources.map((entry) => ({ ...entry, count: catalog.items.filter((item) => item.remote && channelMatchesSource(entry, item.remote.channel)).length }));
+  return sources.toSorted((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER)).map((entry) => ({ ...entry, count: catalog.items.filter((item) => item.remote && channelMatchesSource(entry, item.remote.channel)).length }));
 }
 export function catalogDateRange(range: string, after: string, before: string, now = new Date()): { after: string; before: string } {
   if (range === "custom") return { after, before };
@@ -146,7 +159,7 @@ export function filterChannels(
   const text = query.trim().toLowerCase().replace(/^@/, "");
   return channels.filter(
     (channel) =>
-      (!text || `${channel.name} ${channel.username}`.toLowerCase().includes(text)) &&
+      (!text || `${channel.name} ${channel.username} ${channel.label ?? ""} ${(channel.channelTags ?? []).join(" ")}`.toLowerCase().includes(text)) &&
       (scope === "all" ||
         (scope === "public" && !channel.private) ||
         (scope === "private" && channel.private) ||
@@ -313,16 +326,19 @@ export function addItemsToMySpace(
   catalog: StudyCatalog,
   itemIds: string[],
   newGeneralFolderId: string,
+  destinationFolderId = "",
 ): StudyCatalog {
   const selectedIds = new Set(itemIds);
   const selectedItems = catalog.items.filter((item) => selectedIds.has(item.id));
   if (!selectedItems.length) return catalog;
+  if (destinationFolderId && !catalog.folders.some((folder) => folder.id === destinationFolderId))
+    throw new Error("Choose an available destination folder.");
 
   const spaceFolders = mySpaceFolderIds(catalog);
   const existingGeneral = catalog.folders.find(
     (folder) => folder.name.trim().toLowerCase() === "general" && spaceFolders.has(folder.id),
   );
-  const needsGeneral = selectedItems.some((item) => !item.folderId);
+  const needsGeneral = !destinationFolderId && selectedItems.some((item) => !item.folderId);
   const generalId = existingGeneral?.id ?? (needsGeneral ? newGeneralFolderId : "");
   const createGeneral = needsGeneral && !existingGeneral;
   if (createGeneral && catalog.folders.some((folder) => folder.id === newGeneralFolderId))
@@ -335,7 +351,7 @@ export function addItemsToMySpace(
       : catalog.folders,
     items: catalog.items.map((item) =>
       selectedIds.has(item.id)
-        ? { ...item, inMySpace: true, folderId: item.folderId || generalId }
+        ? { ...item, inMySpace: true, folderId: destinationFolderId || item.folderId || generalId }
         : item,
     ),
   };
@@ -373,7 +389,7 @@ export function mergeCatalogs(current: StudyCatalog, incoming: StudyCatalog): St
   return {
     version: 1,
     channels: [
-      ...new Map([...current.channels, ...incoming.channels].map((entry) => [entry.id, entry])).values(),
+      ...new Map([...current.channels, ...incoming.channels.map((entry) => preserveChannelOrganization(current.channels.find((existing) => existing.id === entry.id), entry))].map((entry) => [entry.id, entry])).values(),
     ],
     items: mergeItems(current.items, incoming.items),
     folders: [
@@ -386,6 +402,7 @@ export function mediaKind(name: string, mime = ""): MediaKind | null {
   if (/\.pdf$/i.test(name) || mime === "application/pdf") return "pdf";
   if (/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(name) || mime.startsWith("image/")) return "image";
   if (/\.(mp4|webm|mkv|mov|m4v|avi)$/i.test(name) || mime.startsWith("video/")) return "video";
+  if (/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(name) || mime.startsWith("audio/")) return "audio";
   if (/\.(docx?|pptx?|xlsx?|txt|epub)$/i.test(name)) return "document";
   return null;
 }

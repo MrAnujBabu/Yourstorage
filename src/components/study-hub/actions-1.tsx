@@ -6,7 +6,7 @@ import { saveKeepOpenedPdfs } from "@/lib/offline-preference";
 import { downloadBlob } from "@/lib/deliver-file";
 
 import { type PdfFolder, type PdfRecord } from "@/lib/pdf-utils";
-import { channelMatchesSource, removeCatalogChannel, type StudyChannel, mergeItems, localItemsInFolder, addItemsToMySpace, toggleStudyBookmark, isInMySpace, tagStudyItems, mergeCatalogs, type StudyCatalog, type StudyItem } from "@/lib/study-library";
+import { preserveChannelOrganization, channelMatchesSource, removeCatalogChannel, type StudyChannel, mergeItems, localItemsInFolder, addItemsToMySpace, toggleStudyBookmark, isInMySpace, tagStudyItems, mergeCatalogs, type StudyCatalog, type StudyItem } from "@/lib/study-library";
 
 import type { TelegramBridge } from "@/lib/telegram-bridge";
 import { BACKUP_REMINDER_MS, backupCaption, backupFileName, catalogFingerprint, isCatalogEmpty, parseBackup, serializeBackup, type BackupRef, type BackupState } from "@/lib/workspace-backup";
@@ -36,7 +36,7 @@ export function changeKeepOpened(ctx: Context, enabled: boolean) {
       saveKeepOpenedPdfs(enabled);
       ctx.setKeepOpened(enabled);
       ctx.setNotice(enabled
-        ? "Telegram PDFs you open will now be kept on this device, up to 100 MB each and 500 MB in total."
+        ? "Telegram PDFs you open will now be kept on this device, up to 100 MB each, with a total budget that adapts to available app storage."
         : "Opened PDFs are no longer kept automatically. Copies already downloaded stay until you remove them.");
     } catch {
       ctx.setError("Could not save this setting. Check that browser storage is allowed.");
@@ -81,10 +81,16 @@ export function tagSelected(ctx: Context, ids: string[]) {
   }
 export function addSelectionToMySpace(ctx: Context) {
     const ids = new Set(ctx.selected);
-    const count = ctx.current.current.items.filter((item) => ids.has(item.id) && !isInMySpace(item)).length;
-    if (count) ctx.update(addItemsToMySpace(ctx.current.current, [...ids], crypto.randomUUID()));
-    ctx.setNotice(count ? `Added ${count} file${count === 1 ? "" : "s"} to My Space.` : "Those files are already in My Space.");
-    ctx.setSelected([]);
+    const adding = ctx.current.current.items.filter((item) => ids.has(item.id) && !isInMySpace(item)).map((item) => item.id);
+    if (!adding.length) {
+      ctx.setNotice("Those files are already in My Space.");
+      ctx.setSelected([]);
+      return;
+    }
+    ctx.setSpacePickerSelected(adding);
+    ctx.setSpacePickerQuery("");
+    ctx.setSpacePickerFolder(ctx.catalog.folders.some((entry) => entry.id === ctx.folder) ? ctx.folder : "");
+    ctx.setSpacePickerOpen(true);
   }
 export async function offerAvailableBackups(ctx: Context, client: TelegramBridge, forceOpen = false) {
     try {
@@ -197,7 +203,7 @@ export function addChannel(ctx: Context, source: StudyChannel) {
       ...ctx.current.current,
       channels: [
         ...new Map(
-          [...ctx.current.current.channels, source].map((entry) => [entry.id, entry]),
+          [...ctx.current.current.channels, preserveChannelOrganization(ctx.current.current.channels.find((entry) => entry.id === source.id), source)].map((entry) => [entry.id, entry]),
         ).values(),
       ],
     });
@@ -267,11 +273,17 @@ export function addSelectedToSpace(ctx: Context) {
     const ids = new Set(ctx.spacePickerSelected);
     const count = ctx.current.current.items.filter((item) => ids.has(item.id) && !isInMySpace(item)).length;
     if (!count) return;
-    ctx.update(addItemsToMySpace(ctx.current.current, [...ids], crypto.randomUUID()));
-    ctx.setSpacePickerSelected([]);
-    ctx.setSpacePickerQuery("");
-    ctx.setSpacePickerOpen(false);
-    ctx.setNotice(`${count} ${count === 1 ? "item" : "items"} added to My Space.`);
+    try {
+      const destination = ctx.spacePickerFolder;
+      ctx.update(addItemsToMySpace(ctx.current.current, [...ids], crypto.randomUUID(), destination));
+      ctx.setSpacePickerSelected([]);
+      ctx.setSpacePickerQuery("");
+      ctx.setSpacePickerOpen(false);
+      ctx.setSelected([]);
+      ctx.setNotice(`${count} ${count === 1 ? "item" : "items"} added to My Space${destination ? ` in ${ctx.folderPath(destination)}` : ""}.`);
+    } catch (err) {
+      ctx.setError(message(err));
+    }
   }
 export async function addLocal(ctx: Context, records: PdfRecord[], folders: PdfFolder[]) {
     const nextFiles = [...ctx.localFiles, ...records];

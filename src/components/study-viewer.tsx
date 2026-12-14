@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BookmarkPlus, Maximize, Minimize, RotateCw, SkipBack, SkipForward, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { resumePdfPage, type StudyItem } from "@/lib/study-library";
+import { mediaKind, resumePdfPage, type StudyItem } from "@/lib/study-library";
 import { useCloseOnBack } from "@/hooks/use-close-on-back";
 import { PdfPage } from "@/components/pdf-page";
 
@@ -23,6 +23,8 @@ export function StudyViewer({
   onNotes: (notes: string) => void;
   onPage?: (page: number) => void;
 }) {
+  const kind = item.kind === "document" && mediaKind(item.name, blob.type) === "audio" ? "audio" : item.kind;
+  const audio = useRef<HTMLAudioElement>(null);
   const [url, setUrl] = useState("");
   const [page, setPage] = useState(() => resumePdfPage(item));
   const close = useCloseOnBack(onClose);
@@ -72,7 +74,7 @@ export function StudyViewer({
       return;
     }
     try {
-      if (item.kind === "video" && video.current?.requestFullscreen) {
+      if (kind === "video" && video.current?.requestFullscreen) {
         try { await video.current.requestFullscreen(); return; } catch { /* Fall back to the full viewport below. */ }
       }
       if (!screen.current?.requestFullscreen) {
@@ -113,7 +115,7 @@ export function StudyViewer({
           <Button variant="outline" size="sm" onClick={onOffline}>
             {offline ? "Remove offline copy" : "Save offline copy"}
           </Button>
-          {item.kind === "pdf" && (
+          {kind === "pdf" && (
             <label className="flex items-center gap-2 text-xs">
               Page{" "}
               <input
@@ -128,12 +130,12 @@ export function StudyViewer({
               / {pageCount}
             </label>
           )}
-          {item.kind === "pdf" && page > 1 && (
+          {kind === "pdf" && page > 1 && (
             <Button variant="outline" size="sm" onClick={() => goToPage(1)}>
               Back to page 1
             </Button>
           )}
-          {item.kind !== "video" && (
+          {(kind === "pdf" || kind === "image") && (
             <>
               <Button
                 variant="outline"
@@ -156,7 +158,7 @@ export function StudyViewer({
               </Button>
             </>
           )}
-          {item.kind === "image" && (
+          {kind === "image" && (
             <Button
               variant="outline"
               size="icon"
@@ -167,7 +169,7 @@ export function StudyViewer({
               <RotateCw />
             </Button>
           )}
-          {item.kind === "video" && (
+          {kind === "video" && (
             <>
               <Button
                 variant="outline"
@@ -235,10 +237,10 @@ export function StudyViewer({
           )}
         </div>
         <div className="relative min-h-0 flex-1 overflow-auto bg-muted">
-          {url && item.kind === "pdf" && (
+          {url && kind === "pdf" && (
             <PdfPage url={url} page={page} zoom={zoom} onCount={updatePageCount} />
           )}
-          {url && item.kind === "image" && (
+          {url && kind === "image" && (
             <div className="flex min-h-full w-max min-w-full items-center justify-center p-4">
               <img
                 alt={item.name}
@@ -253,7 +255,7 @@ export function StudyViewer({
               />
             </div>
           )}
-          {url && item.kind === "video" && (
+          {url && kind === "video" && (
             <video
               ref={video}
               controls
@@ -268,7 +270,14 @@ export function StudyViewer({
               }
             />
           )}
-          {item.kind === "document" && (
+          {url && kind === "audio" && (
+            <div className="flex min-h-full flex-col items-center justify-center gap-4 p-6">
+              <p className="text-sm font-medium">Audio / Telegram voice message</p>
+              <audio ref={audio} aria-label="Audio player" controls preload="metadata" src={url} className="w-full max-w-lg" onError={() => setError("This audio could not play. Save a copy and open it with an audio player.")} />
+              <label className="text-sm">Audio playback speed <select aria-label="Audio playback speed" className="rounded border border-input bg-background p-2" defaultValue="1" onChange={(event) => { if (audio.current) audio.current.playbackRate = Number(event.target.value); }}>{[0.5, 0.75, 1, 1.25, 1.5, 2].map((speed) => <option key={speed} value={speed}>{speed}×</option>)}</select></label>
+            </div>
+          )}
+          {kind === "document" && (
             <p className="p-6 text-sm">
               Download this document to open it with a compatible reader.
             </p>

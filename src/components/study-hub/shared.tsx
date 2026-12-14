@@ -14,7 +14,7 @@ import { LovableIcon } from "@/components/lovable-icon";
 
 export const field =
   "w-full min-w-0 rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
-export const labels = { pdf: "PDFs", image: "Images", video: "Videos", document: "Documents" };
+export const labels = { pdf: "PDFs", image: "Images", video: "Videos", audio: "Audio / Voice", document: "Documents" };
 export const folderColorNames: Record<StudyFolderColor, string> = {
   navy: "Navy",
   magenta: "Magenta",

@@ -117,6 +117,7 @@ get selected() { return selected; }, get setSelected() { return setSelected; },
 get spacePickerOpen() { return spacePickerOpen; }, get setSpacePickerOpen() { return setSpacePickerOpen; },
 get spacePickerQuery() { return spacePickerQuery; }, get setSpacePickerQuery() { return setSpacePickerQuery; },
 get spacePickerSelected() { return spacePickerSelected; }, get setSpacePickerSelected() { return setSpacePickerSelected; },
+get spacePickerFolder() { return spacePickerFolder; }, get setSpacePickerFolder() { return setSpacePickerFolder; },
 get error() { return error; }, get setError() { return setError; },
 get interruptedWarning() { return interruptedWarning; },
 get reconnectWarning() { return reconnectWarning; },
@@ -282,7 +283,7 @@ const search = useSearch({ from: "__root__" });
 const pathname = useLocation({ select: (location) => location.pathname });
 const currentPage = pathname === "/space" || pathname === "/channels" || pathname === "/upload" || pathname === "/settings" ? pathname : "/";
 const navigate = useNavigate({ from: currentPage });
-const kind = ["all", "pdf", "image", "video", "document"].includes(search.kind) ? search.kind : "all";
+const kind = ["all", "pdf", "image", "video", "audio", "document"].includes(search.kind) ? search.kind : "all";
 const query = search.q;
 const tag = search.tag ?? "";
 const sort = ["custom", "name", "newest", "largest"].includes(search.sort) ? search.sort : "custom";
@@ -323,6 +324,7 @@ const [selected, setSelected] = useState<string[]>([]);
 const [spacePickerOpen, setSpacePickerOpen] = useState(false);
 const [spacePickerQuery, setSpacePickerQuery] = useState("");
 const [spacePickerSelected, setSpacePickerSelected] = useState<string[]>([]);
+const [spacePickerFolder, setSpacePickerFolder] = useState("");
 const [error, setError] = useState("");
 const interruptedWarning = useRef(false);
 const reconnectWarning = "Telegram is reconnecting. Wait for it to recover. Before retrying an upload, forward, or delete, check Telegram to see whether it already completed.";

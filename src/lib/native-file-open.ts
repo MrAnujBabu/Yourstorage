@@ -61,6 +61,11 @@ export function deviceMimeType(name: string, kind: "pdf" | "image", fallback = "
   return MIME[extension] ?? (fallback || "application/octet-stream");
 }
 
+/** True when the phone already holds a complete copy of this exact file, so it need not be written again. */
+export function reusableDeviceCopy(files: { name: string; size: number }[], incoming: string, size: number): boolean {
+  return size > 0 && files.some((file) => file.name === incoming && file.size === size);
+}
+
 /** Oldest copies to delete so that, with the incoming file, at most `keep` remain. */
 export function staleDeviceCopies(
   files: { name: string; mtime: number }[],
@@ -86,10 +91,10 @@ export async function openOnDevice(
   ]);
   const name = deviceFileName(filename, kind);
   const type = deviceMimeType(name, kind, blob.type);
-  let existing: { name: string; mtime: number }[] = [];
+  let existing: { name: string; mtime: number; size: number }[] = [];
   try {
     const listing = await Filesystem.readdir({ path: OPEN_FOLDER, directory: Directory.Cache });
-    existing = listing.files.map((file) => ({ name: file.name, mtime: file.mtime }));
+    existing = listing.files.map((file) => ({ name: file.name, mtime: file.mtime, size: file.size }));
   } catch {
     // First open: the folder does not exist yet.
   }
@@ -100,7 +105,8 @@ export async function openOnDevice(
     }).catch(() => undefined);
   }
   const path = `${OPEN_FOLDER}/${name}`;
-  try {
+  // Reopening a downloaded file hands over the copy already on the phone instead of rewriting it.
+  if (!reusableDeviceCopy(existing, name, blob.size)) try {
     await Filesystem.writeFile({ path, directory: Directory.Cache, data: "", recursive: true });
     for (let offset = 0; offset < blob.size; offset += DEVICE_WRITE_CHUNK) {
       const data = await chunkBase64(blob.slice(offset, offset + DEVICE_WRITE_CHUNK));
