@@ -115,8 +115,21 @@ export const channelSchema = z.object({
   username: z.string().default(""),
   private: z.boolean(),
   owned: z.boolean(),
+  label: z.string().trim().max(80).optional(),
+  channelTags: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+  order: z.number().int().nonnegative().optional(),
 });
 export type StudyChannel = z.infer<typeof channelSchema>;
+export function channelDisplayName(channel: StudyChannel): string {
+  return channel.label?.trim() || channel.name;
+}
+export function preserveChannelOrganization(current: StudyChannel | undefined, incoming: StudyChannel): StudyChannel {
+  return { ...incoming,
+    ...(current?.label !== undefined ? { label: current.label } : {}),
+    ...(current?.channelTags !== undefined ? { channelTags: current.channelTags } : {}),
+    ...(current?.order !== undefined ? { order: current.order } : {}),
+  };
+}
 export function channelMatchesSource(channel: StudyChannel, source: string): boolean {
   return channel.id === source || Boolean(channel.username && channel.username.toLowerCase() === source.replace(/^@/, "").toLowerCase());
 }
@@ -127,7 +140,7 @@ export function catalogChannels(catalog: StudyCatalog): (StudyChannel & { count:
     if (source && !sources.some((entry) => channelMatchesSource(entry, source)))
       sources.push({ id: source, name: source, username: "", private: /^-?\d+$/.test(source), owned: false });
   }
-  return sources.map((entry) => ({ ...entry, count: catalog.items.filter((item) => item.remote && channelMatchesSource(entry, item.remote.channel)).length }));
+  return sources.toSorted((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER)).map((entry) => ({ ...entry, count: catalog.items.filter((item) => item.remote && channelMatchesSource(entry, item.remote.channel)).length }));
 }
 export function catalogDateRange(range: string, after: string, before: string, now = new Date()): { after: string; before: string } {
   if (range === "custom") return { after, before };
@@ -146,7 +159,7 @@ export function filterChannels(
   const text = query.trim().toLowerCase().replace(/^@/, "");
   return channels.filter(
     (channel) =>
-      (!text || `${channel.name} ${channel.username}`.toLowerCase().includes(text)) &&
+      (!text || `${channel.name} ${channel.username} ${channel.label ?? ""} ${(channel.channelTags ?? []).join(" ")}`.toLowerCase().includes(text)) &&
       (scope === "all" ||
         (scope === "public" && !channel.private) ||
         (scope === "private" && channel.private) ||
@@ -376,7 +389,7 @@ export function mergeCatalogs(current: StudyCatalog, incoming: StudyCatalog): St
   return {
     version: 1,
     channels: [
-      ...new Map([...current.channels, ...incoming.channels].map((entry) => [entry.id, entry])).values(),
+      ...new Map([...current.channels, ...incoming.channels.map((entry) => preserveChannelOrganization(current.channels.find((existing) => existing.id === entry.id), entry))].map((entry) => [entry.id, entry])).values(),
     ],
     items: mergeItems(current.items, incoming.items),
     folders: [

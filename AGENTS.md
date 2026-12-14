@@ -62,3 +62,6 @@ Common findings:
 
 - Adapt offline capacity to browser/WebView quota with a 10% reserve, serial checks/writes and no automatic eviction; keep preview memory limits separate.
 - Selected spreadsheet exports include the exact chosen files regardless of saved export filters; all-file exports bypass filters, while filtered exports retain them.
+
+- Store personal channel labels, tags and order as optional catalog channel metadata; preserve it on re-add and restore, and never change Telegram identifiers.
+- Keep channel organization controls in a separate view and pure helper module; use touch-accessible move buttons without interfering with scrolling.

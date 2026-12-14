@@ -1,3 +1,4 @@
+import { channelDisplayName } from "@/lib/study-library";
 import { StudySpreadsheetExport } from "@/components/study-spreadsheet-export";
 import { isMediaKind } from "@/lib/value-guards";
 
@@ -186,7 +187,7 @@ export function renderSection4(ctx: Context) { return (<>
                 <select aria-label="Filter source channel" className={`${field} mt-1`} value={ctx.selectedChannel?.id ?? ctx.sourceFilter} onChange={(event) => ctx.setSourceFilter(event.target.value)}>
                   <option value="all">All sources</option>
                   <option value="local">Local files</option>
-                  {ctx.channelOptions.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+                  {ctx.channelOptions.map((entry) => <option key={entry.id} value={entry.id}>{channelDisplayName(entry)}</option>)}
                   {ctx.sourceFilter !== "all" && ctx.sourceFilter !== "local" && !ctx.selectedChannel && <option value={ctx.sourceFilter}>{ctx.sourceFilter}</option>}
                 </select>
               </label>

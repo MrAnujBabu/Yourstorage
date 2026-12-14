@@ -1,3 +1,4 @@
+import { channelDisplayName } from "@/lib/study-library";
 import { isStudyStatus } from "@/lib/value-guards";
 import { renderSection3 } from './section-3';
 
@@ -85,8 +86,8 @@ const { pdfOpening, editing, pendingDownload, largeItem } = ctx;
 <div className="mt-7 flex items-center justify-between"><h2 className="text-[11px] font-medium uppercase text-muted-foreground">Sources</h2><Button variant="ghost" size="icon" className="size-7" title="Manage channels" aria-label="Manage channels" onClick={ctx.manageChannels}><Plus className="size-4" /></Button></div>          <nav aria-label="Library channels" className="mt-2 flex max-h-80 flex-col gap-1 overflow-y-auto">
             <Button variant={ctx.sourceFilter === "all" ? "secondary" : "ghost"} className="justify-start" aria-pressed={ctx.sourceFilter === "all"} onClick={() => { void ctx.navigate({ to: "/", search: (prev) => ({ ...prev, folder: "all", source: "all", page: 1 }) }); }}><StudyGlyph name="telegram" />All sources<span className="ml-auto text-xs tabular-nums">{ctx.catalog.items.length}</span></Button>
             {ctx.channelOptions.map((entry) => (
-              <Button key={entry.id} variant={channelMatchesSource(entry, ctx.sourceFilter) ? "secondary" : "ghost"} className="min-w-0 justify-start" title={entry.name} aria-label={`Show channel ${entry.name}`} aria-pressed={channelMatchesSource(entry, ctx.sourceFilter)} onClick={() => { void ctx.navigate({ to: "/", search: (prev) => ({ ...prev, folder: "all", source: entry.id, page: 1 }) }); }}>
-                <StudyGlyph name="telegram" /><span className="min-w-0 flex-1 truncate text-left">{entry.name}</span><span className="text-xs tabular-nums">{entry.count}</span>
+              <Button key={entry.id} variant={channelMatchesSource(entry, ctx.sourceFilter) ? "secondary" : "ghost"} className="min-w-0 justify-start" title={channelDisplayName(entry)} aria-label={`Show channel ${channelDisplayName(entry)}`} aria-pressed={channelMatchesSource(entry, ctx.sourceFilter)} onClick={() => { void ctx.navigate({ to: "/", search: (prev) => ({ ...prev, folder: "all", source: entry.id, page: 1 }) }); }}>
+                <StudyGlyph name="telegram" /><span className="min-w-0 flex-1 truncate text-left">{channelDisplayName(entry)}</span><span className="text-xs tabular-nums">{entry.count}</span>
               </Button>
             ))}
             <Button variant={ctx.sourceFilter === "local" ? "secondary" : "ghost"} className="justify-start" aria-pressed={ctx.sourceFilter === "local"} onClick={() => { void ctx.navigate({ to: "/", search: (prev) => ({ ...prev, folder: "all", source: "local", page: 1 }) }); }}><Folder />Local files<span className="ml-auto text-xs tabular-nums">{ctx.catalog.items.filter((item) => !item.remote).length}</span></Button>

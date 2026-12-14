@@ -6,7 +6,7 @@ import { saveKeepOpenedPdfs } from "@/lib/offline-preference";
 import { downloadBlob } from "@/lib/deliver-file";
 
 import { type PdfFolder, type PdfRecord } from "@/lib/pdf-utils";
-import { channelMatchesSource, removeCatalogChannel, type StudyChannel, mergeItems, localItemsInFolder, addItemsToMySpace, toggleStudyBookmark, isInMySpace, tagStudyItems, mergeCatalogs, type StudyCatalog, type StudyItem } from "@/lib/study-library";
+import { preserveChannelOrganization, channelMatchesSource, removeCatalogChannel, type StudyChannel, mergeItems, localItemsInFolder, addItemsToMySpace, toggleStudyBookmark, isInMySpace, tagStudyItems, mergeCatalogs, type StudyCatalog, type StudyItem } from "@/lib/study-library";
 
 import type { TelegramBridge } from "@/lib/telegram-bridge";
 import { BACKUP_REMINDER_MS, backupCaption, backupFileName, catalogFingerprint, isCatalogEmpty, parseBackup, serializeBackup, type BackupRef, type BackupState } from "@/lib/workspace-backup";
@@ -203,7 +203,7 @@ export function addChannel(ctx: Context, source: StudyChannel) {
       ...ctx.current.current,
       channels: [
         ...new Map(
-          [...ctx.current.current.channels, source].map((entry) => [entry.id, entry]),
+          [...ctx.current.current.channels, preserveChannelOrganization(ctx.current.current.channels.find((entry) => entry.id === source.id), source)].map((entry) => [entry.id, entry]),
         ).values(),
       ],
     });
