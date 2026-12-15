@@ -65,3 +65,5 @@ Common findings:
 
 - Store personal channel labels, tags and order as optional catalog channel metadata; preserve it on re-add and restore, and never change Telegram identifiers.
 - Keep channel organization controls in a separate view and pure helper module; use touch-accessible move buttons without interfering with scrolling.
+
+- Keep interaction polish CSS-based and scoped to workspace controls: preserve local-first data, bounded previews, offscreen row containment and reduced-motion preferences.

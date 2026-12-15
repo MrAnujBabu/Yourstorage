@@ -163,6 +163,7 @@ const StudyFileEntryRow = memo(function StudyFileEntryRow({
         onDrop(event.dataTransfer.getData("text/plain"));
       }}
       data-grid={grid}
+      data-selected={selected}
       className={
         grid
           ? "study-entry group min-w-0"

@@ -48,21 +48,21 @@ export function ChannelSources({ ctx }: { ctx: Context }) {
     </div>}
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{ctx.channelOptions.map((entry, index) => {
       const name = channelDisplayName(entry);
-      return <article className="channel-tile min-w-0" key={entry.id} aria-label={`Channel ${name}`}>
+      return <article className="channel-tile min-w-0" data-selected={ids.includes(entry.id)} key={entry.id} aria-label={`Channel ${name}`}>
         <div className="flex items-center justify-between gap-2">
           <div className="channel-avatar shrink-0"><LovableIcon name="people" className="size-6" /></div>
           <label className="flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" aria-label={`Select channel for tagging ${name}`} checked={ids.includes(entry.id)} disabled={busy} onChange={(event) => setSelected((previous) => event.target.checked ? [...previous, entry.id] : previous.filter((id) => id !== entry.id))} />Tag selection</label>
         </div>
-        <h3 className="mt-3 break-words text-sm font-semibold" title={name}>{name}</h3>
-        {entry.label && <p className="mt-1 break-words text-xs text-muted-foreground">Original: {entry.name}</p>}
+        <h3 className="mt-3 break-words [overflow-wrap:anywhere] text-sm font-semibold" title={name}>{name}</h3>
+        {entry.label && <p className="mt-1 break-words [overflow-wrap:anywhere] text-xs text-muted-foreground">Original: {entry.name}</p>}
         <p className="mt-1 text-xs text-muted-foreground">{entry.private ? "Private" : "Public"} · {entry.count} indexed files</p>
-        {!!entry.channelTags?.length && <div className="mt-2 flex flex-wrap gap-1">{entry.channelTags.map((tag) => <span key={tag} className="max-w-full break-words rounded-md bg-secondary px-2 py-1 text-xs text-secondary-foreground">{tag}</span>)}</div>}
-        <div className="mt-3 flex flex-wrap gap-2">
+        {!!entry.channelTags?.length && <div className="mt-2 flex flex-wrap gap-1">{entry.channelTags.map((tag) => <span key={tag} className="max-w-full break-words [overflow-wrap:anywhere] rounded-md bg-secondary px-2 py-1 text-xs text-secondary-foreground">{tag}</span>)}</div>}
+        <div className="channel-primary-actions mt-3 flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => { ctx.setChannel(entry.id); ctx.setScanOffset(0); ctx.setScanDone(false); }}><Search />Select</Button>
           <Button variant="ghost" size="sm" onClick={() => { void ctx.navigate({ to: "/", search: (prev) => ({ ...prev, source: entry.id, folder: "all", page: 1 }) }); }}>View files</Button>
           <Button variant="ghost" size="icon" className="text-destructive" aria-label={`Remove channel ${name}`} disabled={busy} onClick={() => ctx.removeChannel(entry)}><Trash2 /></Button>
         </div>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="channel-organize-actions mt-2 flex flex-wrap gap-2">
           <Button variant="outline" size="sm" disabled={busy} onClick={() => setEditing(entry.id)}>Edit label &amp; tags</Button>
           <Button variant="outline" size="icon" aria-label={`Move ${name} up`} disabled={busy || index === 0} onClick={() => run(() => ctx.update(moveChannel(ctx.current.current, entry.id, -1)))}><ArrowUp /></Button>
           <Button variant="outline" size="icon" aria-label={`Move ${name} down`} disabled={busy || index === ctx.channelOptions.length - 1} onClick={() => run(() => ctx.update(moveChannel(ctx.current.current, entry.id, 1)))}><ArrowDown /></Button>
